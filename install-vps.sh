@@ -147,6 +147,7 @@ if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
   for P in ${PORT:-80 443}; do ufw allow "$P/tcp" >/dev/null; done; echo "Firewall ufw: porte aperte"
 fi
 
+mkdir -p /srv/forgia/tls/traefik
 say "3/5 Costruzione e avvio dei container (qualche minuto la prima volta)"
 docker compose -f "$COMPOSE" up -d --build --remove-orphans
 
@@ -176,6 +177,7 @@ echo "Istanze Odoo:   https://<nome-progetto>.$DOMAIN$SUFFIX"
 echo "Webhook GitHub: $URL/api/webhooks/github"
 if [ -n "$PORT" ]; then
   echo
-  echo "Il certificato e' self-signed: alla prima apertura il browser mostra un avviso,"
-  echo "clicca Avanzate -> Procedi. Su GitHub, nel webhook, scegli 'Disable SSL verification'."
+  echo "Il certificato e' firmato dall'autorita' privata di Forgia: per togliere l'avviso del browser"
+  echo "installala sul PC con fidati-forgia.cmd (o da Sistema > Certificato nella console)."
+  echo "Su GitHub, nel webhook, scegli 'Disable SSL verification'."
 fi

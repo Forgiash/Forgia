@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from . import builder, enterprise, metrics, names
+from . import builder, enterprise, metrics, names, tls
 from .auth import require_token
 from .config import settings
 from .db import SessionLocal
@@ -166,6 +166,11 @@ async def server_top(frm: str | None = None, to: str | None = None):
     """Which programs (containers) used most CPU and memory in the period."""
     start, end = _range(frm, to)
     return await T(metrics.top, start, end)
+
+
+@router.get("/tls")
+async def tls_status():
+    return await T(tls.ensure)
 
 
 @router.get("/enterprise")

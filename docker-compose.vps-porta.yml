@@ -1,5 +1,6 @@
 # Forgia su una VPS dove le porte 80/443 sono già usate da altro.
-# Tutto passa da una sola porta HTTPS (default 8443) con certificato self-signed di Traefik.
+# Tutto passa da una sola porta HTTPS (default 8443) con un certificato firmato dall'autorita' privata
+# di Forgia: installandola sul PC (fidati-forgia.cmd) il browser non mostra piu' avvisi.
 # Console: https://console.<dominio>:8443   Istanze: https://<progetto>.<dominio>:8443
 services:
   traefik:
@@ -10,9 +11,13 @@ services:
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=forgia
       - --entrypoints.websecure.address=:443
+      # certificate signed by Forgia's private authority (app/tls.py), written by the api
+      - --providers.file.directory=/tls/traefik
+      - --providers.file.watch=true
     ports: ["${FORGIA_PUBLIC_PORT:-8443}:443"]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /srv/forgia/tls/traefik:/tls/traefik:ro
     networks: [forgia]
 
   postgres:

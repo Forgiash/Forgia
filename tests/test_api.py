@@ -658,3 +658,52 @@ def test_update_creates_missing_tables():
     us = [c[c.index("-u") + 1] for c in calls if "-u" in c]
     assert rc == 0 and us == ["bardini_base", "ai"]
     assert any("aggiorno anche ai" in l for l in lines)
+
+
+def test_private_authority(c, tmp_path):
+    import datetime as dt
+    import subprocess
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from app import tls
+    from app.config import settings
+    old = (settings.cert_resolver, settings.base_domain, settings.data_dir)
+    settings.cert_resolver, settings.base_domain, settings.data_dir = "self", "77-81-234-229.sslip.io", str(tmp_path)
+    try:
+        st = tls.ensure()
+        d = tmp_path / "tls"
+        assert st["enabled"] and (d / "traefik" / "dynamic.yml").exists()
+        assert oct((d / "ca.key").stat().st_mode)[-3:] == "600"
+        ca = x509.load_pem_x509_certificate((d / "ca.crt").read_bytes())
+        nc = ca.extensions.get_extension_for_class(x509.NameConstraints)
+        assert nc.critical and [n.value for n in nc.value.permitted_subtrees] == ["77-81-234-229.sslip.io"]
+        def verify(cert_path, host):
+            r = subprocess.run(["openssl", "verify", "-x509_strict", "-CAfile", str(d / "ca.crt"),
+                                "-verify_hostname", host, str(cert_path)], capture_output=True, text=True)
+            return r.returncode == 0, r.stdout + r.stderr
+        for host in ("console.77-81-234-229.sslip.io", "bardininuovo-19-staging.77-81-234-229.sslip.io"):
+            ok, out = verify(d / "traefik" / "server.crt", host)
+            assert ok, out
+        # same CA signing another site: refused thanks to the name constraint
+        ca_key = serialization.load_pem_private_key((d / "ca.key").read_bytes(), None)
+        k = ec.generate_private_key(ec.SECP256R1())
+        now = dt.datetime.now(dt.timezone.utc)
+        evil = (x509.CertificateBuilder().subject_name(x509.Name([])).issuer_name(ca.subject)
+                .public_key(k.public_key()).serial_number(1).not_valid_before(now)
+                .not_valid_after(now + dt.timedelta(days=30))
+                .add_extension(x509.SubjectAlternativeName([x509.DNSName("www.banca.it")]), critical=True)
+                .sign(ca_key, hashes.SHA256()))
+        (tmp_path / "evil.crt").write_bytes(evil.public_bytes(serialization.Encoding.PEM))
+        ok, out = verify(tmp_path / "evil.crt", "www.banca.it")
+        assert not ok and "permitted subtree violation" in out.lower()
+        # stable across restarts, renewed only when needed
+        before = (d / "traefik" / "server.crt").read_bytes()
+        tls.ensure()
+        assert (d / "traefik" / "server.crt").read_bytes() == before
+        r = c.get("/api/tls/ca.crt")                       # public, no token
+        assert r.status_code == 200 and r.content == (d / "ca.crt").read_bytes()
+        assert c.get("/api/system/tls", headers=H).json()["domain"] == "77-81-234-229.sslip.io"
+    finally:
+        settings.cert_resolver, settings.base_domain, settings.data_dir = old
+    assert c.get("/api/tls/ca.crt").status_code == 404

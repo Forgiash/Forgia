@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import update
 
-from . import api, backups, metrics, names, system, webhooks
+from . import api, backups, metrics, names, system, tls, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine
 from .models import Base, Build, utcnow
@@ -41,13 +41,28 @@ async def lifespan(_app: FastAPI):
         log.exception("Docker non raggiungibile: controlla /var/run/docker.sock")
     sched = spawn(backups.scheduler())
     sampler = spawn(metrics.sampler())
+    renew = spawn(tls.renewer()) if tls.enabled() else None
     yield
     sched.cancel()
     sampler.cancel()
+    if renew:
+        renew.cancel()
 
 
 app = FastAPI(title="Forgia", version="0.1.0", lifespan=lifespan,
               description="Hosting gestito per Odoo: progetti, branch, build, backup.")
+@app.get("/api/tls/ca.crt", include_in_schema=False)
+def forgia_ca():
+    """Forgia's private certificate authority, public on purpose: installing it removes the warning."""
+    from fastapi import HTTPException
+    from fastapi.responses import Response
+    pem = tls.ca_pem()
+    if pem is None:
+        raise HTTPException(404, "autorita' privata non attiva in questa installazione")
+    return Response(pem, media_type="application/x-x509-ca-cert",
+                    headers={"Content-Disposition": f'attachment; filename="forgia-ca-{settings.base_domain}.crt"'})
+
+
 app.include_router(api.router)
 app.include_router(system.router)
 app.include_router(api.ws_router)

@@ -273,6 +273,7 @@ async function mock(method,path,body){
     case 'GET /system/metrics':case 'GET /branches/:/metrics/history':{const to=Date.now(),fr=to-864e5,pts=[];for(let i=0;i<288;i++){const c=8+6*Math.sin(i/20)+Math.random()*4,m=900+120*Math.sin(i/45);pts.push({t:new Date(fr+i*3e5).toISOString(),cpu:+c.toFixed(1),cpu_max:+(c*1.8).toFixed(1),mem:Math.round(m),mem_max:Math.round(m+80)})}
       return{target:'demo',from:new Date(fr).toISOString(),to:new Date(to).toISOString(),step_s:300,resolution:'minuto',points:pts,cpus:4,summary:{cpu_avg:9.8,cpu_max:31.2,cpu_max_at:pts[140].t,mem_avg:905,mem_max:1100,mem_max_at:pts[70].t,mem_limit:7900}}}
     case 'GET /system/metrics/top':return{resolution:'minuto',host:{cpu_avg:12.4,mem_avg:5200},rest:{cpu_avg:1.9,mem_avg:1400},items:[{name:'demo-main',group:'forgia',running_share:1,cpu_avg:6.1,cpu_max:48,mem_avg:1100,mem_max:1600},{name:'forgia-postgres',group:'forgia-backend',running_share:1,cpu_avg:2.2,cpu_max:31,mem_avg:900,mem_max:1300},{name:'distrgelato-backend-1',group:'distrgelato',running_share:1,cpu_avg:1.1,cpu_max:9,mem_avg:350,mem_max:420}]};
+    case 'GET /system/tls':return{enabled:true,domain:'demo.forgia',cert_until:new Date(Date.now()+8e8*60).toISOString(),ca_until:new Date(Date.now()+3e11).toISOString(),ca_fingerprint:'AB:CD:EF:01:23'};
     case 'GET /system/cleanup':return{items:[],total:0};
     case 'GET /system/disk':return{ok:true,can_grow:false,output:'(demo) niente da allargare'};
     case 'POST /imports/upload':return{id:'0123456789abcdef',received:0,free_bytes:9.3*2**30};
@@ -622,7 +623,7 @@ addEventListener('beforeunload',e=>{if(IMP.busy){e.preventDefault();e.returnValu
 /* ---------- system page: state, space, cleanup, disk, logs ---------- */
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 const dur=s=>s<3600?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' ore':Math.round(s/86400)+' giorni';
-const SYSTABS=[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],['enterprise','Enterprise'],['pulizia','Pulizia'],['disco','Disco'],['log','Log']];
+const SYSTABS=[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],['enterprise','Enterprise'],['cert','Certificato'],['pulizia','Pulizia'],['disco','Disco'],['log','Log']];
 async function renderSystem(){
   $('#view').dataset.p='';
   $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><h1>Sistema</h1><div class="meta"><span id="sysMeta">Server di Forgia</span></div></div>
@@ -677,6 +678,20 @@ async function sysPane(){
       <div class="acts" style="margin-bottom:10px"><button class="pri" data-a="diskchk">Controlla</button><button data-a="diskgrow" id="growBtn" hidden class="danger">Allarga il disco</button></div><div class="term" id="diskT" style="height:220px">Premi Controlla.</div>`;
   }
   if(tab==='andamento'){el.innerHTML='<p class="note">CPU e memoria di tutta la VPS: Forgia, le istanze e gli altri progetti sul server. In fondo, chi consuma di più nel periodo scelto.</p><div id="sysHist"></div>';renderHistory($('#sysHist'),'/system/metrics',still,true)}
+  if(tab==='cert'){
+    let r;try{r=await GET('/system/tls')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
+    if(!r.enabled){el.innerHTML='<p class="note">Questa installazione usa un certificato pubblico (Let\'s Encrypt) o nessun HTTPS: non serve installare nulla.</p>';return}
+    const d=x=>new Date(x).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+    el.innerHTML=`<p class="note">Console e istanze usano un certificato firmato dall'<b>autorità privata di Forgia</b>. Il browser smette di avvisare sui dispositivi dove la installi. L'autorità vale <b>solo</b> per <span class="mono">*.${esc(r.domain)}</span>: non può garantire nessun altro sito.</p>
+      <div class="sysg"><div class="row2"><b>Certificato in uso</b><small>valido fino al ${d(r.cert_until)} · rinnovato da solo</small></div>
+      <div class="row2"><b>Autorità privata</b><small>valida fino al ${d(r.ca_until)}</small></div>
+      <div class="row2"><b>Impronta</b><small class="mono" style="word-break:break-all">${esc(r.ca_fingerprint)}</small></div></div>
+      <div class="acts" style="margin:12px 0"><a class="btn pri" href="/api/tls/ca.crt" download>Scarica l'autorità</a></div>
+      <h4>Come installarla</h4>
+      <p class="note"><b>Windows (Chrome, Edge)</b>: lancia <b>fidati-forgia.cmd</b> da C:\odoo\Forgia, oppure apri il file scaricato → Installa certificato → Utente corrente → “Autorità di certificazione radice attendibili”. Poi riapri il browser.<br>
+      <b>iPhone/iPad</b>: apri questa pagina in Safari e scarica il file → Impostazioni → Profilo scaricato → Installa; poi Generali → Info → Impostazioni certificati attendibili → attiva “Forgia CA”.<br>
+      <b>Android</b>: scarica il file → Impostazioni → Sicurezza → Crittografia e credenziali → Installa un certificato → Certificato CA.</p>`;
+  }
   if(tab==='enterprise'){
     let r;try{r=await GET('/system/enterprise')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
     if(!r.enabled){el.innerHTML='<p class="note">Enterprise non è attivo in questa installazione di Forgia.</p>';return}
