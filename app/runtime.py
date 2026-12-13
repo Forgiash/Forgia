@@ -73,6 +73,19 @@ class DockerRuntime:
         finally:
             c.remove(force=True)
 
+    _uids: dict = {}
+
+    def odoo_uid(self, image: str) -> str:
+        """uid:gid of the 'odoo' user in an Odoo image (who must own the filestore), cached per image."""
+        if image not in self._uids:
+            self._pull(image)
+            out = self.client.containers.run(image, entrypoint=["sh", "-c", "echo $(id -u odoo):$(id -g odoo)"],
+                                             remove=True).decode().strip().splitlines()[-1]
+            if not out.replace(":", "").isdigit():
+                raise RuntimeError(f"utente odoo non trovato nell'immagine {image}")
+            self._uids[image] = out
+        return self._uids[image]
+
     def image_exists(self, tag: str) -> bool:
         try:
             self.client.images.get(tag)
@@ -317,6 +330,9 @@ class FakeRuntime:
                 time.sleep(self.delay)
                 on_line("2026-01-01 00:00:00,000 1 " + line)
         return 0
+
+    def odoo_uid(self, image: str) -> str:
+        return "101:101"
 
     def image_exists(self, tag: str) -> bool:
         return False

@@ -22,12 +22,22 @@ def _helper(name: str, script: str, volumes: dict, out: Callable[[str], None]) -
         raise RuntimeError(f"operazione sul filestore fallita ({rc})")
 
 
+def _owner(project: str) -> str:
+    """uid:gid of the odoo user of the project's Odoo version: the files must belong to it, not to root.
+    (Project images with extra libraries derive from the official one, so its user is the same.)"""
+    with SessionLocal() as s:
+        p = s.scalar(select(Project).where(Project.name == project))
+        version = p.odoo_version if p else "19.0"
+    return get_runtime().odoo_uid(f"{settings.odoo_image}:{version}")
+
+
 async def copy_filestore(src_project: str, src_branch: str, dst_project: str, dst_branch: str,
                          out: Callable[[str], None] = _quiet) -> None:
     sdb, ddb = names.db_name(src_project, src_branch), names.db_name(dst_project, dst_branch)
+    own = await asyncio.to_thread(_owner, dst_project)
     script = (f"rm -rf /dst/filestore/{ddb} && mkdir -p /dst/filestore && "
               f"if [ -d /src/filestore/{sdb} ]; then cp -a /src/filestore/{sdb} /dst/filestore/{ddb}; fi && "
-              "chown -R $(stat -c %u:%g /dst) /dst/filestore")
+              f"chown {own} /dst && chown -R {own} /dst/filestore")
     vols = {names.volume(src_project, src_branch): {"bind": "/src", "mode": "ro"},
             names.volume(dst_project, dst_branch): {"bind": "/dst", "mode": "rw"}}
     await asyncio.to_thread(_helper, names.container(dst_project, dst_branch) + "-fs", script, vols, out)
@@ -35,8 +45,9 @@ async def copy_filestore(src_project: str, src_branch: str, dst_project: str, ds
 
 async def restore_filestore(project: str, branch: str, rel: str, out: Callable[[str], None] = _quiet) -> None:
     db = names.db_name(project, branch)
+    own = await asyncio.to_thread(_owner, project)
     script = (f"rm -rf /fs/filestore/{db} && mkdir -p /fs/filestore/{db} && "
-              f"tar xzf /backups/{rel}.tgz -C /fs/filestore/{db} && chown -R $(stat -c %u:%g /fs) /fs/filestore")
+              f"tar xzf /backups/{rel}.tgz -C /fs/filestore/{db} && chown {own} /fs && chown -R {own} /fs/filestore")
     vols = {names.volume(project, branch): {"bind": "/fs", "mode": "rw"},
             str(names.backups_dir()): {"bind": "/backups", "mode": "ro"}}
     await asyncio.to_thread(_helper, names.container(project, branch) + "-fs", script, vols, out)

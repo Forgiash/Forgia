@@ -600,3 +600,19 @@ def test_missing_production_database_is_never_recreated(c):
     # an explicit reset still recreates it
     rid = c.post(f"/api/branches/{prod['id']}/reset", headers=H).json()["id"]
     assert wait_build(c, rid)["status"] in ("success", "warning") and db in rt.dbs
+
+
+def test_copied_files_belong_to_odoo():
+    import asyncio
+    from app import backups
+    from app.runtime import get_runtime
+    rt = get_runtime()
+    seen = []
+    orig = rt.run_task
+    rt.run_task = lambda name, image, cmd, env, vols, out, *a, **k: seen.append(cmd[2]) or 0
+    try:
+        asyncio.run(backups.copy_filestore("a", "main", "a", "staging"))
+        asyncio.run(backups.restore_filestore("a", "main", "a/x"))
+    finally:
+        rt.run_task = orig
+    assert all("chown 101:101 /" in c and "chown -R 101:101 /" in c and "stat -c" not in c for c in seen)
