@@ -264,6 +264,38 @@ async def _init_db(p, b, modules: list[str], base_deps: list[str], with_demo: bo
     return rc
 
 
+NO_TABLE_RE = re.compile(r"Model ([\w.]+) has no table")
+
+
+async def _update(p, b, modules: list[str], log: BuildLog) -> int:
+    """-u of the repository modules; then, if Odoo reports models without a table (e.g. ai.embedding
+    after pgvector was added), also update the modules that define them, which creates the tables."""
+    start = len(log.lines)
+    rc, _ = await _odoo(p, b, odoo.update_cmd(p, b, modules), log)
+    if rc != 0:
+        return rc
+    missing = sorted({m for line in log.lines[start:] for m in NO_TABLE_RE.findall(line)})
+    if not missing:
+        return rc
+    names_sql = ", ".join("'model_" + m.replace(".", "_") + "'" for m in missing if re.fullmatch(r"[\w.]+", m))
+    try:
+        rows = await asyncio.to_thread(get_runtime().query, names.db_name(p.name, b.name),
+                                       "select distinct module from ir_model_data "
+                                       f"where model = 'ir.model' and name in ({names_sql})")
+    except Exception as e:  # noqa: BLE001
+        log.write(f"ATTENZIONE: tabelle mancanti per {', '.join(missing)}, non trovo i moduli: {e}")
+        return rc
+    owners = sorted({r[0] for r in rows if r and r[0]} - set(modules))
+    if not owners:
+        return rc
+    log.write(f"Tabelle mancanti per {', '.join(missing)}: aggiorno anche {', '.join(owners)} per crearle")
+    rc2, _ = await _odoo(p, b, odoo.update_cmd(p, b, owners), log)
+    if rc2 != 0:
+        log.errors += 1
+        log.write("ATTENZIONE: aggiornamento di " + ", ".join(owners) + " non riuscito: le tabelle restano da creare")
+    return rc
+
+
 def _ever_worked(branch_id: int) -> bool:
     with SessionLocal() as s:
         return s.scalar(select(Build.id).where(Build.branch_id == branch_id,
@@ -470,7 +502,7 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
             rc, _ = await _odoo(p, b, odoo.neutralize_cmd(p, b), log)
         if rc == 0 and modules:
             fresh = False  # from here on the data is there: keep it even if the update fails
-            urc, _ = await _odoo(p, b, odoo.update_cmd(p, b, modules), log)
+            urc = await _update(p, b, modules, log)
             if urc != 0:
                 log.errors += 1
                 log.write("ATTENZIONE: aggiornamento dei moduli al codice del repository non riuscito: "
@@ -481,7 +513,7 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         if b.stage != "prod":
             rc, _ = await _odoo(p, b, odoo.neutralize_cmd(p, b), log)
         if rc == 0 and modules:
-            rc, _ = await _odoo(p, b, odoo.update_cmd(p, b, modules), log)
+            rc = await _update(p, b, modules, log)
 
     elif b.stage == "dev":
         log.write("Sviluppo: nuovo database con dati dimostrativi")
@@ -515,7 +547,7 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
                     s.get(Branch, b.id).refresh_from_prod = False
                     s.commit()
         if rc == 0 and modules:
-            rc, _ = await _odoo(p, b, odoo.update_cmd(p, b, modules), log)
+            rc = await _update(p, b, modules, log)
 
     else:  # prod
         if not ever_worked and await T(rt.db_exists, db):
@@ -540,7 +572,7 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         else:
             pre_backup = await backups.backup(p.id, p.name, b.name, "pre-deploy", log.write)
             if modules:
-                rc, _ = await _odoo(p, b, odoo.update_cmd(p, b, modules), log)
+                rc = await _update(p, b, modules, log)
 
     if rc != 0:
         log.write(f"ERRORE: Odoo è uscito con codice {rc}")

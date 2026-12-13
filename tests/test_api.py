@@ -626,3 +626,35 @@ def test_every_build_fixes_file_owner(c):
     wait_build(c, bid)
     fixes = [x for x in rt.calls if x[0] == "task" and x[2][:2] == ["sh", "-c"] and "chown -R 101:101 /fs/filestore" in x[2][2]]
     assert fixes
+
+
+def test_update_creates_missing_tables():
+    import asyncio
+    from types import SimpleNamespace as N
+    from app import builder
+    from app.runtime import get_runtime
+    rt = get_runtime()
+    calls = []
+    orig = rt.run_task
+    def task(name, image, cmd, env, vols, on_line, *a, **k):
+        calls.append(cmd)
+        if "-u" in cmd and "ai" not in cmd[cmd.index("-u") + 1].split(","):
+            on_line("2026-12-13 1 ERROR db odoo.registry: Model ai.embedding has no table.")
+        return 0
+    rt.run_task, rt.query_result = task, ["ai"]
+    try:
+        async def go():
+            log = builder.BuildLog.__new__(builder.BuildLog)
+            log.lines, log.errors = [], 0
+            log.write = log.lines.append
+            log.threadsafe = lambda: log.lines.append
+            p = N(name="x", odoo_version="19.0", edition="enterprise", addons_subdir="", custom_image=None)
+            b = N(name="main", stage="staging")
+            rc = await builder._update(p, b, ["bardini_base"], log)
+            return rc, log.lines
+        rc, lines = asyncio.run(go())
+    finally:
+        rt.run_task, rt.query_result = orig, []
+    us = [c[c.index("-u") + 1] for c in calls if "-u" in c]
+    assert rc == 0 and us == ["bardini_base", "ai"]
+    assert any("aggiorno anche ai" in l for l in lines)

@@ -188,6 +188,12 @@ class DockerRuntime:
             raise RuntimeError(f"postgres: {(err or out).strip()[-500:]}")
         return out
 
+    def query(self, db: str, sql: str) -> list[list[str]]:
+        """Rows of a read-only query, each a list of strings."""
+        out = self._pg_ok(f"psql -X -q -U {shlex.quote(settings.pg_user)} -d {shlex.quote(db)} -tA -F '|' -c "
+                          + shlex.quote(sql))
+        return [line.split("|") for line in out.splitlines() if line.strip()]
+
     def db_exists(self, db: str) -> bool:
         u = shlex.quote(settings.pg_user)
         out = self._pg_ok(f"psql -X -q -U {u} -d postgres -tAc "
@@ -373,6 +379,10 @@ class FakeRuntime:
 
     def remove_volume(self, name: str) -> None:
         pass
+
+    def query(self, db: str, sql: str) -> list[list[str]]:
+        self.calls.append(("query", db, sql))
+        return [[m] for m in getattr(self, "query_result", [])]
 
     def db_exists(self, db: str) -> bool:
         return db in self.dbs
