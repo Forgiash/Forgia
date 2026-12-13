@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from . import builder, enterprise, names
+from . import builder, enterprise, metrics, names
 from .auth import require_token
 from .config import settings
 from .db import SessionLocal
@@ -137,6 +137,35 @@ async def _plan() -> list[dict]:
             items.append({"id": "upload:" + part.name, "kind": "caricamento", "name": part.name,
                           "size": part.stat().st_size, "why": "caricamento da Odoo.sh non finito"})
     return sorted(items, key=lambda x: -x["size"])
+
+
+def _range(frm: str | None, to: str | None) -> tuple:
+    from datetime import datetime, timedelta, timezone
+    def parse(x):
+        d = datetime.fromisoformat(x.replace("Z", "+00:00"))
+        return d.astimezone(timezone.utc).replace(tzinfo=None) if d.tzinfo else d
+    try:
+        end = parse(to) if to else metrics.utcnow()
+        start = parse(frm) if frm else end - timedelta(days=1)
+    except ValueError:
+        raise HTTPException(400, "date non valide") from None
+    if start >= end:
+        raise HTTPException(400, "la data iniziale deve essere prima di quella finale")
+    return start, end
+
+
+@router.get("/metrics")
+async def server_history(frm: str | None = None, to: str | None = None):
+    """CPU and memory of the whole server between two dates (ISO), default the last 24 hours."""
+    start, end = _range(frm, to)
+    return await T(metrics.history, "host", start, end)
+
+
+@router.get("/metrics/top")
+async def server_top(frm: str | None = None, to: str | None = None):
+    """Which programs (containers) used most CPU and memory in the period."""
+    start, end = _range(frm, to)
+    return await T(metrics.top, start, end)
 
 
 @router.get("/enterprise")

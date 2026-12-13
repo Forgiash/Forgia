@@ -118,6 +118,7 @@ class BranchOut(ORM):
     project_id: int
     name: str
     stage: Stage
+    refresh_from_prod: bool = False
     url: str = ""
     container_status: str = ""
     last_build: BuildOut | None = None

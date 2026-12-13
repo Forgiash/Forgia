@@ -365,6 +365,15 @@ def metrics(bid: int, s: Session = Depends(get_session)):
     return get_runtime().stats(names.container(b.project.name, b.name))
 
 
+@router.get("/branches/{bid}/metrics/history")
+async def metrics_history(bid: int, frm: str | None = None, to: str | None = None,
+                          s: Session = Depends(get_session)):
+    from . import metrics, system
+    _get(s, Branch, bid)
+    start, end = system._range(frm, to)
+    return await asyncio.to_thread(metrics.history, f"b:{bid}", start, end)
+
+
 # ---------- backups ----------
 @router.get("/projects/{pid}/backups", response_model=list[BackupOut])
 def list_backups(pid: int, s: Session = Depends(get_session)):

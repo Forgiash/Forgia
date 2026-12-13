@@ -519,3 +519,61 @@ def test_shell_has_psql_connection(c):
     call = [x for x in get_runtime().calls if x[0] == "exec"][-1]
     assert call[2] == 'psql -c "select 1"' and call[3]["PGDATABASE"].startswith("shellpsql__")
     assert call[3]["PGHOST"] and call[3]["PGPASSWORD"] is not None and call[3]["PAGER"] == "cat"
+
+
+def test_metrics_history(c):
+    from datetime import timedelta
+    from app import metrics
+    from app.models import utcnow
+    p = c.post("/api/projects", headers=H, json={"name": "metriche"}).json()
+    b = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{b['id']}/builds", headers=H).json()[0]["id"])
+    rows = metrics.snapshot()                       # the server plus the running branch
+    assert rows[0][0] == "host" and any(r[0] == f"b:{b['id']}" for r in rows)
+    now = utcnow().replace(second=0, microsecond=0)
+    t = f"b:{b['id']}"
+    for i in range(24 * 60):                        # one sample a minute for the last day
+        cpu = 90.0 if i == 300 else 10.0
+        metrics.record([(t, cpu, 500 + (i % 60), 2048)], now - timedelta(minutes=i))
+    day = c.get(f"/api/branches/{b['id']}/metrics/history", headers=H).json()
+    assert day["resolution"] == "minuto" and 100 < len(day["points"]) <= 300
+    assert day["summary"]["cpu_max"] == 90.0 and day["summary"]["mem_max"] == 559
+    assert day["summary"]["cpu_max_at"].startswith((now - timedelta(minutes=300)).isoformat()[:16])
+    assert any(pt["cpu_max"] == 90.0 for pt in day["points"]) and all(pt["cpu"] < 90 for pt in day["points"])
+    # older than the per-minute window: hourly summaries
+    old = (now - timedelta(days=60)).replace(minute=0)
+    metrics.record([(t, 20.0, 800, 2048)], old + timedelta(minutes=5))
+    metrics.record([(t, 60.0, 900, 2048)], old + timedelta(minutes=35))
+    metrics.summarise_hour(old)
+    metrics.prune()
+    frm = (old - timedelta(days=1)).isoformat()
+    to = (old + timedelta(days=1)).isoformat()
+    h = c.get(f"/api/branches/{b['id']}/metrics/history?frm={frm}&to={to}", headers=H).json()
+    assert h["resolution"] == "ora" and h["points"][0]["cpu"] == 40.0 and h["points"][0]["cpu_max"] == 60.0
+    assert c.get(f"/api/branches/{b['id']}/metrics/history?frm={to}&to={frm}", headers=H).status_code == 400
+    assert c.get("/api/system/metrics?frm=ieri", headers=H).status_code == 400
+    assert c.get("/api/system/metrics", headers=H).json()["target"] == "host"
+
+
+def test_top_consumers(c):
+    from datetime import timedelta
+    from app import metrics
+    from app.models import utcnow
+    rows = metrics.snapshot()
+    assert any(r[0] == "c:distrgelato-backend-1" and r[4] == "distrgelato" for r in rows)   # other projects too
+    now = utcnow().replace(second=0, microsecond=0) - timedelta(days=2)    # a window no other test writes to
+    for i in range(120):
+        t = now + timedelta(minutes=i)
+        batch = [("host", 50.0, 5000, 8000, ""), ("c:pesante", 30.0, 2000, 8000, "odoo19"),
+                 ("c:leggero", 2.0, 100, 8000, "forgia-backend")]
+        if i < 12:                                             # short burst, running only 10% of the time
+            batch.append(("c:breve", 40.0, 300, 8000, "grafana-haccp"))
+        metrics.record(batch, t)
+    r = c.get(f"/api/system/metrics/top?frm={now.isoformat()}&to={(now + timedelta(minutes=119)).isoformat()}",
+              headers=H).json()
+    names_ = [i["name"] for i in r["items"]]
+    assert names_[0] == "pesante" and names_.index("breve") > 0
+    breve = next(i for i in r["items"] if i["name"] == "breve")
+    assert breve["running_share"] == 0.1 and breve["cpu_avg"] == 4.0 and breve["cpu_max"] == 40.0
+    assert r["host"]["cpu_avg"] == 50.0 and r["rest"]["cpu_avg"] == 14.0 and r["rest"]["mem_avg"] == 2870
+    assert next(i for i in r["items"] if i["name"] == "pesante")["group"] == "odoo19"

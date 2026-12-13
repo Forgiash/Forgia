@@ -94,3 +94,31 @@ class Backup(Base):
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     project: Mapped[Project] = relationship(back_populates="backups")
+
+
+class MetricSample(Base):
+    """CPU and memory, one row per minute and target ("host" = the whole server, "b:<id>" = a branch)."""
+    __tablename__ = "metric_samples"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ts: Mapped[datetime] = mapped_column(index=True)
+    target: Mapped[str] = mapped_column(String(120), index=True)  # host | b:<branch id> | c:<container>
+    grp: Mapped[str] = mapped_column(String(80), default="")      # compose project of a container
+    cpu: Mapped[float] = mapped_column(default=0.0)        # percent of the whole server
+    mem: Mapped[float] = mapped_column(default=0.0)        # MB
+    mem_limit: Mapped[float] = mapped_column(default=0.0)  # MB
+
+
+class MetricHourly(Base):
+    """Hourly averages and peaks, kept much longer than the per-minute samples."""
+    __tablename__ = "metric_hourly"
+    __table_args__ = (UniqueConstraint("target", "hour"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    hour: Mapped[datetime] = mapped_column(index=True)
+    target: Mapped[str] = mapped_column(String(120), index=True)
+    grp: Mapped[str] = mapped_column(String(80), default="")
+    cpu_avg: Mapped[float] = mapped_column(default=0.0)
+    cpu_max: Mapped[float] = mapped_column(default=0.0)
+    mem_avg: Mapped[float] = mapped_column(default=0.0)
+    mem_max: Mapped[float] = mapped_column(default=0.0)
+    mem_limit: Mapped[float] = mapped_column(default=0.0)
+    n: Mapped[int] = mapped_column(default=0)

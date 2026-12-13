@@ -101,6 +101,12 @@ main{overflow:auto;display:flex;flex-direction:column}
 .mon span{color:var(--mut);font-size:13px}.mon strong{display:block;font-family:"Sofia Sans Condensed";font-size:30px}
 .mon svg{width:100%;height:70px;display:block}
 @media(max-width:600px){.mon{grid-template-columns:1fr}}
+.hist-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 10px}.hist-h h4{margin:0;flex:1}
+.hist-h input[type=date]{width:auto}
+.hchart{position:relative;margin-bottom:18px}.hchart .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hchart .lbl b{font-weight:600}.hchart .lbl small{color:var(--mut)}
+.hchart svg{width:100%;height:170px;display:block;overflow:visible}
+.hchart .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
 .set{display:grid;gap:14px;max-width:560px}
 .set h4{margin:10px 0 0;font-size:16px}
 label{display:grid;gap:6px;font-size:14px;color:var(--mut)}
@@ -117,6 +123,11 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 .num{font-variant-numeric:tabular-nums;min-width:80px;text-align:right}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
 .tag.bad{color:var(--bad);border-color:var(--bad)}.tag.ok{color:var(--ok);border-color:var(--ok)}
+.toprow{display:grid;grid-template-columns:minmax(170px,2.6fr) minmax(90px,1.1fr) 52px minmax(50px,1fr) 76px minmax(50px,1fr) 130px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.toprow .num{min-width:0}
+.toprow b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.toprow small{color:var(--mut)}.toprow .sizebar{min-width:0}
+.toprow.th{font-size:12px;color:var(--mut);padding-top:0}
+@media(max-width:820px){.toprow{grid-template-columns:1fr 56px 78px}.toprow>:nth-child(2),.toprow>:nth-child(4),.toprow>:nth-child(6),.toprow>:nth-child(7){display:none}}
 .pbar{height:10px;border-radius:6px;background:var(--line,#8883);overflow:hidden;margin:6px 0}
 .pbar i{display:block;height:100%;width:0;background:var(--acc,#e8542a);transition:width .3s}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
@@ -259,6 +270,9 @@ async function mock(method,path,body){
     case 'GET /system':return{disk:{total:39*2**30,used:28*2**30,free:11*2**30},memory:{total:7.8*2**30,available:6.1*2**30,swap_total:2**29,swap_free:2**29},load:[0.42,0.51,0.48],cpus:4,uptime_s:860000,forgia_uptime_s:7300,containers:[{name:'forgia-api',status:'running',restarts:0,started_at:iso(),oom:false,image:'forgia-backend-api'},{name:'forgia-postgres',status:'running',restarts:0,started_at:iso(),oom:false,image:'postgres:16'}],error:''};
     case 'GET /system/space':return{disk:{total:39*2**30,used:28*2**30,free:11*2**30},databases:[{name:'demo__main',size:1.4*2**30,owner:'demo / main'}],volumes:[],folders:[{name:'backups',size:2.1*2**30}],images:[{tag:'odoo:19.0',size:2.1*2**30,in_use:true}],build_cache:0};
     case 'GET /system/enterprise':return{enabled:true,releases:[{version:'19.0',present:true,modules:620,projects:['demo'],date:iso(),subject:'[FIX] web_gantt: demo'}],job:{}};
+    case 'GET /system/metrics':case 'GET /branches/:/metrics/history':{const to=Date.now(),fr=to-864e5,pts=[];for(let i=0;i<288;i++){const c=8+6*Math.sin(i/20)+Math.random()*4,m=900+120*Math.sin(i/45);pts.push({t:new Date(fr+i*3e5).toISOString(),cpu:+c.toFixed(1),cpu_max:+(c*1.8).toFixed(1),mem:Math.round(m),mem_max:Math.round(m+80)})}
+      return{target:'demo',from:new Date(fr).toISOString(),to:new Date(to).toISOString(),step_s:300,resolution:'minuto',points:pts,cpus:4,summary:{cpu_avg:9.8,cpu_max:31.2,cpu_max_at:pts[140].t,mem_avg:905,mem_max:1100,mem_max_at:pts[70].t,mem_limit:7900}}}
+    case 'GET /system/metrics/top':return{resolution:'minuto',host:{cpu_avg:12.4,mem_avg:5200},rest:{cpu_avg:1.9,mem_avg:1400},items:[{name:'demo-main',group:'forgia',running_share:1,cpu_avg:6.1,cpu_max:48,mem_avg:1100,mem_max:1600},{name:'forgia-postgres',group:'forgia-backend',running_share:1,cpu_avg:2.2,cpu_max:31,mem_avg:900,mem_max:1300},{name:'distrgelato-backend-1',group:'distrgelato',running_share:1,cpu_avg:1.1,cpu_max:9,mem_avg:350,mem_max:420}]};
     case 'GET /system/cleanup':return{items:[],total:0};
     case 'GET /system/disk':return{ok:true,can_grow:false,output:'(demo) niente da allargare'};
     case 'POST /imports/upload':return{id:'0123456789abcdef',received:0,free_bytes:9.3*2**30};
@@ -384,7 +398,8 @@ async function renderPane(){
   }
   if(tab==='mon'){
     series.cpu=[];series.mem=[];
-    el.innerHTML=`<div class="mon"><div><span>CPU</span><strong id="v-cpu">–</strong><svg id="g-cpu" aria-hidden="true"></svg></div><div><span>Memoria</span><strong id="v-mem">–</strong><svg id="g-mem" aria-hidden="true"></svg></div></div><p class="note" id="monN">Lettura ogni 3 secondi.</p>`;
+    el.innerHTML=`<div class="mon"><div><span>CPU</span><strong id="v-cpu">–</strong><svg id="g-cpu" aria-hidden="true"></svg></div><div><span>Memoria</span><strong id="v-mem">–</strong><svg id="g-mem" aria-hidden="true"></svg></div></div><p class="note" id="monN">Lettura ogni 3 secondi.</p><div id="histBox"></div>`;
+    renderHistory($('#histBox'),`/branches/${b.id}/metrics/history`,still);
     const tick=async()=>{const m=await GET(`/branches/${b.id}/metrics`).catch(()=>null);if(!still()||!m)return;
       if(m.status!=='running'){$('#monN').textContent='Il container non è attivo ('+m.status+').';return}
       series.cpu.push(m.cpu_percent);series.mem.push(m.memory_mb);for(const k in series)if(series[k].length>40)series[k].shift();
@@ -409,7 +424,7 @@ async function renderPane(){
   if(tab==='branch'){
     el.innerHTML=`<form class="set" id="brSet">${b.stage==='prod'?'<p class="note">Questo è il branch di produzione: si aggiorna con i push o con “Porta in produzione” da un altro branch.</p><div class="acts"><button type="button" class="danger" data-a="resetdb">Ricrea database da zero</button></div>':`
       <label>Tipo<select id="sStage"><option value="dev" ${b.stage==='dev'?'selected':''}>Sviluppo</option><option value="staging" ${b.stage==='staging'?'selected':''}>Staging</option></select></label>
-      ${b.stage==='staging'?'<label class="chk"><input type="checkbox" id="sRefresh"> Alla prossima build ricopia il database dalla produzione</label>':''}
+      ${b.stage==='staging'?`<label class="chk"><input type="checkbox" id="sRefresh" ${b.refresh_from_prod?'checked':''}> Alla prossima build ricopia il database dalla produzione</label>`:''}
       <div class="acts"><button class="pri">Salva</button><button type="button" data-a="resetdb">Ricrea database da zero</button><button type="button" class="danger" data-a="delbr">Elimina branch</button></div>`}</form>`;
   }
   if(tab==='settings'){
@@ -510,7 +525,7 @@ document.addEventListener('submit',async e=>{
     if(DEMO){const T=$('#shT');T.insertAdjacentHTML('beforeend',`<span class="i">$ ${esc(c)}</span>\n(demo) nessun server collegato\n`);T.scrollTop=T.scrollHeight;return}
     if(shellWs?.readyState===1)shellWs.send(c);else toast('Shell non connessa',true);return}
   const btn=f.querySelector('.pri');
-  if(f.id==='brSet'){await busy(btn,async()=>{const body={stage:$('#sStage').value};if($('#sRefresh')?.checked)body.refresh_from_prod=true;await PATCH('/branches/'+br().id,body);toast('Salvato');await refresh();renderDet()})}
+  if(f.id==='brSet'){await busy(btn,async()=>{const body={stage:$('#sStage').value};if($('#sRefresh'))body.refresh_from_prod=$('#sRefresh').checked;await PATCH('/branches/'+br().id,body);toast('Salvato');await refresh();renderDet()})}
   if(f.id==='pSet'){await busy(btn,async()=>{const p=proj(),body={repo:$('#pRepo').value.trim()||null,addons_subdir:$('#pSub').value.trim(),odoo_version:$('#pVer').value,auto_branches:$('#pAuto').checked,run_tests:$('#pTests').checked};
     Object.assign(body,{backup_frequency:$('#bFreq').value,backup_hour:+$('#bHour').value,backup_keep_days:+$('#bKeep').value||14,backup_staging:$('#bStaging').checked,offsite:offsiteForm()});
     if($('#pTok').value)body.git_token=$('#pTok').value;await PATCH('/projects/'+p.id,body);toast(body.odoo_version!==p.odoo_version?'Salvato: ricostruisci i branch per usare la nuova versione':'Salvato');await refresh();renderDet()})}
@@ -607,7 +622,7 @@ addEventListener('beforeunload',e=>{if(IMP.busy){e.preventDefault();e.returnValu
 /* ---------- system page: state, space, cleanup, disk, logs ---------- */
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 const dur=s=>s<3600?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' ore':Math.round(s/86400)+' giorni';
-const SYSTABS=[['stato','Stato'],['spazio','Spazio'],['enterprise','Enterprise'],['pulizia','Pulizia'],['disco','Disco'],['log','Log']];
+const SYSTABS=[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],['enterprise','Enterprise'],['pulizia','Pulizia'],['disco','Disco'],['log','Log']];
 async function renderSystem(){
   $('#view').dataset.p='';
   $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><h1>Sistema</h1><div class="meta"><span id="sysMeta">Server di Forgia</span></div></div>
@@ -661,6 +676,7 @@ async function sysPane(){
     el.innerHTML=`<p class="note">Se hai aumentato lo spazio dal pannello del provider, qui la VPS lo comincia a usare: allarga partizione, volume e filesystem a caldo, senza spegnere nulla. Prima un controllo che non modifica niente.</p>
       <div class="acts" style="margin-bottom:10px"><button class="pri" data-a="diskchk">Controlla</button><button data-a="diskgrow" id="growBtn" hidden class="danger">Allarga il disco</button></div><div class="term" id="diskT" style="height:220px">Premi Controlla.</div>`;
   }
+  if(tab==='andamento'){el.innerHTML='<p class="note">CPU e memoria di tutta la VPS: Forgia, le istanze e gli altri progetti sul server. In fondo, chi consuma di più nel periodo scelto.</p><div id="sysHist"></div>';renderHistory($('#sysHist'),'/system/metrics',still,true)}
   if(tab==='enterprise'){
     let r;try{r=await GET('/system/enterprise')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
     if(!r.enabled){el.innerHTML='<p class="note">Enterprise non è attivo in questa installazione di Forgia.</p>';return}
@@ -705,6 +721,75 @@ document.addEventListener('click',async e=>{
     await busy(t,async()=>{try{const r=await POST('/system/disk/grow');d.innerHTML=colorLog(r.output);t.hidden=true;toast(r.ok?'Disco allargato':'Operazione non riuscita',!r.ok);await sysOverview()}catch(err){d.textContent=err.message;throw err}});
   }
 });
+
+/* ---------- CPU / RAM history: range picker + two charts (average line, peak band) ---------- */
+const HRANGES=[['1d','Ultime 24 ore',1],['7d','Ultima settimana',7],['30d','Ultimo mese',30],['custom','Da data a data',0]];
+function renderHistory(box,url,still,withTop){
+  if(!box)return;const r=S.hrange||'1d',today=new Date().toISOString().slice(0,10),weekAgo=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+  box.innerHTML=`<div class="hist-h"><h4>Storico</h4><select class="hSel">${HRANGES.map(([k,l])=>`<option value="${k}" ${k===r?'selected':''}>${l}</option>`).join('')}</select>
+    <span class="hCustom" ${r==='custom'?'':'hidden'}><input type="date" class="hFrom" value="${S.hfrom||weekAgo}" max="${today}"> → <input type="date" class="hTo" value="${S.hto||today}" max="${today}"> <button class="hGo">Mostra</button></span></div>
+    <div class="hBody"><p class="note">Caricamento…</p></div>`;
+  const load=async()=>{
+    const sel=box.querySelector('.hSel').value;S.hrange=sel;let frm,to;
+    if(sel==='custom'){const f=box.querySelector('.hFrom').value,t=box.querySelector('.hTo').value;if(!f||!t)return;S.hfrom=f;S.hto=t;
+      frm=new Date(f+'T00:00').toISOString();to=new Date(t+'T23:59:59').toISOString()}
+    else{const d=HRANGES.find(x=>x[0]===sel)[2];to=new Date().toISOString();frm=new Date(Date.now()-d*864e5).toISOString()}
+    const body=box.querySelector('.hBody');body.innerHTML='<p class="note">Caricamento…</p>';
+    let h;try{h=await GET(`${url}?frm=${encodeURIComponent(frm)}&to=${encodeURIComponent(to)}`)}catch(e){if(still())body.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+    if(!still()||!box.isConnected)return;
+    if(!h.points.length){body.innerHTML='<p class="note">Nessun dato in questo periodo. Forgia registra CPU e memoria ogni minuto da quando è aggiornata a questa versione, e solo mentre l\'istanza è accesa.</p>';return}
+    const sm=h.summary,fmt=x=>new Date(x).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    body.innerHTML=`<div class="hchart" data-k="cpu"><div class="lbl"><b>CPU</b><small>media ${sm.cpu_avg}% · picco ${sm.cpu_max}% il ${fmt(sm.cpu_max_at)} · 100% = tutte le ${h.cpus} CPU della VPS</small></div><svg></svg><div class="tip"></div></div>
+      <div class="hchart" data-k="mem"><div class="lbl"><b>Memoria</b><small>media ${size(sm.mem_avg*2**20)} · picco ${size(sm.mem_max*2**20)} il ${fmt(sm.mem_max_at)}${sm.mem_limit?' · disponibile '+size(sm.mem_limit*2**20):''}</small></div><svg></svg><div class="tip"></div></div>
+      <p class="note">Linea: media; fascia chiara: picchi. Un punto ogni ${h.step_s<3600?Math.round(h.step_s/60)+' min':Math.round(h.step_s/3600)+' ore'} (dati al ${h.resolution}).</p>`;
+    body.querySelectorAll('.hchart').forEach(c=>drawHist(c,h,c.dataset.k));
+    if(withTop){const tb=document.createElement('div');body.appendChild(tb);renderTop(tb,frm,to,h.cpus,still)}
+  };
+  box.querySelector('.hSel').onchange=()=>{box.querySelector('.hCustom').hidden=box.querySelector('.hSel').value!=='custom';if(box.querySelector('.hSel').value!=='custom')load()};
+  box.querySelector('.hGo').onclick=load;load();
+}
+function drawHist(c,h,k){
+  const svg=c.querySelector('svg'),tip=c.querySelector('.tip'),W=800,H=170,P={l:44,r:8,t:8,b:22};
+  const t0=new Date(h.from).getTime(),t1=new Date(h.to).getTime(),pts=h.points.map(p=>({t:new Date(p.t).getTime(),v:p[k],m:p[k+'_max']}));
+  const lim=k==='mem'?(h.summary.mem_limit||0):100,top=Math.max(k==='cpu'?10:1,...pts.map(p=>p.m))*1.1,ymax=k==='cpu'?Math.min(100,Math.max(top,10)):top;
+  const X=t=>P.l+(t-t0)/(t1-t0)*(W-P.l-P.r),Y=v=>H-P.b-(Math.min(v,ymax)/ymax)*(H-P.t-P.b);
+  const segs=[];let cur=[];pts.forEach((p,i)=>{if(i&&p.t-pts[i-1].t>h.step_s*2500){segs.push(cur);cur=[]}cur.push(p)});segs.push(cur);
+  const unit=v=>k==='cpu'?v.toFixed(1)+'%':size(v*2**20);
+  let g='';
+  for(let i=0;i<=4;i++){const v=ymax*i/4,y=Y(v);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${P.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mut)">${k==='cpu'?Math.round(v)+'%':size(v*2**20).replace(' ','')}</text>`}
+  const ticks=5;for(let i=0;i<=ticks;i++){const t=t0+(t1-t0)*i/ticks,d=new Date(t),lab=(t1-t0)>2*864e5?d.toLocaleDateString('it-IT',{day:'numeric',month:'short'}):d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+    g+=`<text x="${X(t)}" y="${H-4}" text-anchor="${i===0?'start':i===ticks?'end':'middle'}" font-size="11" fill="var(--mut)">${lab}</text>`}
+  for(const s of segs){if(!s.length)continue;
+    const band=s.map(p=>`${X(p.t)},${Y(p.m)}`).join(' ')+' '+s.slice().reverse().map(p=>`${X(p.t)},${Y(p.v)}`).join(' ');
+    g+=`<polygon points="${band}" fill="var(--acc)" opacity=".18"/><polyline points="${s.map(p=>`${X(p.t)},${Y(p.v)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linejoin="round"/>`}
+  if(k==='mem'&&lim&&lim<=ymax)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(lim)}" y2="${Y(lim)}" stroke="var(--bad)" stroke-dasharray="4 4"/>`;
+  g+=`<line class="cur" y1="${P.t}" y2="${H-P.b}" stroke="var(--ink)" opacity=".4" visibility="hidden"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','none');svg.innerHTML=g;
+  svg.onmousemove=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,t=t0+(x-P.l)/(W-P.l-P.r)*(t1-t0);
+    let best=null;for(const p of pts)if(!best||Math.abs(p.t-t)<Math.abs(best.t-t))best=p;if(!best)return;
+    const ln=svg.querySelector('.cur');ln.setAttribute('x1',X(best.t));ln.setAttribute('x2',X(best.t));ln.setAttribute('visibility','visible');
+    tip.style.display='block';tip.style.left=(X(best.t)/W*r.width)+'px';tip.style.top=(Y(best.m)/H*r.height)+'px';
+    tip.textContent=`${new Date(best.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · media ${unit(best.v)} · picco ${unit(best.m)}`};
+  svg.onmouseleave=()=>{tip.style.display='none';svg.querySelector('.cur').setAttribute('visibility','hidden')};
+}
+
+async function renderTop(box,frm,to,cpus,still){
+  box.innerHTML='<h4 style="margin-top:22px">Chi consuma di più</h4><p class="note">Caricamento…</p>';
+  let r;try{r=await GET(`/system/metrics/top?frm=${encodeURIComponent(frm)}&to=${encodeURIComponent(to)}`)}catch(e){if(still())box.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+  if(!still()||!box.isConnected)return;
+  if(!r.items.length){box.innerHTML='<h4 style="margin-top:22px">Chi consuma di più</h4><p class="note">Nessun dato per questo periodo.</p>';return}
+  const by=S.topBy||'cpu',items=r.items.slice().sort((a,b)=>by==='cpu'?b.cpu_avg-a.cpu_avg:b.mem_avg-a.mem_avg);
+  const mc=Math.max(...items.map(i=>i.cpu_avg),r.rest?.cpu_avg||0,.1),mm=Math.max(...items.map(i=>i.mem_avg),r.rest?.mem_avg||0,1);
+  const lab=n=>/^forgia-(api|postgres|backend)/.test(n)?'Forgia':'';
+  const row=(name,grp,i,rest)=>`<div class="toprow"><b class="mono" title="${esc(name)}">${esc(name)}</b><small>${esc(grp)}${!rest&&i.running_share<1?` · acceso ${Math.round(i.running_share*100)}%`:''}</small>
+    <span class="num">${i.cpu_avg.toFixed(1)}%</span><span class="sizebar"><i style="width:${Math.max(1,100*i.cpu_avg/mc)}%"></i></span>
+    <span class="num">${size(i.mem_avg*2**20)}</span><span class="sizebar"><i style="width:${Math.max(1,100*i.mem_avg/mm)}%;background:var(--ok)"></i></span>
+    <small class="num">${rest?'':`${i.cpu_max}% · ${size(i.mem_max*2**20)}`}</small></div>`;
+  box.innerHTML=`<div class="hist-h"><h4>Chi consuma di più</h4><span class="note">Ordina per</span><button data-topby="cpu" aria-pressed="${by==='cpu'}" class="${by==='cpu'?'pri':''}">CPU</button><button data-topby="mem" aria-pressed="${by==='mem'}" class="${by==='mem'?'pri':''}">Memoria</button></div>
+    <p class="note">Medie del periodo (CPU in % di tutta la VPS, ${cpus} CPU; il tempo in cui un programma è spento conta zero) e picchi raggiunti. Ogni riga è un container: istanze Odoo, Postgres, Forgia e gli altri progetti sul server.</p>
+    <div><div class="toprow th"><span>Programma</span><span>Progetto</span><span class="num">CPU</span><span></span><span class="num">Memoria</span><span></span><span class="num">Picchi</span></div>${items.map(i=>row(i.name,i.group||lab(i.name),i,false)).join('')}${r.rest?row('resto del sistema','fuori da Docker',r.rest,true):''}</div>`;
+  box.querySelectorAll('[data-topby]').forEach(b=>b.onclick=()=>{S.topBy=b.dataset.topby;renderTop(box,frm,to,cpus,still)});
+}
 
 }
 </script>

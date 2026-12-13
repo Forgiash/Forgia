@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import update
 
-from . import api, backups, names, system, webhooks
+from . import api, backups, metrics, names, system, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine
 from .models import Base, Build, utcnow
@@ -40,8 +40,10 @@ async def lifespan(_app: FastAPI):
     except Exception:
         log.exception("Docker non raggiungibile: controlla /var/run/docker.sock")
     sched = spawn(backups.scheduler())
+    sampler = spawn(metrics.sampler())
     yield
     sched.cancel()
+    sampler.cancel()
 
 
 app = FastAPI(title="Forgia", version="0.1.0", lifespan=lifespan,

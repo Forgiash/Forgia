@@ -125,14 +125,33 @@ class DockerRuntime:
         c = self._get(name)
         if not c or c.status != "running":
             return {"status": c.status if c else "absent"}
-        s = c.stats(stream=False)
+        return self._parse_stats(c.stats(stream=False))
+
+    def all_stats(self) -> list[dict]:
+        """CPU and memory of every running container on the server (read only), in parallel."""
+        from concurrent.futures import ThreadPoolExecutor
+        cs = self.client.containers.list()
+        def one(c):
+            try:
+                st = self._parse_stats(c.stats(stream=False))
+            except Exception:  # noqa: BLE001 - a container stopping meanwhile
+                return None
+            lab = c.labels or {}
+            group = lab.get("com.docker.compose.project") or ("forgia" if c.name.startswith("forgia") else "")
+            return {"name": c.name, "group": group, **st}
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            return [x for x in ex.map(one, cs) if x]
+
+    @staticmethod
+    def _parse_stats(s: dict) -> dict:
         cpu, pre = s["cpu_stats"], s["precpu_stats"]
         cpu_d = cpu["cpu_usage"]["total_usage"] - pre.get("cpu_usage", {}).get("total_usage", 0)
         sys_d = cpu.get("system_cpu_usage", 0) - pre.get("system_cpu_usage", 0)
         pct = cpu_d / sys_d * cpu.get("online_cpus", 1) * 100 if sys_d > 0 else 0.0
         mem = s.get("memory_stats", {})
+        cache = (mem.get("stats") or {}).get("inactive_file", 0)  # page cache: not memory in use (as docker stats)
         return {"status": "running", "cpu_percent": round(pct, 1),
-                "memory_mb": round(mem.get("usage", 0) / 2**20, 1),
+                "memory_mb": round(max(mem.get("usage", 0) - cache, 0) / 2**20, 1),
                 "memory_limit_mb": round(mem.get("limit", 0) / 2**20, 1)}
 
     def remove_volume(self, name: str) -> None:
@@ -318,6 +337,14 @@ class FakeRuntime:
         if self.status(name) != "running":
             return 1, "container non in esecuzione\n"
         return 0, f"(simulato) $ {cmd}\n"
+
+    def all_stats(self) -> list[dict]:
+        base = [("forgia-postgres", "forgia-backend", 3.0, 900.0), ("forgia-api", "forgia-backend", 0.5, 120.0),
+                ("distrgelato-backend-1", "distrgelato", 1.2, 300.0)]
+        out = [{"name": n, "group": g, "status": "running", "cpu_percent": c, "memory_mb": m,
+                "memory_limit_mb": 8000.0} for n, g, c, m in base]
+        return out + [{"name": n, "group": "forgia", **self.stats(n)} for n, st in self.containers.items()
+                      if st == "running"]
 
     def stats(self, name: str) -> dict:
         if self.status(name) != "running":
