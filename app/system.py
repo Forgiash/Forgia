@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from . import builder, names
+from . import builder, enterprise, names
 from .auth import require_token
 from .config import settings
 from .db import SessionLocal
@@ -127,12 +127,36 @@ async def _plan() -> list[dict]:
         items.append({"id": "db:" + n, "kind": "database", "name": n, "size": size,
                       "why": "copia temporanea rimasta da una build interrotta" if n.endswith("_pass1")
                       else "database di un'istanza che non esiste piu'"})
+    for rel in await T(enterprise.unused_releases, await T(rt.mounted_sources)):
+        items.append({"id": "enterprise:" + rel.name, "kind": "Enterprise", "name": rel.name,
+                      "size": await T(enterprise.dir_size, rel),
+                      "why": "moduli Enterprise di un aggiornamento precedente, non piu' usati da nessuna istanza"})
     imports = builder.imports_dir()
     if imports.exists():
         for part in imports.glob(".upload-*.part"):
             items.append({"id": "upload:" + part.name, "kind": "caricamento", "name": part.name,
                           "size": part.stat().st_size, "why": "caricamento da Odoo.sh non finito"})
     return sorted(items, key=lambda x: -x["size"])
+
+
+@router.get("/enterprise")
+async def enterprise_status():
+    return {"enabled": enterprise.root() is not None, "releases": await T(enterprise.releases),
+            "job": {k: v for k, v in enterprise.JOB.items()}}
+
+
+@router.post("/enterprise/{version}/update", status_code=202)
+async def enterprise_update(version: str):
+    import re
+    if not re.fullmatch(r"\d{2}\.\d", version):
+        raise HTTPException(400, "versione non valida")
+    if enterprise.root() is None:
+        raise HTTPException(409, "Enterprise non e' attivo in questa installazione di Forgia")
+    try:
+        job = await enterprise.start(version)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e)) from None
+    return {k: v for k, v in job.items()}
 
 
 @router.get("/cleanup")
@@ -163,6 +187,8 @@ async def cleanup(data: CleanupIn):
                 await T(rt.remove_volume, name)
             elif kind == "db":
                 await T(rt.drop_database, name)
+            elif kind == "enterprise":
+                await T(shutil.rmtree, enterprise.root() / name)
             elif kind == "upload":
                 (builder.imports_dir() / name).unlink(missing_ok=True)
             done.append(item)

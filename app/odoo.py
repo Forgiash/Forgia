@@ -98,7 +98,9 @@ def volumes(p: Project, b: Branch) -> dict:
     v = {str(addons_dir(p, b)): {"bind": "/mnt/extra-addons", "mode": "ro"},
          names.volume(p.name, b.name): {"bind": "/var/lib/odoo", "mode": "rw"}}
     if p.edition == "enterprise" and settings.enterprise_dir:
-        v[str(Path(settings.enterprise_dir) / p.odoo_version)] = {"bind": "/mnt/enterprise", "mode": "ro"}
+        # the concrete release, not the "19.0" link: a running instance keeps its release when
+        # Enterprise is updated, and cleanup can tell which releases are still mounted
+        v[str((Path(settings.enterprise_dir) / p.odoo_version).resolve())] = {"bind": "/mnt/enterprise", "mode": "ro"}
     return v
 
 

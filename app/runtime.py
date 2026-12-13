@@ -114,11 +114,11 @@ class DockerRuntime:
         c = self._get(name)
         return c.logs(tail=tail).decode(errors="replace") if c else ""
 
-    def exec(self, name: str, cmd: str) -> tuple[int, str]:
+    def exec(self, name: str, cmd: str, env: dict | None = None) -> tuple[int, str]:
         c = self._get(name)
         if not c or c.status != "running":
             return 1, "container non in esecuzione\n"
-        r = c.exec_run(["bash", "-lc", cmd])
+        r = c.exec_run(["bash", "-lc", cmd], environment=env or None)
         return r.exit_code, r.output.decode(errors="replace")
 
     def stats(self, name: str) -> dict:
@@ -225,6 +225,15 @@ class DockerRuntime:
     def remove_image(self, ref: str) -> None:
         self.client.images.remove(ref, force=False)
 
+    def mounted_sources(self) -> set[str]:
+        """Host paths bind-mounted into any container (running or stopped)."""
+        out = set()
+        for c in self.client.containers.list(all=True):
+            for m in c.attrs.get("Mounts") or []:
+                if m.get("Source"):
+                    out.add(m["Source"])
+        return out
+
     def drop_database(self, db: str) -> None:
         self.drop_db(db)
 
@@ -304,7 +313,8 @@ class FakeRuntime:
     def logs(self, name: str, tail: int = 200) -> str:
         return "INFO odoo.service.server: HTTP service (werkzeug) running on 0.0.0.0:8069\n"
 
-    def exec(self, name: str, cmd: str) -> tuple[int, str]:
+    def exec(self, name: str, cmd: str, env: dict | None = None) -> tuple[int, str]:
+        self.calls.append(("exec", name, cmd, dict(env or {})))
         if self.status(name) != "running":
             return 1, "container non in esecuzione\n"
         return 0, f"(simulato) $ {cmd}\n"
@@ -358,6 +368,9 @@ class FakeRuntime:
 
     def remove_image(self, ref: str) -> None:
         self.calls.append(("rmi", ref))
+
+    def mounted_sources(self) -> set[str]:
+        return set(getattr(self, "mounts", set()))
 
     def drop_database(self, db: str) -> None:
         self.dbs.discard(db)

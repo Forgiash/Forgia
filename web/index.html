@@ -258,6 +258,7 @@ async function mock(method,path,body){
     case 'GET /branches/:/builds':return M.builds.filter(x=>x.branch_id===n[0]).sort((a,c)=>c.id-a.id);
     case 'GET /system':return{disk:{total:39*2**30,used:28*2**30,free:11*2**30},memory:{total:7.8*2**30,available:6.1*2**30,swap_total:2**29,swap_free:2**29},load:[0.42,0.51,0.48],cpus:4,uptime_s:860000,forgia_uptime_s:7300,containers:[{name:'forgia-api',status:'running',restarts:0,started_at:iso(),oom:false,image:'forgia-backend-api'},{name:'forgia-postgres',status:'running',restarts:0,started_at:iso(),oom:false,image:'postgres:16'}],error:''};
     case 'GET /system/space':return{disk:{total:39*2**30,used:28*2**30,free:11*2**30},databases:[{name:'demo__main',size:1.4*2**30,owner:'demo / main'}],volumes:[],folders:[{name:'backups',size:2.1*2**30}],images:[{tag:'odoo:19.0',size:2.1*2**30,in_use:true}],build_cache:0};
+    case 'GET /system/enterprise':return{enabled:true,releases:[{version:'19.0',present:true,modules:620,projects:['demo'],date:iso(),subject:'[FIX] web_gantt: demo'}],job:{}};
     case 'GET /system/cleanup':return{items:[],total:0};
     case 'GET /system/disk':return{ok:true,can_grow:false,output:'(demo) niente da allargare'};
     case 'POST /imports/upload':return{id:'0123456789abcdef',received:0,free_bytes:9.3*2**30};
@@ -372,7 +373,7 @@ async function renderPane(){
     const t=$('#srvT');t.innerHTML=colorLog(r.logs||'Nessun log: il container non è attivo.');t.scrollTop=t.scrollHeight;
   }
   if(tab==='shell'){
-    el.innerHTML=`<div class="term" id="shT"></div><form class="sh" id="shF"><input id="shIn" autocomplete="off" aria-label="Comando" placeholder="odoo@${esc(b.name)}:~$"><button class="pri">Invia</button></form><p class="note" style="margin-top:8px">Ogni comando viene eseguito con bash dentro il container, nella cartella dell'utente odoo.</p>`;
+    el.innerHTML=`<div class="term" id="shT"></div><form class="sh" id="shF"><input id="shIn" autocomplete="off" aria-label="Comando" placeholder="odoo@${esc(b.name)}:~$"><button class="pri">Invia</button></form><p class="note" style="margin-top:8px">Un comando alla volta, con bash dentro il container (utente odoo); niente programmi interattivi. Per il database: <code>psql -c "select count(*) from res_partner"</code> (già collegato al database di questo branch).</p>`;
     const T=$('#shT'),out=h=>{T.insertAdjacentHTML('beforeend',h);T.scrollTop=T.scrollHeight};
     if(DEMO){out('<span class="o">Shell demo: nessun server collegato.</span>\n')}
     else{const ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/api/ws/branches/${b.id}/shell?token=${encodeURIComponent(TOKEN)}`);shellWs=ws;
@@ -606,7 +607,7 @@ addEventListener('beforeunload',e=>{if(IMP.busy){e.preventDefault();e.returnValu
 /* ---------- system page: state, space, cleanup, disk, logs ---------- */
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 const dur=s=>s<3600?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' ore':Math.round(s/86400)+' giorni';
-const SYSTABS=[['stato','Stato'],['spazio','Spazio'],['pulizia','Pulizia'],['disco','Disco'],['log','Log']];
+const SYSTABS=[['stato','Stato'],['spazio','Spazio'],['enterprise','Enterprise'],['pulizia','Pulizia'],['disco','Disco'],['log','Log']];
 async function renderSystem(){
   $('#view').dataset.p='';
   $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><h1>Sistema</h1><div class="meta"><span id="sysMeta">Server di Forgia</span></div></div>
@@ -660,6 +661,18 @@ async function sysPane(){
     el.innerHTML=`<p class="note">Se hai aumentato lo spazio dal pannello del provider, qui la VPS lo comincia a usare: allarga partizione, volume e filesystem a caldo, senza spegnere nulla. Prima un controllo che non modifica niente.</p>
       <div class="acts" style="margin-bottom:10px"><button class="pri" data-a="diskchk">Controlla</button><button data-a="diskgrow" id="growBtn" hidden class="danger">Allarga il disco</button></div><div class="term" id="diskT" style="height:220px">Premi Controlla.</div>`;
   }
+  if(tab==='enterprise'){
+    let r;try{r=await GET('/system/enterprise')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
+    if(!r.enabled){el.innerHTML='<p class="note">Enterprise non è attivo in questa installazione di Forgia.</p>';return}
+    const d=x=>x?new Date(x).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
+    el.innerHTML=`<p class="note">I moduli Enterprise vengono scaricati da github.com/odoo/enterprise con il token GitHub dei tuoi progetti. Dopo un aggiornamento le istanze continuano con la versione che stanno usando finché non premi <b>Ricostruisci</b>; le versioni non più usate compaiono in Pulizia.</p>
+      <div class="sysg">${r.releases.map(v=>`<div class="row2"><b>Odoo ${esc(v.version)} Enterprise</b>
+        <small>${v.present?(v.date?`ultima modifica di Odoo: ${d(v.date)} · ${esc((v.subject||'').slice(0,90))}`:`scaricati il ${d(v.downloaded_at)} (versione precisa sconosciuta)`)+` · ${v.modules} moduli`:'non ancora scaricati'}${v.projects.length?' · usati da '+v.projects.map(esc).join(', '):''}</small>
+        <button class="${v.present?'':'pri'}" data-ent="${esc(v.version)}" ${r.job.running?'disabled':''}>${v.present?'Aggiorna':'Scarica'}</button></div>`).join('')||'<p class="note">Nessun progetto Enterprise.</p>'}</div>
+      <div class="term" id="entT" style="height:200px;margin-top:12px" ${r.job.version?'':'hidden'}>${colorLog((r.job.lines||[]).join('\n'))}</div>`;
+    if(r.job.running)setTimeout(()=>{if(still())sysPane()},2000);
+    else if(S.entWatch&&r.job.version){S.entWatch=false;toast(r.job.rc===0?'Moduli Enterprise aggiornati':'Aggiornamento di Enterprise non riuscito',r.job.rc!==0)}
+  }
   if(tab==='log'){
     const cs=(S.sysinfo?.containers||[]).map(c=>c.name),cur=S.syslog&&cs.includes(S.syslog)?S.syslog:cs.find(n=>n==='forgia-api')||cs[0];
     el.innerHTML=`<div class="acts" style="margin-bottom:8px"><select id="slogSel">${cs.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}</select><select id="slogN"><option>200</option><option selected>500</option><option>2000</option></select><button data-a="slog">Aggiorna</button></div><div class="term" id="slogT">Caricamento…</div>`;
@@ -676,6 +689,8 @@ document.addEventListener('click',async e=>{
   if(t.dataset.slog){S.syslog=t.dataset.slog;S.systab='log';document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.st==='log')));sysPane();return}
   const a=t.dataset.a;
   if(a==='sysref'){await busy(t,async()=>{await sysOverview();sysPane()})}
+  if(t.dataset.ent){const v=t.dataset.ent;if(!await ask(`Aggiornare Enterprise ${v}?`,`Scarico da GitHub l'ultima versione dei moduli Enterprise ${v} (qualche minuto, circa 650 MB). Le istanze in funzione non vengono toccate: useranno i moduli nuovi dalla prossima Ricostruisci.`))return;
+    await busy(t,async()=>{await POST(`/system/enterprise/${v}/update`);S.entWatch=true;sysPane()})}
   if(a==='slog')sysLog();
   if(a==='clean'){
     const ids=[...document.querySelectorAll('.cl:checked')].map(x=>x.value);if(!ids.length)return;

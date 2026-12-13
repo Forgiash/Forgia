@@ -446,3 +446,76 @@ def test_system_page(c):
     assert chk["can_grow"] and "PIANO" in chk["output"]
     assert "FATTO" in c.post("/api/system/disk/grow", headers=H).json()["output"]
     assert c.get("/api/system", headers={}).status_code == 401
+
+
+def test_enterprise_download_and_update(c, tmp_path):
+    import subprocess
+    from app import enterprise
+    from app.config import settings
+    from app.runtime import get_runtime
+    up = tmp_path / "upstream"
+    def git(*a, cwd=up):
+        subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)
+    up.mkdir(); git("init", "-q", "-b", "19.0")
+    git("config", "user.email", "t@t"); git("config", "user.name", "t")
+    for m in ("web_enterprise", "web_gantt"):
+        (up / m).mkdir(); (up / m / "__manifest__.py").write_text("{'name': '%s'}" % m)
+    git("add", "."); git("commit", "-q", "-m", "prima versione")
+    root = tmp_path / "enterprise"
+    (root / "19.0" / "web_enterprise").mkdir(parents=True)       # downloaded by an older Forgia
+    (root / "19.0" / "web_enterprise" / "__manifest__.py").write_text("{}")
+    old_dir, old_url = settings.enterprise_dir, enterprise.REPO_URL
+    settings.enterprise_dir, enterprise.REPO_URL = str(root), str(up)
+    try:
+        c.post("/api/projects", headers=H, json={"name": "ent", "edition": "enterprise", "odoo_version": "19.0",
+                                                  "git_token": "segretissimo"})
+        st = c.get("/api/system/enterprise", headers=H).json()
+        v = next(x for x in st["releases"] if x["version"] == "19.0")
+        assert v["present"] and "commit" not in v and "ent" in v["projects"]
+        def run():
+            assert c.post("/api/system/enterprise/19.0/update", headers=H).status_code == 202
+            for _ in range(200):
+                j = c.get("/api/system/enterprise", headers=H).json()["job"]
+                if not j["running"]:
+                    return j
+                time.sleep(0.05)
+            raise AssertionError("download bloccato")
+        j = run()
+        assert j["rc"] == 0, j["lines"]
+        text = "\n".join(j["lines"])
+        assert "segretissimo" not in text and "prima versione" in text
+        assert (root / "19.0").is_symlink() and (root / "19.0" / "web_gantt").is_dir()
+        assert any(p.name.startswith("19.0@precedente-") for p in root.iterdir())
+        v = next(x for x in c.get("/api/system/enterprise", headers=H).json()["releases"] if x["version"] == "19.0")
+        assert v["subject"] == "prima versione" and v["modules"] == 2
+        assert "Gia' aggiornato" in "\n".join(run()["lines"])
+        # Odoo publishes a change: a new release, the link moves, the old one becomes removable
+        (up / "web_gantt" / "x.py").write_text("# fix"); git("add", "."); git("commit", "-q", "-m", "correzione gantt")
+        j = run(); assert j["rc"] == 0, j["lines"]
+        rels = sorted(p.name for p in root.iterdir() if "@" in p.name)
+        assert len(rels) == 3
+        # an instance created before releases existed mounts "19.0" itself: keep everything
+        get_runtime().mounts = {str(root / "19.0")}
+        assert not [i for i in c.get("/api/system/cleanup", headers=H).json()["items"] if i["kind"] == "Enterprise"]
+        get_runtime().mounts = set()
+        items = [i for i in c.get("/api/system/cleanup", headers=H).json()["items"] if i["kind"] == "Enterprise"]
+        assert len(items) == 2 and all(str((root / "19.0").resolve().name) != i["name"] for i in items)
+        r = c.post("/api/system/cleanup", headers=H, json={"ids": [i["id"] for i in items]}).json()
+        assert len(r["done"]) == 2 and (root / "19.0" / "web_gantt" / "x.py").exists()
+        assert c.post("/api/system/enterprise/19.0;rm/update", headers=H).status_code == 400
+    finally:
+        settings.enterprise_dir, enterprise.REPO_URL = old_dir, old_url
+
+
+def test_shell_has_psql_connection(c):
+    from app.runtime import get_runtime
+    p = c.post("/api/projects", headers=H, json={"name": "shellpsql"}).json()
+    b = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{b['id']}/builds", headers=H).json()[0]["id"])
+    with c.websocket_connect(f"/api/ws/branches/{b['id']}/shell?token=t0k") as ws:
+        ws.send_text('psql -c "select 1"')
+        r = ws.receive_json()
+    assert r["exit_code"] == 0
+    call = [x for x in get_runtime().calls if x[0] == "exec"][-1]
+    assert call[2] == 'psql -c "select 1"' and call[3]["PGDATABASE"].startswith("shellpsql__")
+    assert call[3]["PGHOST"] and call[3]["PGPASSWORD"] is not None and call[3]["PAGER"] == "cat"

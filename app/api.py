@@ -452,6 +452,9 @@ async def ws_shell(ws: WebSocket, bid: int):
     with SessionLocal() as s:
         b = s.get(Branch, bid)
         cname = names.container(b.project.name, b.name) if b else None
+        # psql works out of the box: psql -c "select ..." on this branch's database
+        env = {"PGHOST": settings.pg_container, "PGUSER": settings.pg_user, "PGPASSWORD": settings.pg_password,
+               "PGDATABASE": names.db_name(b.project.name, b.name), "PAGER": "cat"} if b else {}
     if cname is None:
         await ws.close(code=4404)
         return
@@ -460,7 +463,7 @@ async def ws_shell(ws: WebSocket, bid: int):
             cmd = (await ws.receive_text()).strip()
             if not cmd:
                 continue
-            code, out = await asyncio.to_thread(get_runtime().exec, cname, cmd)
+            code, out = await asyncio.to_thread(get_runtime().exec, cname, cmd, env)
             await ws.send_json({"cmd": cmd, "exit_code": code, "output": out[-200_000:]})
     except WebSocketDisconnect:
         pass
