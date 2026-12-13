@@ -1,0 +1,64 @@
+# Forgia: Traefik (domini + HTTPS), Postgres condiviso, API.
+# Le istanze Odoo vengono create dall'API come container separati sulla rete "forgia".
+services:
+  traefik:
+    image: traefik:v3.6
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=forgia
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+    ports: ["80:80", "443:443"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+    networks: [forgia]
+
+  postgres:
+    image: postgres:16
+    container_name: forgia-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${FORGIA_PG_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - /srv/forgia/backups:/backups
+    networks: [forgia]
+
+  api:
+    build: .
+    container_name: forgia-api
+    restart: unless-stopped
+    env_file: .env
+    depends_on: [postgres]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # stesso percorso dentro e fuori: l'API passa questi percorsi a Docker
+      - /srv/forgia:/srv/forgia
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.forgia-api.rule: Host(`console.${FORGIA_BASE_DOMAIN}`)
+      traefik.http.routers.forgia-api.entrypoints: websecure
+      traefik.http.routers.forgia-api.tls.certresolver: le
+      traefik.http.services.forgia-api.loadbalancer.server.port: "8000"
+    networks: [forgia]
+
+volumes:
+  pgdata:
+  letsencrypt:
+
+networks:
+  forgia:
+    name: forgia
+    # rete interna fissa, scelta dallo script in modo che non si sovrapponga alla rete del provider
+    ipam:
+      config:
+        - subnet: ${FORGIA_SUBNET:-172.30.240.0/24}

@@ -1,0 +1,278 @@
+"""Container runtime. DockerRuntime drives the real Docker daemon; FakeRuntime
+simulates it so the API can be developed and tested without Docker.
+
+All methods are blocking: call them through asyncio.to_thread()."""
+from __future__ import annotations
+
+import random
+import shlex
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+from .config import settings
+
+LineCB = Callable[[str], None]
+
+
+class DockerRuntime:
+    def __init__(self) -> None:
+        import docker
+        from docker import errors
+
+        self.client = docker.from_env()
+        self.errors = errors
+
+    # ---------- containers ----------
+    def ensure_network(self) -> None:
+        try:
+            self.client.networks.get(settings.network)
+        except self.errors.NotFound:
+            self.client.networks.create(settings.network, driver="bridge")
+
+    def _get(self, name: str):
+        try:
+            return self.client.containers.get(name)
+        except self.errors.NotFound:
+            return None
+
+    def _pull(self, image: str) -> None:
+        try:
+            self.client.images.get(image)
+        except self.errors.ImageNotFound:
+            self.client.images.pull(image)
+
+    def remove(self, name: str) -> None:
+        c = self._get(name)
+        if c:
+            c.remove(force=True)
+
+    def stop(self, name: str) -> None:
+        c = self._get(name)
+        if c and c.status == "running":
+            c.stop(timeout=20)
+
+    def run_task(self, name: str, image: str, command: list[str], env: dict, volumes: dict,
+                 on_line: LineCB, user: str | None = None) -> int:
+        """Run a one-shot container, stream its output line by line, return exit code."""
+        self.remove(name)
+        self._pull(image)
+        c = self.client.containers.run(image, command, name=name, environment=env, volumes=volumes,
+                                       network=settings.network, detach=True, user=user)
+        try:
+            buf = b""
+            for chunk in c.logs(stream=True, follow=True):
+                buf += chunk
+                while b"\n" in buf:
+                    line, buf = buf.split(b"\n", 1)
+                    on_line(line.decode(errors="replace"))
+            if buf:
+                on_line(buf.decode(errors="replace"))
+            return int(c.wait().get("StatusCode", 1))
+        finally:
+            c.remove(force=True)
+
+    def image_exists(self, tag: str) -> bool:
+        try:
+            self.client.images.get(tag)
+            return True
+        except self.errors.ImageNotFound:
+            return False
+
+    def build_image(self, tag: str, files: dict[str, bytes], on_line: LineCB) -> None:
+        """Build an image from in-memory files (Dockerfile + context)."""
+        import io
+        import json
+        import tarfile
+
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w") as tar:
+            for name, data in files.items():
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        buf.seek(0)
+        for chunk in self.client.api.build(fileobj=buf, custom_context=True, tag=tag, rm=True, decode=True):
+            if "stream" in chunk and chunk["stream"].strip():
+                on_line(chunk["stream"].rstrip())
+            if "error" in chunk:
+                raise RuntimeError("build immagine fallita: " + chunk["error"].strip())
+
+    def start_service(self, name: str, image: str, command: list[str], env: dict,
+                      volumes: dict, labels: dict) -> None:
+        self.remove(name)
+        self._pull(image)
+        self.client.containers.run(image, command, name=name, environment=env, volumes=volumes,
+                                   labels=labels, network=settings.network, detach=True,
+                                   restart_policy={"Name": "unless-stopped"})
+
+    def status(self, name: str) -> str:
+        c = self._get(name)
+        return c.status if c else "absent"
+
+    def logs(self, name: str, tail: int = 200) -> str:
+        c = self._get(name)
+        return c.logs(tail=tail).decode(errors="replace") if c else ""
+
+    def exec(self, name: str, cmd: str) -> tuple[int, str]:
+        c = self._get(name)
+        if not c or c.status != "running":
+            return 1, "container non in esecuzione\n"
+        r = c.exec_run(["bash", "-lc", cmd])
+        return r.exit_code, r.output.decode(errors="replace")
+
+    def stats(self, name: str) -> dict:
+        c = self._get(name)
+        if not c or c.status != "running":
+            return {"status": c.status if c else "absent"}
+        s = c.stats(stream=False)
+        cpu, pre = s["cpu_stats"], s["precpu_stats"]
+        cpu_d = cpu["cpu_usage"]["total_usage"] - pre.get("cpu_usage", {}).get("total_usage", 0)
+        sys_d = cpu.get("system_cpu_usage", 0) - pre.get("system_cpu_usage", 0)
+        pct = cpu_d / sys_d * cpu.get("online_cpus", 1) * 100 if sys_d > 0 else 0.0
+        mem = s.get("memory_stats", {})
+        return {"status": "running", "cpu_percent": round(pct, 1),
+                "memory_mb": round(mem.get("usage", 0) / 2**20, 1),
+                "memory_limit_mb": round(mem.get("limit", 0) / 2**20, 1)}
+
+    def remove_volume(self, name: str) -> None:
+        try:
+            self.client.volumes.get(name).remove(force=True)
+        except self.errors.NotFound:
+            pass
+
+    # ---------- postgres ----------
+    def _pg(self, cmd: str) -> tuple[int, str]:
+        c = self.client.containers.get(settings.pg_container)
+        r = c.exec_run(["sh", "-c", cmd], environment={"PGPASSWORD": settings.pg_password})
+        return r.exit_code, r.output.decode(errors="replace")
+
+    def _pg_ok(self, cmd: str) -> str:
+        code, out = self._pg(cmd)
+        if code != 0:
+            raise RuntimeError(f"postgres: {out.strip()[-500:]}")
+        return out
+
+    def db_exists(self, db: str) -> bool:
+        u = shlex.quote(settings.pg_user)
+        out = self._pg_ok(f"psql -U {u} -d postgres -tAc "
+                          + shlex.quote(f"SELECT 1 FROM pg_database WHERE datname='{db}'"))
+        return out.strip() == "1"
+
+    def drop_db(self, db: str) -> None:
+        self._pg_ok(f"dropdb -U {shlex.quote(settings.pg_user)} --if-exists --force {shlex.quote(db)}")
+
+    def copy_db(self, src: str, dst: str) -> None:
+        """Copy without locking the source: pg_dump | pg_restore."""
+        u, s, d = (shlex.quote(x) for x in (settings.pg_user, src, dst))
+        self.drop_db(dst)
+        self._pg_ok(f"createdb -U {u} {d} && pg_dump -U {u} -Fc {s} | pg_restore -U {u} -d {d} --no-owner")
+
+    def dump_db(self, db: str, rel_file: str) -> None:
+        u = shlex.quote(settings.pg_user)
+        target = f"{settings.pg_backup_mount}/{rel_file}"
+        self._pg_ok(f"mkdir -p {shlex.quote(str(Path(target).parent))} && "
+                    f"pg_dump -U {u} -Fc -f {shlex.quote(target)} {shlex.quote(db)}")
+
+    def restore_db(self, db: str, rel_file: str) -> None:
+        u = shlex.quote(settings.pg_user)
+        self.drop_db(db)
+        self._pg_ok(f"createdb -U {u} {shlex.quote(db)} && pg_restore -U {u} --no-owner -d "
+                    f"{shlex.quote(db)} {shlex.quote(settings.pg_backup_mount + '/' + rel_file)}")
+
+
+class FakeRuntime:
+    """Simulated runtime: keeps state in memory, writes small files for backups."""
+
+    def __init__(self) -> None:
+        self.containers: dict[str, str] = {}
+        self.dbs: set[str] = set()
+        self.calls: list[tuple] = []
+        self.delay = 0.01
+
+    def ensure_network(self) -> None:
+        pass
+
+    def remove(self, name: str) -> None:
+        self.containers.pop(name, None)
+
+    def stop(self, name: str) -> None:
+        if name in self.containers:
+            self.containers[name] = "exited"
+
+    def run_task(self, name, image, command, env, volumes, on_line, user=None) -> int:
+        self.calls.append(("task", image, command))
+        if command[:2] == ["sh", "-c"] and command[2].startswith("ls "):
+            for m in ("base", "web", "sale", "stock", "account", "mrp", "point_of_sale"):
+                on_line(m)
+            return 0
+        if command and command[0] == "odoo":
+            db = command[command.index("-d") + 1] if "-d" in command else ""
+            self.dbs.add(db)
+            for line in ("INFO ? odoo: Odoo version " + image.split(":")[-1],
+                         f"INFO {db} odoo.modules.loading: loading 1 modules...",
+                         f"INFO {db} odoo.modules.loading: Modules loaded.",
+                         f"INFO {db} odoo.service.server: Initiating shutdown"):
+                time.sleep(self.delay)
+                on_line("2026-01-01 00:00:00,000 1 " + line)
+        return 0
+
+    def image_exists(self, tag: str) -> bool:
+        return False
+
+    def build_image(self, tag: str, files: dict, on_line) -> None:
+        self.calls.append(("build", tag))
+        on_line(f"(simulato) build {tag}")
+
+    def start_service(self, name, image, command, env, volumes, labels) -> None:
+        self.calls.append(("service", name, labels))
+        self.containers[name] = "running"
+
+    def status(self, name: str) -> str:
+        return self.containers.get(name, "absent")
+
+    def logs(self, name: str, tail: int = 200) -> str:
+        return "INFO odoo.service.server: HTTP service (werkzeug) running on 0.0.0.0:8069\n"
+
+    def exec(self, name: str, cmd: str) -> tuple[int, str]:
+        if self.status(name) != "running":
+            return 1, "container non in esecuzione\n"
+        return 0, f"(simulato) $ {cmd}\n"
+
+    def stats(self, name: str) -> dict:
+        if self.status(name) != "running":
+            return {"status": self.status(name)}
+        return {"status": "running", "cpu_percent": round(random.uniform(2, 40), 1),
+                "memory_mb": round(random.uniform(300, 900), 1), "memory_limit_mb": 2048.0}
+
+    def remove_volume(self, name: str) -> None:
+        pass
+
+    def db_exists(self, db: str) -> bool:
+        return db in self.dbs
+
+    def drop_db(self, db: str) -> None:
+        self.dbs.discard(db)
+
+    def copy_db(self, src: str, dst: str) -> None:
+        if src not in self.dbs:
+            raise RuntimeError(f"postgres: database {src} inesistente")
+        self.dbs.add(dst)
+
+    def dump_db(self, db: str, rel_file: str) -> None:
+        p = Path(settings.data_dir) / "backups" / rel_file
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"FAKEDUMP " + db.encode())
+
+    def restore_db(self, db: str, rel_file: str) -> None:
+        self.dbs.add(db)
+
+
+_runtime = None
+
+
+def get_runtime():
+    global _runtime
+    if _runtime is None:
+        _runtime = FakeRuntime() if settings.runtime == "fake" else DockerRuntime()
+    return _runtime

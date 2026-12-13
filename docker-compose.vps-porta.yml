@@ -1,0 +1,57 @@
+# Forgia su una VPS dove le porte 80/443 sono già usate da altro.
+# Tutto passa da una sola porta HTTPS (default 8443) con certificato self-signed di Traefik.
+# Console: https://console.<dominio>:8443   Istanze: https://<progetto>.<dominio>:8443
+services:
+  traefik:
+    image: traefik:v3.6
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=forgia
+      - --entrypoints.websecure.address=:443
+    ports: ["${FORGIA_PUBLIC_PORT:-8443}:443"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [forgia]
+
+  postgres:
+    image: postgres:16
+    container_name: forgia-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${FORGIA_PG_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - /srv/forgia/backups:/backups
+    networks: [forgia]
+
+  api:
+    build: .
+    container_name: forgia-api
+    restart: unless-stopped
+    env_file: .env
+    depends_on: [postgres]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /srv/forgia:/srv/forgia
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.forgia-api.rule: Host(`console.${FORGIA_BASE_DOMAIN}`)
+      traefik.http.routers.forgia-api.entrypoints: websecure
+      traefik.http.routers.forgia-api.tls: "true"
+      traefik.http.services.forgia-api.loadbalancer.server.port: "8000"
+    networks: [forgia]
+
+volumes:
+  pgdata:
+
+networks:
+  forgia:
+    name: forgia
+    # rete interna fissa, scelta dallo script in modo che non si sovrapponga alla rete del provider
+    ipam:
+      config:
+        - subnet: ${FORGIA_SUBNET:-172.30.240.0/24}

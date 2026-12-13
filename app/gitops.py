@@ -1,0 +1,59 @@
+"""Checkout of the project repository for a branch."""
+import asyncio
+import secrets
+from collections.abc import Callable
+from pathlib import Path
+
+from .config import settings
+from .models import Project
+
+
+def repo_url(p: Project) -> str:
+    if p.git_token:
+        return f"https://x-access-token:{p.git_token}@github.com/{p.repo}.git"
+    return f"https://github.com/{p.repo}.git"
+
+
+async def _git(args: list[str], log: Callable[[str], None], secret: str | None, cwd: Path | None = None) -> str:
+    proc = await asyncio.create_subprocess_exec(
+        "git", *args, cwd=cwd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+        env={"GIT_TERMINAL_PROMPT": "0", "PATH": "/usr/bin:/bin:/usr/local/bin"})
+    out = (await proc.communicate())[0].decode(errors="replace")
+    if secret:
+        out = out.replace(secret, "***")
+    for line in out.splitlines():
+        log("git: " + line)
+    if proc.returncode != 0:
+        raise RuntimeError(f"git {args[0]} fallito")
+    return out
+
+
+async def checkout(p: Project, branch: str, dest: Path, commit: str | None,
+                   log: Callable[[str], None]) -> tuple[str, str, str]:
+    """Return (sha, author, subject) of the checked-out revision."""
+    if not p.repo:
+        dest.mkdir(parents=True, exist_ok=True)
+        log("Nessun repository collegato: solo moduli standard.")
+        return "", "", "nessun repository"
+    if settings.runtime == "fake":
+        dest.mkdir(parents=True, exist_ok=True)
+        sha = commit or secrets.token_hex(20)
+        log(f"(simulato) checkout {p.repo}@{branch} {sha[:7]}")
+        return sha, "simulato", f"commit simulato su {branch}"
+
+    url, tok = repo_url(p), p.git_token
+    if not (dest / ".git").exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        log(f"Clonazione {p.repo} ({branch})")
+        await _git(["clone", "--depth", "50", "--branch", branch, url, str(dest)], log, tok)
+    else:
+        await _git(["remote", "set-url", "origin", url], log, tok, dest)
+        await _git(["fetch", "--depth", "50", "origin", branch], log, tok, dest)
+        await _git(["checkout", "-f", "FETCH_HEAD"], log, tok, dest)
+    if commit:
+        await _git(["fetch", "--depth", "50", "origin", commit], log, tok, dest)
+        await _git(["checkout", "-f", commit], log, tok, dest)
+    await _git(["submodule", "update", "--init", "--depth", "1"], log, tok, dest)
+    info = (await _git(["log", "-1", "--format=%H%x1f%an%x1f%s"], lambda _: None, tok, dest)).strip()
+    sha, author, subject = (info.split("\x1f") + ["", "", ""])[:3]
+    return sha, author, subject

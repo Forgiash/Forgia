@@ -1,0 +1,16 @@
+# Uso in locale senza HTTPS:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+# Nel .env: FORGIA_BASE_DOMAIN=forgia.localhost e FORGIA_CERT_RESOLVER= (vuoto)
+# API su http://localhost:8000, istanze su http://<progetto>.forgia.localhost
+services:
+  traefik:
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=forgia
+      - --entrypoints.web.address=:80
+    ports: ["80:80"]
+  api:
+    ports: ["8000:8000"]
+    labels:
+      traefik.enable: "false"

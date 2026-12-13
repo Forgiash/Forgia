@@ -1,0 +1,44 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """All settings can be overridden with FORGIA_<NAME> environment variables."""
+
+    model_config = SettingsConfigDict(env_prefix="FORGIA_", env_file=".env", extra="ignore")
+
+    # "docker" drives real containers, "fake" simulates everything (dev / tests)
+    runtime: str = "docker"
+    database_url: str = "sqlite:///./forgia.db"
+    api_token: str = "change-me"
+
+    # Public domain: production = <project>.<base_domain>, others = <project>-<branch>.<base_domain>
+    base_domain: str = "forgia.localhost"
+    # Traefik certificate resolver name; empty string = plain HTTP (local use);
+    # "self" = HTTPS with Traefik's self-signed certificate (when 80/443 are taken)
+    cert_resolver: str = "le"
+    # Port shown in instance URLs when Traefik is not on 80/443 (e.g. "8080" on a NAS)
+    public_port: str = ""
+
+    # Host directory shared by the API, Postgres and the Odoo containers.
+    # It MUST be mounted at the same path inside the API container.
+    data_dir: str = "/srv/forgia"
+    network: str = "forgia"
+
+    pg_container: str = "forgia-postgres"
+    pg_user: str = "odoo"
+    pg_password: str = "odoo"
+    # Where data_dir/backups is mounted inside the Postgres container
+    pg_backup_mount: str = "/backups"
+
+    odoo_image: str = "odoo"          # tag = Odoo version, e.g. odoo:18.0
+    helper_image: str = "alpine:3.20"  # for filestore copy / tar
+    # Optional: <enterprise_dir>/<version> holds the Odoo Enterprise addons
+    enterprise_dir: str = ""
+    prod_workers: int = 2
+
+    backup_hour: int = 3               # daily automatic backup, local hour
+    backup_retention_days: int = 14
+    healthcheck_timeout: int = 180     # seconds
+
+
+settings = Settings()

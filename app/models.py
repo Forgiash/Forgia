@@ -1,0 +1,87 @@
+from datetime import datetime, timezone
+
+from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+STAGES = ("prod", "staging", "dev")
+BUILD_STATUSES = ("queued", "running", "success", "warning", "failed")
+
+
+class Project(Base):
+    __tablename__ = "projects"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(40), unique=True)
+    repo: Mapped[str | None] = mapped_column(String(200))           # "owner/name" on GitHub
+    git_token: Mapped[str | None] = mapped_column(String(200))      # for private repos
+    webhook_secret: Mapped[str] = mapped_column(String(80))
+    odoo_version: Mapped[str] = mapped_column(String(10), default="18.0")
+    edition: Mapped[str] = mapped_column(String(20), default="community")
+    addons_subdir: Mapped[str] = mapped_column(String(200), default="")
+    auto_branches: Mapped[bool] = mapped_column(default=True)      # new pushed branch -> dev branch
+    run_tests: Mapped[bool] = mapped_column(default=True)          # tests on dev builds
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    branches: Mapped[list["Branch"]] = relationship(
+        back_populates="project", cascade="all, delete-orphan", order_by="Branch.id")
+    backups: Mapped[list["Backup"]] = relationship(
+        back_populates="project", cascade="all, delete-orphan", order_by="Backup.created_at.desc()")
+
+
+class Branch(Base):
+    __tablename__ = "branches"
+    __table_args__ = (UniqueConstraint("project_id", "name"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(120))
+    stage: Mapped[str] = mapped_column(String(10), default="dev")
+    # staging: next build refreshes the database from production
+    refresh_from_prod: Mapped[bool] = mapped_column(default=True)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    project: Mapped[Project] = relationship(back_populates="branches")
+    builds: Mapped[list["Build"]] = relationship(
+        back_populates="branch", cascade="all, delete-orphan", order_by="Build.id.desc()")
+
+
+class Build(Base):
+    __tablename__ = "builds"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id", ondelete="CASCADE"))
+    commit: Mapped[str | None] = mapped_column(String(64))
+    message: Mapped[str] = mapped_column(String(300), default="")
+    author: Mapped[str] = mapped_column(String(120), default="")
+    trigger: Mapped[str] = mapped_column(String(20), default="manual")  # manual|push|create|restore
+    status: Mapped[str] = mapped_column(String(10), default="queued")
+    log: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    started_at: Mapped[datetime | None]
+    finished_at: Mapped[datetime | None]
+
+    branch: Mapped[Branch] = relationship(back_populates="builds")
+
+
+class Backup(Base):
+    __tablename__ = "backups"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    branch_name: Mapped[str] = mapped_column(String(120))
+    kind: Mapped[str] = mapped_column(String(20), default="manual")  # manual|daily|pre-deploy
+    status: Mapped[str] = mapped_column(String(10), default="running")  # running|done|failed
+    rel_path: Mapped[str] = mapped_column(String(300))  # under data_dir/backups, without extension
+    size_bytes: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    project: Mapped[Project] = relationship(back_populates="backups")

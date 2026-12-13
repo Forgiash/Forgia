@@ -1,0 +1,53 @@
+# Forgia su un NAS (Synology o simili), solo rete di casa, senza HTTPS.
+# Console e API: http://<ip-nas>:8000   Istanze Odoo: http://<progetto>.<ip-con-trattini>.sslip.io:8080
+# Avvio: lo script install-nas.sh crea il .env e lancia questo file.
+services:
+  traefik:
+    image: traefik:v3.6
+    container_name: forgia-traefik
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=forgia
+      - --entrypoints.web.address=:80
+    ports: ["${FORGIA_PUBLIC_PORT:-8080}:80"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [forgia]
+
+  postgres:
+    image: postgres:16
+    container_name: forgia-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${FORGIA_PG_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ${FORGIA_DATA_DIR}/backups:/backups
+    networks: [forgia]
+
+  api:
+    build: .
+    container_name: forgia-api
+    restart: unless-stopped
+    env_file: .env
+    depends_on: [postgres]
+    ports: ["${FORGIA_API_PORT:-8000}:8000"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${FORGIA_DATA_DIR}:${FORGIA_DATA_DIR}
+    networks: [forgia]
+
+volumes:
+  pgdata:
+
+networks:
+  forgia:
+    name: forgia
+    # rete interna fissa, scelta dallo script in modo che non si sovrapponga alla rete del provider
+    ipam:
+      config:
+        - subnet: ${FORGIA_SUBNET:-172.30.240.0/24}
