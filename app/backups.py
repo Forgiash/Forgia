@@ -43,6 +43,15 @@ async def copy_filestore(src_project: str, src_branch: str, dst_project: str, ds
     await asyncio.to_thread(_helper, names.container(dst_project, dst_branch) + "-fs", script, vols, out)
 
 
+async def fix_filestore_owner(project: str, branch: str, out: Callable[[str], None] = _quiet) -> None:
+    """Give the branch's files back to the odoo user (files left by root make Odoo fail with
+    'Permission denied' when it updates an attachment)."""
+    own = await asyncio.to_thread(_owner, project)
+    script = f"chown {own} /fs && if [ -d /fs/filestore ]; then chown -R {own} /fs/filestore; fi"
+    vols = {names.volume(project, branch): {"bind": "/fs", "mode": "rw"}}
+    await asyncio.to_thread(_helper, names.container(project, branch) + "-fs", script, vols, out)
+
+
 async def restore_filestore(project: str, branch: str, rel: str, out: Callable[[str], None] = _quiet) -> None:
     db = names.db_name(project, branch)
     own = await asyncio.to_thread(_owner, project)

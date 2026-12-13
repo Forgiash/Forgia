@@ -450,6 +450,10 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
     await _python_requirements(p, src, extra, log)
 
     await T(rt.stop, cname)
+    try:  # files must belong to Odoo, whatever touched them before (copies, restores, older Forgia)
+        await backups.fix_filestore_owner(p.name, b.name)
+    except Exception as e:  # noqa: BLE001 - not fatal: Odoo will say what it cannot write
+        log.write(f"ATTENZIONE: non riesco a sistemare i permessi dei file allegati: {e}")
     rc, pre_backup, fresh = 0, None, False
     if reset_db and not restore_backup_id:
         log.write("Richiesto: ricreare il database da zero")

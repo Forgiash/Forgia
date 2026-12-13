@@ -616,3 +616,13 @@ def test_copied_files_belong_to_odoo():
     finally:
         rt.run_task = orig
     assert all("chown 101:101 /" in c and "chown -R 101:101 /" in c and "stat -c" not in c for c in seen)
+
+
+def test_every_build_fixes_file_owner(c):
+    from app.runtime import get_runtime
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "permessi"}).json()
+    bid = c.get(f"/api/branches/{p['branches'][0]['id']}/builds", headers=H).json()[0]["id"]
+    wait_build(c, bid)
+    fixes = [x for x in rt.calls if x[0] == "task" and x[2][:2] == ["sh", "-c"] and "chown -R 101:101 /fs/filestore" in x[2][2]]
+    assert fixes
