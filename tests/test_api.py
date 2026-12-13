@@ -577,3 +577,26 @@ def test_top_consumers(c):
     assert breve["running_share"] == 0.1 and breve["cpu_avg"] == 4.0 and breve["cpu_max"] == 40.0
     assert r["host"]["cpu_avg"] == 50.0 and r["rest"]["cpu_avg"] == 14.0 and r["rest"]["mem_avg"] == 2870
     assert next(i for i in r["items"] if i["name"] == "pesante")["group"] == "odoo19"
+
+
+def test_missing_production_database_is_never_recreated(c):
+    from app.runtime import get_runtime
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "protetta"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    db = next(d for d in rt.dbs if d.startswith("protetta__"))
+    rt.dbs.discard(db)                     # Postgres says "no such database" (e.g. it misreads)
+    bid = c.post(f"/api/branches/{prod['id']}/builds", headers=H, json={}).json()["id"]
+    out = wait_build(c, bid)
+    log = c.get(f"/api/builds/{bid}", headers=H).json()["log"]
+    assert out["status"] == "failed" and "non si trova" in log and "creazione del database" not in log
+    # a staging must not start empty either
+    st = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "prova-st", "stage": "staging"}).json()
+    sb = c.get(f"/api/branches/{st['id']}/builds", headers=H).json()[0]["id"]
+    assert wait_build(c, sb)["status"] == "failed"
+    slog = c.get(f"/api/builds/{sb}", headers=H).json()["log"]
+    assert "nessuna produzione da copiare" not in slog and "Passo 1" not in slog
+    # an explicit reset still recreates it
+    rid = c.post(f"/api/branches/{prod['id']}/reset", headers=H).json()["id"]
+    assert wait_build(c, rid)["status"] in ("success", "warning") and db in rt.dbs

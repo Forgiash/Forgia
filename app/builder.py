@@ -10,7 +10,7 @@ import time
 from collections import defaultdict
 from types import SimpleNamespace
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from . import backups, bus, gitops, names, odoo
 from .config import settings
@@ -74,12 +74,15 @@ def queue_build(s, branch: Branch, trigger: str, commit: str | None = None, mess
     return bd
 
 
+DROPPED = "Database e file dell'istanza rimossi"
+
+
 async def _drop_database(p, b, log: BuildLog) -> None:
     rt = get_runtime()
     await asyncio.to_thread(rt.remove, names.container(p.name, b.name))
     await asyncio.to_thread(rt.drop_db, names.db_name(p.name, b.name))
     await asyncio.to_thread(rt.remove_volume, names.volume(p.name, b.name))
-    log.write("Database e file dell'istanza rimossi")
+    log.write(DROPPED)
 
 
 async def run_build(build_id: int, restore_backup_id: int | None = None, reset_db: bool = False,
@@ -261,6 +264,12 @@ async def _init_db(p, b, modules: list[str], base_deps: list[str], with_demo: bo
     return rc
 
 
+def _ever_worked(branch_id: int) -> bool:
+    with SessionLocal() as s:
+        return s.scalar(select(Build.id).where(Build.branch_id == branch_id,
+                                               Build.status.in_(("success", "warning")))) is not None
+
+
 PROD_WAIT = 3 * 3600  # seconds a staging build waits for a production build to finish
 
 
@@ -401,6 +410,12 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         ).order_by(Build.id.desc()))
         ever_worked = s.scalar(select(Build.id).where(
             Build.branch_id == b.id, Build.status.in_(("success", "warning")), Build.id < build_id)) is not None
+        # did Forgia itself remove the database on purpose, after the last time it worked?
+        last_ok = s.scalar(select(func.max(Build.id)).where(
+            Build.branch_id == b.id, Build.status.in_(("success", "warning")), Build.id < build_id)) or 0
+        dropped_on_purpose = s.scalar(select(Build.id).where(
+            Build.branch_id == b.id, Build.id > last_ok, Build.id < build_id,
+            Build.log.contains(DROPPED))) is not None
         prod = next((snapshot(x) for x in bd.branch.project.branches if x.stage == "prod"), None)
 
     db, cname = names.db_name(p.name, b.name), names.container(p.name, b.name)
@@ -476,6 +491,10 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         if b.refresh_from_prod or not await T(rt.db_exists, db):
             if prod and not await _prod_ready(prod, log):
                 return "failed"
+            if prod and await T(_ever_worked, prod.id) and not await T(rt.db_exists, names.db_name(p.name, prod.name)):
+                log.write(f"ERRORE: il database della produzione ({prod.name}) non si trova anche se la produzione "
+                          "ha gia' funzionato: non creo uno staging vuoto. Controlla Sistema > Spazio.")
+                return "failed"
             if prod and await T(rt.db_exists, names.db_name(p.name, prod.name)):
                 log.write(f"Staging: copia del database di produzione ({prod.name})")
                 await T(rt.copy_db, names.db_name(p.name, prod.name), db)
@@ -487,9 +506,10 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
                 fresh = True
                 rc = await _init_db(p, b, modules, base_deps, with_demo=False, tests=False, log=log,
                             repo_dir=odoo.addons_dir(p, b))
-            with SessionLocal() as s:
-                s.get(Branch, b.id).refresh_from_prod = False
-                s.commit()
+            if rc == 0:  # keep the request for a fresh copy until a copy actually worked
+                with SessionLocal() as s:
+                    s.get(Branch, b.id).refresh_from_prod = False
+                    s.commit()
         if rc == 0 and modules:
             rc, _ = await _odoo(p, b, odoo.update_cmd(p, b, modules), log)
 
@@ -501,6 +521,13 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
                       "ne salvo una copia e lo ricreo da zero")
             await backups.backup(p.id, p.name, b.name, "pre-deploy", log.write)
             await _drop_database(p, b, log)
+        if ever_worked and not reset_db and not dropped_on_purpose and not await T(rt.db_exists, db):
+            # production worked before: a missing database means something is wrong (Postgres not
+            # answering, a restore gone astray...). Never paper over it with a fresh empty one.
+            log.write("ERRORE: il database di produzione non si trova, ma questa produzione ha gia' funzionato. "
+                      "Mi fermo senza toccare nulla: controlla Sistema > Spazio e i log di forgia-postgres. "
+                      "Se vuoi davvero ripartire da un database vuoto usa 'Ricrea database da zero'.")
+            return "failed"
         if not await T(rt.db_exists, db):
             log.write("Produzione: creazione del database")
             fresh = True

@@ -161,22 +161,25 @@ class DockerRuntime:
             pass
 
     # ---------- postgres ----------
-    def _pg(self, cmd: str) -> tuple[int, str]:
+    def _pg(self, cmd: str) -> tuple[int, str, str]:
+        """Run a shell command in the Postgres container: (exit code, stdout, stderr). Kept apart so
+        that warnings Postgres prints (e.g. collation notices) are never read as query results."""
         c = self.client.containers.get(settings.pg_container)
-        r = c.exec_run(["sh", "-c", cmd], environment={"PGPASSWORD": settings.pg_password})
-        return r.exit_code, r.output.decode(errors="replace")
+        r = c.exec_run(["sh", "-c", cmd], environment={"PGPASSWORD": settings.pg_password}, demux=True)
+        out, err = r.output if isinstance(r.output, tuple) else (r.output, b"")
+        return r.exit_code, (out or b"").decode(errors="replace"), (err or b"").decode(errors="replace")
 
     def _pg_ok(self, cmd: str) -> str:
-        code, out = self._pg(cmd)
+        code, out, err = self._pg(cmd)
         if code != 0:
-            raise RuntimeError(f"postgres: {out.strip()[-500:]}")
+            raise RuntimeError(f"postgres: {(err or out).strip()[-500:]}")
         return out
 
     def db_exists(self, db: str) -> bool:
         u = shlex.quote(settings.pg_user)
-        out = self._pg_ok(f"psql -U {u} -d postgres -tAc "
+        out = self._pg_ok(f"psql -X -q -U {u} -d postgres -tAc "
                           + shlex.quote(f"SELECT 1 FROM pg_database WHERE datname='{db}'"))
-        return out.strip() == "1"
+        return "1" in (line.strip() for line in out.splitlines())
 
     def drop_db(self, db: str) -> None:
         self._pg_ok(f"dropdb -U {shlex.quote(settings.pg_user)} --if-exists --force {shlex.quote(db)}")
