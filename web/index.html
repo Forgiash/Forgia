@@ -55,6 +55,7 @@ main{overflow:auto;display:flex;flex-direction:column}
   <input id="q" type="search" placeholder="Cerca progetti…" aria-label="Cerca progetti">
   <button class="pri" id="newBtn">+ Nuova istanza</button>
   <div class="plist" id="plist"></div>
+  <button class="sysb" data-a="sys" id="sysBtn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="9" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="4.5" cy="4.5" r=".9" fill="currentColor"/><circle cx="4.5" cy="11.5" r=".9" fill="currentColor"/></svg>Sistema</button>
   <div class="foot"><span id="conn"></span><button id="logout">Esci</button></div>
 </aside>
 <main id="main">
@@ -106,6 +107,19 @@ label{display:grid;gap:6px;font-size:14px;color:var(--mut)}
 label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px}
 label.chk input{width:20px;height:20px;min-height:0}
 input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+[hidden]{display:none!important}
+.sysb{display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:auto;background:none}
+.sysb+.foot{margin-top:0}
+.sysb[aria-current=true]{border-color:var(--acc);color:var(--acc)}
+.sysg{display:grid;gap:6px}.sysg .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.sysg .row2>b{flex:1;min-width:180px;font-weight:500}.sysg .row2 small{color:var(--mut)}
+.sizebar{flex:2;min-width:120px;height:8px;border-radius:5px;background:var(--line);overflow:hidden}.sizebar i{display:block;height:100%;background:var(--acc)}
+.num{font-variant-numeric:tabular-nums;min-width:80px;text-align:right}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.ok{color:var(--ok);border-color:var(--ok)}
+.pbar{height:10px;border-radius:6px;background:var(--line,#8883);overflow:hidden;margin:6px 0}
+.pbar i{display:block;height:100%;width:0;background:var(--acc,#e8542a);transition:width .3s}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
 .copy{display:flex;gap:8px}.copy input{flex:1;font-family:"JetBrains Mono",monospace;font-size:14px}
 .note{color:var(--mut);font-size:14px;margin:0}
 </style>
@@ -160,6 +174,17 @@ dialog::backdrop{background:rgba(18,13,11,.55)}
   <div class="row"><button type="button" data-close>Annulla</button><button class="pri">Crea</button></div>
 </form></dialog>
 
+<dialog id="impDlg"><form class="dlg" id="impForm">
+  <h2>Importa da Odoo.sh</h2>
+  <p class="note">Su Odoo.sh apri la scheda <b>Backups</b>, scegli un backup e premi <b>Download</b> (“For testing purposes”). Poi seleziona qui lo zip scaricato.</p>
+  <label>Backup di Odoo.sh (.zip)<input type="file" id="impFile" accept=".zip,application/zip" required></label>
+  <label>Ripristina nel branch<select id="impBr"></select></label>
+  <label class="chk"><input type="checkbox" id="impDel" checked> Elimina lo zip dal server dopo l'importazione</label>
+  <div id="impProg" hidden><div class="pbar"><i id="impBar"></i></div><p class="note" id="impTxt"></p></div>
+  <p class="err" id="impErr"></p>
+  <div class="row"><button type="button" id="impStop">Annulla</button><button class="pri" id="impGo">Continua</button></div>
+</form></dialog>
+
 <dialog id="askDlg"><form class="dlg" id="askForm">
   <h2 id="askT"></h2><p class="note" id="askP"></p>
   <div class="row"><button type="button" data-close>Annulla</button><button class="pri" id="askOk">Conferma</button></div>
@@ -212,6 +237,7 @@ function seedDemo(){
 function mOut(p){return{...p,branches:p.branches.map(b=>{const bs=M.builds.filter(x=>x.branch_id===b.id).sort((a,c)=>c.id-a.id);return{...b,url:`https://${b.stage==='prod'?p.name:p.name+'-'+b.name}.demo.forgia`,last_build:bs[0]||null}})}}
 async function mock(method,path,body){
   await new Promise(r=>setTimeout(r,120));
+  const qs=new URLSearchParams(path.split('?')[1]||'');path=path.split('?')[0];
   const fail=m=>{throw new Error(m)};const n=path.match(/\d+/g)?.map(Number)||[];
   const P=id=>M.projects.find(p=>p.id===id)||fail('progetto non trovato');
   const B=id=>{for(const p of M.projects){const b=p.branches.find(x=>x.id===id);if(b)return[p,b]}fail('branch non trovato')};
@@ -219,7 +245,9 @@ async function mock(method,path,body){
   switch(r){
     case 'GET /projects':return M.projects.map(mOut);
     case 'POST /projects':{if(M.projects.some(p=>p.name===body.name))fail('nome già in uso');const p={id:++M.id,repo:null,addons_subdir:'',auto_branches:true,run_tests:true,...body,webhook_secret:'demo-'+hex(20),created_at:iso(),branches:[]};delete p.production_branch;delete p.git_token;M.projects.push(p);mRun(mBranch(p,body.production_branch||'main','prod'),'create','creazione istanza');return mOut(p)}
-    case 'PATCH /projects/:':{const p=P(n[0]);Object.assign(p,body);delete p.git_token;return mOut(p)}
+    case 'PATCH /projects/:':{const p=P(n[0]);const off=body.offsite;delete body.offsite;Object.assign(p,body);delete p.git_token;
+      if(off)p.offsite=off.type?{...off,password:undefined,secret_key:undefined,has_password:!!off.password||!!(p.offsite||{}).has_password,has_secret_key:!!off.secret_key||!!(p.offsite||{}).has_secret_key}:{};return mOut(p)}
+    case 'POST /projects/:/offsite/test':return{ok:true,message:'Connessione riuscita (demo)'};
     case 'DELETE /projects/:':M.projects=M.projects.filter(p=>p.id!==n[0]);return null;
     case 'POST /projects/:/branches':{const p=P(n[0]);if(p.branches.some(b=>b.name===body.name))fail('branch già presente');const b=mBranch(p,body.name,body.stage);mRun(b,'create','nuovo branch');return b}
     case 'PATCH /branches/:':{const[,b]=B(n[0]);if(body.stage&&(body.stage==='prod')!==(b.stage==='prod'))fail('la produzione non si sposta: usa "Porta in produzione"');if(body.stage)b.stage=body.stage;return b}
@@ -228,7 +256,15 @@ async function mock(method,path,body){
     case 'POST /branches/:/reset':{const[,b]=B(n[0]);return mRun(b,'reset','database ricreato da zero')}
     case 'POST /branches/:/merge':{const[p,b]=B(n[0]);const prod=p.branches.find(x=>x.stage==='prod');return mRun(prod,'merge','merge di '+b.name)}
     case 'GET /branches/:/builds':return M.builds.filter(x=>x.branch_id===n[0]).sort((a,c)=>c.id-a.id);
-    case 'GET /builds/:':return M.builds.find(x=>x.id===n[0])||fail('build non trovata');
+    case 'GET /system':return{disk:{total:39*2**30,used:28*2**30,free:11*2**30},memory:{total:7.8*2**30,available:6.1*2**30,swap_total:2**29,swap_free:2**29},load:[0.42,0.51,0.48],cpus:4,uptime_s:860000,forgia_uptime_s:7300,containers:[{name:'forgia-api',status:'running',restarts:0,started_at:iso(),oom:false,image:'forgia-backend-api'},{name:'forgia-postgres',status:'running',restarts:0,started_at:iso(),oom:false,image:'postgres:16'}],error:''};
+    case 'GET /system/space':return{disk:{total:39*2**30,used:28*2**30,free:11*2**30},databases:[{name:'demo__main',size:1.4*2**30,owner:'demo / main'}],volumes:[],folders:[{name:'backups',size:2.1*2**30}],images:[{tag:'odoo:19.0',size:2.1*2**30,in_use:true}],build_cache:0};
+    case 'GET /system/cleanup':return{items:[],total:0};
+    case 'GET /system/disk':return{ok:true,can_grow:false,output:'(demo) niente da allargare'};
+    case 'POST /imports/upload':return{id:'0123456789abcdef',received:0,free_bytes:9.3*2**30};
+    case 'GET /imports':return{files:[{name:'odoosh-20261213-1810.zip',size_bytes:1.8*2**30,modified:iso()}],free_bytes:9.3*2**30};
+    case 'DELETE /imports/odoosh-:-:.zip':return null;
+    case 'POST /branches/:/import':{const[,b]=B(n[0]);return mRun(b,'import','importazione da Odoo.sh ('+body.file+')')}
+    case 'GET /builds/:':{const x=M.builds.find(x=>x.id===n[0])||fail('build non trovata');const ls=(x.log||'').split('\n').filter((l,i,a)=>l||i<a.length-1);const a=Math.min(+qs.get('after')||0,ls.length);return{...x,log:ls.slice(a).join('\n'),offset:a,total_lines:ls.length}}
     case 'GET /branches/:/logs':{const[p,b]=B(n[0]);return{logs:`INFO ${p.name}__${b.name} werkzeug: 192.168.1.20 - "GET /web HTTP/1.1" 200\nINFO odoo.service.server: HTTP service (werkzeug) running on 0.0.0.0:8069\nINFO ${p.name}__${b.name} odoo.addons.base.models.ir_cron: Job 'Mail: Email Queue Manager' done.`}}
     case 'GET /branches/:/metrics':{const[,b]=B(n[0]);return b.container_status!=='running'?{status:b.container_status}:{status:'running',cpu_percent:+(5+Math.random()*30).toFixed(1),memory_mb:+(500+Math.random()*300).toFixed(1),memory_limit_mb:4096}}
     case 'GET /projects/:/backups':return M.backups.filter(k=>k.project_id===n[0]).sort((a,c)=>c.id-a.id);
@@ -261,6 +297,8 @@ function renderSide(){
   $('#conn').textContent=DEMO?'Demo locale':'Connesso a '+location.host;
 }
 function renderMain(){
+  $('#sysBtn').setAttribute('aria-current',String(!!S.sys));
+  if(S.sys){if(!$('#sysv'))renderSystem();return}
   const p=proj();
   if(!p){$('#view').dataset.p='';$('#view').innerHTML=`<div class="empty"><h1>Nessuna istanza</h1><p>Crea il primo progetto: scegli la versione di Odoo e, se vuoi, collega il repository GitHub dei tuoi moduli.</p><button class="pri" data-a="new">+ Nuova istanza</button></div>`;return}
   const prod=p.branches.find(b=>b.stage==='prod');
@@ -269,7 +307,7 @@ function renderMain(){
     $('#view').innerHTML='<header class="hd" id="hd"></header><div class="stats" id="stats"></div><section class="board" id="board"></section><section class="det" id="det"></section>';
   }
   $('#hd').innerHTML=`<div><h1>${esc(p.name)}</h1><div class="meta"><span>Odoo <b>${esc(p.odoo_version)}</b></span><span>${p.edition==='enterprise'?'Enterprise':'Community'}</span><span class="mono">${esc(p.repo||'nessun repository')}</span></div></div>
-    <div class="acts"><button data-a="newbr">+ Branch</button>${prod?`<a class="btn pri" href="${esc(prod.url)}" target="_blank" rel="noopener">Apri produzione</a>`:''}</div>`;
+    <div class="acts"><button data-a="impopen">Importa da Odoo.sh</button><button data-a="newbr">+ Branch</button>${prod?`<a class="btn pri" href="${esc(prod.url)}" target="_blank" rel="noopener">Apri produzione</a>`:''}</div>`;
   renderBoard();renderStats();
   const b=br(),det=$('#det');
   if(det.dataset.b!==String(b?.id)||det.dataset.st!==b?.stage)renderDet();
@@ -316,10 +354,16 @@ async function renderPane(){
   if(tab==='log'){
     const id=S.build||b.last_build?.id;if(!id){el.innerHTML='<p class="note">Nessuna build.</p>';return}
     el.innerHTML=`<p class="note" id="logH">Build ${id}</p><div class="term" id="logT"></div>`;
-    const poll=async()=>{let x;try{x=await GET('/builds/'+id)}catch(e){if(still())logTimer=setTimeout(poll,3000);return}if(!still())return;
-      const t=$('#logT'),bottom=t.scrollHeight-t.scrollTop-t.clientHeight<40;t.innerHTML=colorLog(x.log||'In attesa…');if(bottom)t.scrollTop=t.scrollHeight;
-      $('#logH').textContent=`Build ${x.id} · ${STATUS[x.status]||x.status} · ${x.message||''}`;
-      if(['running','queued'].includes(x.status))logTimer=setTimeout(poll,1200);else if(x.branch_id===b.id)refresh()};
+    let seen=0;
+    const poll=async()=>{let x;try{x=await GET('/builds/'+id+'?after='+seen)}catch(e){if(still())logTimer=setTimeout(poll,3000);return}if(!still())return;
+      const t=$('#logT'),bottom=t.scrollHeight-t.scrollTop-t.clientHeight<40;
+      if(x.offset<seen){t.innerHTML='';seen=0}
+      if(x.total_lines>seen&&x.log){t.insertAdjacentHTML('beforeend',(seen?'\n':'')+colorLog(x.log));seen=x.total_lines}
+      else if(!seen)t.textContent='In attesa…';
+      while(t.childNodes.length>12000)t.removeChild(t.firstChild);
+      if(bottom)t.scrollTop=t.scrollHeight;
+      $('#logH').textContent=`Build ${x.id} · ${STATUS[x.status]||x.status} · ${x.message||''} · ${x.total_lines} righe`;
+      if(['running','queued'].includes(x.status))logTimer=setTimeout(poll,1500);else if(x.branch_id===b.id)refresh()};
     poll();
   }
   if(tab==='server'){
@@ -349,10 +393,17 @@ async function renderPane(){
   if(tab==='backup'){
     el.innerHTML='<p class="note">Caricamento…</p>';
     const bk=await GET(`/projects/${p.id}/backups`).catch(e=>(toast(e.message,true),[]));if(!still())return;
-    const kinds={daily:'Giornaliero',manual:'Manuale','pre-deploy':'Prima del deploy'};
+    const kinds={scheduled:'Pianificato',daily:'Giornaliero',manual:'Manuale','pre-deploy':'Prima del deploy',import:'Importato'};
+    const offs={ok:' · copiato fuori dalla VPS',failed:' · copia esterna non riuscita'};
     el.innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="bk">Backup della produzione ora</button></div>
     <p class="note">I ripristini vanno sul branch selezionato (${esc(b.name)}); fuori dalla produzione il database viene neutralizzato.</p>
-    ${bk.length?`<ul class="hist">${bk.map(k=>`<li><div><b>${esc(kinds[k.kind]||k.kind)}</b> · ${esc(k.branch_name)}<br><small>${when(k.created_at).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'})} · ${size(k.size_bytes)}${k.status!=='done'?' · '+esc(k.status):''}</small></div>${k.status==='done'?`<button data-r="${k.id}">Ripristina qui</button>`:''}<button class="danger" data-dk="${k.id}">Elimina</button></li>`).join('')}</ul>`:'<p class="note">Nessun backup.</p>'}`;
+    ${bk.length?`<ul class="hist">${bk.map(k=>`<li><div><b>${esc(kinds[k.kind]||k.kind)}</b> · ${esc(k.branch_name)}<br><small>${when(k.created_at).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'})} · ${size(k.size_bytes)}${k.status!=='done'?' · '+esc(k.status):''}<span ${k.offsite_status==='failed'?'class="danger" title="'+esc(k.offsite_message||'')+'"':''}>${offs[k.offsite_status]||''}</span></small></div>${k.status==='done'?`<button data-r="${k.id}">Ripristina qui</button>`:''}<button class="danger" data-dk="${k.id}">Elimina</button></li>`).join('')}</ul>`:'<p class="note">Nessun backup.</p>'}
+    <h4 style="margin-top:22px">Importa da Odoo.sh</h4><div id="impBox"><p class="note">Caricamento…</p></div>`;
+    const im=await GET('/imports').catch(e=>({files:[],free_bytes:0,err:e.message}));if(!still()||!$('#impBox'))return;
+    $('#impBox').innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="impopen">Importa da Odoo.sh…</button></div><p class="note">Scegli lo zip scaricato da Odoo.sh e il branch in cui ripristinarlo. Spazio libero sul server: <b>${size(im.free_bytes)}</b>.</p>
+      ${im.files.length?`<p class="note">Già caricati sul server (puoi importarli senza ricaricarli):</p>
+      <ul class="hist">${im.files.map(f=>`<li><div><b class="mono">${esc(f.name)}</b><br><small>${when(f.modified).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'})} · ${size(f.size_bytes)}</small></div><button class="pri" data-imp="${esc(f.name)}">Importa in ${esc(b.name)}</button><button class="danger" data-dimp="${esc(f.name)}">Elimina</button></li>`).join('')}</ul>`
+      :(im.err?`<p class="err">${esc(im.err)}</p>`:'')}`;
   }
   if(tab==='branch'){
     el.innerHTML=`<form class="set" id="brSet">${b.stage==='prod'?'<p class="note">Questo è il branch di produzione: si aggiorna con i push o con “Porta in produzione” da un altro branch.</p><div class="acts"><button type="button" class="danger" data-a="resetdb">Ricrea database da zero</button></div>':`
@@ -361,6 +412,7 @@ async function renderPane(){
       <div class="acts"><button class="pri">Salva</button><button type="button" data-a="resetdb">Ricrea database da zero</button><button type="button" class="danger" data-a="delbr">Elimina branch</button></div>`}</form>`;
   }
   if(tab==='settings'){
+    const off=p.offsite||{};
     const hook=DEMO?'https://console.tuodominio.it/api/webhooks/github':location.origin+'/api/webhooks/github';
     el.innerHTML=`<form class="set" id="pSet">
       <h4>Webhook GitHub</h4><p class="note">Su GitHub: Settings → Webhooks → Add webhook, content type application/json, solo l’evento push.</p>
@@ -373,9 +425,40 @@ async function renderPane(){
       <label>Versione Odoo<select id="pVer">${VERS.map(v=>`<option ${v===p.odoo_version?'selected':''}>${v}</option>`).join('')}</select></label>
       <label class="chk"><input type="checkbox" id="pAuto" ${p.auto_branches?'checked':''}> Crea un branch di sviluppo a ogni push su un branch nuovo</label>
       <label class="chk"><input type="checkbox" id="pTests" ${p.run_tests?'checked':''}> Esegui i test sui branch di sviluppo</label>
+      <h4>Backup automatici</h4>
+      <div class="two">
+        <label>Frequenza<select id="bFreq">${[['off','Disattivati'],['6h','Ogni 6 ore'],['12h','Ogni 12 ore'],['daily','Ogni giorno'],['weekly','Ogni domenica']].map(([v,l])=>`<option value="${v}" ${v===(p.backup_frequency||'daily')?'selected':''}>${l}</option>`).join('')}</select></label>
+        <label>Ora (per giornaliero e settimanale)<select id="bHour">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===(p.backup_hour??3)?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></label>
+      </div>
+      <label>Conserva i backup automatici per (giorni)<input id="bKeep" type="number" min="1" max="3650" value="${p.backup_keep_days||14}"></label>
+      <label class="chk"><input type="checkbox" id="bStaging" ${p.backup_staging?'checked':''}> Fai il backup anche dei branch di staging</label>
+      <p class="note">I backup manuali non vengono mai cancellati in automatico. Prima di ogni aggiornamento della produzione viene sempre fatto un backup.</p>
+      <h4>Copia fuori dalla VPS</h4>
+      <label>Destinazione<select id="oType"><option value="">Nessuna (i backup restano solo sulla VPS)</option><option value="sftp" ${off.type==='sftp'?'selected':''}>NAS o server via SFTP (es. Synology)</option><option value="s3" ${off.type==='s3'?'selected':''}>Storage S3 (Aruba, Backblaze, AWS…)</option></select></label>
+      <div id="oSftp" ${off.type==='sftp'?'':'hidden'} class="set">
+        <div class="two"><label>Indirizzo<input id="oHost" value="${esc(off.host||'')}" placeholder="es. 100.x.y.z (Tailscale) o nas.esempio.it"></label>
+        <label>Porta<input id="oPort" type="number" value="${esc(off.port||22)}"></label></div>
+        <div class="two"><label>Utente<input id="oUser" value="${esc(off.user||'')}" autocomplete="off"></label>
+        <label>Password<input id="oPass" type="password" autocomplete="new-password" placeholder="${off.has_password?'salvata: lascia vuoto per non cambiarla':''}"></label></div>
+      </div>
+      <div id="oS3" ${off.type==='s3'?'':'hidden'} class="set">
+        <label>Endpoint<input id="oEnd" value="${esc(off.endpoint||'')}" placeholder="es. https://s3.eu-central-003.backblazeb2.com"></label>
+        <div class="two"><label>Bucket<input id="oBucket" value="${esc(off.bucket||'')}"></label>
+        <label>Regione (facoltativa)<input id="oRegion" value="${esc(off.region||'')}"></label></div>
+        <div class="two"><label>Access key<input id="oKey" value="${esc(off.access_key||'')}" autocomplete="off"></label>
+        <label>Secret key<input id="oSecret" type="password" autocomplete="new-password" placeholder="${off.has_secret_key?'salvata: lascia vuoto per non cambiarla':''}"></label></div>
+      </div>
+      <label id="oPathL" ${off.type?'':'hidden'}>Cartella di destinazione<input id="oPath" value="${esc(off.path||'forgia-backups')}"></label>
+      <div class="acts" id="oActs" ${off.type?'':'hidden'}><button type="button" data-a="otest">Prova connessione</button><span class="note" id="oRes"></span></div>
       <div class="acts"><button class="pri">Salva</button><button type="button" class="danger" data-a="delp">Elimina progetto</button></div></form>`;
+    const sync=()=>{const t=$('#oType').value;$('#oSftp').hidden=t!=='sftp';$('#oS3').hidden=t!=='s3';$('#oPathL').hidden=!t;$('#oActs').hidden=!t};
+    $('#oType').onchange=sync;
   }
 }
+function offsiteForm(){const t=$('#oType').value;if(!t)return{type:''};
+  return{type:t,host:$('#oHost').value.trim(),port:+$('#oPort').value||22,user:$('#oUser').value.trim(),password:$('#oPass').value||null,
+    endpoint:$('#oEnd').value.trim(),bucket:$('#oBucket').value.trim(),region:$('#oRegion').value.trim(),access_key:$('#oKey').value.trim(),
+    secret_key:$('#oSecret').value||null,path:$('#oPath').value.trim()||'forgia-backups'}}
 function drawMon(){for(const k in series){const g=document.getElementById('g-'+k);if(!g)continue;const a=series[k];if(a.length<2)continue;const w=g.clientWidth||300,h=70,mx=Math.max(...a)*1.2||1;
   const pts=a.map((v,i)=>[(i/(a.length-1)*w).toFixed(1),(h-v/mx*h).toFixed(1)]);g.setAttribute('viewBox',`0 0 ${w} ${h}`);
   g.innerHTML=`<path d="M0 ${h}L${pts.map(p=>p.join(' ')).join('L')}L${w} ${h}Z" fill="#ff4a1c" opacity=".14"/><path d="M${pts.map(p=>p.join(' ')).join('L')}" fill="none" stroke="#ff4a1c" stroke-width="2"/>`}}
@@ -389,7 +472,7 @@ async function busy(btn,fn){if(btn)btn.disabled=true;try{return await fn()}catch
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,a');if(!t)return;
   if(t.dataset.close!==undefined){t.closest('dialog').close();return}
-  if(t.dataset.p){S.sel=+t.dataset.p;S.branch=null;S.build=null;S.tab='build';LS.set('forgia.sel',S.sel);renderSide();$('#view').innerHTML='';renderMain();return}
+  if(t.dataset.p){S.sys=false;S.sel=+t.dataset.p;S.branch=null;S.build=null;S.tab='build';LS.set('forgia.sel',S.sel);renderSide();$('#view').innerHTML='';renderMain();return}
   if(t.dataset.b){S.branch=+t.dataset.b;S.build=null;renderBoard();renderDet();$('#det').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(t.dataset.t){S.tab=t.dataset.t;if(S.tab!=='log')S.build=null;renderDet();return}
   if(t.dataset.log){S.build=+t.dataset.log;S.tab='log';renderDet();return}
@@ -397,15 +480,21 @@ document.addEventListener('click',async e=>{
   const p=proj(),b=br();
   if(t.dataset.r){if(!await ask('Ripristinare il backup?',`Il database e i file di “${b.name}” verranno sostituiti con quelli del backup.`))return;
     await busy(t,async()=>{const x=await POST(`/backups/${t.dataset.r}/restore`,{branch_id:b.id});toast('Ripristino avviato');S.build=x.id;S.tab='log';await refresh();renderDet()})}
+  if(t.dataset.imp){if(!await ask('Importare i dati da Odoo.sh?',`Il database e i file di “${b.name}” verranno cancellati e sostituiti con quelli di ${t.dataset.imp}. La copia viene neutralizzata. Con un database grande ci vuole parecchio tempo.`))return;
+    await busy(t,async()=>{const x=await POST(`/branches/${b.id}/import`,{file:t.dataset.imp,delete_after:true});toast('Importazione avviata');S.build=x.id;S.tab='log';await refresh();renderDet()});return}
+  if(t.dataset.dimp){if(!await ask('Eliminare il file?',`${t.dataset.dimp} verrà cancellato dal server.`))return;await busy(t,async()=>{await DEL('/imports/'+encodeURIComponent(t.dataset.dimp));renderPane()});return}
   if(t.dataset.dk){if(!await ask('Eliminare il backup?','I file del backup verranno cancellati dal server.'))return;await busy(t,async()=>{await DEL('/backups/'+t.dataset.dk);renderPane()})}
   switch(t.dataset.a){
     case 'new':$('#newBtn').click();break;
+    case 'impopen':openImport();break;
+    case 'sys':S.sys=true;S.systab=S.systab||'stato';$('#view').innerHTML='';renderSide();renderMain();break;
     case 'newbr':$('#brForm').reset();$('#brErr').textContent='';$('#brDlg').showModal();break;
     case 'rebuild':await busy(t,async()=>{const x=await POST(`/branches/${b.id}/builds`);S.build=x.id;S.tab='log';toast('Build avviata');await refresh();renderDet()});break;
     case 'merge':if(!await ask('Portare in produzione?',`Il branch “${b.name}” verrà unito su GitHub nel branch di produzione, poi parte il deploy con backup automatico.`))return;
       await busy(t,async()=>{const x=await POST(`/branches/${b.id}/merge`);S.branch=x.branch_id;S.build=x.id;S.tab='log';toast('Deploy in produzione avviato');await refresh();renderDet()});break;
     case 'bk':await busy(t,async()=>{await POST(`/projects/${p.id}/backups`,{});toast('Backup completato');renderPane();renderStats()});break;
     case 'srvlog':renderPane();break;
+    case 'otest':$('#oRes').textContent='Prova in corso…';await busy(t,async()=>{const r=await POST(`/projects/${p.id}/offsite/test`,offsiteForm());$('#oRes').textContent=r.message;$('#oRes').style.color=r.ok?'var(--ok)':'var(--bad)'});break;
     case 'resetdb':if(!await ask('Ricreare il database da zero?',`Il database di “${b.name}” viene cancellato e ricreato vuoto, con i moduli del repository.${b.stage==='prod'?' Prima viene fatto un backup automatico.':''}`))return;
       await busy(t,async()=>{const x=await POST(`/branches/${b.id}/reset`);S.build=x.id;S.tab='log';toast('Database in ricreazione');await refresh();renderDet()});break;
     case 'delbr':if(!await ask('Eliminare il branch?',`Container, database e file di “${b.name}” verranno cancellati.`))return;
@@ -422,6 +511,7 @@ document.addEventListener('submit',async e=>{
   const btn=f.querySelector('.pri');
   if(f.id==='brSet'){await busy(btn,async()=>{const body={stage:$('#sStage').value};if($('#sRefresh')?.checked)body.refresh_from_prod=true;await PATCH('/branches/'+br().id,body);toast('Salvato');await refresh();renderDet()})}
   if(f.id==='pSet'){await busy(btn,async()=>{const p=proj(),body={repo:$('#pRepo').value.trim()||null,addons_subdir:$('#pSub').value.trim(),odoo_version:$('#pVer').value,auto_branches:$('#pAuto').checked,run_tests:$('#pTests').checked};
+    Object.assign(body,{backup_frequency:$('#bFreq').value,backup_hour:+$('#bHour').value,backup_keep_days:+$('#bKeep').value||14,backup_staging:$('#bStaging').checked,offsite:offsiteForm()});
     if($('#pTok').value)body.git_token=$('#pTok').value;await PATCH('/projects/'+p.id,body);toast(body.odoo_version!==p.odoo_version?'Salvato: ricostruisci i branch per usare la nuova versione':'Salvato');await refresh();renderDet()})}
   if(f.id==='newForm'){$('#newErr').textContent='';await busy(btn,async()=>{try{
     const body={name:$('#nName').value.trim(),odoo_version:f.querySelector('[name=ver]:checked').value,edition:$('#nEd').value,repo:$('#nRepo').value.trim()||null,production_branch:$('#nBr').value.trim()||'main'};
@@ -449,6 +539,158 @@ function start(){refresh();clearInterval(poller);poller=setInterval(()=>{if(!doc
   else if(!TOKEN){renderSide();$('#loginDlg').showModal()}
   else start();
 })();
+/* ---------- import from Odoo.sh: upload in chunks, then restore into a branch ---------- */
+const IMP={busy:false,stop:false};
+function openImport(){
+  const p=proj();if(!p)return;const cur=br();
+  $('#impForm').reset();$('#impErr').textContent='';$('#impProg').hidden=true;$('#impBar').style.width='0';
+  $('#impBr').innerHTML=p.branches.map(x=>`<option value="${x.id}" ${x.id===cur?.id?'selected':''}>${esc(x.name)} (${{prod:'produzione',staging:'staging',dev:'sviluppo'}[x.stage]||x.stage})</option>`).join('');
+  for(const el of $('#impForm').querySelectorAll('input,select'))el.disabled=false;
+  $('#impGo').disabled=false;$('#impStop').textContent='Annulla';$('#impDlg').showModal();
+}
+async function putChunk(id,offset,blob){
+  if(DEMO){await new Promise(r=>setTimeout(r,150));return{received:offset+blob.size}}
+  const r=await fetch(`/api/imports/upload/${id}?offset=${offset}`,{method:'PUT',headers:{'Authorization':'Bearer '+TOKEN,'Content-Type':'application/octet-stream'},body:blob});
+  if(r.status===401){logout();throw new Error('Sessione scaduta: accedi di nuovo')}
+  if(!r.ok)throw new Error(r.status+' '+r.statusText);
+  return r.json();
+}
+const fmtTime=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':(s/3600).toFixed(1)+' ore';
+async function runImport(){
+  const f=$('#impFile').files[0],p=proj(),b=p.branches.find(x=>x.id===+$('#impBr').value);
+  $('#impErr').textContent='';
+  if(!f||!b)return;
+  if(!/\.zip$/i.test(f.name)){$('#impErr').textContent='Serve lo zip scaricato da Odoo.sh';return}
+  let info;try{info=await GET('/imports')}catch(e){$('#impErr').textContent=e.message;return}
+  const free=info.free_bytes,tight=free<f.size*2.6;
+  if(!await ask(`Importare ${f.name} in “${b.name}”?`,
+    `Carico il file (${size(f.size)}) sul server, poi cancello database e file di “${b.name}” e li sostituisco con quelli del backup. `+
+    `I dati attuali di “${b.name}” andranno persi. La copia viene neutralizzata: niente email, azioni pianificate o pagamenti verso l'esterno. `+
+    `Spazio libero sul server: ${size(free)}.`+(tight?` ATTENZIONE: potrebbe non bastare (serve circa ${size(f.size*2.6)}); il server lo verifica prima di cancellare qualcosa.`:'')))return;
+  IMP.busy=true;IMP.stop=false;
+  for(const el of $('#impForm').querySelectorAll('input,select'))el.disabled=true;
+  $('#impGo').disabled=true;$('#impStop').textContent='Interrompi';$('#impProg').hidden=false;
+  const txt=m=>$('#impTxt').textContent=m;
+  try{
+    const up=await POST('/imports/upload',{name:f.name,size:f.size,modified:f.lastModified});
+    let got=up.received;const t0=Date.now(),from=got;
+    if(got)txt(`Riprendo il caricamento da ${size(got)}…`);
+    const CH=8*2**20;
+    while(got<f.size){
+      if(IMP.stop)throw new Error('Caricamento interrotto: rilanciandolo con lo stesso file riprende da qui.');
+      let r,tries=0;
+      for(;;){try{r=await putChunk(up.id,got,f.slice(got,Math.min(got+CH,f.size)));break}
+        catch(e){if(IMP.stop||++tries>6)throw e;txt(`Connessione persa, riprovo (${tries}/6)…`);await new Promise(z=>setTimeout(z,2000*tries))}}
+      got=r.received;
+      const pct=Math.floor(100*got/f.size),rate=(got-from)/Math.max(1,(Date.now()-t0)/1000);
+      $('#impBar').style.width=pct+'%';
+      txt(`Caricamento ${pct}% · ${size(got)} di ${size(f.size)} · ${size(rate)}/s · mancano circa ${fmtTime((f.size-got)/Math.max(rate,1))}`);
+    }
+    txt('Controllo del file…');
+    const fin=DEMO?{name:'odoosh-demo.zip',filestore:true}:await POST(`/imports/upload/${up.id}/finish`);
+    txt('Avvio dell\'importazione…');
+    const x=await POST(`/branches/${b.id}/import`,{file:fin.name,delete_after:$('#impDel').checked});
+    IMP.busy=false;$('#impDlg').close();
+    toast(fin.filestore?'Importazione avviata':'Importazione avviata (backup senza file allegati)');
+    S.branch=b.id;S.build=x.id;S.tab='log';await refresh();renderDet();
+  }catch(e){
+    $('#impErr').textContent=e.message;$('#impStop').textContent='Chiudi';
+    for(const el of $('#impForm').querySelectorAll('input,select'))el.disabled=false;$('#impGo').disabled=false;
+  }finally{IMP.busy=false}
+}
+$('#impForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(!IMP.busy)runImport()},true);
+$('#impStop').addEventListener('click',()=>{if(IMP.busy){IMP.stop=true;$('#impTxt').textContent='Interruzione…'}else $('#impDlg').close()});
+$('#impDlg').addEventListener('cancel',e=>{if(IMP.busy)e.preventDefault()});
+addEventListener('beforeunload',e=>{if(IMP.busy){e.preventDefault();e.returnValue=''}});
+
+/* ---------- system page: state, space, cleanup, disk, logs ---------- */
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+const dur=s=>s<3600?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' ore':Math.round(s/86400)+' giorni';
+const SYSTABS=[['stato','Stato'],['spazio','Spazio'],['pulizia','Pulizia'],['disco','Disco'],['log','Log']];
+async function renderSystem(){
+  $('#view').dataset.p='';
+  $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><h1>Sistema</h1><div class="meta"><span id="sysMeta">Server di Forgia</span></div></div>
+    <div class="acts"><button data-a="sysref">Aggiorna</button></div></header><div class="stats" id="sysStats"></div>
+    <section class="det" style="margin-top:22px"><div class="tabs" role="tablist">${SYSTABS.map(([k,l])=>`<button role="tab" data-st="${k}" aria-selected="${S.systab===k}">${l}</button>`).join('')}</div><div class="pane" id="sysPane"><p class="note">Caricamento…</p></div></section></div>`;
+  await sysOverview();sysPane();
+}
+async function sysOverview(){
+  let o;try{o=await GET('/system')}catch(e){$('#sysStats').innerHTML=`<div><span>Errore</span><strong>—</strong></div>`;toast(e.message,true);return}
+  S.sysinfo=o;if(!$('#sysStats'))return;
+  const d=o.disk,m=o.memory,run=o.containers.filter(c=>c.status==='running').length,dp=pct(d.used,d.total);
+  $('#sysMeta').textContent=`VPS accesa da ${dur(o.uptime_s)} · Forgia avviata da ${dur(o.forgia_uptime_s)} · ${o.cpus} CPU`;
+  $('#sysStats').innerHTML=[['Disco liberi',size(d.free),`${dp}% usato di ${size(d.total)}`,dp>=90?'bad':dp>=80?'warn':''],
+    ['Memoria libera',size(m.available),`di ${size(m.total)}`+(m.swap_total?` · swap usato ${size(m.swap_total-m.swap_free)}`:''),pct(m.total-m.available,m.total)>=90?'bad':''],
+    ['Carico',o.load[0].toFixed(2),`su ${o.cpus} CPU · 15 min: ${o.load[2].toFixed(2)}`,o.load[0]>o.cpus*1.5?'warn':''],
+    ['Container',`${run} / ${o.containers.length}`,'attivi',o.containers.some(c=>c.status!=='running'&&!/-task|-import|core-list/.test(c.name))?'warn':'']]
+    .map(([k,v,sub,cl])=>`<div><span>${k}</span><strong style="${cl?`color:var(--${cl})`:''}">${esc(v)}</strong><small class="note" style="display:block">${esc(sub)}</small></div>`).join('');
+}
+async function sysPane(){
+  const el=$('#sysPane');if(!el)return;const tab=S.systab,still=()=>S.sys&&S.systab===tab&&$('#sysPane')===el;
+  if(tab==='stato'){
+    const o=S.sysinfo;if(!o){el.innerHTML='<p class="note">Dati non disponibili.</p>';return}
+    el.innerHTML=(o.error?`<p class="err">${esc(o.error)}</p>`:'')+`<div class="sysg">${o.containers.map(c=>`<div class="row2"><span class="dot ${c.status==='running'?'success':c.status==='exited'?'failed':'queued'}"></span><b class="mono">${esc(c.name)}</b>
+      <small>${esc(c.image)}</small><span class="tag ${c.status==='running'?'ok':'bad'}">${esc(c.status)}</span>${c.restarts?`<span class="tag bad">${c.restarts} riavvii</span>`:''}${c.oom?'<span class="tag bad">memoria esaurita</span>':''}
+      <small>${c.started_at&&!c.started_at.startsWith('0001')?'avviato '+ago(c.started_at):''}</small><button data-slog="${esc(c.name)}">Log</button></div>`).join('')}</div>
+      <p class="note" style="margin-top:10px">Ci sono solo i container di Forgia: gli altri progetti sul server non vengono mostrati né toccati.</p>`;
+  }
+  if(tab==='spazio'){
+    el.innerHTML='<p class="note">Misuro database, file e immagini… con dischi grandi può volerci qualche decina di secondi.</p>';
+    let r;try{r=await GET('/system/space')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
+    const max=Math.max(1,...r.databases.map(x=>x.size),...r.volumes.map(x=>x.size),...r.folders.map(x=>x.size),...r.images.map(x=>x.size));
+    const row=(name,sz,sub,tag)=>`<div class="row2"><b class="mono">${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}${tag||''}<span class="sizebar"><i style="width:${Math.max(1,pct(sz,max))}%"></i></span><span class="num">${sz>=0?size(sz):'—'}</span></div>`;
+    const sum=a=>a.reduce((t,x)=>t+Math.max(0,x.size),0);
+    el.innerHTML=`<p class="note">Disco: ${size(r.disk.used)} usati di ${size(r.disk.total)}, liberi <b>${size(r.disk.free)}</b>. Qui sotto la parte di Forgia.</p>
+      <h4>Database (${size(sum(r.databases))})</h4><div class="sysg">${r.databases.map(x=>row(x.name,x.size,x.owner,x.owner||x.name==='postgres'?'':'<span class="tag bad">orfano</span>')).join('')}</div>
+      <h4 style="margin-top:18px">File allegati delle istanze (${size(sum(r.volumes))})</h4><div class="sysg">${r.volumes.map(x=>row(x.name,x.size,x.owner,x.owner?'':'<span class="tag bad">orfano</span>')).join('')||'<p class="note">Nessuno.</p>'}</div>
+      <h4 style="margin-top:18px">Cartella di Forgia (${size(sum(r.folders))})</h4><div class="sysg">${r.folders.map(x=>row(x.name,x.size,{backups:'backup e importazioni',src:'sorgenti dei branch',enterprise:'moduli Enterprise'}[x.name]||'')).join('')||'<p class="note">Non disponibile.</p>'}</div>
+      <h4 style="margin-top:18px">Immagini Docker (${size(sum(r.images))})</h4><div class="sysg">${r.images.map(x=>row(x.tag,x.size,'',x.in_use?'<span class="tag ok">in uso</span>':'<span class="tag">non usata</span>')).join('')}</div>
+      <p class="note" style="margin-top:10px">Cache di build Docker: ${size(r.build_cache)}. Gli elementi orfani o non usati si possono togliere dalla scheda Pulizia.</p>`;
+  }
+  if(tab==='pulizia'){
+    el.innerHTML='<p class="note">Cerco cosa si può togliere senza rischi…</p>';
+    let r;try{r=await GET('/system/cleanup')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
+    if(!r.items.length){el.innerHTML='<p class="note">Niente da pulire: non ci sono immagini, database o file inutilizzati di Forgia.</p>';return}
+    el.innerHTML=`<p class="note">Elementi di Forgia che non servono più. Database e file delle istanze esistenti, immagini in uso e tutto ciò che appartiene ad altri progetti non vengono mai proposti.</p>
+      <div class="sysg">${r.items.map(i=>`<label class="row2" style="cursor:pointer"><input type="checkbox" class="cl" value="${esc(i.id)}" data-size="${i.size}" checked><b class="mono">${esc(i.name)}</b><span class="tag">${esc(i.kind)}</span><small>${esc(i.why)}</small><span class="num">${size(i.size)}</span></label>`).join('')}</div>
+      <div class="acts" style="margin-top:12px"><button class="pri" data-a="clean" id="cleanBtn">Libera ${size(r.total)}</button></div>`;
+    el.querySelectorAll('.cl').forEach(c=>c.onchange=()=>{const t=[...el.querySelectorAll('.cl:checked')].reduce((a,x)=>a+ +x.dataset.size,0);$('#cleanBtn').textContent='Libera '+size(t);$('#cleanBtn').disabled=!t});
+  }
+  if(tab==='disco'){
+    el.innerHTML=`<p class="note">Se hai aumentato lo spazio dal pannello del provider, qui la VPS lo comincia a usare: allarga partizione, volume e filesystem a caldo, senza spegnere nulla. Prima un controllo che non modifica niente.</p>
+      <div class="acts" style="margin-bottom:10px"><button class="pri" data-a="diskchk">Controlla</button><button data-a="diskgrow" id="growBtn" hidden class="danger">Allarga il disco</button></div><div class="term" id="diskT" style="height:220px">Premi Controlla.</div>`;
+  }
+  if(tab==='log'){
+    const cs=(S.sysinfo?.containers||[]).map(c=>c.name),cur=S.syslog&&cs.includes(S.syslog)?S.syslog:cs.find(n=>n==='forgia-api')||cs[0];
+    el.innerHTML=`<div class="acts" style="margin-bottom:8px"><select id="slogSel">${cs.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}</select><select id="slogN"><option>200</option><option selected>500</option><option>2000</option></select><button data-a="slog">Aggiorna</button></div><div class="term" id="slogT">Caricamento…</div>`;
+    $('#slogSel').onchange=$('#slogN').onchange=()=>sysLog();sysLog();
+  }
+}
+async function sysLog(){
+  const n=$('#slogSel')?.value;if(!n)return;S.syslog=n;const t=$('#slogT');t.textContent='Caricamento…';
+  try{const r=await GET(`/system/logs?name=${encodeURIComponent(n)}&tail=${$('#slogN').value}`);t.innerHTML=colorLog(r.logs||'(nessun log)');t.scrollTop=t.scrollHeight}catch(e){t.textContent=e.message}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t||!S.sys)return;
+  if(t.dataset.st){S.systab=t.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-selected',String(x===t)));sysPane();return}
+  if(t.dataset.slog){S.syslog=t.dataset.slog;S.systab='log';document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.st==='log')));sysPane();return}
+  const a=t.dataset.a;
+  if(a==='sysref'){await busy(t,async()=>{await sysOverview();sysPane()})}
+  if(a==='slog')sysLog();
+  if(a==='clean'){
+    const ids=[...document.querySelectorAll('.cl:checked')].map(x=>x.value);if(!ids.length)return;
+    const tot=[...document.querySelectorAll('.cl:checked')].reduce((s,x)=>s+ +x.dataset.size,0);
+    if(!await ask('Liberare spazio?',`Vengono eliminati ${ids.length} elementi (${size(tot)}). Immagini e librerie si ricreano da sole se tornano a servire; database e file orfani invece non si recuperano.`))return;
+    await busy(t,async()=>{const r=await POST('/system/cleanup',{ids});toast(`Liberati ${size(r.freed)}`+(r.failed.length?` · ${r.failed.length} non eliminati`:''),!!r.failed.length);await sysOverview();sysPane()});
+  }
+  if(a==='diskchk'){const d=$('#diskT');d.textContent='Controllo in corso…';await busy(t,async()=>{const r=await GET('/system/disk');d.innerHTML=colorLog(r.output||'(nessun risultato)');$('#growBtn').hidden=!r.can_grow})}
+  if(a==='diskgrow'){
+    if(!await ask('Allargare il disco?','Vengono eseguiti i passi del PIANO mostrato: allargare la partizione o aggiungere al volume il disco nuovo (solo se completamente vuoto), poi allargare il filesystem. Tutto a caldo: non si spegne nulla e i dati restano. È comunque un’operazione sul sistema della VPS.'))return;
+    const d=$('#diskT');d.textContent='Allargamento in corso…';
+    await busy(t,async()=>{try{const r=await POST('/system/disk/grow');d.innerHTML=colorLog(r.output);t.hidden=true;toast(r.ok?'Disco allargato':'Operazione non riuscita',!r.ok);await sysOverview()}catch(err){d.textContent=err.message;throw err}});
+  }
+});
+
 }
 </script>
 </body>

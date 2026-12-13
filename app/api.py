@@ -1,8 +1,11 @@
 import asyncio
+import re
 import secrets
 import shutil
+from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,7 +16,7 @@ from .db import SessionLocal, get_session
 from .models import Backup, Branch, Build, Project
 from .runtime import get_runtime
 from .schemas import (BackupCreate, BackupOut, BranchCreate, BranchOut, BranchUpdate, BuildDetail,
-                      BuildOut, ProjectCreate, ProjectOut, ProjectUpdate, RestoreIn)
+                      BuildOut, OffsiteIn, ProjectCreate, ProjectOut, ProjectUpdate, RestoreIn)
 from .tasks import spawn
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
@@ -38,6 +41,11 @@ def branch_out(b: Branch) -> BranchOut:
 
 def project_out(p: Project) -> ProjectOut:
     out = ProjectOut.model_validate(p, from_attributes=True)
+    out.offsite = backups.offsite_public(p.offsite)
+    out.backup_frequency = p.backup_frequency or "daily"
+    out.backup_hour = 3 if p.backup_hour is None else p.backup_hour
+    out.backup_keep_days = p.backup_keep_days or 14
+    out.backup_staging = bool(p.backup_staging)
     out.branches = [branch_out(b) for b in p.branches]
     return out
 
@@ -80,10 +88,33 @@ def get_project(pid: int, s: Session = Depends(get_session)):
 @router.patch("/projects/{pid}", response_model=ProjectOut)
 def update_project(pid: int, data: ProjectUpdate, s: Session = Depends(get_session)):
     p = _get(s, Project, pid)
-    for k, v in data.model_dump(exclude_unset=True).items():
+    fields = data.model_dump(exclude_unset=True)
+    off = fields.pop("offsite", None)
+    for k, v in fields.items():
         setattr(p, k, v)
+    if off is not None:
+        p.offsite = _merge_offsite(p.offsite, off)
     s.commit()
     return project_out(p)
+
+
+def _merge_offsite(old: dict | None, new: dict) -> dict:
+    if not new.get("type"):
+        return {}
+    merged = {k: v for k, v in new.items() if v is not None}
+    for k in backups.SECRET_KEYS:  # empty secret = keep the stored one
+        if not new.get(k) and (old or {}).get(k):
+            merged[k] = old[k]
+    return merged
+
+
+@router.post("/projects/{pid}/offsite/test")
+async def test_offsite(pid: int, data: OffsiteIn | None = None, s: Session = Depends(get_session)):
+    """Try the off-site destination: the stored one, or the one being edited (not saved)."""
+    p = _get(s, Project, pid)
+    cfg = _merge_offsite(p.offsite, data.model_dump()) if data else dict(p.offsite or {})
+    ok, msg = await backups.test_offsite(cfg)
+    return {"ok": ok, "message": msg}
 
 
 @router.delete("/projects/{pid}", status_code=204)
@@ -189,12 +220,136 @@ async def reset_database(bid: int, s: Session = Depends(get_session)):
     return BuildOut.model_validate(bd)
 
 
+IMPORT_NAME = re.compile(r"^[\w.-]+\.zip$")
+
+
+def _import_file(name: str):
+    if not IMPORT_NAME.match(name) or name.startswith("."):
+        raise HTTPException(400, "nome di file non valido")
+    path = builder.imports_dir() / name
+    if not path.is_file():
+        raise HTTPException(404, "file non trovato: caricalo prima con importa-odoosh.cmd")
+    return path
+
+
+@router.get("/imports")
+def list_imports():
+    """Odoo.sh backups uploaded to the server, ready to import, and the free disk space."""
+    d = builder.imports_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    files = sorted((f for f in d.iterdir() if f.is_file() and f.suffix == ".zip"),
+                   key=lambda f: f.stat().st_mtime, reverse=True)
+    return {"files": [{"name": f.name, "size_bytes": f.stat().st_size,
+                       "modified": datetime.fromtimestamp(f.stat().st_mtime, timezone.utc).isoformat()}
+                      for f in files],
+            "free_bytes": shutil.disk_usage(d).free}
+
+
+@router.delete("/imports/{name}", status_code=204)
+def delete_import(name: str):
+    _import_file(name).unlink()
+
+
+# Upload from the console in chunks: a multi-GB zip survives a dropped connection (the upload
+# resumes from what the server already has) and no single request is long enough to time out.
+UPLOAD_ID = re.compile(r"^[0-9a-f]{16}$")
+
+
+class UploadStart(BaseModel):
+    name: str
+    size: int
+    modified: int = 0
+
+
+def _part(uid: str):
+    if not UPLOAD_ID.match(uid):
+        raise HTTPException(400, "caricamento non valido")
+    return builder.imports_dir() / f".upload-{uid}.part"
+
+
+@router.post("/imports/upload")
+def upload_start(data: UploadStart):
+    """Start (or resume) an upload: the same file gets the same id, and `received` says where to go on."""
+    import hashlib
+    import time
+    if not data.name.lower().endswith(".zip"):
+        raise HTTPException(400, "serve lo zip scaricato da Odoo.sh")
+    d = builder.imports_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    for old in d.glob(".upload-*.part"):  # abandoned uploads
+        if time.time() - old.stat().st_mtime > 2 * 86400:
+            old.unlink(missing_ok=True)
+    uid = hashlib.sha1(f"{data.name}|{data.size}|{data.modified}".encode()).hexdigest()[:16]
+    part = _part(uid)
+    received = part.stat().st_size if part.exists() else 0
+    if received > data.size:
+        part.unlink()
+        received = 0
+    free = shutil.disk_usage(d).free
+    if data.size - received > free - 512 * 1024**2:
+        raise HTTPException(507, f"spazio insufficiente sul server: liberi {free / 1024**3:.1f} GB, "
+                                 f"il file e' {data.size / 1024**3:.1f} GB")
+    return {"id": uid, "received": received, "free_bytes": free}
+
+
+@router.put("/imports/upload/{uid}")
+async def upload_chunk(uid: str, request: Request, offset: int):
+    part = _part(uid)
+    have = part.stat().st_size if part.exists() else 0
+    if offset != have:  # out of step (e.g. a retried chunk that had already arrived): tell where we are
+        return {"received": have, "resync": True}
+    with open(part, "ab") as f:
+        async for chunk in request.stream():
+            f.write(chunk)
+    return {"received": part.stat().st_size}
+
+
+@router.post("/imports/upload/{uid}/finish")
+def upload_finish(uid: str):
+    import zipfile
+    from datetime import datetime as dt
+    part = _part(uid)
+    if not part.exists():
+        raise HTTPException(404, "caricamento non trovato")
+    try:
+        with zipfile.ZipFile(part) as z:
+            names = z.namelist()
+    except zipfile.BadZipFile:
+        part.unlink()
+        raise HTTPException(400, "il file non e' uno zip valido (caricamento incompleto?)") from None
+    if not any(n.rsplit("/", 1)[-1] == "dump.sql" or n.endswith(".dump") for n in names):
+        part.unlink()
+        raise HTTPException(400, "nello zip non c'e' dump.sql: serve un backup scaricato da Odoo.sh")
+    name = f"odoosh-{dt.now():%Y%m%d-%H%M%S}.zip"
+    part.rename(builder.imports_dir() / name)
+    return {"name": name, "filestore": any(n.startswith("filestore/") for n in names)}
+
+
+class ImportIn(BaseModel):
+    file: str
+    delete_after: bool = True
+
+
+@router.post("/branches/{bid}/import", response_model=BuildOut, status_code=202)
+async def import_odoosh(bid: int, data: ImportIn, s: Session = Depends(get_session)):
+    """Replace the branch database and files with an Odoo.sh backup (always neutralized)."""
+    b = _get(s, Branch, bid)
+    _import_file(data.file)
+    bd = builder.queue_build(s, b, "import", message=f"importazione da Odoo.sh ({data.file})",
+                             import_file=data.file, delete_import=data.delete_after)
+    return BuildOut.model_validate(bd)
+
+
 @router.get("/builds/{build_id}", response_model=BuildDetail)
-def get_build(build_id: int, s: Session = Depends(get_session)):
+def get_build(build_id: int, after: int | None = None, s: Session = Depends(get_session)):
+    """With ?after=N only the log lines from N on: a long build log is not resent every poll."""
     bd = _get(s, Build, build_id)
     out = BuildDetail.model_validate(bd)
-    if build_id in builder.ACTIVE:
-        out.log = "\n".join(builder.ACTIVE[build_id].lines)
+    lines = list(builder.ACTIVE[build_id].lines) if build_id in builder.ACTIVE else (bd.log or "").split("\n")
+    if lines == [""]:
+        lines = []
+    start = min(max(after or 0, 0), len(lines))
+    out.log, out.offset, out.total_lines = "\n".join(lines[start:]), start, len(lines)
     return out
 
 

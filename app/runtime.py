@@ -4,6 +4,7 @@ simulates it so the API can be developed and tested without Docker.
 All methods are blocking: call them through asyncio.to_thread()."""
 from __future__ import annotations
 
+import os
 import random
 import shlex
 import time
@@ -82,7 +83,6 @@ class DockerRuntime:
     def build_image(self, tag: str, files: dict[str, bytes], on_line: LineCB) -> None:
         """Build an image from in-memory files (Dockerfile + context)."""
         import io
-        import json
         import tarfile
 
         buf = io.BytesIO()
@@ -180,6 +180,71 @@ class DockerRuntime:
         self._pg_ok(f"createdb -U {u} {shlex.quote(db)} && pg_restore -U {u} --no-owner -d "
                     f"{shlex.quote(db)} {shlex.quote(settings.pg_backup_mount + '/' + rel_file)}")
 
+    # ---- system page: what Forgia runs and what it occupies (only Forgia's own objects) ----
+    def system_containers(self) -> list[dict]:
+        out = []
+        for c in self.client.containers.list(all=True):
+            name = c.name
+            if not (name.startswith("forgia") or name.startswith(settings.pg_container)):
+                continue
+            st = c.attrs.get("State", {})
+            out.append({"name": name, "status": c.status, "restarts": c.attrs.get("RestartCount", 0),
+                        "started_at": st.get("StartedAt", ""), "oom": bool(st.get("OOMKilled")),
+                        "image": (c.image.tags or [c.attrs.get("Config", {}).get("Image", "")])[0]
+                        if c.image else ""})
+        return sorted(out, key=lambda x: x["name"])
+
+    def db_sizes(self) -> list[tuple[str, int]]:
+        out = self._pg_ok(f"psql -U {shlex.quote(settings.pg_user)} -d postgres -tA -F '|' -c "
+                          + shlex.quote("select datname, pg_database_size(datname) from pg_database "
+                                        "where not datistemplate order by 2 desc"))
+        rows = []
+        for line in out.splitlines():
+            if "|" in line:
+                n, size = line.rsplit("|", 1)
+                rows.append((n, int(size)))
+        return rows
+
+    def docker_usage(self) -> dict:
+        df = self.client.df()
+        used = {c.attrs.get("Image") for c in self.client.containers.list(all=True)}
+        images = []
+        for im in df.get("Images") or []:
+            tags = im.get("RepoTags") or []
+            tag = next((t for t in tags if t != "<none>:<none>"), "")
+            if not tag.startswith(("forgia-", "odoo:", "traefik:", "postgres:", "pgvector/", "alpine:", "rclone/")):
+                continue
+            images.append({"tag": tag, "id": im["Id"], "size": im.get("Size", 0),
+                           "in_use": im["Id"] in used or im.get("Containers", 0) > 0})
+        vols = [{"name": v["Name"], "size": (v.get("UsageData") or {}).get("Size", -1),
+                 "in_use": (v.get("UsageData") or {}).get("RefCount", 0) > 0}
+                for v in df.get("Volumes") or [] if v["Name"].startswith("forgia")]
+        cache = sum(b.get("Size", 0) for b in df.get("BuildCache") or [])
+        return {"images": images, "volumes": vols, "build_cache": cache}
+
+    def remove_image(self, ref: str) -> None:
+        self.client.images.remove(ref, force=False)
+
+    def drop_database(self, db: str) -> None:
+        self.drop_db(db)
+
+    def host_script(self, script: str, args: list[str], on_line: LineCB) -> int:
+        """Run a bash script on the host itself (needed to grow the disk). The container is
+        privileged and enters the host's namespaces: use only for vetted scripts."""
+        image = f"{settings.odoo_image}:19.0"
+        self._pull(image)
+        name = f"forgia-host-{os.urandom(4).hex()}"
+        c = self.client.containers.run(image, ["nsenter", "-t", "1", "-m", "-u", "-i", "-n", "-p", "--",
+                                               "/bin/bash", "-c", script, "forgia", *args],
+                                       name=name, privileged=True, pid_mode="host", user="root",
+                                       network_mode="host", detach=True)
+        try:
+            for line in c.logs(stream=True, follow=True):
+                on_line(line.decode(errors="replace").rstrip("\n"))
+            return int(c.wait().get("StatusCode", 1))
+        finally:
+            c.remove(force=True)
+
 
 class FakeRuntime:
     """Simulated runtime: keeps state in memory, writes small files for backups."""
@@ -202,6 +267,11 @@ class FakeRuntime:
 
     def run_task(self, name, image, command, env, volumes, on_line, user=None) -> int:
         self.calls.append(("task", image, command))
+        if command[:2] == ["python3", "-c"] and len(command) == 5:  # Odoo.sh import
+            self.dbs.add(command[4])
+            on_line("Database caricato: 3 utenti")
+            on_line("Importazione completata")
+            return 0
         if command[:2] == ["sh", "-c"] and command[2].startswith("ls "):
             for m in ("base", "web", "sale", "stock", "account", "mrp", "point_of_sale"):
                 on_line(m)
@@ -266,6 +336,39 @@ class FakeRuntime:
 
     def restore_db(self, db: str, rel_file: str) -> None:
         self.dbs.add(db)
+
+    def system_containers(self) -> list[dict]:
+        base = [{"name": n, "status": "running", "restarts": 0, "started_at": "2026-12-13T15:20:23Z",
+                 "oom": False, "image": i} for n, i in (("forgia-api", "forgia-backend-api"),
+                                                         ("forgia-postgres", "postgres:16"),
+                                                         ("forgia-traefik", "traefik:v3.6"))]
+        return base + [{"name": n, "status": st, "restarts": 0, "started_at": "", "oom": False,
+                        "image": "odoo"} for n, st in self.containers.items()]
+
+    def db_sizes(self) -> list[tuple[str, int]]:
+        return [("postgres", 7_500_000)] + [(d, 180_000_000) for d in sorted(self.dbs) if d]
+
+    def docker_usage(self) -> dict:
+        return {"images": [{"tag": "odoo:19.0", "id": "sha256:1", "size": 2_100_000_000, "in_use": True},
+                           {"tag": "odoo:18.0", "id": "sha256:2", "size": 2_000_000_000, "in_use": False},
+                           {"tag": "forgia-old:19.0-abc", "id": "sha256:3", "size": 2_300_000_000, "in_use": False}],
+                "volumes": [{"name": "forgia-backend_pgdata", "size": 1_200_000_000, "in_use": True},
+                            {"name": "forgia-sparito-main-x-data", "size": 50_000_000, "in_use": False}],
+                "build_cache": 300_000_000}
+
+    def remove_image(self, ref: str) -> None:
+        self.calls.append(("rmi", ref))
+
+    def drop_database(self, db: str) -> None:
+        self.dbs.discard(db)
+
+    def host_script(self, script: str, args: list[str], on_line) -> int:
+        self.calls.append(("host", args))
+        on_line("--- disco adesso ---")
+        on_line("/dev/mapper/lv-root   39G   28G  9.3G  75% /")
+        on_line("PIANO: 1) growpart /dev/sda 3  2) pvresize /dev/sda3  3) lvextend -r -l +100%FREE /dev/lv/root"
+                if args[:1] == ["check"] else "FATTO")
+        return 0
 
 
 _runtime = None

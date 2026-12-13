@@ -194,6 +194,255 @@ def test_fresh_install_skips_broken_modules(tmp_path):
     assert phase2[-1] == ["base", "good"]
     text = "\n".join(lines)
     assert "journal: errore in installazione" in text
-    assert "needs_journal: dipende da journal" in text
-    assert "bad_acl: errore in installazione" in text
+    assert "dipendono da journal: needs_journal" in text
+    assert "bad_acl: errore in installazione -> UserError: Unable to install" in text
+    assert "per colpa di 2 moduli con errori" in text
     assert not any(d.endswith("_pass1") for d in rt.dbs)
+
+
+def test_backup_schedule_rules():
+    from datetime import datetime, timedelta
+    from app.backups import due
+    now_l = datetime(2026, 12, 13, 4, 0)            # Sunday 04:00 local
+    now_u = datetime(2026, 12, 13, 3, 0)
+    assert due("daily", 3, None, now_l, now_u)
+    assert not due("daily", 3, now_u - timedelta(hours=2), now_l, now_u)
+    assert due("daily", 3, now_u - timedelta(hours=24), now_l, now_u)
+    assert not due("daily", 5, now_u - timedelta(hours=24), now_l, now_u)   # before 05:00
+    assert due("6h", 3, now_u - timedelta(hours=6), now_l, now_u)
+    assert not due("6h", 3, now_u - timedelta(hours=4), now_l, now_u)
+    assert due("weekly", 3, now_u - timedelta(days=7), now_l, now_u)       # Sunday after 03:00
+    assert not due("weekly", 3, now_u - timedelta(days=7), now_l.replace(day=12), now_u)
+    assert not due("off", 3, None, now_l, now_u)
+
+
+def test_backup_settings_and_offsite(c):
+    import asyncio
+    from app import backups
+    p = c.post("/api/projects", headers=H, json={"name": "bk-test"}).json()
+    wait_build(c, c.get(f"/api/branches/{p['branches'][0]['id']}/builds", headers=H).json()[0]["id"])
+    assert p["backup_frequency"] == "daily" and p["offsite"]["has_password"] is False
+
+    body = {"backup_frequency": "6h", "backup_hour": 2, "backup_keep_days": 30, "backup_staging": True,
+            "offsite": {"type": "sftp", "host": "100.64.0.5", "user": "forgia", "password": "segreta",
+                        "path": "forgia-backups"}}
+    out = c.patch(f"/api/projects/{p['id']}", headers=H, json=body).json()
+    assert out["backup_frequency"] == "6h" and out["backup_keep_days"] == 30
+    assert out["offsite"]["has_password"] is True and "password" not in out["offsite"]
+    # saving again without the password keeps it
+    body["offsite"]["password"] = None
+    out = c.patch(f"/api/projects/{p['id']}", headers=H, json=body).json()
+    assert out["offsite"]["has_password"] is True
+    assert c.post(f"/api/projects/{p['id']}/offsite/test", headers=H).json()["ok"] is True
+
+    # a manual backup is copied off-site
+    bk = c.post(f"/api/projects/{p['id']}/backups", headers=H, json={}).json()
+    assert bk["offsite_status"] == "ok"
+    calls = [x for x in get_runtime().calls if x[0] == "task" and x[1].startswith("rclone/")]
+    assert any(cmd[0] == "copyto" for _, _, cmd in calls)
+    assert any(cmd[0] == "obscure" for _, _, cmd in calls)
+
+    # the scheduler makes a "scheduled" backup when due
+    asyncio.run(backups.scheduled_backups())
+    kinds = [x["kind"] for x in c.get(f"/api/projects/{p['id']}/backups", headers=H).json()]
+    assert "scheduled" in kinds
+
+    # turning the off-site copy off clears it
+    out = c.patch(f"/api/projects/{p['id']}", headers=H, json={"offsite": {"type": ""}}).json()
+    assert out["offsite"] == {"has_password": False, "has_secret_key": False}
+
+
+def test_project_from_older_version_still_loads():
+    """Rows migrated from before the backup columns existed hold NULL there."""
+    from datetime import datetime
+    from types import SimpleNamespace
+    from app.api import project_out
+    old = SimpleNamespace(id=1, name="vecchio", repo=None, git_token=None, odoo_version="19.0", edition="enterprise",
+                          addons_subdir="", auto_branches=False, run_tests=False, webhook_secret="s",
+                          backup_frequency=None, backup_hour=None, backup_keep_days=None, backup_staging=None,
+                          offsite=None, created_at=datetime(2026, 12, 1), branches=[])
+    out = project_out(old)
+    assert out.repo is None and out.backup_frequency == "daily" and out.backup_hour == 3
+    assert out.offsite == {"has_password": False, "has_secret_key": False}
+
+
+def test_staging_waits_for_production(c):
+    """Staging must not copy a production that is being built or whose build failed."""
+    import asyncio
+    from types import SimpleNamespace
+    from app import builder
+    from app.db import SessionLocal
+    from app.models import Build
+    p = c.post("/api/projects", headers=H, json={"name": "attesa"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    log = builder.BuildLog.__new__(builder.BuildLog)
+    log.lines = []
+    log.write = log.lines.append
+    pb = SimpleNamespace(id=prod["id"], name=prod["name"])
+    assert asyncio.run(builder._prod_ready(pb, log)) is True          # last build succeeded
+
+    with SessionLocal() as s:
+        bd = Build(branch_id=prod["id"], status="running", message="x")
+        s.add(bd); s.commit(); bid = bd.id
+
+    async def finish_later():
+        await asyncio.sleep(1.5)
+        with SessionLocal() as s:
+            s.get(Build, bid).status = "failed"; s.commit()
+
+    async def go():
+        t = asyncio.create_task(finish_later())
+        ok = await builder._prod_ready(pb, log)
+        await t
+        return ok
+    assert asyncio.run(go()) is False                                 # waited, then saw the failure
+    text = "\n".join(log.lines)
+    assert "In attesa che finisca la build della produzione" in text
+    assert "l'ultima build della produzione" in text
+
+
+def test_leftover_prod_database_is_recreated(c):
+    """A production database whose branch never built successfully is a leftover: start over."""
+    from app.db import SessionLocal
+    from app.models import Build
+    p = c.post("/api/projects", headers=H, json={"name": "avanzo"}).json()
+    prod = p["branches"][0]
+    first = c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"]
+    wait_build(c, first)
+    with SessionLocal() as s:   # pretend the first install was interrupted
+        s.get(Build, first).status = "failed"; s.commit()
+    bid = c.post(f"/api/branches/{prod['id']}/builds", headers=H, json={}).json()["id"]
+    out = wait_build(c, bid)
+    log = c.get(f"/api/builds/{bid}", headers=H).json()["log"]
+    assert "non ha mai funzionato" in log and "creazione del database" in log, log
+    assert out["status"] in ("success", "warning")
+    # once it worked, the next build updates it instead of recreating it
+    bid = c.post(f"/api/branches/{prod['id']}/builds", headers=H, json={}).json()["id"]
+    wait_build(c, bid)
+    log = c.get(f"/api/builds/{bid}", headers=H).json()["log"]
+    assert "non ha mai funzionato" not in log and "Backup pre-deploy" in log
+
+
+def test_blames_the_module_whose_file_failed():
+    """Real Odoo 19 output: the traceback goes through other modules' code, but the data
+    file being parsed belongs to loyalty_product_report, which is the one to skip."""
+    from app.builder import _error_reason, _failed_module
+    lines = [
+        '  File "/mnt/extra-addons/hr_contract_cycle/models/hr.py", line 12, in create',
+        '  File "/usr/lib/python3/dist-packages/odoo/addons/bardini_micron/models/x.py", line 3, in f',
+        "ValueError: External ID not found in the system: base.menu_reporting",
+        "    raise ParseError('while parsing %s:%s, somewhere inside\\n%s' % (",
+        "odoo.tools.convert.ParseError: while parsing /mnt/extra-addons/loyalty_product_report/views/"
+        "loyalty_product_report_wizard_views.xml:78, somewhere inside",
+        '<menuitem id="menu_loyalty_product_report" parent="base.menu_reporting"/>',
+    ]
+    mods = {"hr_contract_cycle", "bardini_micron", "loyalty_product_report"}
+    assert _failed_module(lines, mods) == "loyalty_product_report"
+    assert _error_reason(lines) == "External ID not found in the system: base.menu_reporting"
+    acl = ["Exception: Module loading l10n_it_x failed: file l10n_it_x/security/ir.model.access.csv could not be processed:",
+           "Missing required value for the field 'Model' (model_id)."]
+    assert _failed_module(acl, {"l10n_it_x", "other"}) == "l10n_it_x"
+
+
+def test_build_log_in_parts(c):
+    p = c.post("/api/projects", headers=H, json={"name": "logparti"}).json()
+    bid = c.get(f"/api/branches/{p['branches'][0]['id']}/builds", headers=H).json()[0]["id"]
+    wait_build(c, bid)
+    full = c.get(f"/api/builds/{bid}", headers=H).json()
+    n = full["total_lines"]
+    assert n > 3 and full["offset"] == 0 and len(full["log"].split("\n")) == n
+    part = c.get(f"/api/builds/{bid}?after={n - 2}", headers=H).json()
+    assert part["offset"] == n - 2 and part["log"].split("\n") == full["log"].split("\n")[-2:]
+    assert c.get(f"/api/builds/{bid}?after={n + 50}", headers=H).json()["log"] == ""
+
+
+def test_new_databases_get_italian():
+    from types import SimpleNamespace
+    from app import odoo
+    p = SimpleNamespace(name="x", odoo_version="19.0", edition="community", addons_subdir="", custom_image=None)
+    b = SimpleNamespace(name="main", stage="prod")
+    assert "--load-language=it_IT" in odoo.init_cmd(p, b, ["m"], with_demo=False, tests=False)
+    assert not any(a.startswith("--load-language") for a in odoo.update_cmd(p, b, ["m"]))
+
+
+def test_import_from_odoosh(c):
+    import zipfile
+    from pathlib import Path
+    p = c.post("/api/projects", headers=H, json={"name": "importa"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    d = Path(TMP) / "backups" / "imports"
+    with zipfile.ZipFile(d / "odoosh-20261213.zip", "w") as z:
+        z.writestr("dump.sql", "select 1;")
+        z.writestr("filestore/ab/abc", b"x")
+    lst = c.get("/api/imports", headers=H).json()
+    assert [f["name"] for f in lst["files"]] == ["odoosh-20261213.zip"] and lst["free_bytes"] > 0
+    assert c.post(f"/api/branches/{prod['id']}/import", headers=H, json={"file": "../etc/passwd"}).status_code == 400
+    assert c.post(f"/api/branches/{prod['id']}/import", headers=H, json={"file": "manca.zip"}).status_code == 404
+    bid = c.post(f"/api/branches/{prod['id']}/import", headers=H, json={"file": "odoosh-20261213.zip"}).json()["id"]
+    out = wait_build(c, bid)
+    log = c.get(f"/api/builds/{bid}", headers=H).json()["log"]
+    assert out["status"] in ("success", "warning"), log
+    assert "Importazione completata" in log and "Neutralizzazione" in log
+    assert not (d / "odoosh-20261213.zip").exists()          # removed to free the disk
+    task = [x for x in get_runtime().calls if x[0] == "task" and x[2][:2] == ["python3", "-c"]][-1]
+    assert task[2][3] == "/imports/odoosh-20261213.zip" and task[2][4].startswith("importa__")
+    neutr = [x for x in get_runtime().calls if x[0] == "task" and x[2][:2] == ["odoo", "neutralize"]]
+    assert neutr
+
+
+def test_upload_in_chunks_and_resume(c):
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("dump.sql", "select 1;" * 5000)
+        z.writestr("filestore/ab/x", b"y" * 3000)
+    data = buf.getvalue()
+    meta = {"name": "backup odoo.sh.zip", "size": len(data), "modified": 123}
+    up = c.post("/api/imports/upload", headers=H, json=meta).json()
+    assert up["received"] == 0
+    half = len(data) // 2
+    r = c.put(f"/api/imports/upload/{up['id']}?offset=0", headers=H, content=data[:half]).json()
+    assert r["received"] == half
+    # the connection drops; the same file restarts where it stopped
+    again = c.post("/api/imports/upload", headers=H, json=meta).json()
+    assert again["id"] == up["id"] and again["received"] == half
+    assert c.put(f"/api/imports/upload/{up['id']}?offset=0", headers=H, content=data[:10]).json()["resync"]
+    c.put(f"/api/imports/upload/{up['id']}?offset={half}", headers=H, content=data[half:])
+    fin = c.post(f"/api/imports/upload/{up['id']}/finish", headers=H).json()
+    assert fin["name"].startswith("odoosh-") and fin["filestore"] is True
+    assert fin["name"] in [f["name"] for f in c.get("/api/imports", headers=H).json()["files"]]
+    # not a zip
+    bad = c.post("/api/imports/upload", headers=H, json={"name": "x.zip", "size": 4}).json()
+    c.put(f"/api/imports/upload/{bad['id']}?offset=0", headers=H, content=b"nope")
+    assert c.post(f"/api/imports/upload/{bad['id']}/finish", headers=H).status_code == 400
+    assert c.post("/api/imports/upload", headers=H, json={"name": "x.tar", "size": 4}).status_code == 400
+
+
+def test_system_page(c):
+    from app.runtime import get_runtime
+    rt = get_runtime()
+    o = c.get("/api/system", headers=H).json()
+    assert o["disk"]["total"] > 0 and o["cpus"] >= 1 and any(x["name"] == "forgia-api" for x in o["containers"])
+    sp = c.get("/api/system/space", headers=H).json()
+    assert sp["databases"] and "images" in sp and isinstance(sp["folders"], list)
+    assert c.get("/api/system/logs?name=forgia-api", headers=H).status_code == 200
+    assert c.get("/api/system/logs?name=distrgelato-db", headers=H).status_code == 404   # not Forgia's
+    # cleanup: leftovers are proposed, things in use or of live branches are not
+    rt.dbs.add("vecchio__main_123_pass1")
+    plan = c.get("/api/system/cleanup", headers=H).json()
+    ids = {i["id"] for i in plan["items"]}
+    assert "db:vecchio__main_123_pass1" in ids and "image:forgia-old:19.0-abc" in ids
+    assert "image:odoo:19.0" not in ids and "volume:forgia-sparito-main-x-data" in ids
+    live = {x["name"] for x in sp["databases"] if x["owner"]}
+    assert live and not any(i == "db:" + n for n in live for i in ids)   # databases of live branches stay
+    r = c.post("/api/system/cleanup", headers=H, json={"ids": ["db:vecchio__main_123_pass1", "db:postgres"]}).json()
+    assert r["done"] == ["db:vecchio__main_123_pass1"] and r["failed"][0]["id"] == "db:postgres"
+    assert "vecchio__main_123_pass1" not in rt.dbs
+    # disk: dry run first, then apply
+    chk = c.get("/api/system/disk", headers=H).json()
+    assert chk["can_grow"] and "PIANO" in chk["output"]
+    assert "FATTO" in c.post("/api/system/disk/grow", headers=H).json()["output"]
+    assert c.get("/api/system", headers={}).status_code == 401

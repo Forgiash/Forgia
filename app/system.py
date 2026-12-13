@@ -1,0 +1,256 @@
+"""System page: disk, databases, containers, logs, cleanup and disk growth, from the console.
+
+Everything here looks only at Forgia's own objects (containers, images, volumes and databases
+it created) so that other projects on the same server are never touched."""
+import asyncio
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy import select
+
+from . import builder, names
+from .auth import require_token
+from .config import settings
+from .db import SessionLocal
+from .models import Project
+from .runtime import get_runtime
+
+router = APIRouter(prefix="/api/system", dependencies=[Depends(require_token)])
+T = asyncio.to_thread
+STARTED = time.time()
+
+
+def _meminfo() -> dict:
+    out = {}
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            k, v = line.split(":", 1)
+            out[k] = int(v.split()[0]) * 1024
+    except OSError:
+        pass
+    return out
+
+
+def _host() -> dict:
+    mem = _meminfo()
+    try:
+        load = [float(x) for x in Path("/proc/loadavg").read_text().split()[:3]]
+        uptime = float(Path("/proc/uptime").read_text().split()[0])
+    except OSError:
+        load, uptime = [0.0, 0.0, 0.0], 0.0
+    du = shutil.disk_usage(settings.data_dir if Path(settings.data_dir).exists() else "/")
+    return {"disk": {"total": du.total, "used": du.used, "free": du.free},
+            "memory": {"total": mem.get("MemTotal", 0), "available": mem.get("MemAvailable", 0),
+                       "swap_total": mem.get("SwapTotal", 0), "swap_free": mem.get("SwapFree", 0)},
+            "load": load, "cpus": os.cpu_count() or 1, "uptime_s": int(uptime),
+            "forgia_uptime_s": int(time.time() - STARTED)}
+
+
+def _known() -> tuple[dict, dict]:
+    """Databases and volumes that belong to an existing branch: name -> 'project / branch'."""
+    dbs, vols = {}, {}
+    with SessionLocal() as s:
+        for p in s.scalars(select(Project)).all():
+            for b in p.branches:
+                label = f"{p.name} / {b.name}"
+                dbs[names.db_name(p.name, b.name)] = label
+                vols[names.volume(p.name, b.name)] = label
+    return dbs, vols
+
+
+@router.get("")
+async def overview():
+    rt = get_runtime()
+    try:
+        containers = await T(rt.system_containers)
+    except Exception as e:  # noqa: BLE001
+        containers, err = [], str(e)
+    else:
+        err = ""
+    return {**_host(), "containers": containers, "error": err}
+
+
+def _folders() -> list[dict]:
+    root = Path(settings.data_dir)
+    if not root.exists():
+        return []
+    try:
+        r = subprocess.run(["du", "-sb", *[str(p) for p in sorted(root.iterdir()) if p.is_dir()]],
+                           capture_output=True, text=True, timeout=180)
+        rows = [line.split("\t", 1) for line in r.stdout.splitlines() if "\t" in line]
+        return sorted(({"name": Path(p).name, "size": int(n)} for n, p in rows), key=lambda x: -x["size"])
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return []
+
+
+@router.get("/space")
+async def space():
+    rt = get_runtime()
+    known_db, known_vol = _known()
+    dbs = [{"name": n, "size": size, "owner": known_db.get(n, "")} for n, size in await T(rt.db_sizes)]
+    usage = await T(rt.docker_usage)
+    for v in usage["volumes"]:
+        v["owner"] = known_vol.get(v["name"], "Postgres" if v["name"].endswith("pgdata") else "")
+    return {"disk": _host()["disk"], "databases": dbs, **usage, "folders": await T(_folders)}
+
+
+# ---- cleanup: computed fresh each time, executed only for items of the current plan ----
+async def _plan() -> list[dict]:
+    rt = get_runtime()
+    known_db, known_vol = _known()
+    with SessionLocal() as s:
+        versions = {p.odoo_version for p in s.scalars(select(Project)).all()}
+    items = []
+    usage = await T(rt.docker_usage)
+    for im in usage["images"]:
+        if im["in_use"] or not im["tag"]:
+            continue
+        if im["tag"].startswith("forgia-"):
+            items.append({"id": "image:" + im["tag"], "kind": "immagine", "name": im["tag"], "size": im["size"],
+                          "why": "immagine con le librerie Python di una versione precedente: si ricrea se serve"})
+        elif im["tag"].startswith("odoo:") and im["tag"].split(":", 1)[1] not in versions:
+            items.append({"id": "image:" + im["tag"], "kind": "immagine", "name": im["tag"], "size": im["size"],
+                          "why": "versione di Odoo non usata da nessun progetto"})
+    for v in usage["volumes"]:
+        if v["name"].startswith("forgia-") and v["name"].endswith("-data") and not v["in_use"] \
+                and v["name"] not in known_vol:
+            items.append({"id": "volume:" + v["name"], "kind": "file", "name": v["name"],
+                          "size": max(v["size"], 0), "why": "file di un'istanza che non esiste piu'"})
+    for n, size in await T(rt.db_sizes):
+        if n in ("postgres", settings.pg_user) or n in known_db or n.startswith("template"):
+            continue
+        items.append({"id": "db:" + n, "kind": "database", "name": n, "size": size,
+                      "why": "copia temporanea rimasta da una build interrotta" if n.endswith("_pass1")
+                      else "database di un'istanza che non esiste piu'"})
+    imports = builder.imports_dir()
+    if imports.exists():
+        for part in imports.glob(".upload-*.part"):
+            items.append({"id": "upload:" + part.name, "kind": "caricamento", "name": part.name,
+                          "size": part.stat().st_size, "why": "caricamento da Odoo.sh non finito"})
+    return sorted(items, key=lambda x: -x["size"])
+
+
+@router.get("/cleanup")
+async def cleanup_preview():
+    items = await _plan()
+    return {"items": items, "total": sum(i["size"] for i in items)}
+
+
+class CleanupIn(BaseModel):
+    ids: list[str]
+
+
+@router.post("/cleanup")
+async def cleanup(data: CleanupIn):
+    rt = get_runtime()
+    plan = {i["id"]: i for i in await _plan()}
+    done, failed = [], []
+    for item_id in data.ids:
+        item = plan.get(item_id)
+        if not item:  # not (or no longer) something safe to remove
+            failed.append({"id": item_id, "error": "non piu' nell'elenco"})
+            continue
+        kind, name = item_id.split(":", 1)
+        try:
+            if kind == "image":
+                await T(rt.remove_image, name)
+            elif kind == "volume":
+                await T(rt.remove_volume, name)
+            elif kind == "db":
+                await T(rt.drop_database, name)
+            elif kind == "upload":
+                (builder.imports_dir() / name).unlink(missing_ok=True)
+            done.append(item)
+        except Exception as e:  # noqa: BLE001
+            failed.append({"id": item_id, "error": str(e)[:200]})
+    return {"freed": sum(i["size"] for i in done), "done": [i["id"] for i in done], "failed": failed}
+
+
+@router.get("/logs")
+async def logs(name: str, tail: int = 300):
+    rt = get_runtime()
+    allowed = {c["name"] for c in await T(rt.system_containers)}
+    if name not in allowed:
+        raise HTTPException(404, "container non di Forgia")
+    return {"logs": await T(rt.logs, name, min(max(tail, 10), 5000))}
+
+
+# ---- grow the root filesystem into space added from the provider's panel ----
+GROW_SCRIPT = r'''
+MODE=${1:-check}
+say() { echo "$@"; }
+say "--- disco adesso ---"; df -h ${ROOT:-/} | tail -1
+say "--- dischi del server ---"; lsblk -e ${EXCL:-7,11} -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
+say "--- volumi LVM ---"; pvs 2>/dev/null; vgs 2>/dev/null
+SRC=$(findmnt -no SOURCE ${ROOT:-/})
+VG=$(lvs --noheadings -o vg_name "$SRC" 2>/dev/null | tr -d ' ')
+LV=$(lvs --noheadings -o lv_path "$SRC" 2>/dev/null | tr -d ' ')
+if [ -z "$VG" ]; then say "STOP: / non e' su LVM ($SRC): caso non previsto, non faccio nulla."; exit 2; fi
+command -v growpart >/dev/null || apt-get install -y -q cloud-guest-utils >/dev/null 2>&1
+STEPS=()
+# 1) physical volumes of the group that can grow (partition with free space after it, or a grown whole disk)
+for PV in $(pvs --noheadings -o pv_name -S vg_name="$VG" | tr -d ' '); do
+  NAME=$(basename "$PV")
+  if [ -e /sys/class/block/$NAME/partition ]; then
+    DISK=$(lsblk -no pkname "$PV" | head -1); NUM=$(cat /sys/class/block/$NAME/partition)
+    [ -w /sys/class/block/$DISK/device/rescan ] && echo 1 > /sys/class/block/$DISK/device/rescan
+    if [ "$NUM" -lt 5 ] && command -v growpart >/dev/null && growpart --dry-run /dev/$DISK $NUM 2>&1 | grep -q '^CHANGE'; then
+      STEPS+=("growpart /dev/$DISK $NUM" "pvresize $PV")
+    fi
+  else
+    [ -w /sys/class/block/$NAME/device/rescan ] && echo 1 > /sys/class/block/$NAME/device/rescan
+    DEV=$(lsblk -bdno SIZE "$PV"); PSZ=$(pvs --noheadings --units b --nosuffix -o pv_size "$PV" | tr -d ' ' | cut -d. -f1)
+    [ $((DEV - PSZ)) -gt 1073741824 ] && STEPS+=("pvresize $PV")
+  fi
+done
+# 2) new, completely empty disks: no partitions, no filesystem or LVM signature, not mounted
+for D in $(lsblk -dn -e ${EXCL:-7,11} -o NAME,TYPE | awk '$2=="disk"{print $1}'); do
+  [ "$(lsblk -n /dev/$D | wc -l)" = "1" ] || continue          # has partitions
+  [ -z "$(lsblk -dno FSTYPE /dev/$D)" ] || continue             # has a filesystem / LVM / swap
+  [ -z "$(blkid -p /dev/$D 2>/dev/null)" ] || continue           # any signature at all
+  [ -z "$(lsblk -dno MOUNTPOINT /dev/$D)" ] || continue
+  [ "$(lsblk -bdno SIZE /dev/$D)" -gt 1073741824 ] || continue
+  say "Disco nuovo e vuoto: /dev/$D ($(lsblk -dno SIZE /dev/$D))"
+  STEPS+=("pvcreate /dev/$D" "vgextend $VG /dev/$D")
+done
+FREE=$(vgs --noheadings --units g -o vg_free "$VG" | tr -d ' g<' | cut -d. -f1)
+if [ ${#STEPS[@]} -eq 0 ] && [ "${FREE:-0}" -lt 1 ]; then
+  say "NIENTE DA FARE: il sistema non vede spazio in piu'. Se l'hai appena aumentato dal pannello del provider, riavvia la VPS e riprova."; exit 3
+fi
+STEPS+=("lvextend -r -l +100%FREE $LV")
+if [ "$MODE" != apply ]; then
+  say "PIANO:"; n=1; for s in "${STEPS[@]}"; do say "  $n) $s"; n=$((n+1)); done; exit 0
+fi
+command -v growpart >/dev/null || apt-get install -y -q cloud-guest-utils >/dev/null
+set -e
+for s in "${STEPS[@]}"; do say "\$ $s"; case "$s" in growpart*) $s || true ;; *) $s ;; esac; done
+say "--- disco dopo ---"; df -h ${ROOT:-/} | tail -1
+say "FATTO"
+'''
+
+
+async def _grow(mode: str) -> dict:
+    lines: list[str] = []
+    rc = await T(get_runtime().host_script, GROW_SCRIPT, [mode], lines.append)
+    text = "\n".join(lines)
+    return {"ok": rc == 0, "code": rc, "output": text, "can_grow": rc == 0 and "PIANO:" in text}
+
+
+@router.get("/disk")
+async def disk_check():
+    """Dry run: what would be grown. Changes nothing."""
+    return await _grow("check")
+
+
+@router.post("/disk/grow")
+async def disk_grow():
+    check = await _grow("check")
+    if not check["can_grow"]:
+        raise HTTPException(409, "niente da allargare: " + check["output"].splitlines()[-1] if check["output"]
+                            else "controllo non riuscito")
+    return await _grow("apply")

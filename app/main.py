@@ -7,9 +7,9 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import update
 
-from . import api, backups, names, webhooks
+from . import api, backups, names, system, webhooks
 from .config import settings
-from .db import SessionLocal, engine
+from .db import SessionLocal, add_missing_columns, engine
 from .models import Base, Build, utcnow
 from .runtime import get_runtime
 from .tasks import spawn
@@ -21,9 +21,12 @@ log = logging.getLogger("forgia")
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(engine)
+    for col in add_missing_columns(Base):
+        log.info("database: aggiunta colonna %s", col)
     # Postgres (another user) writes dumps here, so the folder must be writable by it
     bdir = names.backups_dir()
     bdir.mkdir(parents=True, exist_ok=True)
+    (bdir / "imports").mkdir(exist_ok=True)
     try:
         os.chmod(bdir, 0o777)
     except PermissionError:
@@ -44,6 +47,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Forgia", version="0.1.0", lifespan=lifespan,
               description="Hosting gestito per Odoo: progetti, branch, build, backup.")
 app.include_router(api.router)
+app.include_router(system.router)
 app.include_router(api.ws_router)
 app.include_router(webhooks.router)
 

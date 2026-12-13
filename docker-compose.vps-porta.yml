@@ -16,7 +16,7 @@ services:
     networks: [forgia]
 
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16   # PostgreSQL 16 + pgvector, needed by the AI module of Odoo 19
     container_name: forgia-postgres
     restart: unless-stopped
     environment:

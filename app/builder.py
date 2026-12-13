@@ -65,11 +65,12 @@ class BuildLog:
 
 
 def queue_build(s, branch: Branch, trigger: str, commit: str | None = None, message: str = "",
-                author: str = "", restore_backup_id: int | None = None, reset_db: bool = False) -> Build:
+                author: str = "", restore_backup_id: int | None = None, reset_db: bool = False,
+                import_file: str | None = None, delete_import: bool = False) -> Build:
     bd = Build(branch_id=branch.id, commit=commit, message=message[:300], author=author[:120], trigger=trigger)
     s.add(bd)
     s.commit()
-    spawn(run_build(bd.id, restore_backup_id, reset_db))
+    spawn(run_build(bd.id, restore_backup_id, reset_db, import_file, delete_import))
     return bd
 
 
@@ -81,7 +82,8 @@ async def _drop_database(p, b, log: BuildLog) -> None:
     log.write("Database e file dell'istanza rimossi")
 
 
-async def run_build(build_id: int, restore_backup_id: int | None = None, reset_db: bool = False) -> str:
+async def run_build(build_id: int, restore_backup_id: int | None = None, reset_db: bool = False,
+                    import_file: str | None = None, delete_import: bool = False) -> str:
     with SessionLocal() as s:
         branch_id = s.get(Build, build_id).branch_id
     async with _locks[branch_id]:
@@ -91,7 +93,10 @@ async def run_build(build_id: int, restore_backup_id: int | None = None, reset_d
         flusher = spawn(log.flush_loop())
         status = "failed"
         try:
-            status = await _pipeline(build_id, log, restore_backup_id, reset_db)
+            status = await _pipeline(build_id, log, restore_backup_id, reset_db, import_file)
+            if import_file and delete_import and status != "failed":
+                (imports_dir() / import_file).unlink(missing_ok=True)
+                log.write(f"File {import_file} eliminato per liberare spazio")
         except Exception as e:  # noqa: BLE001 - every failure ends up in the build log
             log.write(f"ERRORE: {e}")
         finally:
@@ -116,23 +121,67 @@ async def _odoo(p, b, cmd: list[str], log: BuildLog) -> tuple[int, int]:
 FAIL_PATTERNS = [
     re.compile(r"Module loading (\w+) failed"),
     re.compile(r'(?:install|load) module "(\w+)"'),
-    re.compile(r"odoo\.addons\.(\w+)\."),
 ]
 LOADING_RE = re.compile(r"Loading module (\w+) \(")
+DATAFILE_RE = re.compile(r"(?:while parsing|could not be processed|while loading|in file)\s+\S*?((?:/[\w.-]+)+)")
+FRAME_RE = re.compile(r'File "((?:/[\w.-]+)+)"')
+ADDONS_FRAME_RE = re.compile(r"odoo\.addons\.(\w+)\.")
+
+
+def _module_in_path(path: str, candidates: set[str]) -> str | None:
+    for part in path.split("/"):
+        if part in candidates:
+            return part
+    return None
 
 
 def _failed_module(lines: list[str], candidates: set[str]) -> str | None:
-    """The repository module responsible for a failed Odoo run, read from its log."""
+    """The repository module responsible for a failed Odoo run, read from its log.
+    Most specific evidence first: Odoo naming the module, then the data file it was
+    parsing, then the module being loaded, then the deepest traceback frame inside the repo."""
     for pat in FAIL_PATTERNS:
         for line in reversed(lines):
             for m in pat.findall(line):
                 if m in candidates:
                     return m
+    for line in reversed(lines):  # e.g. "ParseError: while parsing /mnt/extra-addons/<module>/views/x.xml:78"
+        for path in DATAFILE_RE.findall(line):
+            m = _module_in_path(path, candidates)
+            if m:
+                return m
     for line in reversed(lines):  # last module Odoo started loading
         m = LOADING_RE.search(line)
-        if m:
-            return m.group(1) if m.group(1) in candidates else None
+        if m and m.group(1) in candidates:
+            return m.group(1)
+    for line in reversed(lines):  # deepest traceback frame in a repository module
+        for path in FRAME_RE.findall(line):
+            m = _module_in_path(path, candidates)
+            if m:
+                return m
+    for line in reversed(lines):
+        for m in ADDONS_FRAME_RE.findall(line):
+            if m in candidates:
+                return m
     return None
+
+
+REASON_RE = re.compile(r"(\w*(?:Error|Exception|Warning)\b:.*|ParseError.*|Missing required.*|Model not found.*"
+                      r"|No matching record.*|External ID not found.*)")
+
+
+SPECIFIC_ERROR_RE = re.compile(r"(External ID not found.*|Missing required.*|Model not found.*|No matching record.*"
+                               r"|Field [`'\"]?\w+[`'\"]? does not exist.*|Invalid field.*|has no attribute.*"
+                               r"|No module named.*|Element .* cannot be located in parent view.*)")
+
+
+def _error_reason(lines: list[str]) -> str:
+    """The most telling error line of a failed Odoo run, to show in the summary."""
+    for rx in (SPECIFIC_ERROR_RE, REASON_RE):
+        for line in reversed(lines):
+            m = rx.search(line)
+            if m and "werkzeug" not in line:
+                return m.group(1).strip()[:220]
+    return ""
 
 
 def _dependents(module: str, modules: list[str], repo_dir) -> set[str]:
@@ -148,7 +197,7 @@ def _dependents(module: str, modules: list[str], repo_dir) -> set[str]:
 
 
 async def _init_db(p, b, modules: list[str], base_deps: list[str], with_demo: bool, tests: bool,
-                   log: BuildLog, repo_dir=None, max_skips: int = 20) -> int:
+                   log: BuildLog, repo_dir=None, max_failures: int = 25) -> int:
     """New database in two passes, like a production that grew over time:
     first the Odoo/Enterprise modules the repository needs, then the repository's modules.
     Repository modules that cannot be installed on a fresh database are skipped (with the ones
@@ -166,6 +215,7 @@ async def _init_db(p, b, modules: list[str], base_deps: list[str], with_demo: bo
     snapshot = db[:55] + "_pass1"
     have_snapshot = False
     skipped: dict[str, str] = {}
+    failures = 0
     todo = list(modules)
     try:
         if repo_dir is not None:
@@ -175,15 +225,21 @@ async def _init_db(p, b, modules: list[str], base_deps: list[str], with_demo: bo
             log.write(f"Passo 2: {len(todo)} moduli del repository")
             start = len(log.lines)
             rc, _ = await _odoo(p, b, odoo.init_cmd(p, b, todo, with_demo=with_demo, tests=tests), log)
-            if rc == 0 or not have_snapshot or len(skipped) >= max_skips:
+            if rc == 0 or not have_snapshot:
+                break
+            if failures >= max_failures:
+                log.write(f"Troppi moduli con errori ({failures}): mi fermo qui")
                 break
             bad = _failed_module(log.lines[start:], set(todo))
             if not bad:
                 log.write("Non riesco a capire quale modulo ha causato l'errore: mi fermo qui")
                 break
+            failures += 1
+            reason = _error_reason(log.lines[start:])
             drop = _dependents(bad, todo, repo_dir) & set(todo)
             for m in sorted(drop):
-                skipped[m] = "errore in installazione" if m == bad else f"dipende da {bad}"
+                skipped[m] = ("errore in installazione" + (f" -> {reason}" if reason else "")) if m == bad \
+                    else f"dipende da {bad}"
             todo = [m for m in todo if m not in drop]
             log.write(f"ATTENZIONE: salto {bad}" + (f" e {len(drop) - 1} moduli che ne dipendono" if len(drop) > 1 else "")
                       + "; riparto dal passo 1 salvato")
@@ -193,10 +249,49 @@ async def _init_db(p, b, modules: list[str], base_deps: list[str], with_demo: bo
         if have_snapshot:
             await T(rt.drop_db, snapshot)
     if skipped:
-        log.write(f"RIEPILOGO: {len(skipped)} moduli non installati (da correggere nel repository):")
-        for m, why in sorted(skipped.items()):
-            log.write(f"  - {m}: {why}")
+        roots = {m: w for m, w in skipped.items() if w.startswith("errore")}
+        log.write(f"RIEPILOGO: {len(skipped)} moduli non installati, per colpa di {len(roots)} moduli con errori "
+                  "(da correggere nel repository):")
+        for m, why in sorted(roots.items()):
+            log.write(f"  * {m}: {why}")
+        for root in sorted(roots):
+            deps = sorted(m for m, w in skipped.items() if w == f"dipende da {root}")
+            if deps:
+                log.write(f"  - saltati perche' dipendono da {root}: {', '.join(deps)}")
     return rc
+
+
+PROD_WAIT = 3 * 3600  # seconds a staging build waits for a production build to finish
+
+
+async def _prod_ready(prod, log: BuildLog) -> bool:
+    """Staging copies production: wait for a running production build to finish, then copy
+    only a production whose last build succeeded (a failed or half-built database is useless)."""
+    def state():
+        with SessionLocal() as s:
+            busy = s.scalar(select(Build.id).where(Build.branch_id == prod.id,
+                                                   Build.status.in_(("queued", "running"))))
+            last = s.scalar(select(Build.status).where(Build.branch_id == prod.id,
+                                                       Build.status.notin_(("queued", "running")))
+                            .order_by(Build.id.desc()))
+            return busy, last
+    deadline, told = time.monotonic() + PROD_WAIT, None
+    while True:
+        busy, last = await asyncio.to_thread(state)
+        if not busy:
+            break
+        if time.monotonic() > deadline:
+            log.write("ERRORE: la build della produzione non e' ancora finita: riprova piu' tardi")
+            return False
+        if told is None or time.monotonic() - told > 300:
+            log.write(f"In attesa che finisca la build della produzione ({prod.name}) prima di copiarla...")
+            told = time.monotonic()
+        await asyncio.sleep(1 if settings.runtime == "fake" else 15)
+    if last is not None and last not in ("success", "warning"):
+        log.write(f"ERRORE: l'ultima build della produzione ({prod.name}) e' fallita: lo staging copia la produzione, "
+                  "quindi prima va sistemata quella. Poi ricostruisci lo staging.")
+        return False
+    return True
 
 
 async def start_service(p, b, log: BuildLog) -> bool:
@@ -277,7 +372,25 @@ async def _restore(p, b, backup_id: int, log: BuildLog) -> None:
         await backups.restore_filestore(p.name, b.name, rel, log.write)
 
 
-async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None, reset_db: bool = False) -> str:
+def imports_dir():
+    from pathlib import Path
+    return Path(settings.data_dir) / "backups" / "imports"
+
+
+async def _import_odoosh(p, b, file: str, log: BuildLog) -> int:
+    """Replace the branch database and files with those of an Odoo.sh backup zip."""
+    rt = get_runtime()
+    log.write(f"Importazione da Odoo.sh: {file}")
+    await _drop_database(p, b, log)
+    vols = {**odoo.volumes(p, b), str(imports_dir()): {"bind": "/imports", "mode": "ro"}}
+    return await asyncio.to_thread(
+        rt.run_task, names.container(p.name, b.name) + "-import", odoo.image(p),
+        odoo.import_cmd(f"/imports/{file}", names.db_name(p.name, b.name)), odoo.import_env(), vols,
+        log.threadsafe())
+
+
+async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None, reset_db: bool = False,
+                    import_file: str | None = None) -> str:
     rt, T = get_runtime(), asyncio.to_thread
     with SessionLocal() as s:
         bd = s.get(Build, build_id)
@@ -286,6 +399,8 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         prev_commit = s.scalar(select(Build.commit).where(
             Build.branch_id == b.id, Build.status.in_(("success", "warning")), Build.id < build_id
         ).order_by(Build.id.desc()))
+        ever_worked = s.scalar(select(Build.id).where(
+            Build.branch_id == b.id, Build.status.in_(("success", "warning")), Build.id < build_id)) is not None
         prod = next((snapshot(x) for x in bd.branch.project.branches if x.stage == "prod"), None)
 
     db, cname = names.db_name(p.name, b.name), names.container(p.name, b.name)
@@ -327,7 +442,22 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
             await backups.backup(p.id, p.name, b.name, "pre-deploy", log.write)
         await _drop_database(p, b, log)
 
-    if restore_backup_id:
+    if import_file:
+        fresh = True  # a half-imported database is useless: dropped if the import fails
+        rc = await _import_odoosh(p, b, import_file, log)
+        if rc == 0:
+            log.write("Neutralizzazione: la produzione su Odoo.sh e' ancora attiva, questa copia non deve "
+                      "mandare email ne' eseguire azioni pianificate o pagamenti")
+            rc, _ = await _odoo(p, b, odoo.neutralize_cmd(p, b), log)
+        if rc == 0 and modules:
+            fresh = False  # from here on the data is there: keep it even if the update fails
+            urc, _ = await _odoo(p, b, odoo.update_cmd(p, b, modules), log)
+            if urc != 0:
+                log.errors += 1
+                log.write("ATTENZIONE: aggiornamento dei moduli al codice del repository non riuscito: "
+                          "l'istanza parte con i dati importati cosi' come sono")
+
+    elif restore_backup_id:
         await _restore(p, b, restore_backup_id, log)
         if b.stage != "prod":
             rc, _ = await _odoo(p, b, odoo.neutralize_cmd(p, b), log)
@@ -344,6 +474,8 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
 
     elif b.stage == "staging":
         if b.refresh_from_prod or not await T(rt.db_exists, db):
+            if prod and not await _prod_ready(prod, log):
+                return "failed"
             if prod and await T(rt.db_exists, names.db_name(p.name, prod.name)):
                 log.write(f"Staging: copia del database di produzione ({prod.name})")
                 await T(rt.copy_db, names.db_name(p.name, prod.name), db)
@@ -362,6 +494,13 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
             rc, _ = await _odoo(p, b, odoo.update_cmd(p, b, modules), log)
 
     else:  # prod
+        if not ever_worked and await T(rt.db_exists, db):
+            # never had a successful build: this database is what an interrupted or failed
+            # first install left behind, not real data. Keep a copy anyway, then start over.
+            log.write("Produzione: il database esistente non ha mai funzionato (installazione interrotta): "
+                      "ne salvo una copia e lo ricreo da zero")
+            await backups.backup(p.id, p.name, b.name, "pre-deploy", log.write)
+            await _drop_database(p, b, log)
         if not await T(rt.db_exists, db):
             log.write("Produzione: creazione del database")
             fresh = True

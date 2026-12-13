@@ -120,6 +120,9 @@ def demo_args(p: Project, with_demo: bool) -> list[str]:
 def init_cmd(p: Project, b: Branch, modules: list[str], with_demo: bool, tests: bool) -> list[str]:
     cmd = ["odoo", *base_args(p, b), "-i", ",".join(["base", *modules]),
            *demo_args(p, with_demo), "--stop-after-init", "--no-http"]
+    langs = ",".join(x.strip() for x in settings.languages.split(",") if x.strip())
+    if langs:
+        cmd += [f"--load-language={langs}"]
     if tests and modules:
         cmd += ["--test-enable", "--test-tags", ",".join(f"/{m}" for m in modules)]
     return cmd
@@ -234,3 +237,87 @@ def detect_modules(path: Path) -> list[str]:
     if not path.is_dir():
         return []
     return sorted(d.name for d in path.iterdir() if (d / "__manifest__.py").is_file())
+
+
+# Runs inside the Odoo image (it has python3 and the postgres client tools): loads the database
+# of an Odoo.sh backup zip straight from the archive, without extracting it, then its filestore.
+IMPORT_SCRIPT = r'''
+import os, shutil, subprocess, sys, threading, zipfile
+zpath, db = sys.argv[1], sys.argv[2]
+gb = lambda n: f"{n / 1024**3:.1f} GB"
+z = zipfile.ZipFile(zpath)
+names = z.namelist()
+dump = next((n for n in names if n.rsplit("/", 1)[-1] == "dump.sql"), None) \
+    or next((n for n in names if n.endswith(".dump")), None)
+if not dump:
+    print("ERRORE: nello zip non trovo dump.sql: e' un backup scaricato da Odoo.sh?"); sys.exit(2)
+files = [i for i in z.infolist() if i.filename.startswith("filestore/") and not i.is_dir()]
+dump_size, fs_size = z.getinfo(dump).file_size, sum(i.file_size for i in files)
+st = os.statvfs("/var/lib/odoo"); free = st.f_bavail * st.f_frsize
+need = int(dump_size * 1.6) + fs_size + 1024**3
+print(f"Contenuto: database {gb(dump_size)} (SQL), file allegati {gb(fs_size)} in {len(files)} file")
+print(f"Spazio libero sul disco: {gb(free)}, servono circa {gb(need)}")
+if free < need:
+    print("ERRORE: spazio su disco insufficiente. Scarica da Odoo.sh il backup senza filestore, "
+          "elimina file e branch che non servono o ingrandisci il disco della VPS."); sys.exit(3)
+subprocess.run(["createdb", db], check=True)
+errors = []
+def drain(stream):
+    for line in stream:
+        line = line.decode("utf-8", "replace").rstrip()
+        if line and not ("role" in line and "does not exist" in line):  # owners of the Odoo.sh cluster
+            errors.append(line)
+if dump.endswith(".sql"):
+    proc = subprocess.Popen(["psql", "-q", "-X", "-d", db, "-o", "/dev/null"], stdin=subprocess.PIPE,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+else:
+    proc = subprocess.Popen(["pg_restore", "--no-owner", "--no-privileges", "-d", db],
+                            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+t = threading.Thread(target=drain, args=(proc.stderr,), daemon=True); t.start()
+done, step = 0, max(dump_size // 10, 1)
+print("Caricamento del database...", flush=True)
+with z.open(dump) as f:
+    while chunk := f.read(4 << 20):
+        proc.stdin.write(chunk)
+        before, done = done, done + len(chunk)
+        if done // step != before // step:
+            print(f"  database: {min(100, 100 * done // max(dump_size, 1))}%", flush=True)
+proc.stdin.close(); proc.wait(); t.join()
+real = [e for e in errors if e.startswith(("ERROR", "psql:", "pg_restore:"))]
+for e in real[:15]:
+    print("  " + e[:300])
+if len(real) > 15:
+    print(f"  ... altri {len(real) - 15} messaggi")
+ok = subprocess.run(["psql", "-X", "-tA", "-d", db, "-c", "select count(*) from res_users"],
+                    capture_output=True, text=True)
+if ok.returncode != 0:
+    print("ERRORE: il database importato non e' un database Odoo valido"); sys.exit(4)
+print(f"Database caricato: {ok.stdout.strip()} utenti")
+# a copy must not share the identity of the live database
+subprocess.run(["psql", "-X", "-q", "-d", db, "-c",
+                "update ir_config_parameter set value = gen_random_uuid()::text where key = 'database.uuid'"])
+target = f"/var/lib/odoo/filestore/{db}"
+shutil.rmtree(target, ignore_errors=True)
+if files:
+    print("Copia dei file allegati...", flush=True)
+    done, step = 0, max(len(files) // 10, 1)
+    for n, info in enumerate(files, 1):
+        dest = os.path.join(target, info.filename[len("filestore/"):])
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with z.open(info) as src, open(dest, "wb") as out:
+            shutil.copyfileobj(src, out, 1 << 20)
+        if n % step == 0:
+            print(f"  file: {100 * n // len(files)}%", flush=True)
+else:
+    print("Lo zip non contiene file allegati (backup senza filestore): immagini e documenti mancheranno")
+print("Importazione completata")
+'''
+
+
+def import_cmd(zip_in_container: str, db: str) -> list[str]:
+    return ["python3", "-c", IMPORT_SCRIPT, zip_in_container, db]
+
+
+def import_env() -> dict:
+    return {**env(), "PGHOST": settings.pg_container, "PGUSER": settings.pg_user,
+            "PGPASSWORD": settings.pg_password}

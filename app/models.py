@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import JSON, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -29,6 +29,13 @@ class Project(Base):
     addons_subdir: Mapped[str] = mapped_column(String(200), default="")
     auto_branches: Mapped[bool] = mapped_column(default=True)      # new pushed branch -> dev branch
     run_tests: Mapped[bool] = mapped_column(default=True)          # tests on dev builds
+    # backup schedule: off | 6h | 12h | daily | weekly
+    backup_frequency: Mapped[str] = mapped_column(String(10), default="daily")
+    backup_hour: Mapped[int] = mapped_column(default=3)            # local hour for daily/weekly
+    backup_keep_days: Mapped[int] = mapped_column(default=14)      # automatic backups kept this long
+    backup_staging: Mapped[bool] = mapped_column(default=False)    # also back up staging branches
+    # off-site copy: {"type": "sftp"|"s3", ...}; secrets never leave the API
+    offsite: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     branches: Mapped[list["Branch"]] = relationship(
@@ -78,10 +85,12 @@ class Backup(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
     branch_name: Mapped[str] = mapped_column(String(120))
-    kind: Mapped[str] = mapped_column(String(20), default="manual")  # manual|daily|pre-deploy
+    kind: Mapped[str] = mapped_column(String(20), default="manual")  # manual|scheduled|daily|pre-deploy
     status: Mapped[str] = mapped_column(String(10), default="running")  # running|done|failed
     rel_path: Mapped[str] = mapped_column(String(300))  # under data_dir/backups, without extension
     size_bytes: Mapped[int] = mapped_column(default=0)
+    offsite_status: Mapped[str] = mapped_column(String(10), default="")  # "" | ok | failed
+    offsite_message: Mapped[str] = mapped_column(String(300), default="")
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     project: Mapped[Project] = relationship(back_populates="backups")

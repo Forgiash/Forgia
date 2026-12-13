@@ -9,7 +9,7 @@ from sqlalchemy import select
 from . import names
 from .config import settings
 from .db import SessionLocal
-from .models import Backup, Branch, Project, utcnow
+from .models import Backup, Project, utcnow
 from .runtime import get_runtime
 
 log = logging.getLogger("forgia")
@@ -80,7 +80,113 @@ async def backup(project_id: int, project: str, branch: str, kind: str,
             bk = s.get(Backup, bid)
             bk.status, bk.size_bytes = status, size
             s.commit()
+    if status == "done":
+        await send_offsite(project_id, bid, out)
     return bid
+
+
+# ---------- off-site copy (rclone: SFTP for a NAS, or any S3 storage) ----------
+RCLONE_IMAGE = "rclone/rclone:1.68"
+SECRET_KEYS = ("password", "secret_key")
+
+
+def offsite_public(cfg: dict | None) -> dict:
+    """Off-site settings without secrets, plus has_<secret> flags."""
+    cfg = dict(cfg or {})
+    out = {k: v for k, v in cfg.items() if k not in SECRET_KEYS}
+    for k in SECRET_KEYS:
+        out[f"has_{k}"] = bool(cfg.get(k))
+    return out
+
+
+def _rclone_env(cfg: dict, obscured_password: str = "") -> dict:
+    t = cfg.get("type")
+    if t == "sftp":
+        env = {"RCLONE_CONFIG_DEST_TYPE": "sftp", "RCLONE_CONFIG_DEST_HOST": cfg.get("host", ""),
+               "RCLONE_CONFIG_DEST_PORT": str(cfg.get("port") or 22), "RCLONE_CONFIG_DEST_USER": cfg.get("user", ""),
+               "RCLONE_CONFIG_DEST_SHELL_TYPE": "unix", "RCLONE_CONFIG_DEST_MD5SUM_COMMAND": "none",
+               "RCLONE_CONFIG_DEST_SHA1SUM_COMMAND": "none"}
+        if obscured_password:
+            env["RCLONE_CONFIG_DEST_PASS"] = obscured_password
+        return env
+    if t == "s3":
+        env = {"RCLONE_CONFIG_DEST_TYPE": "s3", "RCLONE_CONFIG_DEST_PROVIDER": "Other",
+               "RCLONE_CONFIG_DEST_ACCESS_KEY_ID": cfg.get("access_key", ""),
+               "RCLONE_CONFIG_DEST_SECRET_ACCESS_KEY": cfg.get("secret_key", ""),
+               "RCLONE_CONFIG_DEST_ENDPOINT": cfg.get("endpoint", ""),
+               "RCLONE_CONFIG_DEST_REGION": cfg.get("region", "") or "us-east-1"}
+        return env
+    raise ValueError("tipo di destinazione sconosciuto")
+
+
+def _remote_path(cfg: dict, *parts: str) -> str:
+    base = (cfg.get("bucket", "") + "/" + cfg.get("path", "")) if cfg.get("type") == "s3" else cfg.get("path", "")
+    path = "/".join(x.strip("/") for x in (base, *parts) if x and x.strip("/"))
+    return "dest:" + path
+
+
+def _rclone(cfg: dict, args: list[str], out: Callable[[str], None], volumes: dict | None = None) -> tuple[int, str]:
+    rt = get_runtime()
+    lines: list[str] = []
+
+    def collect(line: str) -> None:
+        lines.append(line)
+        out("rclone: " + line)
+
+    import secrets
+
+    tag = secrets.token_hex(3)
+    obscured = ""
+    if cfg.get("type") == "sftp" and cfg.get("password"):
+        got: list[str] = []
+        rt.run_task(f"forgia-rclone-obscure-{tag}", RCLONE_IMAGE, ["obscure", cfg["password"]], {}, {}, got.append)
+        obscured = (got[-1] if got else "").strip()
+    rc = rt.run_task(f"forgia-rclone-{tag}", RCLONE_IMAGE, args + ["--retries", "2", "--contimeout", "20s"],
+                     _rclone_env(cfg, obscured), volumes or {}, collect)
+    return rc, "\n".join(lines[-5:])
+
+
+async def test_offsite(cfg: dict) -> tuple[bool, str]:
+    """Create the destination folder and list it: proves address, credentials and permissions."""
+    if not cfg.get("type"):
+        return False, "nessuna destinazione configurata"
+    target = _remote_path(cfg, ".forgia-test")
+    rc, msg = await asyncio.to_thread(_rclone, cfg, ["mkdir", target], _quiet)
+    if rc == 0:
+        rc, msg = await asyncio.to_thread(_rclone, cfg, ["lsd", _remote_path(cfg)], _quiet)
+    return rc == 0, ("Connessione riuscita" if rc == 0 else f"Errore ({rc}): {msg or 'nessun dettaglio'}")
+
+
+async def send_offsite(project_id: int, backup_id: int, out: Callable[[str], None] = _quiet) -> None:
+    with SessionLocal() as s:
+        p, bk = s.get(Project, project_id), s.get(Backup, backup_id)
+        cfg, rel, pname = dict(p.offsite or {}), bk.rel_path, p.name
+    if not cfg.get("type"):
+        return
+    out("Copia del backup fuori dalla VPS…")
+    status, msg = "ok", ""
+    for ext in (".dump", ".tgz"):
+        f = names.backups_dir() / (rel + ext)
+        if not f.exists():
+            continue
+        args = ["copyto", f"/backups/{rel}{ext}", _remote_path(cfg, rel + ext)]
+        rc, m = await asyncio.to_thread(_rclone, cfg, args, out,
+                                        {str(names.backups_dir()): {"bind": "/backups", "mode": "ro"}})
+        if rc != 0:
+            status, msg = "failed", (m or f"rclone uscito con codice {rc}")[-300:]
+            break
+    with SessionLocal() as s:
+        bk = s.get(Backup, backup_id)
+        bk.offsite_status, bk.offsite_message = status, msg
+        s.commit()
+    out("Copia esterna completata" if status == "ok" else f"ATTENZIONE: copia esterna non riuscita: {msg}")
+    if status != "ok":
+        log.warning("offsite copy failed for %s: %s", pname, msg)
+
+
+# ---------- retention and schedule ----------
+AUTO_KINDS = ("scheduled", "daily", "pre-deploy")
+INTERVALS = {"6h": 6, "12h": 12, "daily": 24, "weekly": 168}
 
 
 def delete_files(rel: str) -> None:
@@ -89,39 +195,75 @@ def delete_files(rel: str) -> None:
 
 
 def prune() -> int:
-    """Remove automatic backups older than the retention period (manual ones are kept)."""
-    limit = utcnow() - timedelta(days=settings.backup_retention_days)
+    """Remove automatic backups older than each project's retention (manual ones are kept)."""
+    removed = 0
     with SessionLocal() as s:
-        old = s.scalars(select(Backup).where(Backup.created_at < limit, Backup.kind != "manual")).all()
-        for bk in old:
-            delete_files(bk.rel_path)
-            s.delete(bk)
+        for p in s.scalars(select(Project)).all():
+            limit = utcnow() - timedelta(days=max(1, p.backup_keep_days or settings.backup_retention_days))
+            old = s.scalars(select(Backup).where(Backup.project_id == p.id, Backup.created_at < limit,
+                                                 Backup.kind.in_(AUTO_KINDS))).all()
+            for bk in old:
+                delete_files(bk.rel_path)
+                s.delete(bk)
+                removed += 1
         s.commit()
-        return len(old)
+    return removed
 
 
-async def daily_backups() -> None:
-    if datetime.now().hour < settings.backup_hour:
-        return
-    since = utcnow() - timedelta(hours=20)
+def due(frequency: str, hour: int, last: datetime | None, now_local: datetime, now_utc: datetime) -> bool:
+    """Is a scheduled backup due? `last` is the last scheduled backup (UTC, naive)."""
+    interval = INTERVALS.get(frequency)
+    if not interval:
+        return False
+    if last is not None and now_utc - last < timedelta(hours=interval) - timedelta(minutes=30):
+        return False
+    if frequency == "daily" and now_local.hour < hour:
+        # before today's hour: only due if the last one is older than a full day + the wait
+        return last is None or now_utc - last >= timedelta(hours=interval + 24)
+    if frequency == "weekly" and (now_local.weekday() != 6 or now_local.hour < hour):  # Sunday
+        return last is None or now_utc - last >= timedelta(days=8)
+    return True
+
+
+async def scheduled_backups() -> None:
+    now_local, now_utc = datetime.now(), utcnow()
     with SessionLocal() as s:
-        rows = s.execute(select(Project.id, Project.name, Branch.name)
-                         .join(Branch).where(Branch.stage == "prod")).all()
-        todo = [r for r in rows if not s.scalar(select(Backup.id).where(
-            Backup.project_id == r[0], Backup.kind == "daily", Backup.status == "done",
-            Backup.created_at > since))]
-    for pid, pname, bname in todo:
+        jobs = []
+        for p in s.scalars(select(Project)).all():
+            stages = ("prod", "staging") if p.backup_staging else ("prod",)
+            for b in p.branches:
+                if b.stage not in stages:
+                    continue
+                try:  # no database yet (first build still running or failed): nothing to back up
+                    if not get_runtime().db_exists(names.db_name(p.name, b.name)):
+                        continue
+                except Exception:
+                    continue
+                last = s.scalar(select(Backup.created_at).where(
+                    Backup.project_id == p.id, Backup.branch_name == b.name, Backup.status == "done",
+                    Backup.kind.in_(("scheduled", "daily"))).order_by(Backup.created_at.desc()))
+                if due(p.backup_frequency or "daily", p.backup_hour if p.backup_hour is not None else 3,
+                       last, now_local, now_utc):
+                    jobs.append((p.id, p.name, b.name))
+    for pid, pname, bname in jobs:
         try:
-            await backup(pid, pname, bname, "daily")
+            await backup(pid, pname, bname, "scheduled")
         except Exception:
-            log.exception("daily backup failed for %s", pname)
+            log.exception("scheduled backup failed for %s/%s", pname, bname)
     prune()
+    if jobs:  # same retention on the off-site copy (manual backups are kept there too)
+        with SessionLocal() as s:
+            remote = [(dict(p.offsite or {}), p.name, p.backup_keep_days or 14)
+                      for p in s.scalars(select(Project)).all() if (p.offsite or {}).get("type")]
+        for cfg, pname, keep in remote:
+            await asyncio.to_thread(_rclone, cfg, ["delete", "--min-age", f"{keep}d", "--exclude", "*-manual.*",
+                                                   _remote_path(cfg, pname)], _quiet)
 
 
 async def scheduler() -> None:
     while True:
         try:
-            await daily_backups()
+            await scheduled_backups()
         except Exception:
             log.exception("backup scheduler error")
-        await asyncio.sleep(600)
+        await asyncio.sleep(300)

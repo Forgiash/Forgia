@@ -26,6 +26,9 @@ class Settings(BaseSettings):
 
     pg_container: str = "forgia-postgres"
     pg_user: str = "odoo"
+    # Languages loaded in every new database (comma separated): modules and themes that
+    # ship data for them fail with "Invalid language code" when they are missing
+    languages: str = "it_IT"
     pg_password: str = "odoo"
     # Where data_dir/backups is mounted inside the Postgres container
     pg_backup_mount: str = "/backups"

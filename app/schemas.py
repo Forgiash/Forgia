@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import model_validator, BaseModel, ConfigDict, Field, field_validator
 
 from .names import PROJECT_RE
 
@@ -52,7 +52,30 @@ class ProjectCreate(BaseModel):
         return normalize_repo(v)
 
 
+Frequency = Literal["off", "6h", "12h", "daily", "weekly"]
+
+
+class OffsiteIn(BaseModel):
+    """Off-site copy. Secrets left empty keep the stored value."""
+    type: Literal["", "sftp", "s3"] = ""
+    host: str = ""            # sftp
+    port: int = 22
+    user: str = ""
+    password: str | None = None
+    endpoint: str = ""        # s3, e.g. https://s3.eu-central-1.amazonaws.com
+    bucket: str = ""
+    region: str = ""
+    access_key: str = ""
+    secret_key: str | None = None
+    path: str = "forgia-backups"
+
+
 class ProjectUpdate(BaseModel):
+    backup_frequency: Frequency | None = None
+    backup_hour: int | None = Field(None, ge=0, le=23)
+    backup_keep_days: int | None = Field(None, ge=1, le=3650)
+    backup_staging: bool | None = None
+    offsite: OffsiteIn | None = None
     repo: str | None = None
     git_token: str | None = None
     odoo_version: Version | None = None
@@ -86,6 +109,8 @@ class BuildOut(ORM):
 
 class BuildDetail(BuildOut):
     log: str
+    offset: int = 0       # first line included in `log`
+    total_lines: int = 0  # lines in the whole log, to ask for the next part with ?after=
 
 
 class BranchOut(ORM):
@@ -118,8 +143,22 @@ class ProjectOut(ORM):
     auto_branches: bool
     run_tests: bool
     webhook_secret: str
+    backup_frequency: str = "daily"
+    backup_hour: int = 3
+    backup_keep_days: int = 14
+    backup_staging: bool = False
+    offsite: dict = {}
     created_at: datetime
     branches: list[BranchOut] = []
+
+    @model_validator(mode="before")
+    @classmethod
+    def _old_rows(cls, v):
+        """Projects created before a column existed may hold NULL there: use the defaults."""
+        if not isinstance(v, dict):
+            v = {k: getattr(v, k) for k in cls.model_fields if hasattr(v, k)}
+        optional = {k for k, f in cls.model_fields.items() if not f.is_required()}
+        return {k: x for k, x in v.items() if x is not None or k not in optional}
 
 
 class BackupOut(ORM):
@@ -129,6 +168,8 @@ class BackupOut(ORM):
     kind: str
     status: str
     size_bytes: int
+    offsite_status: str | None = ""
+    offsite_message: str | None = ""
     created_at: datetime
 
 
