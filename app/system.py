@@ -99,6 +99,10 @@ async def space():
     return {"disk": _host()["disk"], "databases": dbs, **usage, "folders": await T(_folders)}
 
 
+def _tree_size(path: Path) -> int:
+    return sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
+
+
 # ---- cleanup: computed fresh each time, executed only for items of the current plan ----
 async def _plan() -> list[dict]:
     rt = get_runtime()
@@ -131,6 +135,15 @@ async def _plan() -> list[dict]:
         items.append({"id": "enterprise:" + rel.name, "kind": "Enterprise", "name": rel.name,
                       "size": await T(enterprise.dir_size, rel),
                       "why": "moduli Enterprise di un aggiornamento precedente, non piu' usati da nessuna istanza"})
+    bdir = names.backups_dir()
+    if bdir.is_dir():
+        with SessionLocal() as s:
+            projects = set(s.scalars(select(Project.name)).all())
+        for folder in bdir.iterdir():
+            if folder.is_dir() and folder.name not in projects:
+                items.append({"id": "backup:" + folder.name, "kind": "backup", "name": folder.name,
+                              "size": await T(_tree_size, folder),
+                              "why": "backup di un progetto eliminato: dopo non si possono piu' ripristinare"})
     imports = builder.imports_dir()
     if imports.exists():
         for part in imports.glob(".upload-*.part"):
@@ -223,6 +236,8 @@ async def cleanup(data: CleanupIn):
                 await T(rt.drop_database, name)
             elif kind == "enterprise":
                 await T(shutil.rmtree, enterprise.root() / name)
+            elif kind == "backup":
+                await T(shutil.rmtree, names.backups_dir() / name)
             elif kind == "upload":
                 (builder.imports_dir() / name).unlink(missing_ok=True)
             done.append(item)

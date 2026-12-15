@@ -14,6 +14,7 @@ import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.main import app  # noqa: E402
+from app import names  # noqa: E402
 from app.runtime import get_runtime  # noqa: E402
 
 H = {"Authorization": "Bearer t0k"}
@@ -104,9 +105,13 @@ def test_project_lifecycle(c):
     # prod branch cannot be deleted, dev can; project deletion cleans up
     assert c.delete(f"/api/branches/{prod['id']}", headers=H).status_code == 400
     assert c.delete(f"/api/branches/{dev['id']}", headers=H).status_code == 204
-    assert c.delete(f"/api/projects/{p['id']}", headers=H).status_code == 204
+    assert c.delete(f"/api/projects/{p['id']}", headers=H).status_code == 400  # name not typed
+    assert c.delete(f"/api/projects/{p['id']}?confirm=altro", headers=H).status_code == 400
+    assert c.delete(f"/api/projects/{p['id']}?confirm={p['name']}&with_backups=true", headers=H).status_code == 204
     time.sleep(0.2)
     assert not get_runtime().containers
+    assert not [d for d in get_runtime().dbs if d.startswith(p["name"].replace("-", "_") + "__")]
+    assert not (names.backups_dir() / p["name"]).exists()
 
 
 def test_labels_and_commands():
@@ -718,3 +723,27 @@ def test_backup_download(c):
     assert "scarica-main" in r.headers["content-disposition"]
     assert c.get(f"/api/backups/{bk['id']}/download?part=../x", headers=H).status_code == 400
     assert c.get(f"/api/backups/{bk['id']}/download?part=db").status_code == 401
+
+
+def test_delete_project_stops_build_and_keeps_backups_until_cleanup(c):
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "da-buttare", "odoo_version": "18.0"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    assert c.post(f"/api/projects/{p['id']}/backups", headers=H, json={}).status_code == 201
+    old, rt.delay = rt.delay, 0.5  # a slow build is still running when the project is deleted
+    try:
+        bd = c.post(f"/api/branches/{prod['id']}/builds", headers=H).json()
+        time.sleep(0.1)
+        assert c.delete(f"/api/projects/{p['id']}?confirm=da-buttare", headers=H).status_code == 204
+    finally:
+        rt.delay = old
+    time.sleep(1.5)
+    assert c.get(f"/api/builds/{bd['id']}", headers=H).status_code == 404
+    assert not [n for n in rt.containers if n.startswith("forgia-da-buttare-")]
+    assert not [d for d in rt.dbs if d.startswith("da_buttare__")]
+    # backups were kept: they show up in the cleanup list, not ticked by default, and can go from there
+    items = {i["id"]: i for i in c.get("/api/system/cleanup", headers=H).json()["items"]}
+    assert items["backup:da-buttare"]["kind"] == "backup"
+    assert c.post("/api/system/cleanup", headers=H, json={"ids": ["backup:da-buttare"]}).json()["done"] == ["backup:da-buttare"]
+    assert not (names.backups_dir() / "da-buttare").exists()

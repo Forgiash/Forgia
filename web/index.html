@@ -196,6 +196,16 @@ dialog::backdrop{background:rgba(18,13,11,.55)}
   <div class="row"><button type="button" id="impStop">Annulla</button><button class="pri" id="impGo">Continua</button></div>
 </form></dialog>
 
+<dialog id="delDlg"><form class="dlg" id="delForm">
+  <h2 id="delT"></h2>
+  <p class="note">Vengono cancellati <b>definitivamente</b> tutte le istanze del progetto, con container, database, file allegati e sorgenti. L'operazione non si può annullare.</p>
+  <p class="note" id="delBr"></p>
+  <label class="chk" id="delBkL"><input type="checkbox" id="delBk"> <span id="delBkT"></span></label>
+  <label>Per confermare scrivi il nome del progetto: <b class="mono" id="delN"></b><input id="delIn" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+  <p class="err" id="delErr"></p>
+  <div class="row"><button type="button" data-close>Annulla</button><button class="pri" id="delOk" disabled>Elimina definitivamente</button></div>
+</form></dialog>
+
 <dialog id="askDlg"><form class="dlg" id="askForm">
   <h2 id="askT"></h2><p class="note" id="askP"></p>
   <div class="row"><button type="button" data-close>Annulla</button><button class="pri" id="askOk">Conferma</button></div>
@@ -259,7 +269,8 @@ async function mock(method,path,body){
     case 'PATCH /projects/:':{const p=P(n[0]);const off=body.offsite;delete body.offsite;Object.assign(p,body);delete p.git_token;
       if(off)p.offsite=off.type?{...off,password:undefined,secret_key:undefined,has_password:!!off.password||!!(p.offsite||{}).has_password,has_secret_key:!!off.secret_key||!!(p.offsite||{}).has_secret_key}:{};return mOut(p)}
     case 'POST /projects/:/offsite/test':return{ok:true,message:'Connessione riuscita (demo)'};
-    case 'DELETE /projects/:':M.projects=M.projects.filter(p=>p.id!==n[0]);return null;
+    case 'DELETE /projects/:':{const p=P(n[0]);if(qs.get('confirm')!==p.name)fail('per eliminare il progetto scrivi esattamente il suo nome');
+      M.projects=M.projects.filter(x=>x!==p);if(qs.get('with_backups')==='true')M.backups=M.backups.filter(k=>k.project_id!==p.id);return null}
     case 'POST /projects/:/branches':{const p=P(n[0]);if(p.branches.some(b=>b.name===body.name))fail('branch già presente');const b=mBranch(p,body.name,body.stage);mRun(b,'create','nuovo branch');return b}
     case 'PATCH /branches/:':{const[,b]=B(n[0]);if(body.stage&&(body.stage==='prod')!==(b.stage==='prod'))fail('la produzione non si sposta: usa "Porta in produzione"');if(body.stage)b.stage=body.stage;return b}
     case 'DELETE /branches/:':{const[p,b]=B(n[0]);if(b.stage==='prod')fail('il branch di produzione non si elimina');p.branches=p.branches.filter(x=>x!==b);return null}
@@ -323,7 +334,7 @@ function renderMain(){
     $('#view').innerHTML='<header class="hd" id="hd"></header><div class="stats" id="stats"></div><section class="board" id="board"></section><section class="det" id="det"></section>';
   }
   $('#hd').innerHTML=`<div><h1>${esc(p.name)}</h1><div class="meta"><span>Odoo <b>${esc(p.odoo_version)}</b></span><span>${p.edition==='enterprise'?'Enterprise':'Community'}</span><span class="mono">${esc(p.repo||'nessun repository')}</span></div></div>
-    <div class="acts"><button data-a="impopen">Importa da Odoo.sh</button><button data-a="newbr">+ Branch</button>${prod?`<a class="btn pri" href="${esc(prod.url)}" target="_blank" rel="noopener">Apri produzione</a>`:''}</div>`;
+    <div class="acts"><button data-a="impopen">Importa da Odoo.sh</button><button data-a="newbr">+ Branch</button><button class="danger" data-a="delp" title="Elimina il progetto e tutte le sue istanze">Elimina progetto</button>${prod?`<a class="btn pri" href="${esc(prod.url)}" target="_blank" rel="noopener">Apri produzione</a>`:''}</div>`;
   renderBoard();renderStats();
   const b=br(),det=$('#det');
   if(det.dataset.b!==String(b?.id)||det.dataset.st!==b?.stage)renderDet();
@@ -486,6 +497,23 @@ function drawMon(){for(const k in series){const g=document.getElementById('g-'+k
 /* ---------- dialogs ---------- */
 function ask(title,text){return new Promise(res=>{$('#askT').textContent=title;$('#askP').textContent=text;const d=$('#askDlg');d.showModal();
   $('#askForm').onsubmit=e=>{e.preventDefault();d.close();res(true)};d.onclose=()=>res(false)})}
+/* deleting a project: the user must type its name; backups go too only if asked */
+async function deleteProject(p){
+  let bk=[];try{bk=(await GET(`/projects/${p.id}/backups`)).filter(k=>k.status==='done')}catch(e){}
+  const tot=bk.reduce((a,k)=>a+(k.size_bytes||0),0),d=$('#delDlg'),inp=$('#delIn'),ok=$('#delOk');
+  $('#delT').textContent=`Eliminare ${p.name}?`;$('#delN').textContent=p.name;
+  $('#delBr').textContent=`Istanze: ${p.branches.map(b=>b.name+(b.stage==='prod'?' (produzione)':'')).join(', ')||'nessuna'}.`;
+  $('#delBkL').hidden=!bk.length;$('#delBk').checked=false;
+  $('#delBkT').textContent=`Elimina anche i ${bk.length} backup (${size(tot)}). Se non lo spunti restano sul server e li togli dopo da Sistema › Pulizia.`;
+  inp.value='';ok.disabled=true;$('#delErr').textContent='';
+  inp.oninput=()=>{ok.disabled=inp.value.trim()!==p.name};
+  d.showModal();inp.focus();
+  $('#delForm').onsubmit=async e=>{e.preventDefault();if(inp.value.trim()!==p.name)return;
+    ok.disabled=true;$('#delErr').textContent='';
+    try{await DEL(`/projects/${p.id}?confirm=${encodeURIComponent(p.name)}&with_backups=${$('#delBk').checked}`)}
+    catch(err){$('#delErr').textContent=err.message;ok.disabled=false;return}
+    d.close();S.sel=null;S.branch=null;LS.set('forgia.sel',null);toast(`Progetto ${p.name} eliminato`);$('#view').innerHTML='';await refresh()};
+}
 async function busy(btn,fn){if(btn)btn.disabled=true;try{return await fn()}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
 
 /* ---------- events ---------- */
@@ -519,8 +547,7 @@ document.addEventListener('click',async e=>{
       await busy(t,async()=>{const x=await POST(`/branches/${b.id}/reset`);S.build=x.id;S.tab='log';toast('Database in ricreazione');await refresh();renderDet()});break;
     case 'delbr':if(!await ask('Eliminare il branch?',`Container, database e file di “${b.name}” verranno cancellati.`))return;
       await busy(t,async()=>{await DEL('/branches/'+b.id);S.branch=null;S.tab='build';toast('Branch eliminato');await refresh();renderDet()});break;
-    case 'delp':if(!await ask(`Eliminare ${p.name}?`,'Tutte le istanze, i database e i file del progetto verranno cancellati. I backup restano solo se li hai copiati altrove.'))return;
-      await busy(t,async()=>{await DEL('/projects/'+p.id);S.sel=null;S.branch=null;toast('Progetto eliminato');$('#view').innerHTML='';await refresh()});break;
+    case 'delp':await busy(t,()=>deleteProject(p));break;
   }
 });
 document.addEventListener('submit',async e=>{
@@ -675,7 +702,7 @@ async function sysPane(){
     let r;try{r=await GET('/system/cleanup')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
     if(!r.items.length){el.innerHTML='<p class="note">Niente da pulire: non ci sono immagini, database o file inutilizzati di Forgia.</p>';return}
     el.innerHTML=`<p class="note">Elementi di Forgia che non servono più. Database e file delle istanze esistenti, immagini in uso e tutto ciò che appartiene ad altri progetti non vengono mai proposti.</p>
-      <div class="sysg">${r.items.map(i=>`<label class="row2" style="cursor:pointer"><input type="checkbox" class="cl" value="${esc(i.id)}" data-size="${i.size}" checked><b class="mono">${esc(i.name)}</b><span class="tag">${esc(i.kind)}</span><small>${esc(i.why)}</small><span class="num">${size(i.size)}</span></label>`).join('')}</div>
+      <div class="sysg">${r.items.map(i=>`<label class="row2" style="cursor:pointer"><input type="checkbox" class="cl" value="${esc(i.id)}" data-size="${i.size}" ${i.kind==='backup'?'':'checked'}><b class="mono">${esc(i.name)}</b><span class="tag">${esc(i.kind)}</span><small>${esc(i.why)}</small><span class="num">${size(i.size)}</span></label>`).join('')}</div>
       <div class="acts" style="margin-top:12px"><button class="pri" data-a="clean" id="cleanBtn">Libera ${size(r.total)}</button></div>`;
     el.querySelectorAll('.cl').forEach(c=>c.onchange=()=>{const t=[...el.querySelectorAll('.cl:checked')].reduce((a,x)=>a+ +x.dataset.size,0);$('#cleanBtn').textContent='Libera '+size(t);$('#cleanBtn').disabled=!t});
   }

@@ -21,6 +21,7 @@ from .tasks import spawn
 
 _locks: dict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
 ACTIVE: dict[int, "BuildLog"] = {}  # running builds, for live log streaming
+_tasks: dict[int, set[asyncio.Task]] = defaultdict(set)  # branch id -> its running or queued builds
 ERROR_RE = re.compile(r" (ERROR|CRITICAL) ")
 END = "\x00END"
 
@@ -70,8 +71,21 @@ def queue_build(s, branch: Branch, trigger: str, commit: str | None = None, mess
     bd = Build(branch_id=branch.id, commit=commit, message=message[:300], author=author[:120], trigger=trigger)
     s.add(bd)
     s.commit()
-    spawn(run_build(bd.id, restore_backup_id, reset_db, import_file, delete_import))
+    t = spawn(run_build(bd.id, restore_backup_id, reset_db, import_file, delete_import))
+    bid = branch.id
+    _tasks[bid].add(t)
+    t.add_done_callback(lambda task: _tasks[bid].discard(task))
     return bd
+
+
+async def stop_builds(branch_ids: list[int], timeout: float = 30) -> None:
+    """Stop the running and queued builds of these branches (before deleting them), so that an
+    interrupted build cannot recreate a database or a container after the deletion."""
+    tasks = [t for bid in branch_ids for t in _tasks.get(bid, ()) if not t.done()]
+    for t in tasks:
+        t.cancel()
+    if tasks:
+        await asyncio.wait(tasks, timeout=timeout)
 
 
 DROPPED = "Database e file dell'istanza rimossi"

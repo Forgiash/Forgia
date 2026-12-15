@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import re
 import secrets
 import shutil
@@ -21,6 +22,7 @@ from .tasks import spawn
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
 ws_router = APIRouter(prefix="/api/ws")
+log = logging.getLogger("forgia")
 
 
 # ---------- helpers ----------
@@ -50,14 +52,29 @@ def project_out(p: Project) -> ProjectOut:
     return out
 
 
-async def destroy_branch(project: str, branch: str) -> None:
+async def destroy_branch(project: str, branch: str) -> list[str]:
+    """Remove container, database, files and sources of a branch. Every step is tried even if
+    an earlier one fails, so nothing is left behind by a single error. Returns the errors."""
     rt = get_runtime()
     cname = names.container(project, branch)
-    for name in (cname, cname + "-task", cname + "-fs"):
-        await asyncio.to_thread(rt.remove, name)
-    await asyncio.to_thread(rt.drop_db, names.db_name(project, branch))
-    await asyncio.to_thread(rt.remove_volume, names.volume(project, branch))
-    shutil.rmtree(names.src_dir(project, branch), ignore_errors=True)
+    steps = [(f"container {n}", rt.remove, n) for n in (cname, cname + "-task", cname + "-fs")]
+    steps += [(f"database {names.db_name(project, branch)}", rt.drop_db, names.db_name(project, branch)),
+              (f"file {names.volume(project, branch)}", rt.remove_volume, names.volume(project, branch)),
+              ("sorgenti", shutil.rmtree, names.src_dir(project, branch))]
+    errors = []
+    for what, fn, arg in steps:
+        try:
+            await asyncio.to_thread(fn, arg)
+        except FileNotFoundError:
+            pass
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{what}: {str(e)[:200]}")
+    if errors:
+        log.warning("eliminazione di %s/%s incompleta: %s", project, branch, "; ".join(errors))
+    return errors
+
+
+SECOND_PASS_S = 60  # a thread of an interrupted build may still be finishing its last step
 
 
 # ---------- projects ----------
@@ -118,13 +135,34 @@ async def test_offsite(pid: int, data: OffsiteIn | None = None, s: Session = Dep
 
 
 @router.delete("/projects/{pid}", status_code=204)
-async def delete_project(pid: int, s: Session = Depends(get_session)):
+async def delete_project(pid: int, confirm: str = "", with_backups: bool = False,
+                         s: Session = Depends(get_session)):
+    """Delete a project with all its instances: containers, databases, files and sources.
+    `confirm` must repeat the project name. With `with_backups` its backups go too."""
     p = _get(s, Project, pid)
-    pname, branches = p.name, [b.name for b in p.branches]
+    if confirm != p.name:
+        raise HTTPException(400, "per eliminare il progetto scrivi esattamente il suo nome")
+    pname, branches, branch_ids = p.name, [b.name for b in p.branches], [b.id for b in p.branches]
+    await builder.stop_builds(branch_ids)
+    s.expire_all()
+    p = _get(s, Project, pid)
+    rels = [bk.rel_path for bk in p.backups]
     s.delete(p)
     s.commit()
 
     async def cleanup():
+        for b in branches:
+            await destroy_branch(pname, b)
+        if with_backups:
+            for rel in rels:
+                backups.delete_files(rel)
+            folder = names.backups_dir() / pname
+            if folder.is_dir() and not any(folder.iterdir()):
+                folder.rmdir()
+        await asyncio.sleep(SECOND_PASS_S)
+        with SessionLocal() as s2:  # second pass, unless a new project took the same name
+            if s2.scalar(select(Project).where(Project.name == pname)):
+                return
         for b in branches:
             await destroy_branch(pname, b)
 
