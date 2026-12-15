@@ -273,6 +273,9 @@ async function mock(method,path,body){
       M.projects=M.projects.filter(x=>x!==p);if(qs.get('with_backups')==='true')M.backups=M.backups.filter(k=>k.project_id!==p.id);return null}
     case 'POST /projects/:/branches':{const p=P(n[0]);if(p.branches.some(b=>b.name===body.name))fail('branch già presente');const b=mBranch(p,body.name,body.stage);mRun(b,'create','nuovo branch');return b}
     case 'PATCH /branches/:':{const[,b]=B(n[0]);if(body.stage&&(body.stage==='prod')!==(b.stage==='prod'))fail('la produzione non si sposta: usa "Porta in produzione"');if(body.stage)b.stage=body.stage;return b}
+    case 'POST /branches/:/rename':{const[p,b]=B(n[0]);const o=p.branches.find(x=>x.name===body.name);
+      if(o){if(o.stage==='prod'||!body.replace)fail(`esiste gia' un branch ${body.name} in Forgia`+(o.stage==='prod'?'':': confermi di sostituirlo?'));p.branches=p.branches.filter(x=>x!==o)}
+      M.backups.forEach(k=>{if(k.project_id===p.id&&k.branch_name===b.name)k.branch_name=body.name});b.name=body.name;return mRun(b,'rename','rinomina')}
     case 'DELETE /branches/:':{const[p,b]=B(n[0]);if(b.stage==='prod')fail('il branch di produzione non si elimina');p.branches=p.branches.filter(x=>x!==b);return null}
     case 'POST /branches/:/builds':{const[,b]=B(n[0]);return mRun(b,'manual','ricostruzione manuale')}
     case 'POST /branches/:/reset':{const[,b]=B(n[0]);return mRun(b,'reset','database ricreato da zero')}
@@ -424,7 +427,7 @@ async function renderPane(){
   if(tab==='backup'){
     el.innerHTML='<p class="note">Caricamento…</p>';
     const bk=await GET(`/projects/${p.id}/backups`).catch(e=>(toast(e.message,true),[]));if(!still())return;
-    const kinds={scheduled:'Pianificato',daily:'Giornaliero',manual:'Manuale','pre-deploy':'Prima del deploy',import:'Importato'};
+    const kinds={scheduled:'Pianificato',daily:'Giornaliero',manual:'Manuale','pre-deploy':'Prima del deploy','pre-rename':'Prima della rinomina',import:'Importato'};
     const offs={ok:' · copiato fuori dalla VPS',failed:' · copia esterna non riuscita'};
     el.innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="bk">Backup della produzione ora</button></div>
     <p class="note">I ripristini vanno sul branch selezionato (${esc(b.name)}); fuori dalla produzione il database viene neutralizzato.</p>
@@ -440,7 +443,10 @@ async function renderPane(){
     el.innerHTML=`<form class="set" id="brSet">${b.stage==='prod'?'<p class="note">Questo è il branch di produzione: si aggiorna con i push o con “Porta in produzione” da un altro branch.</p><div class="acts"><button type="button" class="danger" data-a="resetdb">Ricrea database da zero</button></div>':`
       <label>Tipo<select id="sStage"><option value="dev" ${b.stage==='dev'?'selected':''}>Sviluppo</option><option value="staging" ${b.stage==='staging'?'selected':''}>Staging</option></select></label>
       ${b.stage==='staging'?`<label class="chk"><input type="checkbox" id="sRefresh" ${b.refresh_from_prod?'checked':''}> Alla prossima build ricopia il database dalla produzione</label>`:''}
-      <div class="acts"><button class="pri">Salva</button><button type="button" data-a="resetdb">Ricrea database da zero</button><button type="button" class="danger" data-a="delbr">Elimina branch</button></div>`}</form>`;
+      <div class="acts"><button class="pri">Salva</button><button type="button" data-a="resetdb">Ricrea database da zero</button><button type="button" class="danger" data-a="delbr">Elimina branch</button></div>`}</form>
+    <div class="set"><h4>Rinomina</h4>
+      <p class="note">Dopo aver rinominato il branch su GitHub, scrivi qui il nuovo nome: Forgia fa un backup, sposta database, file, storico e backup sul nuovo nome e riavvia l'istanza (pochi minuti di fermo).${b.stage==='prod'?' L’indirizzo della produzione non cambia.':''}</p>
+      <div class="copy"><input id="rnName" placeholder="nuovo nome del branch su GitHub" autocomplete="off" spellcheck="false"><button type="button" data-a="rename">Rinomina</button></div></div>`;
   }
   if(tab==='settings'){
     const off=p.offsite||{};
@@ -545,6 +551,14 @@ document.addEventListener('click',async e=>{
     case 'otest':$('#oRes').textContent='Prova in corso…';await busy(t,async()=>{const r=await POST(`/projects/${p.id}/offsite/test`,offsiteForm());$('#oRes').textContent=r.message;$('#oRes').style.color=r.ok?'var(--ok)':'var(--bad)'});break;
     case 'resetdb':if(!await ask('Ricreare il database da zero?',`Il database di “${b.name}” viene cancellato e ricreato vuoto, con i moduli del repository.${b.stage==='prod'?' Prima viene fatto un backup automatico.':''}`))return;
       await busy(t,async()=>{const x=await POST(`/branches/${b.id}/reset`);S.build=x.id;S.tab='log';toast('Database in ricreazione');await refresh();renderDet()});break;
+    case 'rename':{const nn=$('#rnName').value.trim();if(!nn||nn===b.name){toast('Scrivi il nuovo nome',true);return}
+      if(!await ask(`Rinominare ${b.name} in ${nn}?`,`Il branch ${nn} deve già esistere su GitHub. L'istanza si ferma per qualche minuto: prima viene fatto un backup, poi database e file passano al nuovo nome e l'istanza riparte.`))return;
+      await busy(t,async()=>{let x;
+        try{x=await POST(`/branches/${b.id}/rename`,{name:nn})}
+        catch(err){if(!/sostituirlo/.test(err.message))throw err;
+          if(!await ask(`Sostituire il branch ${nn}?`,`In Forgia c'è già un branch di sviluppo ${nn} (probabilmente creato dal push su GitHub). Verrà eliminato con il suo database e i suoi file, e al suo posto andrà ${b.name}.`))return;
+          x=await POST(`/branches/${b.id}/rename`,{name:nn,replace:true})}
+        S.build=x.id;S.tab='log';toast('Rinomina avviata');await refresh();renderDet()});break}
     case 'delbr':if(!await ask('Eliminare il branch?',`Container, database e file di “${b.name}” verranno cancellati.`))return;
       await busy(t,async()=>{await DEL('/branches/'+b.id);S.branch=null;S.tab='build';toast('Branch eliminato');await refresh();renderDet()});break;
     case 'delp':await busy(t,()=>deleteProject(p));break;

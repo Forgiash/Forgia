@@ -129,6 +129,11 @@ class BranchCreate(BaseModel):
     stage: Literal["staging", "dev"] = "dev"
 
 
+class BranchRename(BaseModel):
+    name: str = Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9._][A-Za-z0-9._/-]*$")
+    replace: bool = False  # a non-production branch that already has the new name is deleted first
+
+
 class BranchUpdate(BaseModel):
     stage: Stage | None = None
     refresh_from_prod: bool | None = None

@@ -203,6 +203,15 @@ class DockerRuntime:
     def drop_db(self, db: str) -> None:
         self._pg_ok(f"dropdb -U {shlex.quote(settings.pg_user)} --if-exists --force {shlex.quote(db)}")
 
+    def rename_db(self, old: str, new: str) -> None:
+        """Rename a database (its connections are closed first)."""
+        u = shlex.quote(settings.pg_user)
+        kill = (f"SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                f"WHERE datname='{old}' AND pid<>pg_backend_pid()")
+        alter = f'ALTER DATABASE "{old}" RENAME TO "{new}"'
+        self._pg_ok(f"psql -X -q -U {u} -d postgres -v ON_ERROR_STOP=1 -c {shlex.quote(kill)} "
+                    f"-c {shlex.quote(alter)}")
+
     def copy_db(self, src: str, dst: str) -> None:
         """Copy without locking the source: pg_dump | pg_restore."""
         u, s, d = (shlex.quote(x) for x in (settings.pg_user, src, dst))
@@ -389,6 +398,12 @@ class FakeRuntime:
 
     def drop_db(self, db: str) -> None:
         self.dbs.discard(db)
+
+    def rename_db(self, old: str, new: str) -> None:
+        if old not in self.dbs:
+            raise RuntimeError(f"postgres: database {old} inesistente")
+        self.dbs.discard(old)
+        self.dbs.add(new)
 
     def copy_db(self, src: str, dst: str) -> None:
         if src not in self.dbs:

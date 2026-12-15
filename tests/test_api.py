@@ -749,6 +749,37 @@ def test_delete_project_stops_build_and_keeps_backups_until_cleanup(c):
     assert not (names.backups_dir() / "da-buttare").exists()
 
 
+def test_rename_production_branch(c):
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "rinomina", "odoo_version": "19.0",
+                                                 "production_branch": "17.0"}).json()
+    prod = p["branches"][0]
+    first = wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    assert first["status"] == "success"
+    c.post(f"/api/projects/{p['id']}/backups", headers=H, json={})
+    # a push of the renamed branch made Forgia create a dev branch with the new name
+    dev = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "main"}).json()
+    wait_build(c, c.get(f"/api/branches/{dev['id']}/builds", headers=H).json()[0]["id"])
+    url = f"/api/branches/{prod['id']}/rename"
+    assert c.post(url, headers=H, json={"name": "17.0"}).status_code == 400
+    assert c.post(url, headers=H, json={"name": "bad name"}).status_code == 422
+    assert c.post(url, headers=H, json={"name": "main"}).status_code == 409   # not confirmed
+    old_db = names.db_name("rinomina", "17.0")
+    r = c.post(url, headers=H, json={"name": "main", "replace": True})
+    assert r.status_code == 202, r.text
+    done = wait_build(c, r.json()["id"])
+    assert done["status"] == "success", done["log"]
+    assert done["commit"] == first["commit"]
+    proj = c.get(f"/api/projects/{p['id']}", headers=H).json()
+    assert [(b["id"], b["name"], b["stage"]) for b in proj["branches"]] == [(prod["id"], "main", "prod")]
+    assert old_db not in rt.dbs and names.db_name("rinomina", "main") in rt.dbs
+    restart = c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]
+    assert restart["id"] != done["id"]
+    assert wait_build(c, restart["id"])["status"] == "success"
+    kinds = {(k["kind"], k["branch_name"]) for k in c.get(f"/api/projects/{p['id']}/backups", headers=H).json()}
+    assert ("pre-rename", "main") in kinds and all(bn == "main" for _, bn in kinds)
+
+
 def test_dbadmin_cookie_gate(c):
     # without the cookie Traefik's forwardAuth check refuses
     assert c.get("/api/dbadmin/check").status_code == 401

@@ -57,3 +57,11 @@ async def checkout(p: Project, branch: str, dest: Path, commit: str | None,
     info = (await _git(["log", "-1", "--format=%H%x1f%an%x1f%s"], lambda _: None, tok, dest)).strip()
     sha, author, subject = (info.split("\x1f") + ["", "", ""])[:3]
     return sha, author, subject
+
+
+async def branch_exists(p: Project, branch: str) -> bool:
+    """Whether the branch exists on GitHub (checked before moving an instance onto it)."""
+    if not p.repo or settings.runtime == "fake":
+        return True
+    out = await _git(["ls-remote", "--heads", repo_url(p), branch], lambda _: None, p.git_token)
+    return any(line.split("\t")[-1].strip() == f"refs/heads/{branch}" for line in out.splitlines())

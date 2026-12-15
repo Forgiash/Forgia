@@ -16,7 +16,7 @@ from .config import settings
 from .db import SessionLocal, get_session
 from .models import Backup, Branch, Build, Project
 from .runtime import get_runtime
-from .schemas import (BackupCreate, BackupOut, BranchCreate, BranchOut, BranchUpdate, BuildDetail,
+from .schemas import (BackupCreate, BackupOut, BranchCreate, BranchOut, BranchRename, BranchUpdate, BuildDetail,
                       BuildOut, OffsiteIn, ProjectCreate, ProjectOut, ProjectUpdate, RestoreIn)
 from .tasks import spawn
 
@@ -206,6 +206,36 @@ async def delete_branch(bid: int, s: Session = Depends(get_session)):
     s.delete(b)
     s.commit()
     spawn(destroy_branch(pname, bname))
+
+
+@router.post("/branches/{bid}/rename", response_model=BuildOut, status_code=202)
+async def rename_branch(bid: int, data: BranchRename, s: Session = Depends(get_session)):
+    """Follow a branch renamed on GitHub: the instance (database, files, history, backups) moves to
+    the new name, after a safety backup. The new branch must already exist on GitHub."""
+    b = _get(s, Branch, bid)
+    new = data.name.strip()
+    if new == b.name:
+        raise HTTPException(400, "il nome e' gia' questo")
+    if ".." in new or new.endswith((".lock", "/", ".")):
+        raise HTTPException(422, "nome di branch non valido")
+    if builder.busy(b.id):
+        raise HTTPException(409, "c'e' una build in corso su questo branch: aspetta che finisca")
+    other = next((x for x in b.project.branches if x.name == new), None)
+    if other is not None:
+        if other.stage == "prod" or not data.replace:
+            raise HTTPException(409, f"esiste gia' un branch {new} in Forgia"
+                                     + ("" if other.stage == "prod" else ": confermi di sostituirlo?"))
+        pname = b.project.name
+        await builder.stop_builds([other.id])
+        s.delete(s.get(Branch, other.id))
+        s.commit()
+        await destroy_branch(pname, new)
+        s.refresh(b)
+    bd = Build(branch_id=b.id, message=f"rinomina {b.name} -> {new}"[:300], trigger="rename")
+    s.add(bd)
+    s.commit()
+    builder.track(b.id, spawn(builder.run_rename(bd.id, new)))
+    return BuildOut.model_validate(bd)
 
 
 @router.post("/branches/{bid}/merge", response_model=BuildOut, status_code=202)

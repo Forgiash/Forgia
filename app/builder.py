@@ -6,6 +6,7 @@
 """
 import asyncio
 import re
+import shutil
 import time
 from collections import defaultdict
 from types import SimpleNamespace
@@ -71,10 +72,7 @@ def queue_build(s, branch: Branch, trigger: str, commit: str | None = None, mess
     bd = Build(branch_id=branch.id, commit=commit, message=message[:300], author=author[:120], trigger=trigger)
     s.add(bd)
     s.commit()
-    t = spawn(run_build(bd.id, restore_backup_id, reset_db, import_file, delete_import))
-    bid = branch.id
-    _tasks[bid].add(t)
-    t.add_done_callback(lambda task: _tasks[bid].discard(task))
+    track(branch.id, spawn(run_build(bd.id, restore_backup_id, reset_db, import_file, delete_import)))
     return bd
 
 
@@ -604,3 +602,107 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
     if not await start_service(p, b, log):
         return "failed"
     return "warning" if log.errors else "success"
+
+
+# ---------- renaming a branch (e.g. after renaming it on GitHub) ----------
+def track(branch_id: int, task: asyncio.Task) -> None:
+    _tasks[branch_id].add(task)
+    task.add_done_callback(lambda t: _tasks[branch_id].discard(t))
+
+
+def busy(branch_id: int) -> bool:
+    return any(not t.done() for t in _tasks.get(branch_id, ()))
+
+
+async def run_rename(build_id: int, new: str) -> str:
+    """Move a branch's instance to a new name: safety backup, database renamed, files copied,
+    history and backups relabelled; then a normal build starts the instance on the new name."""
+    with SessionLocal() as s:
+        branch_id = s.get(Build, build_id).branch_id
+    touched, status = False, "failed"
+    async with _locks[branch_id]:
+        log = BuildLog(build_id)
+        ACTIVE[build_id] = log
+        log.save(status="running", started_at=utcnow())
+        flusher = spawn(log.flush_loop())
+        try:
+            touched = await _rename(build_id, new, log)
+            status = "success"
+        except _Touched as e:
+            touched = True
+            log.write(f"ERRORE: {e.__cause__ or e}")
+        except Exception as e:  # noqa: BLE001
+            log.write(f"ERRORE: {e}")
+        finally:
+            flusher.cancel()
+            log.write(f"Build terminata: {status}")
+            log.save(status=status, finished_at=utcnow())
+            ACTIVE.pop(build_id, None)
+            bus.publish(log.channel, END)
+    if touched:  # the instance was stopped: start it again (on the new name, or the old one if it failed)
+        with SessionLocal() as s:
+            b = s.get(Branch, branch_id)
+            if b is not None:
+                queue_build(s, b, "manual", message=f"avvio come {b.name}" if status == "success"
+                                 else "riavvio dopo una rinomina non riuscita")
+    return status
+
+
+class _Touched(RuntimeError):
+    """A failure after the instance was stopped (it has to be started again)."""
+
+
+async def _rename(build_id: int, new: str, log: BuildLog) -> bool:
+    rt, T = get_runtime(), asyncio.to_thread
+    with SessionLocal() as s:
+        bd = s.get(Build, build_id)
+        b, p = snapshot(bd.branch), snapshot(bd.branch.project)
+        # same commit as the last good build: a later failed deploy rolls back to it as before
+        bd.commit = s.scalar(select(Build.commit).where(
+            Build.branch_id == b.id, Build.status.in_(("success", "warning")), Build.id < build_id
+        ).order_by(Build.id.desc()))
+        s.commit()
+    old = b.name
+    old_db, new_db = names.db_name(p.name, old), names.db_name(p.name, new)
+    log.write(f"Rinomina del branch {old} in {new} (progetto {p.name})")
+    if not await gitops.branch_exists(p, new):
+        raise RuntimeError(f"su GitHub ({p.repo}) non c'e' il branch {new}: rinominalo o crealo prima li'")
+    if await T(rt.db_exists, new_db):
+        raise RuntimeError(f"esiste gia' un database {new_db}")
+    had_db = await T(rt.db_exists, old_db)
+    if had_db:
+        log.write("Backup di sicurezza prima della rinomina")
+        await backups.backup(p.id, p.name, old, "pre-rename", log.threadsafe())
+    cname = names.container(p.name, old)
+    log.write("Fermo l'istanza")
+    try:
+        for n in (cname, cname + "-task", cname + "-fs"):
+            await T(rt.remove, n)
+        if had_db:
+            log.write(f"Database: {old_db} -> {new_db}")
+            await T(rt.rename_db, old_db, new_db)
+            try:
+                log.write("Copio i file allegati sul nuovo nome")
+                await backups.copy_filestore(p.name, old, p.name, new, log.threadsafe())
+            except Exception:
+                log.write("Copia non riuscita: rimetto il database col nome di prima")
+                await T(rt.rename_db, new_db, old_db)
+                raise
+        with SessionLocal() as s:
+            s.get(Branch, b.id).name = new
+            for bk in s.scalars(select(Backup).where(Backup.project_id == p.id, Backup.branch_name == old)):
+                bk.branch_name = new
+            s.commit()
+    except Exception as e:
+        raise _Touched(str(e)) from e
+    # the old name's leftovers: files (already copied) and sources (the next build clones the new branch)
+    for what, fn, arg in (("file", rt.remove_volume, names.volume(p.name, old)),
+                          ("sorgenti", shutil.rmtree, names.src_dir(p.name, old))):
+        try:
+            await T(fn, arg)
+        except FileNotFoundError:
+            pass
+        except Exception as e:  # noqa: BLE001
+            log.write(f"Attenzione: {what} del vecchio nome non rimossi ({e}); li trovi in Sistema > Pulizia")
+    log.write(f"Rinomina completata: ora il branch si chiama {new}")
+    return True
