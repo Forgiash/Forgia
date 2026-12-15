@@ -81,6 +81,9 @@ main{overflow:auto;display:flex;flex-direction:column}
 .card:hover{transform:translateY(-1px);box-shadow:0 6px 18px -10px rgba(0,0,0,.35)}
 .card[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .card .t{display:flex;gap:8px;align-items:center;font-weight:600}
+.cardw{position:relative}.cardw .card.hasopen{padding-right:92px}
+.cardw .open{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;gap:6px;font-size:13px;font-weight:600;border-radius:8px;color:var(--acc);border-color:var(--line);background:var(--bg)}
+.cardw .open:hover{border-color:var(--acc)}
 .card .c{color:var(--mut);font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:820px){.board{grid-template-columns:1fr}}
 .det{margin:0 max(4vw,16px) 28px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -388,18 +391,20 @@ async function renderStats(){
   $('#stats').innerHTML=[['Branch',p.branches.length],[tr('Istanze attive','Running instances'),up+' / '+p.branches.length],[tr('Ultime build riuscite','Latest builds succeeded'),ok],[tr('Ultimo backup','Last backup'),'…']].map(([k,v],i)=>`<div><span>${k}</span><strong id="st${i}">${esc(v)}</strong></div>`).join('');
   try{const bk=await GET(`/projects/${p.id}/backups`);const last=bk.find(k=>k.status==='done');if($('#st3'))$('#st3').textContent=last?ago(last.created_at):tr('nessuno','none')}catch(e){}
 }
+const OPENI='<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2h5v5M14 2 7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderBoard(){
   const p=proj(),cur=br();
   $('#board').innerHTML=STAGES.map(([k,l])=>{const bs=p.branches.filter(b=>b.stage===k);
     return `<div class="col ${k}"><h2>${l}<small>${bs.length}</small></h2>${bs.map(b=>{const x=b.last_build||{};
-      return `<button class="card" data-b="${b.id}" aria-pressed="${b===cur}"><div class="t"><span class="dot ${bStatus(b)}"></span>${esc(b.name)}</div><div class="c"><span class="mono">${esc((x.commit||'').slice(0,7))}</span> ${esc(srvT(x.message||''))}</div><div class="c">${esc(STATUS[x.status]||'')}${x.author?' · '+esc(x.author):''}${x.created_at?' · '+ago(x.created_at):''}</div></button>`}).join('')||`<p>${k==='prod'?tr('Nessuna produzione.','No production.'):tr('Nessun branch. Fai un push su GitHub o crea un branch.','No branches. Push to GitHub or create a branch.')}</p>`}</div>`}).join('');
+      const live=b.container_status==='running'&&b.url;
+      return `<div class="cardw"><button class="card${live?' hasopen':''}" data-b="${b.id}" aria-pressed="${b===cur}"><div class="t"><span class="dot ${bStatus(b)}"></span>${esc(b.name)}</div><div class="c"><span class="mono">${esc((x.commit||'').slice(0,7))}</span> ${esc(srvT(x.message||''))}</div><div class="c">${esc(STATUS[x.status]||'')}${x.author?' · '+esc(x.author):''}${x.created_at?' · '+ago(x.created_at):''}</div></button>${live?`<a class="btn open" href="${esc(b.url)}" target="_blank" rel="noopener" title="${tr('Apri Odoo in una nuova scheda','Open Odoo in a new tab')}">${OPENI}${tr('Apri','Open')}</a>`:''}</div>`}).join('')||`<p>${k==='prod'?tr('Nessuna produzione.','No production.'):tr('Nessun branch. Fai un push su GitHub o crea un branch.','No branches. Push to GitHub or create a branch.')}</p>`}</div>`}).join('');
 }
 const TABS=[['build','Build'],['log',tr('Log build','Build log')],['server',tr('Log server','Server log')],['shell','Shell'],['mon',tr('Monitoraggio','Monitoring')],['backup','Backup'],['branch','Branch'],['settings',tr('Progetto','Project')]];
 function renderDet(){
   const p=proj(),b=br(),el=$('#det');if(!b){el.innerHTML='';return}
   el.dataset.b=b.id;el.dataset.st=b.stage;
   el.innerHTML=`<div class="dh"><div><h3>${esc(b.name)}</h3><div class="meta"><a class="mono" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url.replace(/^https?:\/\//,''))}</a><span id="cstat">Container: ${esc(b.container_status)}</span></div></div>
-  <div class="acts"><button data-a="rebuild">${tr('Ricostruisci','Rebuild')}</button>${b.stage!=='prod'?`<button data-a="merge" class="pri">${tr('Porta in produzione','Deploy to production')}</button>`:''}</div></div>
+  <div class="acts">${b.url?`<a class="btn" href="${esc(b.url)}" target="_blank" rel="noopener" style="gap:6px" title="${tr('Apri Odoo in una nuova scheda','Open Odoo in a new tab')}">${OPENI}${tr('Apri','Open')}</a>`:''}<button data-a="rebuild">${tr('Ricostruisci','Rebuild')}</button>${b.stage!=='prod'?`<button data-a="merge" class="pri">${tr('Porta in produzione','Deploy to production')}</button>`:''}</div></div>
   <div class="tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}</div>
   <div class="pane" id="pane"></div>`;
   renderPane();

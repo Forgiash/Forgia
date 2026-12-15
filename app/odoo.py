@@ -61,14 +61,10 @@ def manifest_python_deps(path: Path, only: set[str] | None = None) -> list[str]:
     import ast
 
     deps: set[str] = set()
-    if not path.is_dir():
-        return []
-    for m in path.iterdir():
-        if only is not None and m.name not in only:
+    for name, m in module_paths(path).items():
+        if only is not None and name not in only:
             continue
         f = m / "__manifest__.py"
-        if not f.is_file():
-            continue
         try:
             data = ast.literal_eval(f.read_text(encoding="utf-8"))
             for d in (data.get("external_dependencies") or {}).get("python") or []:
@@ -107,8 +103,12 @@ def volumes(p: Project, b: Branch) -> dict:
 def base_args(p: Project, b: Branch) -> list[str]:
     db = names.db_name(p.name, b.name)
     args = ["-d", db, "--db-filter", f"^{db}$"]
+    # modules kept one folder deeper (e.g. an unzipped "module-19.0.1.0/module") are found too
+    repo = ["/mnt/extra-addons", *(f"/mnt/extra-addons/{d.name}" for d in nested_roots(addons_dir(p, b)))]
     if p.edition == "enterprise" and settings.enterprise_dir:
-        args += ["--addons-path", f"/mnt/enterprise,/mnt/extra-addons,{BASE_ADDONS}"]
+        args += ["--addons-path", ",".join(["/mnt/enterprise", *repo, BASE_ADDONS])]
+    elif len(repo) > 1:
+        args += ["--addons-path", ",".join([*repo, BASE_ADDONS])]
     return args
 
 
@@ -187,7 +187,7 @@ def installable(repo_dir: Path, other_available: set[str]) -> tuple[list[str], d
 
     other_available: module names provided by Odoo itself and by Enterprise.
     Returns (installable modules, {skipped module: reason})."""
-    deps: dict[str, list[str] | None] = {m: read_depends(repo_dir / m) for m in detect_modules(repo_dir)}
+    deps: dict[str, list[str] | None] = {m: read_depends(d) for m, d in module_paths(repo_dir).items()}
     skipped: dict[str, str] = {m: "non installabile (manifest)" for m, d in deps.items() if d is None}
     changed = True
     while changed:
@@ -217,8 +217,9 @@ def dependency_closure(start: list[str], dirs: list[Path]) -> set[str]:
             continue
         seen.add(m)
         for d in dirs:
-            if (d / m / "__manifest__.py").is_file():
-                todo.extend(read_depends(d / m) or [])
+            found = module_paths(d).get(m)
+            if found:
+                todo.extend(read_depends(found) or [])
                 break
     return seen
 
@@ -235,10 +236,31 @@ def enterprise_modules(p: Project) -> set[str]:
     return set(detect_modules(Path(settings.enterprise_dir) / p.odoo_version))
 
 
-def detect_modules(path: Path) -> list[str]:
+def nested_roots(path: Path) -> list[Path]:
+    """First-level folders that are not modules but hold modules, such as an unzipped
+    "eq_sale_mrp_status-19.0.1.0/eq_sale_mrp_status" or a submodule with several modules.
+    Odoo only looks one level down an addons path, so each one becomes an addons path too."""
     if not path.is_dir():
         return []
-    return sorted(d.name for d in path.iterdir() if (d / "__manifest__.py").is_file())
+    return sorted((d for d in path.iterdir()
+                   if d.is_dir() and not d.name.startswith(".") and not (d / "__manifest__.py").is_file()
+                   and any((m / "__manifest__.py").is_file() for m in d.iterdir() if m.is_dir())),
+                  key=lambda d: d.name)
+
+
+def module_paths(path: Path) -> dict[str, Path]:
+    """{module name: its folder}, in path and in its nested roots (path wins on duplicates)."""
+    found: dict[str, Path] = {}
+    for root in [path, *nested_roots(path)]:
+        if root.is_dir():
+            for d in sorted(root.iterdir()):
+                if (d / "__manifest__.py").is_file():
+                    found.setdefault(d.name, d)
+    return found
+
+
+def detect_modules(path: Path) -> list[str]:
+    return sorted(module_paths(path))
 
 
 # Runs inside the Odoo image (it has python3 and the postgres client tools): loads the database
