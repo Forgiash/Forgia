@@ -707,3 +707,14 @@ def test_private_authority(c, tmp_path):
     finally:
         settings.cert_resolver, settings.base_domain, settings.data_dir = old
     assert c.get("/api/tls/ca.crt").status_code == 404
+
+
+def test_backup_download(c):
+    p = c.post("/api/projects", headers=H, json={"name": "scarica"}).json()
+    wait_build(c, c.get(f"/api/branches/{p['branches'][0]['id']}/builds", headers=H).json()[0]["id"])
+    bk = c.post(f"/api/projects/{p['id']}/backups", headers=H, json={}).json()
+    r = c.get(f"/api/backups/{bk['id']}/download?part=db", headers=H)
+    assert r.status_code == 200 and r.content.startswith(b"FAKEDUMP")
+    assert "scarica-main" in r.headers["content-disposition"]
+    assert c.get(f"/api/backups/{bk['id']}/download?part=../x", headers=H).status_code == 400
+    assert c.get(f"/api/backups/{bk['id']}/download?part=db").status_code == 401

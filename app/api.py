@@ -411,6 +411,24 @@ async def restore_backup(backup_id: int, data: RestoreIn | None = None, s: Sessi
     return BuildOut.model_validate(bd)
 
 
+@router.get("/backups/{backup_id}/download")
+def download_backup(backup_id: int, part: str = "db", s: Session = Depends(get_session)):
+    """The database dump (part=db, pg_dump custom format) or the files (part=files, .tgz) of a backup,
+    e.g. to work locally on a copy of the (neutralized) staging data."""
+    from fastapi.responses import FileResponse
+    bk = _get(s, Backup, backup_id)
+    if bk.status != "done":
+        raise HTTPException(400, "backup non completo")
+    ext = {"db": ".dump", "files": ".tgz"}.get(part)
+    if not ext:
+        raise HTTPException(400, "part deve essere db o files")
+    path = names.backups_dir() / (bk.rel_path + ext)
+    if not path.is_file():
+        raise HTTPException(404, "file del backup non trovato sul server")
+    return FileResponse(path, filename=f"{bk.project.name}-{names.slug(bk.branch_name)}-{bk.id}{ext}",
+                        media_type="application/octet-stream")
+
+
 @router.delete("/backups/{backup_id}", status_code=204)
 def delete_backup(backup_id: int, s: Session = Depends(get_session)):
     bk = _get(s, Backup, backup_id)

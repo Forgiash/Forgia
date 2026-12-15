@@ -354,7 +354,7 @@ function renderDet(){
 }
 const lineCls=l=>/ (ERROR|CRITICAL) |ERRORE|fallit/.test(l)?'e':/ WARNING /.test(l)?'w':/Servizio avviato|terminata: success|completat/.test(l)?'o':/^\d\d:\d\d:\d\d \$ /.test(l)?'i':'';
 const colorLog=t=>t.split('\n').map(l=>{const c=lineCls(l);return c?`<span class="${c}">${esc(l)}</span>`:esc(l)}).join('\n');
-let logTimer=null,shellWs=null,monTimer=null;
+let logTimer=null,shellWs=null,monTimer=null,shellPending=[];
 const series={cpu:[],mem:[]};
 function stopLive(){clearTimeout(logTimer);clearInterval(monTimer);if(shellWs){shellWs.close();shellWs=null}}
 
@@ -391,9 +391,12 @@ async function renderPane(){
     el.innerHTML=`<div class="term" id="shT"></div><form class="sh" id="shF"><input id="shIn" autocomplete="off" aria-label="Comando" placeholder="odoo@${esc(b.name)}:~$"><button class="pri">Invia</button></form><p class="note" style="margin-top:8px">Un comando alla volta, con bash dentro il container (utente odoo); niente programmi interattivi. Per il database: <code>psql -c "select count(*) from res_partner"</code> (già collegato al database di questo branch).</p>`;
     const T=$('#shT'),out=h=>{T.insertAdjacentHTML('beforeend',h);T.scrollTop=T.scrollHeight};
     if(DEMO){out('<span class="o">Shell demo: nessun server collegato.</span>\n')}
-    else{const ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/api/ws/branches/${b.id}/shell?token=${encodeURIComponent(TOKEN)}`);shellWs=ws;
+    else{const ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/api/ws/branches/${b.id}/shell?token=${encodeURIComponent(TOKEN)}`);shellWs=ws;shellPending.forEach(p=>clearInterval(p.timer));shellPending=[];
       ws.onopen=()=>out(`<span class="o">Connesso a ${esc(b.name)}</span>\n`);
-      ws.onmessage=e=>{const m=JSON.parse(e.data);out(`<span class="i">$ ${esc(m.cmd)}</span>\n${m.exit_code?'<span class="e">':''}${esc(m.output)}${m.exit_code?`[uscita ${m.exit_code}]</span>`:''}\n`)};
+      ws.onmessage=e=>{const m=JSON.parse(e.data),pend=shellPending.shift();
+        const res=`${m.exit_code?'<span class="e">':''}${esc(m.output)}${m.exit_code?`[uscita ${m.exit_code}]</span>`:''}`;
+        if(pend){clearInterval(pend.timer);const secs=Math.round((Date.now()-pend.t0)/1000);pend.el.outerHTML=res+(secs>=5?`<span class="o">(${secs} s)</span>\n`:'');T.scrollTop=T.scrollHeight}
+        else out(`<span class="i">$ ${esc(m.cmd)}</span>\n${res}\n`)};
       ws.onclose=e=>{if(shellWs===ws)out(`<span class="w">Connessione chiusa${e.code===4401?': token non valido':''}</span>\n`)}}
     $('#shIn').focus();
   }
@@ -524,7 +527,10 @@ document.addEventListener('submit',async e=>{
   const f=e.target;e.preventDefault();
   if(f.id==='shF'){const i=$('#shIn'),c=i.value.trim();i.value='';if(!c)return;
     if(DEMO){const T=$('#shT');T.insertAdjacentHTML('beforeend',`<span class="i">$ ${esc(c)}</span>\n(demo) nessun server collegato\n`);T.scrollTop=T.scrollHeight;return}
-    if(shellWs?.readyState===1)shellWs.send(c);else toast('Shell non connessa',true);return}
+    if(shellWs?.readyState===1){const T=$('#shT');T.insertAdjacentHTML('beforeend',`<span class="i">$ ${esc(c)}</span>\n<span class="w sh-pend">${shellPending.length?'in coda…':'in esecuzione…'}</span>\n`);T.scrollTop=T.scrollHeight;
+      const el=[...T.querySelectorAll('.sh-pend')].pop(),p={el,t0:Date.now()};
+      p.timer=setInterval(()=>{if(!el.isConnected)return clearInterval(p.timer);if(shellPending[0]===p)el.textContent=`in esecuzione… ${Math.round((Date.now()-p.t0)/1000)} s (il risultato compare quando il comando finisce)`},1000);
+      shellPending.push(p);shellWs.send(c)}else toast('Shell non connessa',true);return}
   const btn=f.querySelector('.pri');
   if(f.id==='brSet'){await busy(btn,async()=>{const body={stage:$('#sStage').value};if($('#sRefresh'))body.refresh_from_prod=$('#sRefresh').checked;await PATCH('/branches/'+br().id,body);toast('Salvato');await refresh();renderDet()})}
   if(f.id==='pSet'){await busy(btn,async()=>{const p=proj(),body={repo:$('#pRepo').value.trim()||null,addons_subdir:$('#pSub').value.trim(),odoo_version:$('#pVer').value,auto_branches:$('#pAuto').checked,run_tests:$('#pTests').checked};
@@ -722,7 +728,7 @@ document.addEventListener('click',async e=>{
   if(a==='sysref'){await busy(t,async()=>{await sysOverview();sysPane()})}
   if(t.dataset.ent){const v=t.dataset.ent;if(!await ask(`Aggiornare Enterprise ${v}?`,`Scarico da GitHub l'ultima versione dei moduli Enterprise ${v} (qualche minuto, circa 650 MB). Le istanze in funzione non vengono toccate: useranno i moduli nuovi dalla prossima Ricostruisci.`))return;
     await busy(t,async()=>{await POST(`/system/enterprise/${v}/update`);S.entWatch=true;sysPane()})}
-  if(a==='slog')sysLog();
+  if(a==='slog')await busy(t,sysLog);
   if(a==='clean'){
     const ids=[...document.querySelectorAll('.cl:checked')].map(x=>x.value);if(!ids.length)return;
     const tot=[...document.querySelectorAll('.cl:checked')].reduce((s,x)=>s+ +x.dataset.size,0);
