@@ -1,42 +1,30 @@
-# Forgia: managed hosting for Odoo
+# Forgia: hosting gestito per Odoo
 
-[Italiano](README.it.md) · **English**
+Backend di una piattaforma in stile Odoo.sh / EasyInstance: crea istanze Odoo in container Docker, le collega a un repository GitHub, ricostruisce a ogni push, gestisce produzione, staging e sviluppo, fa backup e ripristini.
 
-Backend of an Odoo.sh / EasyInstance-style platform: it creates Odoo instances in Docker
-containers, connects them to a GitHub repository, rebuilds them on every push, runs production,
-staging and development, and takes care of backups and restores.
-
-Forgia is a self-hosted replacement for Odoo.sh: it runs on your own server or NAS, with your own
-backups and your own data.
-
-## How it works
+## Come funziona
 
 ```
-GitHub ──push──▶ /api/webhooks/github ──▶ build ──▶ Odoo container ──▶ Traefik ──▶ https://project.domain
+GitHub ──push──▶ /api/webhooks/github ──▶ build ──▶ container Odoo ──▶ Traefik ──▶ https://progetto.tuodominio.it
                                               │
-                         shared Postgres ◀────┘──▶ backups in /srv/forgia/backups
+                         Postgres condiviso ◀─┘──▶ backup in /srv/forgia/backups
 ```
 
-Every **project** has a module repository and several **branches**. Every branch is an Odoo
-instance with its own database, filestore and address:
+Ogni **progetto** ha un repository di moduli e più **branch**. Ogni branch è un'istanza Odoo con database, filestore e indirizzo propri:
 
-| Type | Address | What happens at every build |
+| Tipo | Indirizzo | Cosa succede a ogni build |
 |---|---|---|
-| Production | `project.domain` | backup, then module update (`-u`). If the update fails, the backup and the previous code are restored automatically |
-| Staging | `project-branch.domain` | at the first build (or on request) a copy of the production database, **neutralised** (no email, cron or real payments), then module update |
-| Development | `project-branch.domain` | a new database with demo data, installation of the repository modules, automated tests |
+| Produzione | `progetto.dominio` | backup, poi aggiornamento dei moduli (`-u`). Se l'aggiornamento fallisce, vengono ripristinati automaticamente il backup e il codice precedente |
+| Staging | `progetto-branch.dominio` | alla prima build (o su richiesta) copia del database di produzione, **neutralizzata** (niente email, cron, pagamenti reali), poi aggiornamento dei moduli |
+| Sviluppo | `progetto-branch.dominio` | database nuovo con dati dimostrativi, installazione dei moduli del repository, test automatici |
 
-Every push to a new branch creates a development branch automatically. To promote a branch to
-production use `POST /api/branches/{id}/merge`, which merges on GitHub and starts the deploy, as
-on Odoo.sh.
+Ogni push su un branch nuovo crea automaticamente un branch di sviluppo. Per portare un branch in produzione si usa `POST /api/branches/{id}/merge`, che fa il merge su GitHub e lancia il deploy, come su Odoo.sh.
 
-A build ends as `success`, `warning` (Odoo started but the log contains errors, for example
-failed tests) or `failed`.
+Lo stato di una build è: `success`, `warning` (Odoo è partito ma il log contiene errori, per esempio test falliti) oppure `failed`.
 
-## Try it right away, without Docker
+## Provarlo subito, senza Docker
 
-The simulated mode fakes containers and databases: it is useful to develop the interface or to
-try the API.
+La modalità simulata finge container e database: è utile per sviluppare l'interfaccia o provare le API.
 
 ```bash
 pip install -r requirements-dev.txt
@@ -44,177 +32,135 @@ FORGIA_RUNTIME=fake FORGIA_API_TOKEN=prova FORGIA_DATA_DIR=./data FORGIA_CERT_RE
   uvicorn app.main:app --reload
 ```
 
-The console opens on http://localhost:8000 (token `prova`); the API documentation on
-http://localhost:8000/docs. To run the tests: `pytest -q`.
+La console si apre su http://localhost:8000 (token `prova`); la documentazione delle API su http://localhost:8000/docs. Per i test: `pytest -q`.
 
-## One-command install on a VPS (e.g. Aruba Cloud)
+## Installazione su una VPS (es. Aruba Cloud) in un comando
 
-You need a Linux VPS with a public IP and ports 22, 80 and 443 open. From your computer:
+Serve una VPS Linux con IP pubblico e le porte 22, 80 e 443 aperte. Dal tuo computer:
 
 ```bash
-scp forgia.tar.gz root@VPS-IP:/root/
-ssh root@VPS-IP
+scp forgia.tar.gz root@IP-DELLA-VPS:/root/
+ssh root@IP-DELLA-VPS
 tar xzf forgia.tar.gz && cd forgia-backend
-sh install-vps.sh you@email.com
+sh install-vps.sh tua@email.it
 ```
 
-Without a domain of your own, the script uses `<dashed-ip>.sslip.io`, with a valid HTTPS
-certificate. To use your own domain, pass it as the second argument and create the wildcard DNS
-record first (see below). At the end the script prints the console address and the token.
+Senza un tuo dominio, lo script usa `<ip-con-trattini>.sslip.io`, con HTTPS valido. Per usare un tuo dominio, passalo come secondo argomento e crea prima il record DNS jolly (vedi sotto). Alla fine lo script mostra l'indirizzo della console e il token.
 
-## Manual installation on a server
+## Installazione manuale su un server
 
-Requirements: a Linux server with Docker (at least 4 GB of RAM for a few instances) and a domain.
+Requisiti: un server Linux con Docker (almeno 4 GB di RAM per qualche istanza) e un dominio.
 
-1. **DNS:** create a wildcard record `*.odoo.yourdomain.com` pointing to the server IP.
-2. **Configuration:**
+1. **DNS:** crea un record jolly `*.odoo.tuodominio.it` che punta all'IP del server.
+2. **Configurazione:**
    ```bash
    sudo mkdir -p /srv/forgia/backups
-   cp .env.example .env   # then change token, domain, password and email
+   cp .env.example .env   # poi modifica token, dominio, password ed email
    ```
-3. **Start:**
+3. **Avvio:**
    ```bash
    docker compose up -d --build
    ```
-   The console (interface + API) answers on `https://console.odoo.yourdomain.com`: sign in with
-   the value of `FORGIA_API_TOKEN`. Traefik obtains the HTTPS certificates from Let's Encrypt.
+   La console (interfaccia + API) risponde su `https://console.odoo.tuodominio.it`: accedi con il valore di `FORGIA_API_TOKEN`. I certificati HTTPS li crea Traefik con Let's Encrypt.
 
-To try it on your computer without HTTPS: in `.env` set
-`FORGIA_BASE_DOMAIN=forgia.localhost` and leave `FORGIA_CERT_RESOLVER` empty, then
+Per provarlo sul tuo computer senza HTTPS: nel `.env` imposta `FORGIA_BASE_DOMAIN=forgia.localhost` e lascia vuoto `FORGIA_CERT_RESOLVER`, poi
 `docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build`.
-The API is on http://localhost:8000 and the instances on http://projectname.forgia.localhost.
+L'API è su http://localhost:8000 e le istanze su http://nomeprogetto.forgia.localhost.
 
-## Synology NAS install (home network)
+## Installazione su un NAS Synology (rete di casa)
 
-It works on Synology with an x86_64 or 64-bit ARM processor and at least 4 GB of RAM. Ports 80
-and 443 stay with DSM: Forgia uses **8000** for the console and **8080** for the Odoo instances.
+Funziona su Synology con processore x86_64 o ARM a 64 bit e almeno 4 GB di RAM. Le porte 80 e 443 restano a DSM: Forgia usa la **8000** per la console e la **8080** per le istanze Odoo.
 
-1. In DSM, install **Container Manager** from Package Center.
-2. Still in DSM, open Control Panel → Terminal and SNMP and enable **SSH**. The user you sign in
-   with must be an administrator.
-3. With File Station upload `forgia.tar.gz` into the `docker` shared folder.
-4. From your computer open a terminal and run:
+1. In DSM, installa **Container Manager** dal Centro pacchetti.
+2. Sempre in DSM, apri Pannello di controllo → Terminale e SNMP e attiva **SSH**. L'utente con cui entri deve essere amministratore.
+3. Con File Station carica `forgia.tar.gz` nella cartella condivisa `docker`.
+4. Dal computer apri un terminale ed esegui:
    ```bash
-   ssh youruser@NAS-IP
+   ssh tuoutente@IP-DEL-NAS
    cd /volume1/docker && tar xzf forgia.tar.gz && cd forgia-backend
    sudo sh install-nas.sh
    ```
-   The script checks the NAS, creates `.env` with a random token and password, builds and starts
-   the containers and at the end prints the console address and the token.
-5. Open `http://NAS-IP:8000` and sign in with the token.
+   Lo script controlla il NAS, crea `.env` con token e password casuali, costruisce e avvia i container e alla fine stampa l'indirizzo della console e il token.
+5. Apri `http://IP-DEL-NAS:8000` e accedi con il token.
 
-Instances answer on `http://<project>.<dashed-ip>.sslip.io:8080`, for example
-`http://acme.192-168-1-10.sslip.io:8080`. sslip.io is a public DNS that answers with the IP
-written in the name, so there is nothing to configure.
+Le istanze rispondono su `http://<progetto>.<ip-con-trattini>.sslip.io:8080`, per esempio `http://acme.192-168-1-10.sslip.io:8080`. sslip.io è un DNS pubblico che risponde con l'IP scritto nel nome, così non serve configurare nulla.
 
-**If the instances do not open:** some routers (FRITZ!Box for example) block public names that
-point to home addresses: it is called DNS rebinding protection. In the router DNS settings add
-`sslip.io` to the exceptions. Alternatively, on the computer add one line per instance to the
-hosts file, for example `192.168.1.10 acme.192-168-1-10.sslip.io`.
+**Se le istanze non si aprono:** alcuni router (per esempio le FRITZ!Box) bloccano i nomi pubblici che puntano a indirizzi di casa: si chiama protezione dal DNS rebinding. Nelle impostazioni DNS del router aggiungi `sslip.io` tra le eccezioni. In alternativa, sul computer aggiungi al file hosts una riga per ogni istanza, per esempio `192.168.1.10 acme.192-168-1-10.sslip.io`.
 
-**Worth knowing on a NAS:**
-- **Pushes from GitHub:** GitHub cannot reach a NAS at home, so pushes do not start builds by
-  themselves. After a push press "Rebuild" in the console.
-- **Performance:** production runs without workers (`FORGIA_PROD_WORKERS=0`) to save memory. With
-  4 GB keep two or three instances running at most and delete the development branches you do
-  not use.
-- **Firewall:** if the DSM firewall is on, open ports 8000 and 8080 for the local network.
-- **Useful commands**, from the `forgia-backend` folder:
-  - logs: `sudo docker compose -f docker-compose.nas.yml logs -f api`
-  - stop: `sudo docker compose -f docker-compose.nas.yml down`
-  - restart after an update: `sudo sh install-nas.sh`
+**Da sapere sul NAS:**
+- **Push da GitHub:** GitHub non può raggiungere un NAS in casa, quindi i push non avviano le build da soli. Dopo un push premi "Ricostruisci" nella console.
+- **Prestazioni:** la produzione gira senza worker (`FORGIA_PROD_WORKERS=0`) per risparmiare memoria. Con 4 GB tieni attive due o tre istanze al massimo ed elimina i branch di sviluppo che non usi.
+- **Firewall:** se il firewall di DSM è attivo, apri le porte 8000 e 8080 per la rete locale.
+- **Comandi utili**, dalla cartella `forgia-backend`:
+  - log: `sudo docker compose -f docker-compose.nas.yml logs -f api`
+  - fermare: `sudo docker compose -f docker-compose.nas.yml down`
+  - riavviare dopo un aggiornamento: `sudo sh install-nas.sh`
 
-## First project
+## Primo progetto
 
 ```bash
-TOKEN=your-token; API=https://console.odoo.yourdomain.com/api
+TOKEN=il-tuo-token; API=https://console.odoo.tuodominio.it/api
 
-# create the project: the production build starts right away (main branch)
+# crea il progetto: parte subito la build della produzione (branch main)
 curl -X POST $API/projects -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"acme-erp","repo":"acme/odoo-addons","odoo_version":"18.0","git_token":"ghp_..."}'
 ```
 
-The response contains `webhook_secret`. On GitHub open the repository and go to
-**Settings → Webhooks → Add webhook**, then set:
+La risposta contiene `webhook_secret`. Su GitHub apri il repository e vai in **Settings → Webhooks → Add webhook**, poi imposta:
 
-- Payload URL: `https://console.odoo.yourdomain.com/api/webhooks/github`
+- Payload URL: `https://console.odoo.tuodominio.it/api/webhooks/github`
 - Content type: `application/json`
-- Secret: the value of `webhook_secret`
-- Events: `push` only
+- Secret: il valore di `webhook_secret`
+- Eventi: solo `push`
 
-From that moment every push starts a build. The `git_token` is needed for private repositories and
-for merging into production. Use a "fine-grained" token with *Contents: read and write* on that
-repository only.
+Da quel momento ogni push avvia una build. Il `git_token` serve per i repository privati e per il merge in produzione. Usa un token "fine-grained" con permesso *Contents: read and write* solo su quel repository.
 
-## Main API
+## API principali
 
-All calls require `Authorization: Bearer <FORGIA_API_TOKEN>`.
+Tutte richiedono `Authorization: Bearer <FORGIA_API_TOKEN>`.
 
-| Method | Path | Use |
+| Metodo | Percorso | Uso |
 |---|---|---|
-| GET/POST | `/api/projects` | list and create projects |
-| GET/PATCH/DELETE | `/api/projects/{id}` | detail, change (version, repository...), delete |
-| POST | `/api/projects/{id}/branches` | new branch (`dev` or `staging`) |
-| PATCH/DELETE | `/api/branches/{id}` | change type, `refresh_from_prod`, delete |
-| POST | `/api/branches/{id}/builds` | rebuild |
-| POST | `/api/branches/{id}/merge` | promote the branch to production |
-| GET | `/api/branches/{id}/builds` · `/api/builds/{id}` | build history and log |
-| GET | `/api/branches/{id}/logs` · `/metrics` | Odoo server log, CPU and memory |
-| GET/POST | `/api/projects/{id}/backups` | list and take a manual backup |
-| POST | `/api/backups/{id}/restore` | restore (also into another branch, e.g. staging) |
-| WS | `/api/ws/builds/{id}?token=` | build log in real time |
-| WS | `/api/ws/branches/{id}/shell?token=` | commands inside the branch container |
+| GET/POST | `/api/projects` | elenco e creazione progetti |
+| GET/PATCH/DELETE | `/api/projects/{id}` | dettaglio, modifica (versione, repository...), eliminazione |
+| POST | `/api/projects/{id}/branches` | nuovo branch (`dev` o `staging`) |
+| PATCH/DELETE | `/api/branches/{id}` | cambio tipo, `refresh_from_prod`, eliminazione |
+| POST | `/api/branches/{id}/builds` | ricostruisci |
+| POST | `/api/branches/{id}/merge` | porta il branch in produzione |
+| GET | `/api/branches/{id}/builds` · `/api/builds/{id}` | storico e log delle build |
+| GET | `/api/branches/{id}/logs` · `/metrics` | log del server Odoo, CPU e memoria |
+| GET/POST | `/api/projects/{id}/backups` | elenco e backup manuale |
+| POST | `/api/backups/{id}/restore` | ripristino (anche su un altro branch, es. staging) |
+| WS | `/api/ws/builds/{id}?token=` | log della build in tempo reale |
+| WS | `/api/ws/branches/{id}/shell?token=` | comandi nel container del branch |
 
-Production backups are **automatic every day** (after `FORGIA_BACKUP_HOUR`), plus one before
-every deploy. They are kept for `FORGIA_BACKUP_RETENTION_DAYS` days; manual ones are never
-deleted.
+I backup di produzione sono **automatici ogni giorno** (dopo `FORGIA_BACKUP_HOUR`), più uno prima di ogni deploy. Restano per `FORGIA_BACKUP_RETENTION_DAYS` giorni; quelli manuali non vengono cancellati.
 
 ## Odoo Enterprise
 
-Enterprise modules are not included: you need an Odoo subscription and access to their
-repository. Put the modules in `/srv/forgia/enterprise/<version>` (e.g. `18.0/`), set
-`FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` and create the project with
-`"edition":"enterprise"`.
+I moduli Enterprise non sono inclusi: servono un abbonamento Odoo e l'accesso al loro repository. Metti i moduli in `/srv/forgia/enterprise/<versione>` (es. `18.0/`), imposta `FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` e crea il progetto con `"edition":"enterprise"`.
 
-## Before going to production
+## Da sapere prima di andare in produzione
 
-- **Security:** the API has access to the Docker socket, so whoever has the token controls the
-  server. Use a long token, keep the API behind HTTPS and, if you can, limit the IPs that can
-  reach it. The shell runs commands inside the Odoo containers.
-- **One server only:** all instances run on the same machine with a single Postgres. Many
-  customers need more nodes and a separate (for example managed) Postgres.
-- **Backups off the server:** copy `/srv/forgia/backups` somewhere else regularly (S3, another
-  server...). A backup on the same machine does not protect you from a disk failure.
-- **Platform data:** by default it lives in SQLite (`/srv/forgia/forgia.db`). For more safety use
-  Postgres: `FORGIA_DATABASE_URL=postgresql+psycopg://...`.
-- **Users:** there is a single administrator token. Multiple accounts, roles and billing are the
-  next step.
+- **Sicurezza:** l'API ha accesso al socket Docker, quindi chi ha il token controlla il server. Usa un token lungo, tieni l'API dietro HTTPS e, se puoi, limita gli IP che la raggiungono. La shell esegue comandi dentro i container Odoo.
+- **Un solo server:** tutte le istanze girano sulla stessa macchina con un unico Postgres. Per tanti clienti servono più nodi e un Postgres separato (ad esempio gestito).
+- **Backup fuori dal server:** copia regolarmente `/srv/forgia/backups` altrove (S3, un altro server…). Un backup sulla stessa macchina non protegge da un guasto del disco.
+- **Dati della piattaforma:** di default sono in SQLite (`/srv/forgia/forgia.db`). Per più sicurezza usa Postgres: `FORGIA_DATABASE_URL=postgresql+psycopg://...`.
+- **Utenti:** c'è un solo token amministratore. Account multipli, ruoli e fatturazione sono il passo successivo.
 
-## Layout
+## Struttura
 
-`web/index.html` is the console: it is served by the backend on the same address as the API.
-Opened on its own, without a server, it starts in demo mode with simulated data.
+`web/index.html` è la console: viene servita dal backend sullo stesso indirizzo delle API. Aperta da sola, senza server, parte in modalità demo con dati simulati.
 
 ```
 app/
-  main.py      startup, tables, backup scheduler
-  api.py       REST API and websocket
-  webhooks.py  GitHub webhook (HMAC signature, push → build)
-  builder.py   build pipeline for production / staging / development
-  odoo.py      Odoo commands, volumes, Traefik labels
-  backups.py   database dump + filestore, restore, daily backups
-  runtime.py   real or simulated Docker
+  main.py      avvio, tabelle, scheduler backup
+  api.py       API REST e websocket
+  webhooks.py  webhook GitHub (firma HMAC, push → build)
+  builder.py   pipeline di build per produzione / staging / sviluppo
+  odoo.py      comandi Odoo, volumi, etichette Traefik
+  backups.py   dump database + filestore, ripristino, backup giornalieri
+  runtime.py   Docker reale o simulato
   gitops.py    clone / fetch / checkout
-tests/         end-to-end tests in simulated mode
+tests/         test end-to-end in modalità simulata
 ```
-
-## Documentation
-
-Two complete user manuals are in `docs/`:
-
-- `docs/Forgia-Manual-EN.pdf` — English, 37 pages
-- `docs/Forgia-Manuale-IT.pdf` — Italian, 37 pages
-
-They cover installation on a VPS, a NAS and locally, projects and branches, builds and logs,
-backup and restore (including the import from Odoo.sh), monitoring, security and the full API
-reference.
