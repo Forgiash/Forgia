@@ -119,6 +119,7 @@ class BranchOut(ORM):
     name: str
     stage: Stage
     refresh_from_prod: bool = False
+    auto_build: bool = True
     url: str = ""
     container_status: str = ""
     last_build: BuildOut | None = None
@@ -137,6 +138,7 @@ class BranchRename(BaseModel):
 class BranchUpdate(BaseModel):
     stage: Stage | None = None
     refresh_from_prod: bool | None = None
+    auto_build: bool | None = None
 
 
 class ProjectOut(ORM):

@@ -54,6 +54,8 @@ class Branch(Base):
     stage: Mapped[str] = mapped_column(String(10), default="dev")
     # staging: next build refreshes the database from production
     refresh_from_prod: Mapped[bool] = mapped_column(default=True)
+    # a GitHub push builds this branch; off = the webhook is received and ignored here
+    auto_build: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     project: Mapped[Project] = relationship(back_populates="branches")

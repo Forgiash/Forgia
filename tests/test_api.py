@@ -70,6 +70,15 @@ def test_project_lifecycle(c):
     # same commit again: deduplicated
     again = c.post("/api/webhooks/github", content=body, headers={"X-Hub-Signature-256": sig, "X-GitHub-Event": "push"}).json()
     assert again["builds"] == []
+    # automatic build turned off: the push is received but ignored for that branch
+    fx = next(x for x in c.get(f"/api/projects/{p['id']}", headers=H).json()["branches"] if x["name"] == "feat-x")
+    assert fx["auto_build"] is True
+    assert c.patch(f"/api/branches/{fx['id']}", headers=H, json={"auto_build": False}).json()["auto_build"] is False
+    body2 = body.replace(b"a" * 40, b"b" * 40)
+    sig2 = "sha256=" + hmac.new(p["webhook_secret"].encode(), body2, hashlib.sha256).hexdigest()
+    off = c.post("/api/webhooks/github", content=body2, headers={"X-Hub-Signature-256": sig2, "X-GitHub-Event": "push"}).json()
+    assert off["builds"] == [] and off["skipped"][0]["branch"] == "feat-x"
+    assert c.patch(f"/api/branches/{fx['id']}", headers=H, json={"auto_build": True}).json()["auto_build"] is True
 
     # dev -> staging copies production
     proj = c.get(f"/api/projects/{p['id']}", headers=H).json()

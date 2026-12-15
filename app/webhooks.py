@@ -30,7 +30,7 @@ async def github(request: Request, x_hub_signature_256: str | None = Header(None
     except (ValueError, KeyError) as e:
         raise HTTPException(400, "payload non valido") from e
 
-    results = []
+    results, skipped = [], []
     with SessionLocal() as s:
         projects = s.scalars(select(Project).where(func.lower(Project.repo) == repo.lower())).all()
         projects = [p for p in projects if _signed(p.webhook_secret, body, x_hub_signature_256)]
@@ -54,6 +54,9 @@ async def github(request: Request, x_hub_signature_256: str | None = Header(None
                 b = Branch(project_id=p.id, name=name, stage="dev")
                 s.add(b)
                 s.commit()
+            if b.auto_build is False:  # build automatica spenta per questo branch
+                skipped.append({"project": p.name, "branch": name, "reason": "build automatica disattivata"})
+                continue
             # skip if this exact commit was already queued (e.g. by /merge)
             if sha and s.scalar(select(Build.id).where(Build.branch_id == b.id, Build.commit == sha)):
                 continue
@@ -61,4 +64,4 @@ async def github(request: Request, x_hub_signature_256: str | None = Header(None
                                      message=(head.get("message") or "").split("\n")[0],
                                      author=(head.get("author") or {}).get("name", ""))
             results.append({"project": p.name, "branch": name, "build_id": bd.id})
-    return {"ok": True, "builds": results}
+    return {"ok": True, "builds": results, "skipped": skipped}

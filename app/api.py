@@ -193,6 +193,8 @@ def update_branch(bid: int, data: BranchUpdate, s: Session = Depends(get_session
         b.refresh_from_prod = data.stage == "staging"
     if data.refresh_from_prod is not None:
         b.refresh_from_prod = data.refresh_from_prod
+    if data.auto_build is not None:
+        b.auto_build = data.auto_build
     s.commit()
     return branch_out(b)
 
