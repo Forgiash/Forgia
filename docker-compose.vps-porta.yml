@@ -50,6 +50,27 @@ services:
       traefik.http.services.forgia-api.loadbalancer.server.port: "8000"
     networks: [forgia]
 
+  # Database browser, reachable only at https://console.<domain>/db/ after Forgia's login (app/dbadmin.py)
+  adminer:
+    image: adminer:5
+    container_name: forgia-adminer
+    restart: unless-stopped
+    mem_limit: 128m
+    environment:
+      ADMINER_DEFAULT_SERVER: forgia-postgres
+    depends_on: [api]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.forgia-db.rule: Host(`console.${FORGIA_BASE_DOMAIN}`) && PathPrefix(`/db`)
+      traefik.http.routers.forgia-db.priority: "100"
+      traefik.http.routers.forgia-db.entrypoints: websecure
+      traefik.http.routers.forgia-db.tls: "true"
+      traefik.http.routers.forgia-db.middlewares: forgia-db-auth,forgia-db-strip
+      traefik.http.middlewares.forgia-db-auth.forwardauth.address: http://forgia-api:8000/api/dbadmin/check
+      traefik.http.middlewares.forgia-db-strip.stripprefix.prefixes: /db
+      traefik.http.services.forgia-db.loadbalancer.server.port: "8080"
+    networks: [forgia]
+
 volumes:
   pgdata:
 

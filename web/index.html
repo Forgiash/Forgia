@@ -660,7 +660,7 @@ const SYSTABS=[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],[
 async function renderSystem(){
   $('#view').dataset.p='';
   $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><h1>Sistema</h1><div class="meta"><span id="sysMeta">Server di Forgia</span></div></div>
-    <div class="acts"><button data-a="sysref">Aggiorna</button></div></header><div class="stats" id="sysStats"></div>
+    <div class="acts"><button data-a="dbopen" title="Adminer: tabelle e query SQL sui database Postgres, dietro il login di Forgia">Apri database</button><button data-a="sysref">Aggiorna</button></div></header><div class="stats" id="sysStats"></div>
     <section class="det" style="margin-top:22px"><div class="tabs" role="tablist">${SYSTABS.map(([k,l])=>`<button role="tab" data-st="${k}" aria-selected="${S.systab===k}">${l}</button>`).join('')}</div><div class="pane" id="sysPane"><p class="note">Caricamento…</p></div></section></div>`;
   await sysOverview();sysPane();
 }
@@ -752,6 +752,12 @@ document.addEventListener('click',async e=>{
   if(t.dataset.st){S.systab=t.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-selected',String(x===t)));sysPane();return}
   if(t.dataset.slog){S.syslog=t.dataset.slog;S.systab='log';document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.st==='log')));sysPane();return}
   const a=t.dataset.a;
+  if(a==='dbopen'){if(DEMO){toast('In demo il database non è disponibile');return}
+    const w=window.open('about:blank','forgia-db');
+    try{const r=await POST('/dbadmin/session');let copied=false;try{await navigator.clipboard.writeText(r.password);copied=true}catch(e){}
+      if(w)w.location.href=r.url;else location.href=r.url;
+      toast(copied?`Password di ${r.user} copiata: incollala nel login di Adminer`:`Utente ${r.user}: la password è FORGIA_PG_PASSWORD nel file .env`)}
+    catch(e){if(w)w.close();toast(e.message,true)}return}
   if(a==='sysref'){await busy(t,async()=>{await sysOverview();sysPane()})}
   if(t.dataset.ent){const v=t.dataset.ent;if(!await ask(`Aggiornare Enterprise ${v}?`,`Scarico da GitHub l'ultima versione dei moduli Enterprise ${v} (qualche minuto, circa 650 MB). Le istanze in funzione non vengono toccate: useranno i moduli nuovi dalla prossima Ricostruisci.`))return;
     await busy(t,async()=>{await POST(`/system/enterprise/${v}/update`);S.entWatch=true;sysPane()})}

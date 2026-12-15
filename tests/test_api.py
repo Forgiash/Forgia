@@ -747,3 +747,18 @@ def test_delete_project_stops_build_and_keeps_backups_until_cleanup(c):
     assert items["backup:da-buttare"]["kind"] == "backup"
     assert c.post("/api/system/cleanup", headers=H, json={"ids": ["backup:da-buttare"]}).json()["done"] == ["backup:da-buttare"]
     assert not (names.backups_dir() / "da-buttare").exists()
+
+
+def test_dbadmin_cookie_gate(c):
+    # without the cookie Traefik's forwardAuth check refuses
+    assert c.get("/api/dbadmin/check").status_code == 401
+    assert c.post("/api/dbadmin/session").status_code == 401
+    r = c.post("/api/dbadmin/session", headers=H)
+    assert r.status_code == 200 and r.json()["url"].startswith("/db/?pgsql=")
+    cookie = r.cookies.get("forgia_db")
+    assert cookie and "httponly" in r.headers["set-cookie"].lower()
+    assert c.get("/api/dbadmin/check", cookies={"forgia_db": cookie}).status_code == 200
+    exp, sig = cookie.split(".")
+    assert c.get("/api/dbadmin/check", cookies={"forgia_db": f"{int(exp) + 1}.{sig}"}).status_code == 401
+    assert c.get("/api/dbadmin/check", cookies={"forgia_db": "0." + sig}).status_code == 401
+    c.cookies.clear()
