@@ -18,6 +18,7 @@ button,input,select{font:inherit;color:inherit}
 button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:where(a.btn){color:inherit}
 .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .danger{color:var(--bad)}
 code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
@@ -26,39 +27,70 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
 </head>
 <body>
 <style>
-#demo{display:none;background:var(--acc);color:#fff;padding:8px 16px;font-size:14px;text-align:center}
-.app{display:grid;grid-template-columns:260px minmax(0,1fr);height:100%}
-body.demo .app{height:calc(100% - 37px)}
-aside{border-right:1px solid var(--line);background:var(--pan);display:flex;flex-direction:column;padding:18px 14px;gap:14px;overflow:auto}
-.logo{display:flex;align-items:center;gap:10px;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:26px}
+#demo{display:none;background:var(--acc);color:#fff;padding:8px 16px;font-size:14px;text-align:center;flex:none}
+body{display:flex;flex-direction:column}
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(2vw,14px);border-bottom:1px solid var(--line);background:var(--pan);min-height:60px}
+.top .tsp{flex:1}
+.top .conn{color:var(--mut);font-size:13px}
+.top button,.top .btn{min-height:38px;font-size:14px}
+.menu{display:none;padding:0 10px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:26px;color:inherit;text-decoration:none}
 .logo svg{flex:none}
-.langsel{margin-left:auto;font:14px/1 "Instrument Sans",system-ui,sans-serif;min-height:34px;padding:0 6px;border-radius:8px}
-#q{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
-.plist{display:flex;flex-direction:column;gap:4px}
-.plist button{border:0;background:none;text-align:left;justify-content:flex-start;gap:10px;width:100%;padding:8px 10px}
-.plist button[aria-current=true]{background:var(--bg);box-shadow:0 0 0 1px var(--line)}
-.plist small{display:block;color:var(--mut);font-size:13px}
+.langsel{font:14px/1 "Instrument Sans",system-ui,sans-serif;min-height:38px;padding:0 6px;border-radius:8px}
+.sysb{gap:8px;background:none}
+.sysb[aria-current=true]{border-color:var(--acc);color:var(--acc)}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr)}
+.app.full{grid-template-columns:minmax(0,1fr)}.app.full aside,.app.full .scrim{display:none}
+aside{border-right:1px solid var(--line);background:var(--pan);display:flex;flex-direction:column;padding:16px 12px;gap:10px;overflow:auto}
+.back{color:var(--mut);text-decoration:none;font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:32px;align-self:flex-start}
+.back:hover{color:var(--acc)}
+.pj{padding:2px 8px 8px;border-bottom:1px solid var(--line)}
+.pj b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:26px;line-height:1.1;overflow-wrap:anywhere}
+.pj small{color:var(--mut);font-size:13px}
+.sec>summary,.sech{list-style:none;display:flex;align-items:center;gap:8px;padding:8px;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border-radius:8px}
+.sec>summary{cursor:pointer}.sec>summary::-webkit-details-marker{display:none}
+.sec>summary:hover{color:var(--ink)}
+.sec>summary .chev{margin-left:auto;transition:transform .15s}.sec[open]>summary .chev{transform:rotate(90deg)}
+.sech .cnt,.sec>summary .cnt{font-weight:500;letter-spacing:0;text-transform:none;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:0 7px;color:var(--mut)}
+.sech.prod{color:var(--acc)}
+.sech .cnt{margin-left:auto}
+.bl{display:flex;flex-direction:column;gap:2px}
+.bi{display:flex;align-items:center;gap:2px;border-radius:10px}
+.bi[aria-current=true]{background:var(--bg);box-shadow:0 0 0 1px var(--acc)}
+.bi:not([aria-current=true]):hover{background:var(--bg)}
+.bi .bb{flex:1;border:0;background:none;justify-content:flex-start;text-align:left;gap:10px;padding:6px 8px;min-height:44px}
+.bb .bn{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb small{display:block;color:var(--mut);font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bi .op{flex:none;min-height:34px;width:34px;padding:0;margin-right:5px;border-radius:8px;color:var(--acc);background:none;border-color:transparent}
+.bi .op:hover{border-color:var(--acc);background:var(--bg)}
+.bl .none{color:var(--mut);font-size:13px;margin:0;padding:2px 8px 6px}
+.addbr{border-style:dashed;background:none;color:var(--mut);min-height:36px;font-size:14px;margin:4px 8px 6px;justify-content:flex-start}
+.addbr:hover{color:var(--acc);border-color:var(--acc)}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mut)}
 .dot.success{background:var(--ok)}.dot.warning{background:var(--warn)}.dot.failed{background:var(--bad)}
 .dot.running,.dot.queued{background:var(--acc);animation:pul 1s infinite alternate}
 @keyframes pul{to{opacity:.3}}
-aside .foot{margin-top:auto;color:var(--mut);font-size:13px;display:grid;gap:6px}
-aside .foot button{min-height:36px;font-size:14px}
+.scrim{display:none}
 main{overflow:auto;display:flex;flex-direction:column}
-.empty{margin:auto;padding:40px 16px;text-align:center;max-width:460px}
-.empty h1{font-size:40px;margin-bottom:10px}.empty p{color:var(--mut)}
-@media(max-width:820px){.app,body.demo .app{grid-template-columns:1fr;height:auto}aside{border-right:0;border-bottom:1px solid var(--line)}.plist{flex-direction:row;overflow-x:auto}.plist button{flex:none;width:auto}aside .foot{display:none}}
+@media(max-width:820px){.top .conn{display:none}body.inproj .menu{display:inline-flex}
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(300px,86vw);transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 40px -10px rgba(0,0,0,.5)}
+  .app.navopen aside{transform:none}.app.navopen .scrim{display:block;position:fixed;inset:0;z-index:19;background:rgba(18,13,11,.45)}}
+@media(max-width:520px){.sysb .lbl,.logo .lbl{display:none}}
 </style>
 <div id="demo" data-en="Demo mode: simulated data. Install the Forgia backend to manage real instances.">Modalità demo: dati simulati. Installa il backend Forgia per gestire istanze vere.</div>
-<div class="app">
-<aside>
-  <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#ff4a1c"/><path d="M8 21h14l-2-5H10zM12 16l3-8 3 8" fill="#fff"/></svg>Forgia<select class="langsel" aria-label="Lingua / Language"></select></div>
-  <input id="q" type="search" placeholder="Cerca progetti…" aria-label="Cerca progetti" data-en-ph="Search projects…" data-en-aria="Search projects">
-  <button class="pri" id="newBtn" data-en="+ New instance">+ Nuova istanza</button>
-  <div class="plist" id="plist"></div>
-  <button class="sysb" data-a="sys" id="sysBtn" data-en="System"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="9" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="4.5" cy="4.5" r=".9" fill="currentColor"/><circle cx="4.5" cy="11.5" r=".9" fill="currentColor"/></svg>Sistema</button>
-  <div class="foot"><span id="conn"></span><button id="logout" data-en="Log out">Esci</button></div>
-</aside>
+<header class="top">
+  <button class="menu" id="menuBtn" aria-label="Rami del progetto" data-en-aria="Project branches" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <a class="logo" href="#/" title="Progetti" data-en-title="Projects"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#ff4a1c"/><path d="M8 21h14l-2-5H10zM12 16l3-8 3 8" fill="#fff"/></svg><span class="lbl">Forgia</span></a>
+  <span class="tsp"></span>
+  <span class="conn" id="conn"></span>
+  <select class="langsel" aria-label="Lingua / Language"></select>
+  <a class="btn sysb" href="#/sys" id="sysBtn" title="Sistema" data-en-title="System"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="9" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="4.5" cy="4.5" r=".9" fill="currentColor"/><circle cx="4.5" cy="11.5" r=".9" fill="currentColor"/></svg><span class="lbl" data-en="System">Sistema</span></a>
+  <button id="logout" data-en="Log out">Esci</button>
+</header>
+<div class="app full" id="app">
+<aside id="side" aria-label="Branch"></aside>
+<div class="scrim" id="scrim"></div>
 <main id="main">
 <style>
 .hd{padding:26px max(4vw,16px) 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
@@ -72,21 +104,47 @@ main{overflow:auto;display:flex;flex-direction:column}
 .stats span{display:block;color:var(--mut);font-size:13px}
 .stats strong{font-family:"Sofia Sans Condensed",sans-serif;font-size:32px;font-weight:800}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
-.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:20px max(4vw,16px)}
-.col h2{font-size:22px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.col h2 small{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:500;font-size:13px;color:var(--mut)}
-.col.prod h2{color:var(--acc)}
-.col p{color:var(--mut);font-size:14px}
-.card{width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;display:block;border-radius:12px;background:var(--bg);transition:transform .15s,box-shadow .15s}
-.card:hover{transform:translateY(-1px);box-shadow:0 6px 18px -10px rgba(0,0,0,.35)}
-.card[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.card .t{display:flex;gap:8px;align-items:center;font-weight:600}
-.cardw{position:relative}.cardw .card.hasopen{padding-right:92px}
-.cardw .open{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;gap:6px;font-size:13px;font-weight:600;border-radius:8px;color:var(--acc);border-color:var(--line);background:var(--bg)}
-.cardw .open:hover{border-color:var(--acc)}
-.card .c{color:var(--mut);font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:820px){.board{grid-template-columns:1fr}}
 .det{margin:0 max(4vw,16px) 28px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+/* projects page */
+.hd .srch{width:min(360px,100%)}
+.hd h1 small{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:500;font-size:16px;color:var(--mut);margin-left:10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px;padding:22px max(4vw,16px) 32px;align-items:start}
+.pgrid>.note{grid-column:1/-1}
+.pc{border:1px solid var(--line);border-radius:14px;background:var(--bg);display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;position:relative}
+.pc:hover{transform:translateY(-1px);box-shadow:0 10px 26px -16px rgba(0,0,0,.45);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.pch{display:flex;align-items:center;gap:6px;padding:12px 8px 10px 16px;border-bottom:1px solid var(--line)}
+.pch .plink{flex:1;border:0;background:none;padding:0;min-height:40px;justify-content:flex-start;text-align:left}
+.pch h2{font-size:28px;overflow-wrap:anywhere}
+.kebab{border:0;background:none;width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;color:var(--mut);border-radius:8px}
+.kebab:hover,.kebab[aria-expanded=true]{color:var(--ink);background:var(--pan)}
+.pmenu{position:absolute;top:56px;right:10px;z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5);padding:6px;display:grid;min-width:210px;cursor:default}
+.pmenu button{border:0;background:none;justify-content:flex-start;min-height:40px;border-radius:8px}
+.pmenu button:hover{background:var(--pan)}
+.pc dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr)}
+.pc dt,.pc dd{margin:0;padding:9px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.pc dt{color:var(--mut);padding-right:6px}
+.pc dd{display:flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc dd.st{font-weight:600}
+.pcf{display:flex;margin-top:auto}
+.pcf>*{flex:1;border:0;border-radius:0;min-height:46px;background:none;gap:6px;font-size:14px}
+.pcf>*+*{border-left:1px solid var(--line)}
+.pcf .go{color:var(--acc);font-weight:600}
+.pcf a{color:var(--ink)}
+.pcf>:hover{background:var(--pan)}
+.pc.new{border-style:dashed;align-items:center;justify-content:center;min-height:300px;color:var(--mut);gap:6px;font-size:16px;background:none}
+.pc.new b{font-size:46px;font-weight:300;line-height:1}
+.pc.new:hover{color:var(--acc)}
+/* project page */
+.bhd{padding:20px max(3vw,16px) 16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.bhd .pm{color:var(--mut);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}
+.bhd .pm b{color:var(--ink);font-weight:600}
+.bhd h1{font-size:clamp(30px,4.4vw,46px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
+.bhd h1 .dot{width:12px;height:12px}
+.bhd .meta a{color:inherit}
+.stg{font-family:"Instrument Sans",system-ui,sans-serif;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.stg.prod{color:var(--acc);border-color:var(--acc)}
+.bdet .tabs{padding:0 max(3vw,16px)}
+.bdet .pane{padding:18px max(3vw,16px) 28px}
 .dh{padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--pan)}
 .dh h3{font-size:28px}.dh .meta{margin-top:2px}.dh a{color:inherit}
 .tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 10px}
@@ -118,9 +176,6 @@ label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16
 label.chk input{width:20px;height:20px;min-height:0}
 input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
 [hidden]{display:none!important}
-.sysb{display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:auto;background:none}
-.sysb+.foot{margin-top:0}
-.sysb[aria-current=true]{border-color:var(--acc);color:var(--acc)}
 .sysg{display:grid;gap:6px}.sysg .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
 .sysg .row2>b{flex:1;min-width:180px;font-weight:500}.sysg .row2 small{color:var(--mut)}
 .sizebar{flex:2;min-width:120px;height:8px;border-radius:5px;background:var(--line);overflow:hidden}.sizebar i{display:block;height:100%;background:var(--acc)}
@@ -169,7 +224,7 @@ dialog::backdrop{background:rgba(18,13,11,.55)}
 </form></dialog>
 
 <dialog id="newDlg"><form class="dlg" id="newForm">
-  <h2 data-en="New instance">Nuova istanza</h2>
+  <h2 data-en="New project">Nuovo progetto</h2>
   <label data-en="Project name">Nome progetto<input id="nName" required placeholder="es. acme-erp" data-en-ph="e.g. acme-erp" data-en-title="3-40 characters: lowercase letters, digits and hyphens, starting with a letter" pattern="[a-z][a-z0-9\-]{2,39}" title="3-40 caratteri: minuscole, numeri e trattini, inizia con una lettera"></label>
   <div><div style="font-size:14px;color:var(--mut);margin-bottom:6px" data-en="Odoo version">Versione Odoo</div><div class="vers" id="nVer"></div></div>
   <label data-en="Edition">Edizione<select id="nEd"><option value="community">Community</option><option value="enterprise">Enterprise</option></select></label>
@@ -193,7 +248,8 @@ dialog::backdrop{background:rgba(18,13,11,.55)}
   <h2 data-en="Import from Odoo.sh">Importa da Odoo.sh</h2>
   <p class="note" data-en-html="On Odoo.sh open the &lt;b&gt;Backups&lt;/b&gt; tab, pick a backup and press &lt;b&gt;Download&lt;/b&gt; (“For testing purposes”). Then select the downloaded zip here.">Su Odoo.sh apri la scheda <b>Backups</b>, scegli un backup e premi <b>Download</b> (“For testing purposes”). Poi seleziona qui lo zip scaricato.</p>
   <label data-en="Odoo.sh backup (.zip)">Backup di Odoo.sh (.zip)<input type="file" id="impFile" accept=".zip,application/zip" required></label>
-  <label data-en="Restore into branch">Ripristina nel branch<select id="impBr"></select></label>
+  <label data-en="Target project">Progetto di destinazione<select id="impP" required></select></label>
+  <label data-en="Restore into branch">Ripristina nel branch<select id="impBr" required></select></label>
   <label class="chk"><input type="checkbox" id="impDel" checked data-en-next=" Delete the zip from the server after the import"> Elimina lo zip dal server dopo l'importazione</label>
   <div id="impProg" hidden><div class="pbar"><i id="impBar"></i></div><p class="note" id="impTxt"></p></div>
   <p class="err" id="impErr"></p>
@@ -347,64 +403,111 @@ async function mock(method,path,body){
 }
 
 /* ---------- state ---------- */
-const S={projects:[],sel:+LS.get('forgia.sel')||null,branch:null,tab:'build',build:null,q:''};
-const proj=()=>S.projects.find(p=>p.id===S.sel)||S.projects[0];
+const S={projects:[],view:'home',sel:null,branch:null,tab:'build',build:null,q:'',menu:null,loaded:false,lastbk:{},go:{},
+  acc:(()=>{try{return JSON.parse(LS.get('forgia.acc'))||{}}catch(e){return{}}})(),imp:{p:null,b:null}};
+const proj=()=>S.projects.find(p=>p.id===S.sel);
 const br=()=>{const p=proj();return p?.branches.find(b=>b.id===S.branch)||p?.branches.find(b=>b.stage==='prod')||p?.branches[0]};
 const bStatus=b=>b.last_build?.status||'queued';
+const aggStatus=bs=>{const st=bs.map(bStatus);return !st.length?'':st.some(x=>x==='running'||x==='queued')?'running':st.includes('failed')?'failed':st.includes('warning')?'warning':'success'};
+const setHTML=(el,h)=>{if(el&&el._h!==h){el._h=h;el.innerHTML=h}};
+
+/* ---------- navigation: #/ projects, #/p/<id> project, #/sys system ---------- */
+function go(h,o={},replace){S.go=o;if(location.hash!==h)history[replace?'replaceState':'pushState'](null,'',h);route()}
+function route(){
+  const h=location.hash,m=h.match(/^#\/p\/(\d+)$/),o=S.go||{};S.go={};
+  const v=h==='#/sys'?'sys':m?'proj':'home';
+  if(v==='proj'){const id=+m[1];
+    if(S.view!=='proj'||S.sel!==id||Object.keys(o).length){S.sel=id;S.branch=o.branch??null;S.build=o.build??null;S.tab=o.tab||'build';
+      const b=br();if(b&&b.stage!=='prod')S.acc[b.stage]=true}}
+  if(v==='sys'&&!S.systab)S.systab='stato';
+  if(v==='sys'&&o.systab)S.systab=o.systab;
+  S.view=v;S.sys=v==='sys';S.menu=null;navOpen(false);stopLive();$('#view').innerHTML='';$('#main').scrollTop=0;
+  renderSide();renderMain();
+}
+addEventListener('hashchange',()=>{S.go={};route()});
+function navOpen(on){$('#app').classList.toggle('navopen',on);$('#menuBtn').setAttribute('aria-expanded',String(on))}
 
 let refreshFails=0;
+async function load(){S.projects=await GET('/projects');S.loaded=true}
 async function refresh(){
-  try{S.projects=await GET('/projects');refreshFails=0}
-  catch(e){if(++refreshFails>=3)toast('Connessione con Forgia instabile: '+e.message,true);return}
+  try{await load();refreshFails=0}
+  catch(e){if(++refreshFails>=3)toast(tr('Connessione con Forgia instabile: ','Unstable connection to Forgia: ')+e.message,true);return}
   renderSide();renderMain();
 }
 
 /* ---------- rendering ---------- */
+const OPENI='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2h5v5M14 2 7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV='<svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STAGEL=Object.fromEntries(STAGES);
+const live=b=>b.container_status==='running'&&b.url;
 function renderSide(){
-  const q=S.q.toLowerCase();
-  $('#plist').innerHTML=S.projects.filter(p=>p.name.includes(q)).map(p=>{
-    const st=p.branches.map(bStatus);const s=st.some(x=>x==='running'||x==='queued')?'running':st.includes('failed')?'failed':st.includes('warning')?'warning':'success';
-    return `<button data-p="${p.id}" aria-current="${p===proj()}"><span class="dot ${s}"></span><span>${esc(p.name)}<small>Odoo ${esc(p.odoo_version)} · ${p.edition==='enterprise'?'Enterprise':'Community'}</small></span></button>`}).join('');
   $('#conn').textContent=DEMO?tr('Demo locale','Local demo'):tr('Connesso a ','Connected to ')+location.host;
+  $('#sysBtn').setAttribute('aria-current',String(S.view==='sys'));
+  $('#app').classList.toggle('full',S.view!=='proj');document.body.classList.toggle('inproj',S.view==='proj');
+  const p=proj();if(S.view!=='proj'||!p){setHTML($('#side'),'');return}
+  const cur=br();
+  const item=b=>{const x=b.last_build||{};
+    return `<div class="bi" aria-current="${b===cur}"><button class="bb" data-b="${b.id}" title="${esc(srvT(x.message||''))}"><span class="dot ${bStatus(b)}"></span><span style="min-width:0"><span class="bn">${esc(b.name)}</span><small>${esc(STATUS[x.status]||tr('Nessuna build','No builds'))}${x.created_at?' · '+ago(x.created_at):''}${b.container_status!=='running'&&!['running','queued'].includes(x.status)?' · '+tr('ferma','stopped'):''}</small></span></button>${live(b)?`<a class="btn op" href="${esc(b.url)}" target="_blank" rel="noopener" title="${tr('Apri Odoo in una nuova scheda','Open Odoo in a new tab')}" aria-label="${tr('Apri','Open')} ${esc(b.name)}">${OPENI}</a>`:''}</div>`};
+  const prod=p.branches.filter(b=>b.stage==='prod');
+  let h=`<a class="back" href="#/">← ${tr('Progetti','Projects')}</a><div class="pj"><b>${esc(p.name)}</b><small>Odoo ${esc(p.odoo_version)} · ${p.edition==='enterprise'?'Enterprise':'Community'}</small></div>
+  <div class="sec"><div class="sech prod"><span class="dot ${aggStatus(prod)}"></span>${STAGEL.prod}</div><div class="bl">${prod.map(item).join('')||`<p class="none">${tr('Nessuna produzione.','No production.')}</p>`}</div></div>`;
+  for(const k of ['staging','dev']){const bs=p.branches.filter(b=>b.stage===k);
+    h+=`<details class="sec" data-acc="${k}" ${S.acc[k]?'open':''}><summary>${bs.length?`<span class="dot ${aggStatus(bs)}"></span>`:''}${STAGEL[k]}<span class="cnt">${bs.length}</span>${CHEV}</summary>
+    <div class="bl">${bs.map(item).join('')||`<p class="none">${tr('Nessun branch.','No branches.')}</p>`}<button class="addbr" data-a="newbr" data-stage="${k}">+ Branch</button></div></details>`}
+  setHTML($('#side'),h);
 }
 function renderMain(){
-  $('#sysBtn').setAttribute('aria-current',String(!!S.sys));
-  if(S.sys){if(!$('#sysv'))renderSystem();return}
-  const p=proj();
-  if(!p){$('#view').dataset.p='';$('#view').innerHTML=`<div class="empty"><h1>${tr('Nessuna istanza','No instances')}</h1><p>${tr('Crea il primo progetto: scegli la versione di Odoo e, se vuoi, collega il repository GitHub dei tuoi moduli.','Create your first project: pick the Odoo version and, if you like, connect the GitHub repository with your modules.')}</p><button class="pri" data-a="new">${tr('+ Nuova istanza','+ New instance')}</button></div>`;return}
-  const prod=p.branches.find(b=>b.stage==='prod');
-  if($('#view').dataset.p!==String(p.id)||!$('#det')){
-    $('#view').dataset.p=p.id;
-    $('#view').innerHTML='<header class="hd" id="hd"></header><div class="stats" id="stats"></div><section class="board" id="board"></section><section class="det" id="det"></section>';
-  }
-  $('#hd').innerHTML=`<div><h1>${esc(p.name)}</h1><div class="meta"><span>Odoo <b>${esc(p.odoo_version)}</b></span><span>${p.edition==='enterprise'?'Enterprise':'Community'}</span><span class="mono">${esc(p.repo||tr('nessun repository','no repository'))}</span></div></div>
-    <div class="acts"><button data-a="impopen">${tr('Importa da Odoo.sh','Import from Odoo.sh')}</button><button data-a="newbr">+ Branch</button><button class="danger" data-a="delp" title="${tr('Elimina il progetto e tutte le sue istanze','Delete the project and all its instances')}">${tr('Elimina progetto','Delete project')}</button>${prod?`<a class="btn pri" href="${esc(prod.url)}" target="_blank" rel="noopener">${tr('Apri produzione','Open production')}</a>`:''}</div>`;
-  renderBoard();renderStats();
+  if(S.view==='sys'){if(!$('#sysv'))renderSystem();return}
+  if(S.view==='home'){renderHome();return}
+  if(!S.loaded)return;
+  const p=proj();if(!p){go('#/',{},true);return}
+  if(!$('#det')){$('#view').innerHTML='<section class="bdet" id="det"></section>'}
   const b=br(),det=$('#det');
-  if(det.dataset.b!==String(b?.id)||det.dataset.st!==b?.stage)renderDet();
-  else{const cs=$('#cstat');if(cs)cs.textContent='Container: '+b.container_status;if(S.tab==='build')renderPane()}
+  if(det.dataset.k!==bKey(b))renderDet();
+  else{const cs=$('#cstat');if(cs)cs.textContent='Container: '+b.container_status;const d=$('#bdot');if(d)d.className='dot '+bStatus(b);if(S.tab==='build')renderPane()}
 }
-async function renderStats(){
-  const p=proj(),done=p.branches.map(b=>b.last_build).filter(x=>x&&['success','warning','failed'].includes(x.status));
-  const ok=done.length?Math.round(100*done.filter(x=>x.status!=='failed').length/done.length)+'%':'—';
-  const up=p.branches.filter(b=>b.container_status==='running').length;
-  $('#stats').innerHTML=[['Branch',p.branches.length],[tr('Istanze attive','Running instances'),up+' / '+p.branches.length],[tr('Ultime build riuscite','Latest builds succeeded'),ok],[tr('Ultimo backup','Last backup'),'…']].map(([k,v],i)=>`<div><span>${k}</span><strong id="st${i}">${esc(v)}</strong></div>`).join('');
-  try{const bk=await GET(`/projects/${p.id}/backups`);const last=bk.find(k=>k.status==='done');if($('#st3'))$('#st3').textContent=last?ago(last.created_at):tr('nessuno','none')}catch(e){}
+const bKey=b=>b?[b.id,b.stage,b.name,b.url,!!live(b)].join('|'):'';
+
+/* projects page */
+function renderHome(){
+  if(!$('#home')){$('#view').innerHTML=`<div id="home"><header class="hd"><h1>${tr('I tuoi progetti','Your projects')}<small id="pcnt"></small></h1>
+    <input id="q" class="srch" type="search" placeholder="${tr('Cerca progetti…','Search projects…')}" aria-label="${tr('Cerca progetti','Search projects')}" value="${esc(S.q)}"></header><section class="pgrid" id="pgrid"></section></div>`;
+    $('#q').oninput=e=>{S.q=e.target.value;renderHome()}}
+  if(!S.loaded){setHTML($('#pgrid'),`<p class="note">${tr('Caricamento…','Loading…')}</p>`);return}
+  $('#pcnt').textContent=S.projects.length||'';
+  const q=S.q.trim().toLowerCase(),ps=S.projects.filter(p=>p.name.includes(q)||(p.repo||'').toLowerCase().includes(q));
+  const card=p=>{const prod=p.branches.find(b=>b.stage==='prod'),x=prod?.last_build||{},n=k=>p.branches.filter(b=>b.stage===k).length;
+    const stopped=prod&&prod.container_status!=='running'&&!['running','queued'].includes(x.status);
+    const st=!prod?tr('Nessuna produzione','No production'):stopped?tr('Istanza ferma','Instance stopped'):STATUS[x.status]||tr('In attesa','Pending');
+    const parts=[n('staging')&&n('staging')+' staging',n('dev')&&n('dev')+' '+tr('sviluppo','development')].filter(Boolean);
+    const bk=S.lastbk[p.id];const open=S.menu===p.id;
+    return `<article class="pc" data-open="${p.id}"><div class="pch"><button class="plink" data-p="${p.id}"><h2>${esc(p.name)}</h2></button><button class="kebab" data-menu="${p.id}" aria-haspopup="true" aria-expanded="${open}" aria-label="${tr('Altre azioni','More actions')}" title="${tr('Altre azioni','More actions')}">⋮</button>
+      <div class="pmenu" role="menu" ${open?'':'hidden'}><button role="menuitem" data-a="pset" data-pid="${p.id}">${tr('Impostazioni progetto','Project settings')}</button><button role="menuitem" class="danger" data-a="delp" data-pid="${p.id}">${tr('Elimina progetto…','Delete project…')}</button></div></div>
+      <dl><dt>${tr('Produzione','Production')}</dt><dd class="st"><span class="dot ${!prod?'':stopped?'failed':bStatus(prod)}"></span>${esc(st)}</dd>
+      <dt>${tr('Versione','Version')}</dt><dd>Odoo ${esc(p.odoo_version)} · ${p.edition==='enterprise'?'Enterprise':'Community'}</dd>
+      <dt>Repository</dt><dd class="mono" title="${esc(p.repo||'')}">${esc(p.repo||tr('nessuno','none'))}</dd>
+      <dt>Branch</dt><dd>${p.branches.length}${parts.length?' ('+parts.join(', ')+')':' ('+tr('solo produzione','production only')+')'}</dd>
+      <dt>${tr('Ultimo backup','Last backup')}</dt><dd>${!bk?'…':bk.v?esc(ago(bk.v)):tr('nessuno','none')}</dd></dl>
+      <div class="pcf">${prod&&live(prod)?`<a class="btn" href="${esc(prod.url)}" target="_blank" rel="noopener" title="${tr('Apri Odoo di produzione in una nuova scheda','Open production Odoo in a new tab')}">${OPENI}Odoo</a>`:''}<button class="go" data-p="${p.id}">${tr('Apri','Open')} ›</button></div></article>`};
+  setHTML($('#pgrid'),`<button class="pc new" data-a="new"><b>+</b>${tr('Nuovo progetto','New project')}</button>${ps.map(card).join('')}${!S.projects.length?`<p class="note">${tr('Crea il primo progetto: scegli la versione di Odoo e, se vuoi, collega il repository GitHub dei tuoi moduli.','Create your first project: pick the Odoo version and, if you like, connect the GitHub repository with your modules.')}</p>`:!ps.length?`<p class="note">${tr('Nessun progetto corrisponde alla ricerca.','No project matches the search.')}</p>`:''}`);
+  loadLastBackups();
 }
-const OPENI='<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2h5v5M14 2 7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function renderBoard(){
-  const p=proj(),cur=br();
-  $('#board').innerHTML=STAGES.map(([k,l])=>{const bs=p.branches.filter(b=>b.stage===k);
-    return `<div class="col ${k}"><h2>${l}<small>${bs.length}</small></h2>${bs.map(b=>{const x=b.last_build||{};
-      const live=b.container_status==='running'&&b.url;
-      return `<div class="cardw"><button class="card${live?' hasopen':''}" data-b="${b.id}" aria-pressed="${b===cur}"><div class="t"><span class="dot ${bStatus(b)}"></span>${esc(b.name)}</div><div class="c"><span class="mono">${esc((x.commit||'').slice(0,7))}</span> ${esc(srvT(x.message||''))}</div><div class="c">${esc(STATUS[x.status]||'')}${x.author?' · '+esc(x.author):''}${x.created_at?' · '+ago(x.created_at):''}</div></button>${live?`<a class="btn open" href="${esc(b.url)}" target="_blank" rel="noopener" title="${tr('Apri Odoo in una nuova scheda','Open Odoo in a new tab')}">${OPENI}${tr('Apri','Open')}</a>`:''}</div>`}).join('')||`<p>${k==='prod'?tr('Nessuna produzione.','No production.'):tr('Nessun branch. Fai un push su GitHub o crea un branch.','No branches. Push to GitHub or create a branch.')}</p>`}</div>`}).join('');
+let bkLoading=false;
+async function loadLastBackups(){
+  if(bkLoading)return;const due=S.projects.filter(p=>!S.lastbk[p.id]||Date.now()-S.lastbk[p.id].t>60e3);if(!due.length)return;
+  bkLoading=true;
+  try{await Promise.all(due.map(async p=>{try{const bk=await GET(`/projects/${p.id}/backups`);S.lastbk[p.id]={t:Date.now(),v:bk.find(k=>k.status==='done')?.created_at||null}}catch(e){S.lastbk[p.id]={t:Date.now(),v:null}}}))}
+  finally{bkLoading=false}
+  if(S.view==='home')renderHome();
 }
 const TABS=[['build','Build'],['log',tr('Log build','Build log')],['server',tr('Log server','Server log')],['shell','Shell'],['mon',tr('Monitoraggio','Monitoring')],['backup','Backup'],['branch','Branch'],['settings',tr('Progetto','Project')]];
 function renderDet(){
-  const p=proj(),b=br(),el=$('#det');if(!b){el.innerHTML='';return}
-  el.dataset.b=b.id;el.dataset.st=b.stage;
-  el.innerHTML=`<div class="dh"><div><h3>${esc(b.name)}</h3><div class="meta"><a class="mono" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url.replace(/^https?:\/\//,''))}</a><span id="cstat">Container: ${esc(b.container_status)}</span></div></div>
-  <div class="acts">${b.url?`<a class="btn" href="${esc(b.url)}" target="_blank" rel="noopener" style="gap:6px" title="${tr('Apri Odoo in una nuova scheda','Open Odoo in a new tab')}">${OPENI}${tr('Apri','Open')}</a>`:''}<button data-a="rebuild">${tr('Ricostruisci','Rebuild')}</button>${b.stage!=='prod'?`<button data-a="merge" class="pri">${tr('Porta in produzione','Deploy to production')}</button>`:''}</div></div>
+  const p=proj(),b=br(),el=$('#det');if(!el)return;if(!b){el.innerHTML='';el.dataset.k='';return}
+  el.dataset.k=bKey(b);
+  el.innerHTML=`<header class="bhd"><div style="min-width:0"><div class="pm"><b>${esc(p.name)}</b><span>Odoo ${esc(p.odoo_version)} · ${p.edition==='enterprise'?'Enterprise':'Community'}</span><span class="mono">${esc(p.repo||tr('nessun repository','no repository'))}</span></div>
+    <h1><span class="dot ${bStatus(b)}" id="bdot"></span>${esc(b.name)}<span class="stg ${b.stage}">${esc(STAGEL[b.stage]||b.stage)}</span></h1>
+    <div class="meta">${b.url?`<a class="mono" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url.replace(/^https?:\/\//,''))}</a>`:''}<span id="cstat">Container: ${esc(b.container_status)}</span></div></div>
+  <div class="acts">${live(b)?`<a class="btn" href="${esc(b.url)}" target="_blank" rel="noopener" style="gap:6px" title="${tr('Apri Odoo in una nuova scheda','Open Odoo in a new tab')}">${OPENI}${tr('Apri','Open')}</a>`:''}<button data-a="rebuild">${tr('Ricostruisci','Rebuild')}</button>${b.stage!=='prod'?`<button data-a="merge" class="pri">${tr('Porta in produzione','Deploy to production')}</button>`:''}</div></header>
   <div class="tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}</div>
   <div class="pane" id="pane"></div>`;
   renderPane();
@@ -475,12 +578,7 @@ async function renderPane(){
     el.innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="bk">${tr('Backup della produzione ora','Back up production now')}</button></div>
     <p class="note">${tr('I ripristini vanno sul branch selezionato','Restores go to the selected branch')} (${esc(b.name)})${tr('; fuori dalla produzione il database viene neutralizzato.','; outside production the database is neutralized.')}</p>
     ${bk.length?`<ul class="hist">${bk.map(k=>`<li><div><b>${esc(kinds[k.kind]||k.kind)}</b> · ${esc(k.branch_name)}<br><small>${when(k.created_at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})} · ${size(k.size_bytes)}${k.status!=='done'?' · '+esc(k.status):''}<span ${k.offsite_status==='failed'?'class="danger" title="'+esc(srvT(k.offsite_message||''))+'"':''}>${offs[k.offsite_status]||''}</span></small></div>${k.status==='done'?`<button data-r="${k.id}">${tr('Ripristina qui','Restore here')}</button>`:''}<button class="danger" data-dk="${k.id}">${tr('Elimina','Delete')}</button></li>`).join('')}</ul>`:`<p class="note">${tr('Nessun backup.','No backups.')}</p>`}
-    <h4 style="margin-top:22px">${tr('Importa da Odoo.sh','Import from Odoo.sh')}</h4><div id="impBox"><p class="note">${tr('Caricamento…','Loading…')}</p></div>`;
-    const im=await GET('/imports').catch(e=>({files:[],free_bytes:0,err:e.message}));if(!still()||!$('#impBox'))return;
-    $('#impBox').innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="impopen">${tr('Importa da Odoo.sh…','Import from Odoo.sh…')}</button></div><p class="note">${tr('Scegli lo zip scaricato da Odoo.sh e il branch in cui ripristinarlo. Spazio libero sul server:','Choose the zip downloaded from Odoo.sh and the branch to restore it into. Free space on the server:')} <b>${size(im.free_bytes)}</b>.</p>
-      ${im.files.length?`<p class="note">${tr('Già caricati sul server (puoi importarli senza ricaricarli):','Already on the server (you can import them without uploading again):')}</p>
-      <ul class="hist">${im.files.map(f=>`<li><div><b class="mono">${esc(f.name)}</b><br><small>${when(f.modified).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})} · ${size(f.size_bytes)}</small></div><button class="pri" data-imp="${esc(f.name)}">${tr('Importa in','Import into')} ${esc(b.name)}</button><button class="danger" data-dimp="${esc(f.name)}">${tr('Elimina','Delete')}</button></li>`).join('')}</ul>`
-      :(im.err?`<p class="err">${esc(im.err)}</p>`:'')}`;
+    <p class="note" style="margin-top:22px">${tr('Per portare qui un backup scaricato da Odoo.sh usa','To bring a backup downloaded from Odoo.sh here, use')} <a href="#/sys" data-sysimp="1">${tr('Sistema › Importa da Odoo.sh','System › Import from Odoo.sh')}</a>.</p>`;
   }
   if(tab==='branch'){
     const RDB=tr('Ricrea database da zero','Recreate database from scratch');
@@ -531,7 +629,7 @@ async function renderPane(){
       </div>
       <label id="oPathL" ${off.type?'':'hidden'}>${tr('Cartella di destinazione','Destination folder')}<input id="oPath" value="${esc(off.path||'forgia-backups')}"></label>
       <div class="acts" id="oActs" ${off.type?'':'hidden'}><button type="button" data-a="otest">${tr('Prova connessione','Test connection')}</button><span class="note" id="oRes"></span></div>
-      <div class="acts"><button class="pri">${tr('Salva','Save')}</button><button type="button" class="danger" data-a="delp">${tr('Elimina progetto','Delete project')}</button></div></form>`;
+      <div class="acts"><button class="pri">${tr('Salva','Save')}</button></div></form>`;
     const sync=()=>{const t=$('#oType').value;$('#oSftp').hidden=t!=='sftp';$('#oS3').hidden=t!=='s3';$('#oPathL').hidden=!t;$('#oActs').hidden=!t};
     $('#oType').onchange=sync;
   }
@@ -562,35 +660,35 @@ async function deleteProject(p){
     ok.disabled=true;$('#delErr').textContent='';
     try{await DEL(`/projects/${p.id}?confirm=${encodeURIComponent(p.name)}&with_backups=${$('#delBk').checked}`)}
     catch(err){$('#delErr').textContent=err.message;ok.disabled=false;return}
-    d.close();S.sel=null;S.branch=null;LS.set('forgia.sel',null);toast(tr(`Progetto ${p.name} eliminato`,`Project ${p.name} deleted`));$('#view').innerHTML='';await refresh()};
+    d.close();S.menu=null;delete S.lastbk[p.id];if(S.imp.p===p.id)S.imp={p:null,b:null};toast(tr(`Progetto ${p.name} eliminato`,`Project ${p.name} deleted`));await refresh();if(S.view==='proj')go('#/',{},true)};
 }
 async function busy(btn,fn){if(btn)btn.disabled=true;try{return await fn()}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('button,a');if(!t)return;
+  const t=e.target.closest('button,a');
+  if(S.menu!=null&&!e.target.closest('.pmenu,[data-menu]')){S.menu=null;renderHome()}
+  if(!t){const c=e.target.closest('.pc[data-open]');if(c&&!e.target.closest('.pmenu'))go('#/p/'+c.dataset.open);return}
   if(t.dataset.close!==undefined){t.closest('dialog').close();return}
-  if(t.dataset.p){S.sys=false;S.sel=+t.dataset.p;S.branch=null;S.build=null;S.tab='build';LS.set('forgia.sel',S.sel);renderSide();$('#view').innerHTML='';renderMain();return}
-  if(t.dataset.b){S.branch=+t.dataset.b;S.build=null;renderBoard();renderDet();$('#det').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  if(t.dataset.menu){const id=+t.dataset.menu;S.menu=S.menu===id?null:id;renderHome();return}
+  if(t.dataset.p){go('#/p/'+t.dataset.p);return}
+  if(t.dataset.sysimp){e.preventDefault();const b=br();S.imp={p:S.sel,b:b?.id??null};go('#/sys',{systab:'odoosh'});return}
+  if(t.dataset.b){const p=proj(),b=p?.branches.find(x=>x.id===+t.dataset.b);S.branch=+t.dataset.b;S.build=null;if(b&&b.stage!=='prod')S.acc[b.stage]=true;renderSide();renderDet();navOpen(false);$('#main').scrollTop=0;return}
   if(t.dataset.t){S.tab=t.dataset.t;if(S.tab!=='log')S.build=null;renderDet();return}
   if(t.dataset.log){S.build=+t.dataset.log;S.tab='log';renderDet();return}
   if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);toast(tr('Copiato','Copied'))}catch(err){toast(tr('Copia non riuscita: selezionalo a mano','Copy failed: select it by hand'),true)}return}
   const p=proj(),b=br();
   if(t.dataset.r){if(!await ask(tr('Ripristinare il backup?','Restore the backup?'),tr(`Il database e i file di “${b.name}” verranno sostituiti con quelli del backup.`,`The database and files of “${b.name}” will be replaced with those of the backup.`)))return;
     await busy(t,async()=>{const x=await POST(`/backups/${t.dataset.r}/restore`,{branch_id:b.id});toast(tr('Ripristino avviato','Restore started'));S.build=x.id;S.tab='log';await refresh();renderDet()})}
-  if(t.dataset.imp){if(!await ask(tr('Importare i dati da Odoo.sh?','Import the data from Odoo.sh?'),tr(`Il database e i file di “${b.name}” verranno cancellati e sostituiti con quelli di ${t.dataset.imp}. La copia viene neutralizzata. Con un database grande ci vuole parecchio tempo.`,`The database and files of “${b.name}” will be deleted and replaced with those of ${t.dataset.imp}. The copy is neutralized. A large database takes quite a while.`)))return;
-    await busy(t,async()=>{const x=await POST(`/branches/${b.id}/import`,{file:t.dataset.imp,delete_after:true});toast(tr('Importazione avviata','Import started'));S.build=x.id;S.tab='log';await refresh();renderDet()});return}
-  if(t.dataset.dimp){if(!await ask(tr('Eliminare il file?','Delete the file?'),tr(`${t.dataset.dimp} verrà cancellato dal server.`,`${t.dataset.dimp} will be deleted from the server.`)))return;await busy(t,async()=>{await DEL('/imports/'+encodeURIComponent(t.dataset.dimp));renderPane()});return}
   if(t.dataset.dk){if(!await ask(tr('Eliminare il backup?','Delete the backup?'),tr('I file del backup verranno cancellati dal server.','The backup files will be deleted from the server.')))return;await busy(t,async()=>{await DEL('/backups/'+t.dataset.dk);renderPane()})}
   switch(t.dataset.a){
-    case 'new':$('#newBtn').click();break;
-    case 'impopen':openImport();break;
-    case 'sys':S.sys=true;S.systab=S.systab||'stato';$('#view').innerHTML='';renderSide();renderMain();break;
-    case 'newbr':$('#brForm').reset();$('#brErr').textContent='';$('#brDlg').showModal();break;
+    case 'new':$('#newErr').textContent='';$('#newDlg').showModal();break;
+    case 'pset':go('#/p/'+t.dataset.pid,{tab:'settings'});break;
+    case 'newbr':$('#brForm').reset();if(t.dataset.stage)$('#bStage').value=t.dataset.stage;$('#brErr').textContent='';$('#brDlg').showModal();break;
     case 'rebuild':await busy(t,async()=>{const x=await POST(`/branches/${b.id}/builds`);S.build=x.id;S.tab='log';toast(tr('Build avviata','Build started'));await refresh();renderDet()});break;
     case 'merge':if(!await ask(tr('Portare in produzione?','Deploy to production?'),tr(`Il branch “${b.name}” verrà unito su GitHub nel branch di produzione, poi parte il deploy con backup automatico.`,`The branch “${b.name}” will be merged on GitHub into the production branch, then the deploy starts with an automatic backup.`)))return;
       await busy(t,async()=>{const x=await POST(`/branches/${b.id}/merge`);S.branch=x.branch_id;S.build=x.id;S.tab='log';toast(tr('Deploy in produzione avviato','Production deploy started'));await refresh();renderDet()});break;
-    case 'bk':await busy(t,async()=>{await POST(`/projects/${p.id}/backups`,{});toast(tr('Backup completato','Backup completed'));renderPane();renderStats()});break;
+    case 'bk':await busy(t,async()=>{await POST(`/projects/${p.id}/backups`,{});toast(tr('Backup completato','Backup completed'));delete S.lastbk[p.id];renderPane()});break;
     case 'srvlog':renderPane();break;
     case 'otest':$('#oRes').textContent=tr('Prova in corso…','Testing…');await busy(t,async()=>{const r=await POST(`/projects/${p.id}/offsite/test`,offsiteForm());$('#oRes').textContent=srvT(r.message);$('#oRes').style.color=r.ok?'var(--ok)':'var(--bad)'});break;
     case 'resetdb':if(!await ask(tr('Ricreare il database da zero?','Recreate the database from scratch?'),tr(`Il database di “${b.name}” viene cancellato e ricreato vuoto, con i moduli del repository.`,`The database of “${b.name}” is deleted and recreated empty, with the repository's modules.`)+(b.stage==='prod'?tr(' Prima viene fatto un backup automatico.',' An automatic backup is taken first.'):'')))return;
@@ -605,7 +703,7 @@ document.addEventListener('click',async e=>{
         S.build=x.id;S.tab='log';toast(tr('Rinomina avviata','Rename started'));await refresh();renderDet()});break}
     case 'delbr':if(!await ask(tr('Eliminare il branch?','Delete the branch?'),tr(`Container, database e file di “${b.name}” verranno cancellati.`,`Container, database and files of “${b.name}” will be deleted.`)))return;
       await busy(t,async()=>{await DEL('/branches/'+b.id);S.branch=null;S.tab='build';toast(tr('Branch eliminato','Branch deleted'));await refresh();renderDet()});break;
-    case 'delp':await busy(t,()=>deleteProject(p));break;
+    case 'delp':{const q=S.projects.find(x=>x.id===+t.dataset.pid);S.menu=null;renderHome();if(q)await busy(t,()=>deleteProject(q));break}
   }
 });
 document.addEventListener('submit',async e=>{
@@ -624,35 +722,42 @@ document.addEventListener('submit',async e=>{
   if(f.id==='newForm'){$('#newErr').textContent='';await busy(btn,async()=>{try{
     const body={name:$('#nName').value.trim(),odoo_version:f.querySelector('[name=ver]:checked').value,edition:$('#nEd').value,repo:$('#nRepo').value.trim()||null,production_branch:$('#nBr').value.trim()||'main'};
     if($('#nTok').value)body.git_token=$('#nTok').value;
-    const p=await POST('/projects',body);$('#newDlg').close();f.reset();S.sel=p.id;S.branch=null;S.tab='log';S.build=null;LS.set('forgia.sel',p.id);toast(tr('Provisioning di '+p.name+' avviato','Provisioning of '+p.name+' started'));$('#view').innerHTML='';await refresh()}catch(err){$('#newErr').textContent=err.message}})}
-  if(f.id==='brForm'){$('#brErr').textContent='';await busy(btn,async()=>{try{const b=await POST(`/projects/${proj().id}/branches`,{name:$('#bName').value.trim(),stage:$('#bStage').value});$('#brDlg').close();S.branch=b.id;S.tab='log';S.build=null;toast(tr('Branch creato, build avviata','Branch created, build started'));await refresh();renderDet()}catch(err){$('#brErr').textContent=err.message}})}
+    const p=await POST('/projects',body);$('#newDlg').close();f.reset();toast(tr('Provisioning di '+p.name+' avviato','Provisioning of '+p.name+' started'));await load();go('#/p/'+p.id,{tab:'log'})}catch(err){$('#newErr').textContent=err.message}})}
+  if(f.id==='brForm'){$('#brErr').textContent='';await busy(btn,async()=>{try{const b=await POST(`/projects/${proj().id}/branches`,{name:$('#bName').value.trim(),stage:$('#bStage').value});$('#brDlg').close();S.branch=b.id;S.acc[b.stage]=true;S.tab='log';S.build=null;toast(tr('Branch creato, build avviata','Branch created, build started'));await refresh();renderDet()}catch(err){$('#brErr').textContent=err.message}})}
   if(f.id==='loginForm'){$('#loginErr').textContent='';TOKEN=$('#tok').value.trim();
     try{const r=await fetch('/api/projects',{headers:{Authorization:'Bearer '+TOKEN}});if(!r.ok)throw new Error(r.status===401?tr('Token non valido','Invalid token'):tr('Errore ','Error ')+r.status);LS.set('forgia.token',TOKEN);$('#loginDlg').close();start()}catch(err){$('#loginErr').textContent=err.message}}
 });
-$('#q').oninput=e=>{S.q=e.target.value;renderSide()};
+$('#side').addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.acc){S.acc[d.dataset.acc]=d.open;LS.set('forgia.acc',JSON.stringify(S.acc))}},true);
+$('#menuBtn').onclick=()=>navOpen(!$('#app').classList.contains('navopen'));
+$('#scrim').onclick=()=>navOpen(false);
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(S.menu!=null){S.menu=null;renderHome()}navOpen(false)});
 $('#nVer').innerHTML=VERS.map((v,i)=>`<label><input type="radio" name="ver" value="${v}" ${v==='19.0'?'checked':''}><span>${v}</span></label>`).join('');
-$('#newBtn').onclick=()=>{$('#newErr').textContent='';$('#newDlg').showModal()};
 $('#loginDlg').addEventListener('cancel',e=>e.preventDefault());
 function logout(){TOKEN=null;LS.set('forgia.token',null);stopLive();$('#loginDlg').open||$('#loginDlg').showModal()}
 $('#logout').onclick=()=>DEMO?toast(tr('In demo non serve accedere','No sign-in needed in demo mode')):logout();
 const ro=new ResizeObserver(drawMon);ro.observe(document.body);
 
 let poller=null;
-function start(){refresh();clearInterval(poller);poller=setInterval(()=>{if(!document.hidden&&!$('dialog[open]'))refresh()},5000)}
+function start(){route();refresh();clearInterval(poller);poller=setInterval(()=>{if(!document.hidden&&!$('dialog[open]'))refresh()},5000)}
 (async()=>{
   let real=false;
   try{const r=await fetch('/api/health',{cache:'no-store'});real=r.ok&&(await r.json()).ok===true}catch(e){}
   DEMO=!real;
   if(DEMO){document.body.classList.add('demo');$('#demo').style.display='block';seedDemo();start()}
-  else if(!TOKEN){renderSide();$('#loginDlg').showModal()}
+  else if(!TOKEN){route();$('#loginDlg').showModal()}
   else start();
 })();
 /* ---------- import from Odoo.sh: upload in chunks, then restore into a branch ---------- */
 const IMP={busy:false,stop:false};
-function openImport(){
-  const p=proj();if(!p)return;const cur=br();
+const STG=k=>(EN?{prod:'production',staging:'staging',dev:'development'}:{prod:'produzione',staging:'staging',dev:'sviluppo'})[k]||k;
+const projOpts=sel=>S.projects.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
+const brOpts=(pid,sel)=>`<option value="">${tr('Scegli il branch…','Choose the branch…')}</option>`+(S.projects.find(p=>p.id===pid)?.branches||[]).map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)} (${STG(x.stage)})</option>`).join('');
+function openImport(pid,bid){
+  if(!S.projects.length){toast(tr('Crea prima un progetto','Create a project first'),true);return}
+  pid=S.projects.some(p=>p.id===pid)?pid:S.projects[0].id;
   $('#impForm').reset();$('#impErr').textContent='';$('#impProg').hidden=true;$('#impBar').style.width='0';
-  $('#impBr').innerHTML=p.branches.map(x=>`<option value="${x.id}" ${x.id===cur?.id?'selected':''}>${esc(x.name)} (${(EN?{prod:'production',staging:'staging',dev:'development'}:{prod:'produzione',staging:'staging',dev:'sviluppo'})[x.stage]||x.stage})</option>`).join('');
+  $('#impP').innerHTML=projOpts(pid);$('#impBr').innerHTML=brOpts(pid,bid);
+  $('#impP').onchange=()=>{$('#impBr').innerHTML=brOpts(+$('#impP').value,null)};
   for(const el of $('#impForm').querySelectorAll('input,select'))el.disabled=false;
   $('#impGo').disabled=false;$('#impStop').textContent=tr('Annulla','Cancel');$('#impDlg').showModal();
 }
@@ -665,13 +770,13 @@ async function putChunk(id,offset,blob){
 }
 const fmtTime=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':(s/3600).toFixed(1)+tr(' ore',' hours');
 async function runImport(){
-  const f=$('#impFile').files[0],p=proj(),b=p.branches.find(x=>x.id===+$('#impBr').value);
+  const f=$('#impFile').files[0],p=S.projects.find(x=>x.id===+$('#impP').value),b=p?.branches.find(x=>x.id===+$('#impBr').value);
   $('#impErr').textContent='';
   if(!f||!b)return;
   if(!/\.zip$/i.test(f.name)){$('#impErr').textContent=tr('Serve lo zip scaricato da Odoo.sh','The zip downloaded from Odoo.sh is needed');return}
   let info;try{info=await GET('/imports')}catch(e){$('#impErr').textContent=e.message;return}
   const free=info.free_bytes,tight=free<f.size*2.6;
-  if(!await ask(tr(`Importare ${f.name} in “${b.name}”?`,`Import ${f.name} into “${b.name}”?`),EN?
+  if(!await ask(tr(`Importare ${f.name} in “${p.name} › ${b.name}”?`,`Import ${f.name} into “${p.name} › ${b.name}”?`),EN?
     `I upload the file (${size(f.size)}) to the server, then delete the database and files of “${b.name}” and replace them with those of the backup. `+
     `The current data of “${b.name}” will be lost. The copy is neutralized: no outgoing emails, scheduled actions or payments. `+
     `Free space on the server: ${size(free)}.`+(tight?` WARNING: it may not be enough (about ${size(f.size*2.6)} is needed); the server checks it before deleting anything.`:''):
@@ -703,7 +808,7 @@ async function runImport(){
     const x=await POST(`/branches/${b.id}/import`,{file:fin.name,delete_after:$('#impDel').checked});
     IMP.busy=false;$('#impDlg').close();
     toast(fin.filestore?tr('Importazione avviata','Import started'):tr('Importazione avviata (backup senza file allegati)','Import started (backup without attachments)'));
-    S.branch=b.id;S.build=x.id;S.tab='log';await refresh();renderDet();
+    await load();go('#/p/'+p.id,{branch:b.id,build:x.id,tab:'log'});
   }catch(e){
     $('#impErr').textContent=e.message;$('#impStop').textContent=tr('Chiudi','Close');
     for(const el of $('#impForm').querySelectorAll('input,select'))el.disabled=false;$('#impGo').disabled=false;
@@ -717,10 +822,10 @@ addEventListener('beforeunload',e=>{if(IMP.busy){e.preventDefault();e.returnValu
 /* ---------- system page: state, space, cleanup, disk, logs ---------- */
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 const dur=s=>s<3600?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+tr(' ore',' hours'):Math.round(s/86400)+tr(' giorni',' days');
-const SYSTABS=EN?[['stato','Status'],['andamento','Trends'],['spazio','Space'],['enterprise','Enterprise'],['cert','Certificate'],['pulizia','Cleanup'],['disco','Disk'],['log','Logs']]:[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],['enterprise','Enterprise'],['cert','Certificato'],['pulizia','Pulizia'],['disco','Disco'],['log','Log']];
+const SYSTABS=EN?[['stato','Status'],['andamento','Trends'],['spazio','Space'],['enterprise','Enterprise'],['cert','Certificate'],['pulizia','Cleanup'],['disco','Disk'],['odoosh','Import from Odoo.sh'],['log','Logs']]:[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],['enterprise','Enterprise'],['cert','Certificato'],['pulizia','Pulizia'],['disco','Disco'],['odoosh','Importa da Odoo.sh'],['log','Log']];
 async function renderSystem(){
   $('#view').dataset.p='';
-  $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><h1>${tr('Sistema','System')}</h1><div class="meta"><span id="sysMeta">${tr('Server di Forgia','Forgia server')}</span></div></div>
+  $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><a class="back" href="#/">← ${tr('Progetti','Projects')}</a><h1>${tr('Sistema','System')}</h1><div class="meta"><span id="sysMeta">${tr('Server di Forgia','Forgia server')}</span></div></div>
     <div class="acts"><button data-a="dbopen" title="${tr('Adminer: tabelle e query SQL sui database Postgres, dietro il login di Forgia','Adminer: tables and SQL queries on the Postgres databases, behind the Forgia login')}">${tr('Apri database','Open database')}</button><button data-a="sysref">${tr('Aggiorna','Refresh')}</button></div></header><div class="stats" id="sysStats"></div>
     <section class="det" style="margin-top:22px"><div class="tabs" role="tablist">${SYSTABS.map(([k,l])=>`<button role="tab" data-st="${k}" aria-selected="${S.systab===k}">${l}</button>`).join('')}</div><div class="pane" id="sysPane"><p class="note">${tr('Caricamento…','Loading…')}</p></div></section></div>`;
   await sysOverview();sysPane();
@@ -807,6 +912,19 @@ async function sysPane(){
     if(r.job.running)setTimeout(()=>{if(still())sysPane()},2000);
     else if(S.entWatch&&r.job.version){S.entWatch=false;toast(r.job.rc===0?tr('Moduli Enterprise aggiornati','Enterprise modules updated'):tr('Aggiornamento di Enterprise non riuscito','Enterprise update failed'),r.job.rc!==0)}
   }
+  if(tab==='odoosh'){
+    if(!S.projects.some(p=>p.id===S.imp.p))S.imp={p:S.projects[0]?.id??null,b:null};
+    el.innerHTML=`<div class="set" style="max-width:720px"><p class="note">${tr('Porta in Forgia un backup scaricato da Odoo.sh: su Odoo.sh apri la scheda <b>Backups</b>, scegli un backup e premi <b>Download</b> (“For testing purposes”). Il database e i file del branch scelto vengono sostituiti, e la copia viene neutralizzata.','Bring a backup downloaded from Odoo.sh into Forgia: on Odoo.sh open the <b>Backups</b> tab, pick a backup and press <b>Download</b> (“For testing purposes”). The database and files of the chosen branch are replaced, and the copy is neutralized.')}</p>
+      ${S.projects.length?`<div class="two"><label>${tr('Progetto di destinazione','Target project')}<select id="siP">${projOpts(S.imp.p)}</select></label><label>${tr('Branch di destinazione','Target branch')}<select id="siB">${brOpts(S.imp.p,S.imp.b)}</select></label></div>
+      <div class="acts"><button class="pri" data-a="impopen">${tr('Carica uno zip e importa…','Upload a zip and import…')}</button></div>`:`<p class="note">${tr('Crea prima un progetto dalla pagina Progetti.','Create a project first from the Projects page.')}</p>`}
+      <div id="impBox"><p class="note">${tr('Caricamento…','Loading…')}</p></div></div>`;
+    if($('#siP')){$('#siP').onchange=()=>{S.imp={p:+$('#siP').value,b:null};$('#siB').innerHTML=brOpts(S.imp.p,null)};$('#siB').onchange=()=>{S.imp.b=+$('#siB').value||null}}
+    const im=await GET('/imports').catch(e=>({files:[],free_bytes:0,err:e.message}));if(!still()||!$('#impBox'))return;
+    $('#impBox').innerHTML=`<p class="note">${tr('Spazio libero sul server:','Free space on the server:')} <b>${size(im.free_bytes)}</b>.</p>
+      ${im.files.length?`<h4>${tr('Già caricati sul server','Already on the server')}</h4><p class="note">${tr('Puoi importarli nel branch scelto sopra senza ricaricarli.','You can import them into the branch chosen above without uploading them again.')}</p>
+      <ul class="hist">${im.files.map(f=>`<li><div><b class="mono">${esc(f.name)}</b><br><small>${when(f.modified).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})} · ${size(f.size_bytes)}</small></div>${S.projects.length?`<button class="pri" data-imp="${esc(f.name)}">${tr('Importa','Import')}</button>`:''}<button class="danger" data-dimp="${esc(f.name)}">${tr('Elimina','Delete')}</button></li>`).join('')}</ul>`
+      :(im.err?`<p class="err">${esc(im.err)}</p>`:'')}`;
+  }
   if(tab==='log'){
     const cs=(S.sysinfo?.containers||[]).map(c=>c.name),cur=S.syslog&&cs.includes(S.syslog)?S.syslog:cs.find(n=>n==='forgia-api')||cs[0];
     el.innerHTML=`<div class="acts" style="margin-bottom:8px"><select id="slogSel">${cs.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}</select><select id="slogN"><option>200</option><option selected>500</option><option>2000</option></select><button data-a="slog">${tr('Aggiorna','Refresh')}</button></div><div class="term" id="slogT">${tr('Caricamento…','Loading…')}</div>`;
@@ -829,6 +947,12 @@ document.addEventListener('click',async e=>{
       toast(copied?tr(`Password di ${r.user} copiata: incollala nel login di Adminer`,`Password of ${r.user} copied: paste it into the Adminer login`):tr(`Utente ${r.user}: la password è FORGIA_PG_PASSWORD nel file .env`,`User ${r.user}: the password is FORGIA_PG_PASSWORD in the .env file`))}
     catch(e){if(w)w.close();toast(e.message,true)}return}
   if(a==='sysref'){await busy(t,async()=>{await sysOverview();sysPane()})}
+  if(a==='impopen'){openImport(S.imp.p,S.imp.b);return}
+  if(t.dataset.imp){const p=S.projects.find(x=>x.id===S.imp.p),b=p?.branches.find(x=>x.id===S.imp.b);
+    if(!b){toast(tr('Scegli prima il progetto e il branch di destinazione','Choose the target project and branch first'),true);$('#siB')?.focus();return}
+    if(!await ask(tr('Importare i dati da Odoo.sh?','Import the data from Odoo.sh?'),tr(`Il database e i file di “${p.name} › ${b.name}” verranno cancellati e sostituiti con quelli di ${t.dataset.imp}. La copia viene neutralizzata. Con un database grande ci vuole parecchio tempo.`,`The database and files of “${p.name} › ${b.name}” will be deleted and replaced with those of ${t.dataset.imp}. The copy is neutralized. A large database takes quite a while.`)))return;
+    await busy(t,async()=>{const x=await POST(`/branches/${b.id}/import`,{file:t.dataset.imp,delete_after:true});toast(tr('Importazione avviata','Import started'));await load();go('#/p/'+p.id,{branch:b.id,build:x.id,tab:'log'})});return}
+  if(t.dataset.dimp){if(!await ask(tr('Eliminare il file?','Delete the file?'),tr(`${t.dataset.dimp} verrà cancellato dal server.`,`${t.dataset.dimp} will be deleted from the server.`)))return;await busy(t,async()=>{await DEL('/imports/'+encodeURIComponent(t.dataset.dimp));sysPane()});return}
   if(t.dataset.ent){const v=t.dataset.ent;if(!await ask(tr(`Aggiornare Enterprise ${v}?`,`Update Enterprise ${v}?`),tr(`Scarico da GitHub l'ultima versione dei moduli Enterprise ${v} (qualche minuto, circa 650 MB). Le istanze in funzione non vengono toccate: useranno i moduli nuovi dalla prossima Ricostruisci.`,`I download the latest Enterprise ${v} modules from GitHub (a few minutes, about 650 MB). Running instances are not touched: they use the new modules from the next Rebuild.`)))return;
     await busy(t,async()=>{await POST(`/system/enterprise/${v}/update`);S.entWatch=true;sysPane()})}
   if(a==='slog')await busy(t,sysLog);
