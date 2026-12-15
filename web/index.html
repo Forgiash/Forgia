@@ -192,6 +192,9 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
 .copy{display:flex;gap:8px}.copy input{flex:1;font-family:"JetBrains Mono",monospace;font-size:14px}
 .note{color:var(--mut);font-size:14px;margin:0}
+.dres{display:grid;gap:2px;border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:14px}
+.dres b{font-size:16px}.dres span{color:var(--mut)}
+.dres.ok{border-left-color:var(--ok)}.dres.ok b{color:var(--ok)}.dres.warn{border-left-color:var(--warn)}.dres.bad{border-left-color:var(--bad)}.dres.bad b{color:var(--bad)}
 </style>
 <div id="view"></div>
 </main>
@@ -307,7 +310,7 @@ const SRVX={"nome già in uso":"name already in use","per eliminare il progetto 
   "moduli Enterprise di un aggiornamento precedente, non piu' usati da nessuna istanza":"Enterprise modules of an older update, no longer used by any instance","backup di un progetto eliminato: dopo non si possono piu' ripristinare":"backups of a deleted project: once removed they cannot be restored",
   "caricamento da Odoo.sh non finito":"unfinished upload from Odoo.sh","immagine":"image","caricamento":"upload",
   "creazione istanza":"instance creation","nuovo branch":"new branch","rinomina":"rename","ricostruzione manuale":"manual rebuild","database ricreato da zero":"database recreated from scratch","riavvio dopo una rinomina non riuscita":"restart after a failed rename",
-  "Sessione scaduta: accedi di nuovo":"Session expired: sign in again","(demo) niente da allargare":"(demo) nothing to grow"};
+  "Sessione scaduta: accedi di nuovo":"Session expired: sign in again","(demo) niente da allargare":"(demo) nothing to grow","il disco usa gia' tutto lo spazio disponibile":"the disk already uses all available space"};
 const SRVR=[[/^(\w+) (\S+) non trovato$/,'$1 $2 not found'],[/^esiste gia' un branch (.+) in Forgia: confermi di sostituirlo\?$/,'a branch $1 already exists in Forgia: replace it?'],[/^esiste gia' un branch (.+) in Forgia$/,'a branch $1 already exists in Forgia'],
   [/^GitHub ha risposto (\d+):/,'GitHub answered $1:'],[/^spazio insufficiente sul server: liberi (.+), il file e' (.+)$/,'not enough space on the server: $1 free, the file is $2'],[/^e' gia' in corso lo scaricamento di Enterprise (.+)$/,'Enterprise $1 is already being downloaded'],
   [/^niente da allargare: /,'nothing to grow: '],[/^il database (.+) non esiste$/,'database $1 does not exist'],[/^operazione sul filestore fallita \((.+)\)$/,'filestore operation failed ($1)'],
@@ -386,7 +389,7 @@ async function mock(method,path,body){
     case 'GET /system/metrics/top':return{resolution:'minuto',host:{cpu_avg:12.4,mem_avg:5200},rest:{cpu_avg:1.9,mem_avg:1400},items:[{name:'demo-main',group:'forgia',running_share:1,cpu_avg:6.1,cpu_max:48,mem_avg:1100,mem_max:1600},{name:'forgia-postgres',group:'forgia-backend',running_share:1,cpu_avg:2.2,cpu_max:31,mem_avg:900,mem_max:1300},{name:'distrgelato-backend-1',group:'distrgelato',running_share:1,cpu_avg:1.1,cpu_max:9,mem_avg:350,mem_max:420}]};
     case 'GET /system/tls':return{enabled:true,domain:'demo.forgia',cert_until:new Date(Date.now()+8e8*60).toISOString(),ca_until:new Date(Date.now()+3e11).toISOString(),ca_fingerprint:'AB:CD:EF:01:23'};
     case 'GET /system/cleanup':return{items:[],total:0};
-    case 'GET /system/disk':return{ok:true,can_grow:false,output:'(demo) niente da allargare'};
+    case 'GET /system/disk':return{ok:true,code:3,can_grow:false,result:'full',output:"(demo) --- disco ---\nESITO: spazio gia' tutto in uso"};
     case 'POST /imports/upload':return{id:'0123456789abcdef',received:0,free_bytes:9.3*2**30};
     case 'GET /imports':return{files:[{name:'odoosh-20261213-1810.zip',size_bytes:1.8*2**30,modified:iso()}],free_bytes:9.3*2**30};
     case 'DELETE /imports/odoosh-:-:.zip':return null;
@@ -875,7 +878,7 @@ async function sysPane(){
   }
   if(tab==='disco'){
     el.innerHTML=`<p class="note">${tr('Se hai aumentato lo spazio dal pannello del provider, qui la VPS lo comincia a usare: allarga partizione, volume e filesystem a caldo, senza spegnere nulla. Prima un controllo che non modifica niente.','If you added space in the provider\'s panel, this is where the VPS starts using it: it grows partition, volume and filesystem live, without shutting anything down. First a check that changes nothing.')}</p>
-      <div class="acts" style="margin-bottom:10px"><button class="pri" data-a="diskchk">${tr('Controlla','Check')}</button><button data-a="diskgrow" id="growBtn" hidden class="danger">${tr('Allarga il disco','Grow the disk')}</button></div><div class="term" id="diskT" style="height:220px">${tr('Premi Controlla.','Press Check.')}</div>`;
+      <div class="acts" style="margin-bottom:10px"><button class="pri" data-a="diskchk">${tr('Controlla','Check')}</button><button data-a="diskgrow" id="growBtn" hidden class="danger">${tr('Allarga il disco','Grow the disk')}</button></div><div id="diskRes" hidden></div><div class="term" id="diskT" style="height:220px">${tr('Premi Controlla.','Press Check.')}</div>`;
   }
   if(tab==='andamento'){el.innerHTML=`<p class="note">${tr('CPU e memoria di tutta la VPS: Forgia, le istanze e gli altri progetti sul server. In fondo, chi consuma di più nel periodo scelto.','CPU and memory of the whole VPS: Forgia, the instances and the other projects on the server. At the bottom, the biggest consumers in the chosen period.')}</p><div id="sysHist"></div>`;renderHistory($('#sysHist'),'/system/metrics',still,true)}
   if(tab==='cert'){
@@ -962,7 +965,11 @@ document.addEventListener('click',async e=>{
     if(!await ask(tr('Liberare spazio?','Free up space?'),tr(`Vengono eliminati ${ids.length} elementi (${size(tot)}). Immagini e librerie si ricreano da sole se tornano a servire; database e file orfani invece non si recuperano.`,`${ids.length} items (${size(tot)}) will be deleted. Images and libraries are rebuilt automatically if needed again; orphan databases and files cannot be recovered.`)))return;
     await busy(t,async()=>{const r=await POST('/system/cleanup',{ids});toast(tr('Liberati ','Freed ')+size(r.freed)+(r.failed.length?` · ${r.failed.length} ${tr('non eliminati','not deleted')}`:''),!!r.failed.length);await sysOverview();sysPane()});
   }
-  if(a==='diskchk'){const d=$('#diskT');d.textContent=tr('Controllo in corso…','Checking…');await busy(t,async()=>{const r=await GET('/system/disk');d.innerHTML=colorLog(srvT(r.output)||tr('(nessun risultato)','(no result)'));$('#growBtn').hidden=!r.can_grow})}
+  if(a==='diskchk'){const d=$('#diskT'),res=$('#diskRes');d.textContent=tr('Controllo in corso…','Checking…');res.hidden=true;await busy(t,async()=>{const r=await GET('/system/disk');d.innerHTML=colorLog(srvT(r.output)||tr('(nessun risultato)','(no result)'));$('#growBtn').hidden=!r.can_grow;
+    const R={full:['ok',tr('✓ Il disco usa già tutto lo spazio disponibile','✓ The disk already uses all available space'),tr('Non c’è niente da allargare. Se hai appena ampliato il disco dal pannello del provider, riavvia la VPS e premi di nuovo Controlla.','There is nothing to grow. If you have just enlarged the disk in the provider’s panel, restart the VPS and press Check again.')],
+      plan:['warn',tr('C’è spazio da aggiungere','There is space to add'),tr('Sotto trovi il PIANO dei passi. Premi “Allarga il disco” per eseguirli.','The PLAN of the steps is below. Press “Grow the disk” to run them.')],
+      error:['bad',tr('Controllo non riuscito','Check failed'),tr('Guarda il dettaglio qui sotto.','See the details below.')]}[r.result||(r.can_grow?'plan':r.ok?'':'error')];
+    if(R){res.className='dres '+R[0];res.innerHTML=`<b>${esc(R[1])}</b><span>${esc(R[2])}</span>`;res.hidden=false}})}
   if(a==='diskgrow'){
     if(!await ask(tr('Allargare il disco?','Grow the disk?'),tr('Vengono eseguiti i passi del PIANO mostrato: allargare la partizione o aggiungere al volume il disco nuovo (solo se completamente vuoto), poi allargare il filesystem. Tutto a caldo: non si spegne nulla e i dati restano. È comunque un’operazione sul sistema della VPS.','The steps of the PIANO (plan) shown are run: grow the partition or add the new disk to the volume (only if completely empty), then grow the filesystem. All live: nothing is shut down and the data stays. It is still an operation on the VPS system.')))return;
     const d=$('#diskT');d.textContent=tr('Allargamento in corso…','Growing…');

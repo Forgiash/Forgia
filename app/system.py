@@ -295,7 +295,7 @@ for D in $(lsblk -dn -e ${EXCL:-7,11} -o NAME,TYPE | awk '$2=="disk"{print $1}')
 done
 FREE=$(vgs --noheadings --units g -o vg_free "$VG" | tr -d ' g<' | cut -d. -f1)
 if [ ${#STEPS[@]} -eq 0 ] && [ "${FREE:-0}" -lt 1 ]; then
-  say "NIENTE DA FARE: il sistema non vede spazio in piu'. Se l'hai appena aumentato dal pannello del provider, riavvia la VPS e riprova."; exit 3
+  say "ESITO: spazio gia' tutto in uso"; exit 3
 fi
 STEPS+=("lvextend -r -l +100%FREE $LV")
 if [ "$MODE" != apply ]; then
@@ -313,7 +313,10 @@ async def _grow(mode: str) -> dict:
     lines: list[str] = []
     rc = await T(get_runtime().host_script, GROW_SCRIPT, [mode], lines.append)
     text = "\n".join(lines)
-    return {"ok": rc == 0, "code": rc, "output": text, "can_grow": rc == 0 and "PIANO:" in text}
+    can_grow = rc == 0 and "PIANO:" in text
+    # result: "plan" (space to add), "full" (exit 3: the disk already uses all the space), "done", "error"
+    result = "full" if rc == 3 else "error" if rc != 0 else "plan" if can_grow else "done" if "FATTO" in text else "error"
+    return {"ok": rc in (0, 3), "code": rc, "output": text, "can_grow": can_grow, "result": result}
 
 
 @router.get("/disk")
@@ -326,6 +329,8 @@ async def disk_check():
 async def disk_grow():
     check = await _grow("check")
     if not check["can_grow"]:
+        if check["result"] == "full":
+            raise HTTPException(409, "il disco usa gia' tutto lo spazio disponibile")
         raise HTTPException(409, "niente da allargare: " + check["output"].splitlines()[-1] if check["output"]
                             else "controllo non riuscito")
     return await _grow("apply")

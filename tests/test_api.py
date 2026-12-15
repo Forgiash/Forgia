@@ -448,7 +448,7 @@ def test_system_page(c):
     assert "vecchio__main_123_pass1" not in rt.dbs
     # disk: dry run first, then apply
     chk = c.get("/api/system/disk", headers=H).json()
-    assert chk["can_grow"] and "PIANO" in chk["output"]
+    assert chk["can_grow"] and "PIANO" in chk["output"] and chk["result"] == "plan"
     assert "FATTO" in c.post("/api/system/disk/grow", headers=H).json()["output"]
     assert c.get("/api/system", headers={}).status_code == 401
 
