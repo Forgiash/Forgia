@@ -32,6 +32,7 @@ body.demo .app{height:calc(100% - 37px)}
 aside{border-right:1px solid var(--line);background:var(--pan);display:flex;flex-direction:column;padding:18px 14px;gap:14px;overflow:auto}
 .logo{display:flex;align-items:center;gap:10px;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:26px}
 .logo svg{flex:none}
+.langsel{margin-left:auto;font:14px/1 "Instrument Sans",system-ui,sans-serif;min-height:34px;padding:0 6px;border-radius:8px}
 #q{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
 .plist{display:flex;flex-direction:column;gap:4px}
 .plist button{border:0;background:none;text-align:left;justify-content:flex-start;gap:10px;width:100%;padding:8px 10px}
@@ -48,15 +49,15 @@ main{overflow:auto;display:flex;flex-direction:column}
 .empty h1{font-size:40px;margin-bottom:10px}.empty p{color:var(--mut)}
 @media(max-width:820px){.app,body.demo .app{grid-template-columns:1fr;height:auto}aside{border-right:0;border-bottom:1px solid var(--line)}.plist{flex-direction:row;overflow-x:auto}.plist button{flex:none;width:auto}aside .foot{display:none}}
 </style>
-<div id="demo">Modalità demo: dati simulati. Installa il backend Forgia per gestire istanze vere.</div>
+<div id="demo" data-en="Demo mode: simulated data. Install the Forgia backend to manage real instances.">Modalità demo: dati simulati. Installa il backend Forgia per gestire istanze vere.</div>
 <div class="app">
 <aside>
-  <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#ff4a1c"/><path d="M8 21h14l-2-5H10zM12 16l3-8 3 8" fill="#fff"/></svg>Forgia</div>
-  <input id="q" type="search" placeholder="Cerca progetti…" aria-label="Cerca progetti">
-  <button class="pri" id="newBtn">+ Nuova istanza</button>
+  <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#ff4a1c"/><path d="M8 21h14l-2-5H10zM12 16l3-8 3 8" fill="#fff"/></svg>Forgia<select class="langsel" aria-label="Lingua / Language"></select></div>
+  <input id="q" type="search" placeholder="Cerca progetti…" aria-label="Cerca progetti" data-en-ph="Search projects…" data-en-aria="Search projects">
+  <button class="pri" id="newBtn" data-en="+ New instance">+ Nuova istanza</button>
   <div class="plist" id="plist"></div>
-  <button class="sysb" data-a="sys" id="sysBtn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="9" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="4.5" cy="4.5" r=".9" fill="currentColor"/><circle cx="4.5" cy="11.5" r=".9" fill="currentColor"/></svg>Sistema</button>
-  <div class="foot"><span id="conn"></span><button id="logout">Esci</button></div>
+  <button class="sysb" data-a="sys" id="sysBtn" data-en="System"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="9" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="4.5" cy="4.5" r=".9" fill="currentColor"/><circle cx="4.5" cy="11.5" r=".9" fill="currentColor"/></svg>Sistema</button>
+  <div class="foot"><span id="conn"></span><button id="logout" data-en="Log out">Esci</button></div>
 </aside>
 <main id="main">
 <style>
@@ -157,58 +158,58 @@ dialog::backdrop{background:rgba(18,13,11,.55)}
 @keyframes up{from{transform:translateY(10px);opacity:0}}
 </style>
 <dialog id="loginDlg"><form class="dlg" id="loginForm">
-  <h2>Accedi a Forgia</h2>
-  <p class="note">Incolla il token API (FORGIA_API_TOKEN nel file .env del server).</p>
-  <label>Token API<input id="tok" type="password" required autocomplete="current-password"></label>
+  <h2 data-en="Sign in to Forgia">Accedi a Forgia</h2>
+  <p class="note" data-en="Paste the API token (FORGIA_API_TOKEN in the server's .env file).">Incolla il token API (FORGIA_API_TOKEN nel file .env del server).</p>
+  <label data-en="API token">Token API<input id="tok" type="password" required autocomplete="current-password"></label>
   <p class="err" id="loginErr"></p>
-  <div class="row"><button class="pri">Entra</button></div>
+  <div class="row" style="justify-content:space-between"><select class="langsel" aria-label="Lingua / Language" style="margin:0"></select><button class="pri" data-en="Sign in">Entra</button></div>
 </form></dialog>
 
 <dialog id="newDlg"><form class="dlg" id="newForm">
-  <h2>Nuova istanza</h2>
-  <label>Nome progetto<input id="nName" required placeholder="es. acme-erp" pattern="[a-z][a-z0-9\-]{2,39}" title="3-40 caratteri: minuscole, numeri e trattini, inizia con una lettera"></label>
-  <div><div style="font-size:14px;color:var(--mut);margin-bottom:6px">Versione Odoo</div><div class="vers" id="nVer"></div></div>
-  <label>Edizione<select id="nEd"><option value="community">Community</option><option value="enterprise">Enterprise</option></select></label>
-  <label>Repository GitHub (facoltativo)<input id="nRepo" placeholder="utente/moduli-odoo"></label>
-  <label>Branch di produzione<input id="nBr" value="main" required></label>
-  <label>Token GitHub (per repository privati e merge)<input id="nTok" type="password" autocomplete="off"></label>
+  <h2 data-en="New instance">Nuova istanza</h2>
+  <label data-en="Project name">Nome progetto<input id="nName" required placeholder="es. acme-erp" data-en-ph="e.g. acme-erp" data-en-title="3-40 characters: lowercase letters, digits and hyphens, starting with a letter" pattern="[a-z][a-z0-9\-]{2,39}" title="3-40 caratteri: minuscole, numeri e trattini, inizia con una lettera"></label>
+  <div><div style="font-size:14px;color:var(--mut);margin-bottom:6px" data-en="Odoo version">Versione Odoo</div><div class="vers" id="nVer"></div></div>
+  <label data-en="Edition">Edizione<select id="nEd"><option value="community">Community</option><option value="enterprise">Enterprise</option></select></label>
+  <label data-en="GitHub repository (optional)">Repository GitHub (facoltativo)<input id="nRepo" placeholder="utente/moduli-odoo" data-en-ph="user/odoo-modules"></label>
+  <label data-en="Production branch">Branch di produzione<input id="nBr" value="main" required></label>
+  <label data-en="GitHub token (for private repositories and merges)">Token GitHub (per repository privati e merge)<input id="nTok" type="password" autocomplete="off"></label>
   <p class="err" id="newErr"></p>
-  <div class="row"><button type="button" data-close>Annulla</button><button class="pri">Crea e avvia</button></div>
+  <div class="row"><button type="button" data-close data-en="Cancel">Annulla</button><button class="pri" data-en="Create and start">Crea e avvia</button></div>
 </form></dialog>
 
 <dialog id="brDlg"><form class="dlg" id="brForm">
-  <h2>Nuovo branch</h2>
-  <p class="note">Il branch deve esistere nel repository GitHub. Con un push su un branch nuovo viene creato da solo.</p>
-  <label>Nome del branch<input id="bName" required></label>
-  <label>Tipo<select id="bStage"><option value="dev">Sviluppo</option><option value="staging">Staging</option></select></label>
+  <h2 data-en="New branch">Nuovo branch</h2>
+  <p class="note" data-en="The branch must exist in the GitHub repository. A push to a new branch creates it automatically.">Il branch deve esistere nel repository GitHub. Con un push su un branch nuovo viene creato da solo.</p>
+  <label data-en="Branch name">Nome del branch<input id="bName" required></label>
+  <label data-en="Type">Tipo<select id="bStage"><option value="dev" data-en="Development">Sviluppo</option><option value="staging">Staging</option></select></label>
   <p class="err" id="brErr"></p>
-  <div class="row"><button type="button" data-close>Annulla</button><button class="pri">Crea</button></div>
+  <div class="row"><button type="button" data-close data-en="Cancel">Annulla</button><button class="pri" data-en="Create">Crea</button></div>
 </form></dialog>
 
 <dialog id="impDlg"><form class="dlg" id="impForm">
-  <h2>Importa da Odoo.sh</h2>
-  <p class="note">Su Odoo.sh apri la scheda <b>Backups</b>, scegli un backup e premi <b>Download</b> (“For testing purposes”). Poi seleziona qui lo zip scaricato.</p>
-  <label>Backup di Odoo.sh (.zip)<input type="file" id="impFile" accept=".zip,application/zip" required></label>
-  <label>Ripristina nel branch<select id="impBr"></select></label>
-  <label class="chk"><input type="checkbox" id="impDel" checked> Elimina lo zip dal server dopo l'importazione</label>
+  <h2 data-en="Import from Odoo.sh">Importa da Odoo.sh</h2>
+  <p class="note" data-en-html="On Odoo.sh open the &lt;b&gt;Backups&lt;/b&gt; tab, pick a backup and press &lt;b&gt;Download&lt;/b&gt; (“For testing purposes”). Then select the downloaded zip here.">Su Odoo.sh apri la scheda <b>Backups</b>, scegli un backup e premi <b>Download</b> (“For testing purposes”). Poi seleziona qui lo zip scaricato.</p>
+  <label data-en="Odoo.sh backup (.zip)">Backup di Odoo.sh (.zip)<input type="file" id="impFile" accept=".zip,application/zip" required></label>
+  <label data-en="Restore into branch">Ripristina nel branch<select id="impBr"></select></label>
+  <label class="chk"><input type="checkbox" id="impDel" checked data-en-next=" Delete the zip from the server after the import"> Elimina lo zip dal server dopo l'importazione</label>
   <div id="impProg" hidden><div class="pbar"><i id="impBar"></i></div><p class="note" id="impTxt"></p></div>
   <p class="err" id="impErr"></p>
-  <div class="row"><button type="button" id="impStop">Annulla</button><button class="pri" id="impGo">Continua</button></div>
+  <div class="row"><button type="button" id="impStop">Annulla</button><button class="pri" id="impGo" data-en="Continue">Continua</button></div>
 </form></dialog>
 
 <dialog id="delDlg"><form class="dlg" id="delForm">
   <h2 id="delT"></h2>
-  <p class="note">Vengono cancellati <b>definitivamente</b> tutte le istanze del progetto, con container, database, file allegati e sorgenti. L'operazione non si può annullare.</p>
+  <p class="note" data-en-html="All the project's instances are &lt;b&gt;permanently&lt;/b&gt; deleted, with containers, databases, attachments and sources. This cannot be undone.">Vengono cancellati <b>definitivamente</b> tutte le istanze del progetto, con container, database, file allegati e sorgenti. L'operazione non si può annullare.</p>
   <p class="note" id="delBr"></p>
   <label class="chk" id="delBkL"><input type="checkbox" id="delBk"> <span id="delBkT"></span></label>
-  <label>Per confermare scrivi il nome del progetto: <b class="mono" id="delN"></b><input id="delIn" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+  <label data-en="To confirm, type the project name: ">Per confermare scrivi il nome del progetto: <b class="mono" id="delN"></b><input id="delIn" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
   <p class="err" id="delErr"></p>
-  <div class="row"><button type="button" data-close>Annulla</button><button class="pri" id="delOk" disabled>Elimina definitivamente</button></div>
+  <div class="row"><button type="button" data-close data-en="Cancel">Annulla</button><button class="pri" id="delOk" disabled data-en="Delete permanently">Elimina definitivamente</button></div>
 </form></dialog>
 
 <dialog id="askDlg"><form class="dlg" id="askForm">
   <h2 id="askT"></h2><p class="note" id="askP"></p>
-  <div class="row"><button type="button" data-close>Annulla</button><button class="pri" id="askOk">Conferma</button></div>
+  <div class="row"><button type="button" data-close data-en="Cancel">Annulla</button><button class="pri" id="askOk" data-en="Confirm">Conferma</button></div>
 </form></dialog>
 <div id="toasts" aria-live="polite"></div>
 
@@ -217,21 +218,58 @@ dialog::backdrop{background:rgba(18,13,11,.55)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const LANG=(()=>{const v=LS.get('forgia.lang');return v==='it'||v==='en'?v:/^it\b/i.test(navigator.language||'it')?'it':'en'})();
+const EN=LANG==='en',tr=(it,en)=>EN?en:it,LOC=EN?'en-GB':'it-IT';
+/* static page: data-en (first text node), data-en-html, data-en-next (text after an element), data-en-ph/-title/-aria */
+document.documentElement.lang=LANG;
+if(EN){document.title='Forgia Odoo console';
+  for(const e of document.querySelectorAll('[data-en]')){const n=[...e.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(n)n.nodeValue=e.dataset.en;else e.textContent=e.dataset.en}
+  for(const e of document.querySelectorAll('[data-en-html]'))e.innerHTML=e.dataset.enHtml;
+  for(const e of document.querySelectorAll('[data-en-next]'))if(e.nextSibling?.nodeType===3)e.nextSibling.nodeValue=e.dataset.enNext;
+  for(const[a,k]of[['placeholder','enPh'],['title','enTitle'],['aria-label','enAria']])for(const e of document.querySelectorAll('[data-'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+']'))e.setAttribute(a,e.dataset[k])}
+for(const sel of document.querySelectorAll('.langsel')){sel.innerHTML='<option value="it">Italiano</option><option value="en">English</option>';sel.value=LANG;
+  sel.onchange=()=>{LS.set('forgia.lang',sel.value);location.reload()}}
+/* messages written by the server (errors, notes, build titles) are Italian: translate the known ones */
+const SRVX={"nome già in uso":"name already in use","per eliminare il progetto scrivi esattamente il suo nome":"to delete the project, type its exact name","branch già presente":"branch already exists",
+  "la produzione non si sposta: unisci il branch con /merge":"production cannot be moved: merge the branch with /merge","la produzione non si sposta: usa \"Porta in produzione\"":"production cannot be moved: use \"Deploy to production\"",
+  "il branch di produzione non si elimina":"the production branch cannot be deleted","il nome e' gia' questo":"the branch already has this name","nome di branch non valido":"invalid branch name",
+  "c'e' una build in corso su questo branch: aspetta che finisca":"a build is running on this branch: wait until it finishes","serve un branch diverso dalla produzione":"a branch other than production is needed",
+  "il progetto non ha un repository":"the project has no repository","serve un token GitHub con permesso di scrittura":"a GitHub token with write permission is needed","conflitto di merge: risolvilo su GitHub":"merge conflict: resolve it on GitHub",
+  "nome di file non valido":"invalid file name","file non trovato: caricalo prima con importa-odoosh.cmd":"file not found: upload it first","caricamento non valido":"invalid upload","serve lo zip scaricato da Odoo.sh":"the zip downloaded from Odoo.sh is needed",
+  "caricamento non trovato":"upload not found","il file non e' uno zip valido (caricamento incompleto?)":"the file is not a valid zip (incomplete upload?)","nello zip non c'e' dump.sql: serve un backup scaricato da Odoo.sh":"there is no dump.sql in the zip: a backup downloaded from Odoo.sh is needed",
+  "branch non valido":"invalid branch","backup non completo":"backup not complete","branch di destinazione non valido":"invalid target branch","file del backup non trovato sul server":"backup file not found on the server",
+  "token mancante o non valido":"missing or invalid token","autorita' privata non attiva in questa installazione":"private certificate authority not enabled in this installation","date non valide":"invalid dates",
+  "la data iniziale deve essere prima di quella finale":"the start date must be before the end date","versione non valida":"invalid version","Enterprise non e' attivo in questa installazione di Forgia":"Enterprise is not enabled in this Forgia installation",
+  "container non di Forgia":"not a Forgia container","controllo non riuscito":"check failed","payload non valido":"invalid payload","firma non valida o repository sconosciuto":"invalid signature or unknown repository",
+  "tipo di destinazione sconosciuto":"unknown destination type","nessuna destinazione configurata":"no destination configured","Connessione riuscita":"Connection successful","Connessione riuscita (demo)":"Connection successful (demo)",
+  "non piu' nell'elenco":"no longer in the list","progetto non trovato":"project not found","branch non trovato":"branch not found","build non trovata":"build not found","non disponibile in demo":"not available in demo mode",
+  "immagine con le librerie Python di una versione precedente: si ricrea se serve":"image with the Python libraries of an older version: rebuilt if needed","versione di Odoo non usata da nessun progetto":"Odoo version not used by any project",
+  "file di un'istanza che non esiste piu'":"files of an instance that no longer exists","copia temporanea rimasta da una build interrotta":"temporary copy left by an interrupted build","database di un'istanza che non esiste piu'":"database of an instance that no longer exists",
+  "moduli Enterprise di un aggiornamento precedente, non piu' usati da nessuna istanza":"Enterprise modules of an older update, no longer used by any instance","backup di un progetto eliminato: dopo non si possono piu' ripristinare":"backups of a deleted project: once removed they cannot be restored",
+  "caricamento da Odoo.sh non finito":"unfinished upload from Odoo.sh","immagine":"image","caricamento":"upload",
+  "creazione istanza":"instance creation","nuovo branch":"new branch","rinomina":"rename","ricostruzione manuale":"manual rebuild","database ricreato da zero":"database recreated from scratch","riavvio dopo una rinomina non riuscita":"restart after a failed rename",
+  "Sessione scaduta: accedi di nuovo":"Session expired: sign in again","(demo) niente da allargare":"(demo) nothing to grow"};
+const SRVR=[[/^(\w+) (\S+) non trovato$/,'$1 $2 not found'],[/^esiste gia' un branch (.+) in Forgia: confermi di sostituirlo\?$/,'a branch $1 already exists in Forgia: replace it?'],[/^esiste gia' un branch (.+) in Forgia$/,'a branch $1 already exists in Forgia'],
+  [/^GitHub ha risposto (\d+):/,'GitHub answered $1:'],[/^spazio insufficiente sul server: liberi (.+), il file e' (.+)$/,'not enough space on the server: $1 free, the file is $2'],[/^e' gia' in corso lo scaricamento di Enterprise (.+)$/,'Enterprise $1 is already being downloaded'],
+  [/^niente da allargare: /,'nothing to grow: '],[/^il database (.+) non esiste$/,'database $1 does not exist'],[/^operazione sul filestore fallita \((.+)\)$/,'filestore operation failed ($1)'],
+  [/^Errore \((.+?)\): nessun dettaglio$/,'Error ($1): no details'],[/^Errore \((.+?)\): /,'Error ($1): '],[/^rclone uscito con codice (\d+)$/,'rclone exited with code $1'],
+  [/^rinomina (.+) -> (.+)$/,'rename $1 -> $2'],[/^merge di (.+)$/,'merge of $1'],[/^importazione da Odoo\.sh \((.+)\)$/,'import from Odoo.sh ($1)'],[/^ripristino backup (\d+)$/,'restore of backup $1'],[/^avvio come (.+)$/,'start as $1']];
+const srvT=m=>{if(!EN||typeof m!=='string')return m;if(SRVX[m])return SRVX[m];for(const[r,e]of SRVR)if(r.test(m))return m.replace(r,e);return m};
 const toast=(t,bad)=>{const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.textContent=t;$('#toasts').append(d);setTimeout(()=>d.remove(),4000)};
 const when=iso=>iso?new Date(/Z|[+-]\d\d:?\d\d$/.test(iso)?iso:iso+'Z'):null;
-const ago=iso=>{const d=when(iso);if(!d)return '';const m=Math.round((Date.now()-d)/60000);return m<1?'adesso':m<60?m+' min fa':m<1440?Math.round(m/60)+' h fa':Math.round(m/1440)+' g fa'};
+const ago=iso=>{const d=when(iso);if(!d)return '';const m=Math.round((Date.now()-d)/60000);return m<1?tr('adesso','just now'):m<60?m+tr(' min fa',' min ago'):m<1440?Math.round(m/60)+tr(' h fa',' h ago'):Math.round(m/1440)+tr(' g fa',' d ago')};
 const size=b=>b>2**30?(b/2**30).toFixed(1)+' GB':b>2**20?(b/2**20).toFixed(1)+' MB':Math.round(b/1024)+' KB';
-const STAGES=[['prod','Produzione'],['staging','Staging'],['dev','Sviluppo']];
-const STATUS={success:'Riuscita',warning:'Con avvisi',failed:'Fallita',running:'In corso',queued:'In coda'};
+const STAGES=[['prod',tr('Produzione','Production')],['staging','Staging'],['dev',tr('Sviluppo','Development')]];
+const STATUS=EN?{success:'Succeeded',warning:'With warnings',failed:'Failed',running:'Running',queued:'Queued'}:{success:'Riuscita',warning:'Con avvisi',failed:'Fallita',running:'In corso',queued:'In coda'};
 const VERS=['16.0','17.0','18.0','19.0','20.0'];
 let DEMO=false,TOKEN=LS.get('forgia.token');
 
 /* ---------- API client (real or demo) ---------- */
 async function api(method,path,body){
-  if(DEMO)return mock(method,path,body);
+  if(DEMO)return mock(method,path,body).catch(e=>{throw new Error(srvT(e.message))});
   const r=await fetch('/api'+path,{method,headers:{'Authorization':'Bearer '+TOKEN,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
-  if(r.status===401){logout();throw new Error('Sessione scaduta: accedi di nuovo')}
-  if(!r.ok){let m=r.status+' '+r.statusText;try{const j=await r.json();m=typeof j.detail==='string'?j.detail:(j.detail||[]).map(d=>d.msg).join(', ')||m}catch(e){}throw new Error(m)}
+  if(r.status===401){logout();throw new Error(tr('Sessione scaduta: accedi di nuovo','Session expired: sign in again'))}
+  if(!r.ok){let m=r.status+' '+r.statusText;try{const j=await r.json();m=typeof j.detail==='string'?srvT(j.detail):(j.detail||[]).map(d=>d.msg).join(', ')||m}catch(e){}throw new Error(m)}
   return r.status===204?null:r.json();
 }
 const GET=p=>api('GET',p),POST=(p,b={})=>api('POST',p,b),PATCH=(p,b)=>api('PATCH',p,b),DEL=p=>api('DELETE',p);
@@ -242,18 +280,18 @@ const iso=(t=Date.now())=>new Date(t).toISOString();
 const hex=n=>Array.from({length:n},()=>'0123456789abcdef'[Math.random()*16|0]).join('');
 function mBuild(b,trigger,msg,status='success',t=Date.now()){const x={id:++M.id,branch_id:b.id,commit:hex(40),message:msg,author:'demo',trigger,status,created_at:iso(t),started_at:iso(t),finished_at:status==='success'?iso(t+90e3):null,log:''};M.builds.push(x);return x}
 function mRun(b,trigger,msg){const x=mBuild(b,trigger,msg,'running');const p=M.projects.find(q=>q.branches.includes(b));
-  const lines=[`Progetto ${p.name} · branch ${b.name} (${b.stage}) · Odoo ${p.odoo_version}`,`(simulato) checkout ${p.repo||'nessun repository'}`,b.stage==='prod'?'Backup pre-deploy: dump del database':b.stage==='staging'?'Staging: copia del database di produzione':'Sviluppo: nuovo database con dati dimostrativi',`$ odoo -d ${p.name}__${b.name} -u moduli --stop-after-init`,'INFO odoo.modules.loading: loading 74 modules...','INFO odoo.modules.loading: Modules loaded.',`Servizio avviato: https://${b.stage==='prod'?p.name:p.name+'-'+b.name}.demo.forgia`,'Build terminata: success'];
+  const lines=[`Progetto ${p.name} · branch ${b.name} (${b.stage}) · Odoo ${p.odoo_version}`,tr(`(simulato) checkout ${p.repo||'nessun repository'}`,`(simulated) checkout ${p.repo||'no repository'}`),b.stage==='prod'?tr('Backup pre-deploy: dump del database','Pre-deploy backup: database dump'):b.stage==='staging'?tr('Staging: copia del database di produzione','Staging: copy of the production database'):tr('Sviluppo: nuovo database con dati dimostrativi','Development: new database with demo data'),`$ odoo -d ${p.name}__${b.name} -u moduli --stop-after-init`,'INFO odoo.modules.loading: loading 74 modules...','INFO odoo.modules.loading: Modules loaded.',tr('Servizio avviato','Service started')+`: https://${b.stage==='prod'?p.name:p.name+'-'+b.name}.demo.forgia`,tr('Build terminata: success','Build finished: success')];
   let i=0;b.container_status='exited';const iv=setInterval(()=>{x.log+=(x.log?'\n':'')+new Date().toTimeString().slice(0,8)+' '+lines[i++];if(i>=lines.length){clearInterval(iv);x.status='success';x.finished_at=iso();b.container_status='running'}},450);return x}
 function mBranch(p,name,stage){const b={id:++M.id,project_id:p.id,name,stage,container_status:'running'};p.branches.push(b);return b}
 function seedDemo(){
   const p={id:++M.id,name:'acme-erp',repo:'acme/odoo-addons',odoo_version:'18.0',edition:'enterprise',addons_subdir:'',auto_branches:true,run_tests:true,webhook_secret:'demo-'+hex(20),created_at:iso(),branches:[]};M.projects.push(p);
-  const m=mBranch(p,'main','prod');mBuild(m,'push','feat: report magazzino per lotto','success',Date.now()-5e6);mBuild(m,'push','fix: arrotondamento IVA fatture','success',Date.now()-3e5);
-  const s=mBranch(p,'staging-dicembre','staging');mBuild(s,'push','chore: aggiorna dipendenze','success',Date.now()-2e6);
-  const d=mBranch(p,'feat-corriere','dev');mBuild(d,'push','feat: integrazione corriere','warning',Date.now()-6e5);
-  const d2=mBranch(p,'fix-traduzioni','dev');mBuild(d2,'push','fix: traduzioni it_IT','failed',Date.now()-9e5);d2.container_status='exited';
+  const m=mBranch(p,'main','prod');mBuild(m,'push',''+tr('feat: report magazzino per lotto','feat: stock report by lot')+'','success',Date.now()-5e6);mBuild(m,'push',tr('fix: arrotondamento IVA fatture','fix: invoice VAT rounding'),'success',Date.now()-3e5);
+  const s=mBranch(p,'staging-dicembre','staging');mBuild(s,'push',tr('chore: aggiorna dipendenze','chore: update dependencies'),'success',Date.now()-2e6);
+  const d=mBranch(p,'feat-corriere','dev');mBuild(d,'push',tr('feat: integrazione corriere','feat: courier integration'),'warning',Date.now()-6e5);
+  const d2=mBranch(p,'fix-traduzioni','dev');mBuild(d2,'push',tr('fix: traduzioni it_IT','fix: it_IT translations'),'failed',Date.now()-9e5);d2.container_status='exited';
   M.backups.push({id:++M.id,project_id:p.id,branch_name:'main',kind:'daily',status:'done',size_bytes:1.8*2**30,created_at:iso(Date.now()-1e7)},{id:++M.id,project_id:p.id,branch_name:'main',kind:'pre-deploy',status:'done',size_bytes:1.8*2**30,created_at:iso(Date.now()-3.1e5)});
   const q={id:++M.id,name:'bottega-shop',repo:'bottega/ecommerce',odoo_version:'17.0',edition:'community',addons_subdir:'',auto_branches:true,run_tests:true,webhook_secret:'demo-'+hex(20),created_at:iso(),branches:[]};M.projects.push(q);
-  mBuild(mBranch(q,'main','prod'),'push','feat: nuovo tema negozio','success',Date.now()-8e6);
+  mBuild(mBranch(q,'main','prod'),'push',tr('feat: nuovo tema negozio','feat: new shop theme'),'success',Date.now()-8e6);
 }
 function mOut(p){return{...p,branches:p.branches.map(b=>{const bs=M.builds.filter(x=>x.branch_id===b.id).sort((a,c)=>c.id-a.id);return{...b,url:`https://${b.stage==='prod'?p.name:p.name+'-'+b.name}.demo.forgia`,last_build:bs[0]||null}})}}
 async function mock(method,path,body){
@@ -324,20 +362,20 @@ function renderSide(){
   $('#plist').innerHTML=S.projects.filter(p=>p.name.includes(q)).map(p=>{
     const st=p.branches.map(bStatus);const s=st.some(x=>x==='running'||x==='queued')?'running':st.includes('failed')?'failed':st.includes('warning')?'warning':'success';
     return `<button data-p="${p.id}" aria-current="${p===proj()}"><span class="dot ${s}"></span><span>${esc(p.name)}<small>Odoo ${esc(p.odoo_version)} · ${p.edition==='enterprise'?'Enterprise':'Community'}</small></span></button>`}).join('');
-  $('#conn').textContent=DEMO?'Demo locale':'Connesso a '+location.host;
+  $('#conn').textContent=DEMO?tr('Demo locale','Local demo'):tr('Connesso a ','Connected to ')+location.host;
 }
 function renderMain(){
   $('#sysBtn').setAttribute('aria-current',String(!!S.sys));
   if(S.sys){if(!$('#sysv'))renderSystem();return}
   const p=proj();
-  if(!p){$('#view').dataset.p='';$('#view').innerHTML=`<div class="empty"><h1>Nessuna istanza</h1><p>Crea il primo progetto: scegli la versione di Odoo e, se vuoi, collega il repository GitHub dei tuoi moduli.</p><button class="pri" data-a="new">+ Nuova istanza</button></div>`;return}
+  if(!p){$('#view').dataset.p='';$('#view').innerHTML=`<div class="empty"><h1>${tr('Nessuna istanza','No instances')}</h1><p>${tr('Crea il primo progetto: scegli la versione di Odoo e, se vuoi, collega il repository GitHub dei tuoi moduli.','Create your first project: pick the Odoo version and, if you like, connect the GitHub repository with your modules.')}</p><button class="pri" data-a="new">${tr('+ Nuova istanza','+ New instance')}</button></div>`;return}
   const prod=p.branches.find(b=>b.stage==='prod');
   if($('#view').dataset.p!==String(p.id)||!$('#det')){
     $('#view').dataset.p=p.id;
     $('#view').innerHTML='<header class="hd" id="hd"></header><div class="stats" id="stats"></div><section class="board" id="board"></section><section class="det" id="det"></section>';
   }
-  $('#hd').innerHTML=`<div><h1>${esc(p.name)}</h1><div class="meta"><span>Odoo <b>${esc(p.odoo_version)}</b></span><span>${p.edition==='enterprise'?'Enterprise':'Community'}</span><span class="mono">${esc(p.repo||'nessun repository')}</span></div></div>
-    <div class="acts"><button data-a="impopen">Importa da Odoo.sh</button><button data-a="newbr">+ Branch</button><button class="danger" data-a="delp" title="Elimina il progetto e tutte le sue istanze">Elimina progetto</button>${prod?`<a class="btn pri" href="${esc(prod.url)}" target="_blank" rel="noopener">Apri produzione</a>`:''}</div>`;
+  $('#hd').innerHTML=`<div><h1>${esc(p.name)}</h1><div class="meta"><span>Odoo <b>${esc(p.odoo_version)}</b></span><span>${p.edition==='enterprise'?'Enterprise':'Community'}</span><span class="mono">${esc(p.repo||tr('nessun repository','no repository'))}</span></div></div>
+    <div class="acts"><button data-a="impopen">${tr('Importa da Odoo.sh','Import from Odoo.sh')}</button><button data-a="newbr">+ Branch</button><button class="danger" data-a="delp" title="${tr('Elimina il progetto e tutte le sue istanze','Delete the project and all its instances')}">${tr('Elimina progetto','Delete project')}</button>${prod?`<a class="btn pri" href="${esc(prod.url)}" target="_blank" rel="noopener">${tr('Apri produzione','Open production')}</a>`:''}</div>`;
   renderBoard();renderStats();
   const b=br(),det=$('#det');
   if(det.dataset.b!==String(b?.id)||det.dataset.st!==b?.stage)renderDet();
@@ -347,21 +385,21 @@ async function renderStats(){
   const p=proj(),done=p.branches.map(b=>b.last_build).filter(x=>x&&['success','warning','failed'].includes(x.status));
   const ok=done.length?Math.round(100*done.filter(x=>x.status!=='failed').length/done.length)+'%':'—';
   const up=p.branches.filter(b=>b.container_status==='running').length;
-  $('#stats').innerHTML=[['Branch',p.branches.length],['Istanze attive',up+' / '+p.branches.length],['Ultime build riuscite',ok],['Ultimo backup','…']].map(([k,v],i)=>`<div><span>${k}</span><strong id="st${i}">${esc(v)}</strong></div>`).join('');
-  try{const bk=await GET(`/projects/${p.id}/backups`);const last=bk.find(k=>k.status==='done');if($('#st3'))$('#st3').textContent=last?ago(last.created_at):'nessuno'}catch(e){}
+  $('#stats').innerHTML=[['Branch',p.branches.length],[tr('Istanze attive','Running instances'),up+' / '+p.branches.length],[tr('Ultime build riuscite','Latest builds succeeded'),ok],[tr('Ultimo backup','Last backup'),'…']].map(([k,v],i)=>`<div><span>${k}</span><strong id="st${i}">${esc(v)}</strong></div>`).join('');
+  try{const bk=await GET(`/projects/${p.id}/backups`);const last=bk.find(k=>k.status==='done');if($('#st3'))$('#st3').textContent=last?ago(last.created_at):tr('nessuno','none')}catch(e){}
 }
 function renderBoard(){
   const p=proj(),cur=br();
   $('#board').innerHTML=STAGES.map(([k,l])=>{const bs=p.branches.filter(b=>b.stage===k);
     return `<div class="col ${k}"><h2>${l}<small>${bs.length}</small></h2>${bs.map(b=>{const x=b.last_build||{};
-      return `<button class="card" data-b="${b.id}" aria-pressed="${b===cur}"><div class="t"><span class="dot ${bStatus(b)}"></span>${esc(b.name)}</div><div class="c"><span class="mono">${esc((x.commit||'').slice(0,7))}</span> ${esc(x.message||'')}</div><div class="c">${esc(STATUS[x.status]||'')}${x.author?' · '+esc(x.author):''}${x.created_at?' · '+ago(x.created_at):''}</div></button>`}).join('')||`<p>${k==='prod'?'Nessuna produzione.':'Nessun branch. Fai un push su GitHub o crea un branch.'}</p>`}</div>`}).join('');
+      return `<button class="card" data-b="${b.id}" aria-pressed="${b===cur}"><div class="t"><span class="dot ${bStatus(b)}"></span>${esc(b.name)}</div><div class="c"><span class="mono">${esc((x.commit||'').slice(0,7))}</span> ${esc(srvT(x.message||''))}</div><div class="c">${esc(STATUS[x.status]||'')}${x.author?' · '+esc(x.author):''}${x.created_at?' · '+ago(x.created_at):''}</div></button>`}).join('')||`<p>${k==='prod'?tr('Nessuna produzione.','No production.'):tr('Nessun branch. Fai un push su GitHub o crea un branch.','No branches. Push to GitHub or create a branch.')}</p>`}</div>`}).join('');
 }
-const TABS=[['build','Build'],['log','Log build'],['server','Log server'],['shell','Shell'],['mon','Monitoraggio'],['backup','Backup'],['branch','Branch'],['settings','Progetto']];
+const TABS=[['build','Build'],['log',tr('Log build','Build log')],['server',tr('Log server','Server log')],['shell','Shell'],['mon',tr('Monitoraggio','Monitoring')],['backup','Backup'],['branch','Branch'],['settings',tr('Progetto','Project')]];
 function renderDet(){
   const p=proj(),b=br(),el=$('#det');if(!b){el.innerHTML='';return}
   el.dataset.b=b.id;el.dataset.st=b.stage;
   el.innerHTML=`<div class="dh"><div><h3>${esc(b.name)}</h3><div class="meta"><a class="mono" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url.replace(/^https?:\/\//,''))}</a><span id="cstat">Container: ${esc(b.container_status)}</span></div></div>
-  <div class="acts"><button data-a="rebuild">Ricostruisci</button>${b.stage!=='prod'?'<button data-a="merge" class="pri">Porta in produzione</button>':''}</div></div>
+  <div class="acts"><button data-a="rebuild">${tr('Ricostruisci','Rebuild')}</button>${b.stage!=='prod'?`<button data-a="merge" class="pri">${tr('Porta in produzione','Deploy to production')}</button>`:''}</div></div>
   <div class="tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}</div>
   <div class="pane" id="pane"></div>`;
   renderPane();
@@ -377,117 +415,118 @@ async function renderPane(){
   const p=proj(),b=br(),el=$('#pane'),tab=S.tab;if(!el)return;
   const still=()=>S.tab===tab&&br()?.id===b.id&&$('#pane')===el;
   if(tab==='build'){
-    el.innerHTML='<p class="note">Caricamento…</p>';
+    el.innerHTML=`<p class="note">${tr('Caricamento…','Loading…')}</p>`;
     const bs=await GET(`/branches/${b.id}/builds`).catch(e=>(toast(e.message,true),[]));if(!still())return;
-    el.innerHTML=bs.length?`<ul class="hist">${bs.map(y=>`<li><span class="dot ${y.status}"></span><div><button class="lnk" data-log="${y.id}">${esc(y.message||'build '+y.id)}</button><br><small><span class="mono">${esc((y.commit||'').slice(0,7))}</span> · ${esc(y.author||y.trigger)} · ${ago(y.created_at)}</small></div><small>${STATUS[y.status]||esc(y.status)}</small></li>`).join('')}</ul>`:'<p class="note">Ancora nessuna build.</p>';
+    el.innerHTML=bs.length?`<ul class="hist">${bs.map(y=>`<li><span class="dot ${y.status}"></span><div><button class="lnk" data-log="${y.id}">${esc(srvT(y.message)||'build '+y.id)}</button><br><small><span class="mono">${esc((y.commit||'').slice(0,7))}</span> · ${esc(y.author||y.trigger)} · ${ago(y.created_at)}</small></div><small>${STATUS[y.status]||esc(y.status)}</small></li>`).join('')}</ul>`:`<p class="note">${tr('Ancora nessuna build.','No builds yet.')}</p>`;
   }
   if(tab==='log'){
-    const id=S.build||b.last_build?.id;if(!id){el.innerHTML='<p class="note">Nessuna build.</p>';return}
+    const id=S.build||b.last_build?.id;if(!id){el.innerHTML=`<p class="note">${tr('Nessuna build.','No builds.')}</p>`;return}
     el.innerHTML=`<p class="note" id="logH">Build ${id}</p><div class="term" id="logT"></div>`;
     let seen=0;
     const poll=async()=>{let x;try{x=await GET('/builds/'+id+'?after='+seen)}catch(e){if(still())logTimer=setTimeout(poll,3000);return}if(!still())return;
       const t=$('#logT'),bottom=t.scrollHeight-t.scrollTop-t.clientHeight<40;
       if(x.offset<seen){t.innerHTML='';seen=0}
       if(x.total_lines>seen&&x.log){t.insertAdjacentHTML('beforeend',(seen?'\n':'')+colorLog(x.log));seen=x.total_lines}
-      else if(!seen)t.textContent='In attesa…';
+      else if(!seen)t.textContent=tr('In attesa…','Waiting…');
       while(t.childNodes.length>12000)t.removeChild(t.firstChild);
       if(bottom)t.scrollTop=t.scrollHeight;
-      $('#logH').textContent=`Build ${x.id} · ${STATUS[x.status]||x.status} · ${x.message||''} · ${x.total_lines} righe`;
+      $('#logH').textContent=`Build ${x.id} · ${STATUS[x.status]||x.status} · ${srvT(x.message||'')} · ${x.total_lines} ${tr('righe','lines')}`;
       if(['running','queued'].includes(x.status))logTimer=setTimeout(poll,1500);else if(x.branch_id===b.id)refresh()};
     poll();
   }
   if(tab==='server'){
-    el.innerHTML='<div class="acts" style="margin-bottom:8px"><button data-a="srvlog">Aggiorna</button></div><div class="term" id="srvT">Caricamento…</div>';
+    el.innerHTML=`<div class="acts" style="margin-bottom:8px"><button data-a="srvlog">${tr('Aggiorna','Refresh')}</button></div><div class="term" id="srvT">${tr('Caricamento…','Loading…')}</div>`;
     const r=await GET(`/branches/${b.id}/logs?tail=400`).catch(e=>({logs:e.message}));if(!still())return;
-    const t=$('#srvT');t.innerHTML=colorLog(r.logs||'Nessun log: il container non è attivo.');t.scrollTop=t.scrollHeight;
+    const t=$('#srvT');t.innerHTML=colorLog(r.logs||tr('Nessun log: il container non è attivo.','No logs: the container is not running.'));t.scrollTop=t.scrollHeight;
   }
   if(tab==='shell'){
-    el.innerHTML=`<div class="term" id="shT"></div><form class="sh" id="shF"><input id="shIn" autocomplete="off" aria-label="Comando" placeholder="odoo@${esc(b.name)}:~$"><button class="pri">Invia</button></form><p class="note" style="margin-top:8px">Un comando alla volta, con bash dentro il container (utente odoo); niente programmi interattivi. Per il database: <code>psql -c "select count(*) from res_partner"</code> (già collegato al database di questo branch).</p>`;
+    el.innerHTML=`<div class="term" id="shT"></div><form class="sh" id="shF"><input id="shIn" autocomplete="off" aria-label="${tr('Comando','Command')}" placeholder="odoo@${esc(b.name)}:~$"><button class="pri">${tr('Invia','Send')}</button></form><p class="note" style="margin-top:8px">${tr('Un comando alla volta, con bash dentro il container (utente odoo); niente programmi interattivi. Per il database:','One command at a time, with bash inside the container (user odoo); no interactive programs. For the database:')} <code>psql -c "select count(*) from res_partner"</code> ${tr('(già collegato al database di questo branch).','(already connected to this branch\'s database).')}</p>`;
     const T=$('#shT'),out=h=>{T.insertAdjacentHTML('beforeend',h);T.scrollTop=T.scrollHeight};
-    if(DEMO){out('<span class="o">Shell demo: nessun server collegato.</span>\n')}
+    if(DEMO){out(`<span class="o">${tr('Shell demo: nessun server collegato.','Demo shell: no server connected.')}</span>\n`)}
     else{const ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/api/ws/branches/${b.id}/shell?token=${encodeURIComponent(TOKEN)}`);shellWs=ws;shellPending.forEach(p=>clearInterval(p.timer));shellPending=[];
-      ws.onopen=()=>out(`<span class="o">Connesso a ${esc(b.name)}</span>\n`);
+      ws.onopen=()=>out(`<span class="o">${tr('Connesso a','Connected to')} ${esc(b.name)}</span>\n`);
       ws.onmessage=e=>{const m=JSON.parse(e.data),pend=shellPending.shift();
-        const res=`${m.exit_code?'<span class="e">':''}${esc(m.output)}${m.exit_code?`[uscita ${m.exit_code}]</span>`:''}`;
+        const res=`${m.exit_code?'<span class="e">':''}${esc(m.output)}${m.exit_code?`[${tr('uscita','exit')} ${m.exit_code}]</span>`:''}`;
         if(pend){clearInterval(pend.timer);const secs=Math.round((Date.now()-pend.t0)/1000);pend.el.outerHTML=res+(secs>=5?`<span class="o">(${secs} s)</span>\n`:'');T.scrollTop=T.scrollHeight}
         else out(`<span class="i">$ ${esc(m.cmd)}</span>\n${res}\n`)};
-      ws.onclose=e=>{if(shellWs===ws)out(`<span class="w">Connessione chiusa${e.code===4401?': token non valido':''}</span>\n`)}}
+      ws.onclose=e=>{if(shellWs===ws)out(`<span class="w">${tr('Connessione chiusa','Connection closed')}${e.code===4401?tr(': token non valido',': invalid token'):''}</span>\n`)}}
     $('#shIn').focus();
   }
   if(tab==='mon'){
     series.cpu=[];series.mem=[];
-    el.innerHTML=`<div class="mon"><div><span>CPU</span><strong id="v-cpu">–</strong><svg id="g-cpu" aria-hidden="true"></svg></div><div><span>Memoria</span><strong id="v-mem">–</strong><svg id="g-mem" aria-hidden="true"></svg></div></div><p class="note" id="monN">Lettura ogni 3 secondi.</p><div id="histBox"></div>`;
+    el.innerHTML=`<div class="mon"><div><span>CPU</span><strong id="v-cpu">–</strong><svg id="g-cpu" aria-hidden="true"></svg></div><div><span>${tr('Memoria','Memory')}</span><strong id="v-mem">–</strong><svg id="g-mem" aria-hidden="true"></svg></div></div><p class="note" id="monN">${tr('Lettura ogni 3 secondi.','Read every 3 seconds.')}</p><div id="histBox"></div>`;
     renderHistory($('#histBox'),`/branches/${b.id}/metrics/history`,still);
     const tick=async()=>{const m=await GET(`/branches/${b.id}/metrics`).catch(()=>null);if(!still()||!m)return;
-      if(m.status!=='running'){$('#monN').textContent='Il container non è attivo ('+m.status+').';return}
+      if(m.status!=='running'){$('#monN').textContent=tr('Il container non è attivo (','The container is not running (')+m.status+').';return}
       series.cpu.push(m.cpu_percent);series.mem.push(m.memory_mb);for(const k in series)if(series[k].length>40)series[k].shift();
       $('#v-cpu').textContent=m.cpu_percent+'%';$('#v-mem').textContent=Math.round(m.memory_mb)+' MB'+(m.memory_limit_mb?' / '+Math.round(m.memory_limit_mb/1024)+' GB':'');drawMon()};
     tick();monTimer=setInterval(tick,3000);
   }
   if(tab==='backup'){
-    el.innerHTML='<p class="note">Caricamento…</p>';
+    el.innerHTML=`<p class="note">${tr('Caricamento…','Loading…')}</p>`;
     const bk=await GET(`/projects/${p.id}/backups`).catch(e=>(toast(e.message,true),[]));if(!still())return;
-    const kinds={scheduled:'Pianificato',daily:'Giornaliero',manual:'Manuale','pre-deploy':'Prima del deploy','pre-rename':'Prima della rinomina',import:'Importato'};
-    const offs={ok:' · copiato fuori dalla VPS',failed:' · copia esterna non riuscita'};
-    el.innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="bk">Backup della produzione ora</button></div>
-    <p class="note">I ripristini vanno sul branch selezionato (${esc(b.name)}); fuori dalla produzione il database viene neutralizzato.</p>
-    ${bk.length?`<ul class="hist">${bk.map(k=>`<li><div><b>${esc(kinds[k.kind]||k.kind)}</b> · ${esc(k.branch_name)}<br><small>${when(k.created_at).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'})} · ${size(k.size_bytes)}${k.status!=='done'?' · '+esc(k.status):''}<span ${k.offsite_status==='failed'?'class="danger" title="'+esc(k.offsite_message||'')+'"':''}>${offs[k.offsite_status]||''}</span></small></div>${k.status==='done'?`<button data-r="${k.id}">Ripristina qui</button>`:''}<button class="danger" data-dk="${k.id}">Elimina</button></li>`).join('')}</ul>`:'<p class="note">Nessun backup.</p>'}
-    <h4 style="margin-top:22px">Importa da Odoo.sh</h4><div id="impBox"><p class="note">Caricamento…</p></div>`;
+    const kinds=EN?{scheduled:'Scheduled',daily:'Daily',manual:'Manual','pre-deploy':'Before deploy','pre-rename':'Before rename',import:'Imported'}:{scheduled:'Pianificato',daily:'Giornaliero',manual:'Manuale','pre-deploy':'Prima del deploy','pre-rename':'Prima della rinomina',import:'Importato'};
+    const offs={ok:tr(' · copiato fuori dalla VPS',' · copied off the VPS'),failed:tr(' · copia esterna non riuscita',' · off-site copy failed')};
+    el.innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="bk">${tr('Backup della produzione ora','Back up production now')}</button></div>
+    <p class="note">${tr('I ripristini vanno sul branch selezionato','Restores go to the selected branch')} (${esc(b.name)})${tr('; fuori dalla produzione il database viene neutralizzato.','; outside production the database is neutralized.')}</p>
+    ${bk.length?`<ul class="hist">${bk.map(k=>`<li><div><b>${esc(kinds[k.kind]||k.kind)}</b> · ${esc(k.branch_name)}<br><small>${when(k.created_at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})} · ${size(k.size_bytes)}${k.status!=='done'?' · '+esc(k.status):''}<span ${k.offsite_status==='failed'?'class="danger" title="'+esc(srvT(k.offsite_message||''))+'"':''}>${offs[k.offsite_status]||''}</span></small></div>${k.status==='done'?`<button data-r="${k.id}">${tr('Ripristina qui','Restore here')}</button>`:''}<button class="danger" data-dk="${k.id}">${tr('Elimina','Delete')}</button></li>`).join('')}</ul>`:`<p class="note">${tr('Nessun backup.','No backups.')}</p>`}
+    <h4 style="margin-top:22px">${tr('Importa da Odoo.sh','Import from Odoo.sh')}</h4><div id="impBox"><p class="note">${tr('Caricamento…','Loading…')}</p></div>`;
     const im=await GET('/imports').catch(e=>({files:[],free_bytes:0,err:e.message}));if(!still()||!$('#impBox'))return;
-    $('#impBox').innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="impopen">Importa da Odoo.sh…</button></div><p class="note">Scegli lo zip scaricato da Odoo.sh e il branch in cui ripristinarlo. Spazio libero sul server: <b>${size(im.free_bytes)}</b>.</p>
-      ${im.files.length?`<p class="note">Già caricati sul server (puoi importarli senza ricaricarli):</p>
-      <ul class="hist">${im.files.map(f=>`<li><div><b class="mono">${esc(f.name)}</b><br><small>${when(f.modified).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'})} · ${size(f.size_bytes)}</small></div><button class="pri" data-imp="${esc(f.name)}">Importa in ${esc(b.name)}</button><button class="danger" data-dimp="${esc(f.name)}">Elimina</button></li>`).join('')}</ul>`
+    $('#impBox').innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="impopen">${tr('Importa da Odoo.sh…','Import from Odoo.sh…')}</button></div><p class="note">${tr('Scegli lo zip scaricato da Odoo.sh e il branch in cui ripristinarlo. Spazio libero sul server:','Choose the zip downloaded from Odoo.sh and the branch to restore it into. Free space on the server:')} <b>${size(im.free_bytes)}</b>.</p>
+      ${im.files.length?`<p class="note">${tr('Già caricati sul server (puoi importarli senza ricaricarli):','Already on the server (you can import them without uploading again):')}</p>
+      <ul class="hist">${im.files.map(f=>`<li><div><b class="mono">${esc(f.name)}</b><br><small>${when(f.modified).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})} · ${size(f.size_bytes)}</small></div><button class="pri" data-imp="${esc(f.name)}">${tr('Importa in','Import into')} ${esc(b.name)}</button><button class="danger" data-dimp="${esc(f.name)}">${tr('Elimina','Delete')}</button></li>`).join('')}</ul>`
       :(im.err?`<p class="err">${esc(im.err)}</p>`:'')}`;
   }
   if(tab==='branch'){
-    el.innerHTML=`<form class="set" id="brSet">${b.stage==='prod'?'<p class="note">Questo è il branch di produzione: si aggiorna con i push o con “Porta in produzione” da un altro branch.</p><div class="acts"><button type="button" class="danger" data-a="resetdb">Ricrea database da zero</button></div>':`
-      <label>Tipo<select id="sStage"><option value="dev" ${b.stage==='dev'?'selected':''}>Sviluppo</option><option value="staging" ${b.stage==='staging'?'selected':''}>Staging</option></select></label>
-      ${b.stage==='staging'?`<label class="chk"><input type="checkbox" id="sRefresh" ${b.refresh_from_prod?'checked':''}> Alla prossima build ricopia il database dalla produzione</label>`:''}
-      <div class="acts"><button class="pri">Salva</button><button type="button" data-a="resetdb">Ricrea database da zero</button><button type="button" class="danger" data-a="delbr">Elimina branch</button></div>`}</form>
-    <div class="set"><h4>Rinomina</h4>
-      <p class="note">Dopo aver rinominato il branch su GitHub, scrivi qui il nuovo nome: Forgia fa un backup, sposta database, file, storico e backup sul nuovo nome e riavvia l'istanza (pochi minuti di fermo).${b.stage==='prod'?' L’indirizzo della produzione non cambia.':''}</p>
-      <div class="copy"><input id="rnName" placeholder="nuovo nome del branch su GitHub" autocomplete="off" spellcheck="false"><button type="button" data-a="rename">Rinomina</button></div></div>`;
+    const RDB=tr('Ricrea database da zero','Recreate database from scratch');
+    el.innerHTML=`<form class="set" id="brSet">${b.stage==='prod'?`<p class="note">${tr('Questo è il branch di produzione: si aggiorna con i push o con “Porta in produzione” da un altro branch.','This is the production branch: it is updated by pushes or with “Deploy to production” from another branch.')}</p><div class="acts"><button type="button" class="danger" data-a="resetdb">${RDB}</button></div>`:`
+      <label>${tr('Tipo','Type')}<select id="sStage"><option value="dev" ${b.stage==='dev'?'selected':''}>${tr('Sviluppo','Development')}</option><option value="staging" ${b.stage==='staging'?'selected':''}>Staging</option></select></label>
+      ${b.stage==='staging'?`<label class="chk"><input type="checkbox" id="sRefresh" ${b.refresh_from_prod?'checked':''}> ${tr('Alla prossima build ricopia il database dalla produzione','Copy the production database again at the next build')}</label>`:''}
+      <div class="acts"><button class="pri">${tr('Salva','Save')}</button><button type="button" data-a="resetdb">${RDB}</button><button type="button" class="danger" data-a="delbr">${tr('Elimina branch','Delete branch')}</button></div>`}</form>
+    <div class="set"><h4>${tr('Rinomina','Rename')}</h4>
+      <p class="note">${tr("Dopo aver rinominato il branch su GitHub, scrivi qui il nuovo nome: Forgia fa un backup, sposta database, file, storico e backup sul nuovo nome e riavvia l'istanza (pochi minuti di fermo).","After renaming the branch on GitHub, type the new name here: Forgia takes a backup, moves database, files, history and backups to the new name and restarts the instance (a few minutes of downtime).")}${b.stage==='prod'?tr(' L’indirizzo della produzione non cambia.',' The production address does not change.'):''}</p>
+      <div class="copy"><input id="rnName" placeholder="${tr('nuovo nome del branch su GitHub','new branch name on GitHub')}" autocomplete="off" spellcheck="false"><button type="button" data-a="rename">${tr('Rinomina','Rename')}</button></div></div>`;
   }
   if(tab==='settings'){
     const off=p.offsite||{};
     const hook=DEMO?'https://console.tuodominio.it/api/webhooks/github':location.origin+'/api/webhooks/github';
     el.innerHTML=`<form class="set" id="pSet">
-      <h4>Webhook GitHub</h4><p class="note">Su GitHub: Settings → Webhooks → Add webhook, content type application/json, solo l’evento push.</p>
-      <label>Payload URL<div class="copy"><input readonly value="${esc(hook)}"><button type="button" data-copy="${esc(hook)}">Copia</button></div></label>
-      <label>Secret<div class="copy"><input readonly type="password" value="${esc(p.webhook_secret)}"><button type="button" data-copy="${esc(p.webhook_secret)}">Copia</button></div></label>
-      <h4>Codice</h4>
-      <label>Repository GitHub<input id="pRepo" value="${esc(p.repo||'')}" placeholder="utente/moduli-odoo"></label>
-      <label>Cartella dei moduli nel repository<input id="pSub" value="${esc(p.addons_subdir||'')}" placeholder="vuoto = radice"></label>
-      <label>Nuovo token GitHub<input id="pTok" type="password" autocomplete="off" placeholder="lascia vuoto per non cambiarlo"></label>
-      <label>Versione Odoo<select id="pVer">${VERS.map(v=>`<option ${v===p.odoo_version?'selected':''}>${v}</option>`).join('')}</select></label>
-      <label class="chk"><input type="checkbox" id="pAuto" ${p.auto_branches?'checked':''}> Crea un branch di sviluppo a ogni push su un branch nuovo</label>
-      <label class="chk"><input type="checkbox" id="pTests" ${p.run_tests?'checked':''}> Esegui i test sui branch di sviluppo</label>
-      <h4>Backup automatici</h4>
+      <h4>${tr('Webhook GitHub','GitHub webhook')}</h4><p class="note">${tr('Su GitHub: Settings → Webhooks → Add webhook, content type application/json, solo l’evento push.','On GitHub: Settings → Webhooks → Add webhook, content type application/json, push event only.')}</p>
+      <label>Payload URL<div class="copy"><input readonly value="${esc(hook)}"><button type="button" data-copy="${esc(hook)}">${tr('Copia','Copy')}</button></div></label>
+      <label>Secret<div class="copy"><input readonly type="password" value="${esc(p.webhook_secret)}"><button type="button" data-copy="${esc(p.webhook_secret)}">${tr('Copia','Copy')}</button></div></label>
+      <h4>${tr('Codice','Code')}</h4>
+      <label>${tr('Repository GitHub','GitHub repository')}<input id="pRepo" value="${esc(p.repo||'')}" placeholder="${tr('utente/moduli-odoo','user/odoo-modules')}"></label>
+      <label>${tr('Cartella dei moduli nel repository','Modules folder in the repository')}<input id="pSub" value="${esc(p.addons_subdir||'')}" placeholder="${tr('vuoto = radice','empty = root')}"></label>
+      <label>${tr('Nuovo token GitHub','New GitHub token')}<input id="pTok" type="password" autocomplete="off" placeholder="${tr('lascia vuoto per non cambiarlo','leave empty to keep it')}"></label>
+      <label>${tr('Versione Odoo','Odoo version')}<select id="pVer">${VERS.map(v=>`<option ${v===p.odoo_version?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="chk"><input type="checkbox" id="pAuto" ${p.auto_branches?'checked':''}> ${tr('Crea un branch di sviluppo a ogni push su un branch nuovo','Create a development branch on every push to a new branch')}</label>
+      <label class="chk"><input type="checkbox" id="pTests" ${p.run_tests?'checked':''}> ${tr('Esegui i test sui branch di sviluppo','Run tests on development branches')}</label>
+      <h4>${tr('Backup automatici','Automatic backups')}</h4>
       <div class="two">
-        <label>Frequenza<select id="bFreq">${[['off','Disattivati'],['6h','Ogni 6 ore'],['12h','Ogni 12 ore'],['daily','Ogni giorno'],['weekly','Ogni domenica']].map(([v,l])=>`<option value="${v}" ${v===(p.backup_frequency||'daily')?'selected':''}>${l}</option>`).join('')}</select></label>
-        <label>Ora (per giornaliero e settimanale)<select id="bHour">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===(p.backup_hour??3)?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></label>
+        <label>${tr('Frequenza','Frequency')}<select id="bFreq">${(EN?[['off','Off'],['6h','Every 6 hours'],['12h','Every 12 hours'],['daily','Every day'],['weekly','Every Sunday']]:[['off','Disattivati'],['6h','Ogni 6 ore'],['12h','Ogni 12 ore'],['daily','Ogni giorno'],['weekly','Ogni domenica']]).map(([v,l])=>`<option value="${v}" ${v===(p.backup_frequency||'daily')?'selected':''}>${l}</option>`).join('')}</select></label>
+        <label>${tr('Ora (per giornaliero e settimanale)','Time (for daily and weekly)')}<select id="bHour">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===(p.backup_hour??3)?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></label>
       </div>
-      <label>Conserva i backup automatici per (giorni)<input id="bKeep" type="number" min="1" max="3650" value="${p.backup_keep_days||14}"></label>
-      <label class="chk"><input type="checkbox" id="bStaging" ${p.backup_staging?'checked':''}> Fai il backup anche dei branch di staging</label>
-      <p class="note">I backup manuali non vengono mai cancellati in automatico. Prima di ogni aggiornamento della produzione viene sempre fatto un backup.</p>
-      <h4>Copia fuori dalla VPS</h4>
-      <label>Destinazione<select id="oType"><option value="">Nessuna (i backup restano solo sulla VPS)</option><option value="sftp" ${off.type==='sftp'?'selected':''}>NAS o server via SFTP (es. Synology)</option><option value="s3" ${off.type==='s3'?'selected':''}>Storage S3 (Aruba, Backblaze, AWS…)</option></select></label>
+      <label>${tr('Conserva i backup automatici per (giorni)','Keep automatic backups for (days)')}<input id="bKeep" type="number" min="1" max="3650" value="${p.backup_keep_days||14}"></label>
+      <label class="chk"><input type="checkbox" id="bStaging" ${p.backup_staging?'checked':''}> ${tr('Fai il backup anche dei branch di staging','Back up staging branches too')}</label>
+      <p class="note">${tr('I backup manuali non vengono mai cancellati in automatico. Prima di ogni aggiornamento della produzione viene sempre fatto un backup.','Manual backups are never deleted automatically. A backup is always taken before every production update.')}</p>
+      <h4>${tr('Copia fuori dalla VPS','Copy off the VPS')}</h4>
+      <label>${tr('Destinazione','Destination')}<select id="oType"><option value="">${tr('Nessuna (i backup restano solo sulla VPS)','None (backups stay on the VPS only)')}</option><option value="sftp" ${off.type==='sftp'?'selected':''}>${tr('NAS o server via SFTP (es. Synology)','NAS or server via SFTP (e.g. Synology)')}</option><option value="s3" ${off.type==='s3'?'selected':''}>${tr('Storage S3 (Aruba, Backblaze, AWS…)','S3 storage (Aruba, Backblaze, AWS…)')}</option></select></label>
       <div id="oSftp" ${off.type==='sftp'?'':'hidden'} class="set">
-        <div class="two"><label>Indirizzo<input id="oHost" value="${esc(off.host||'')}" placeholder="es. 100.x.y.z (Tailscale) o nas.esempio.it"></label>
-        <label>Porta<input id="oPort" type="number" value="${esc(off.port||22)}"></label></div>
-        <div class="two"><label>Utente<input id="oUser" value="${esc(off.user||'')}" autocomplete="off"></label>
-        <label>Password<input id="oPass" type="password" autocomplete="new-password" placeholder="${off.has_password?'salvata: lascia vuoto per non cambiarla':''}"></label></div>
+        <div class="two"><label>${tr('Indirizzo','Address')}<input id="oHost" value="${esc(off.host||'')}" placeholder="${tr('es. 100.x.y.z (Tailscale) o nas.esempio.it','e.g. 100.x.y.z (Tailscale) or nas.example.com')}"></label>
+        <label>${tr('Porta','Port')}<input id="oPort" type="number" value="${esc(off.port||22)}"></label></div>
+        <div class="two"><label>${tr('Utente','User')}<input id="oUser" value="${esc(off.user||'')}" autocomplete="off"></label>
+        <label>Password<input id="oPass" type="password" autocomplete="new-password" placeholder="${off.has_password?tr('salvata: lascia vuoto per non cambiarla','saved: leave empty to keep it'):''}"></label></div>
       </div>
       <div id="oS3" ${off.type==='s3'?'':'hidden'} class="set">
-        <label>Endpoint<input id="oEnd" value="${esc(off.endpoint||'')}" placeholder="es. https://s3.eu-central-003.backblazeb2.com"></label>
+        <label>Endpoint<input id="oEnd" value="${esc(off.endpoint||'')}" placeholder="${tr('es.','e.g.')} https://s3.eu-central-003.backblazeb2.com"></label>
         <div class="two"><label>Bucket<input id="oBucket" value="${esc(off.bucket||'')}"></label>
-        <label>Regione (facoltativa)<input id="oRegion" value="${esc(off.region||'')}"></label></div>
+        <label>${tr('Regione (facoltativa)','Region (optional)')}<input id="oRegion" value="${esc(off.region||'')}"></label></div>
         <div class="two"><label>Access key<input id="oKey" value="${esc(off.access_key||'')}" autocomplete="off"></label>
-        <label>Secret key<input id="oSecret" type="password" autocomplete="new-password" placeholder="${off.has_secret_key?'salvata: lascia vuoto per non cambiarla':''}"></label></div>
+        <label>Secret key<input id="oSecret" type="password" autocomplete="new-password" placeholder="${off.has_secret_key?tr('salvata: lascia vuoto per non cambiarla','saved: leave empty to keep it'):''}"></label></div>
       </div>
-      <label id="oPathL" ${off.type?'':'hidden'}>Cartella di destinazione<input id="oPath" value="${esc(off.path||'forgia-backups')}"></label>
-      <div class="acts" id="oActs" ${off.type?'':'hidden'}><button type="button" data-a="otest">Prova connessione</button><span class="note" id="oRes"></span></div>
-      <div class="acts"><button class="pri">Salva</button><button type="button" class="danger" data-a="delp">Elimina progetto</button></div></form>`;
+      <label id="oPathL" ${off.type?'':'hidden'}>${tr('Cartella di destinazione','Destination folder')}<input id="oPath" value="${esc(off.path||'forgia-backups')}"></label>
+      <div class="acts" id="oActs" ${off.type?'':'hidden'}><button type="button" data-a="otest">${tr('Prova connessione','Test connection')}</button><span class="note" id="oRes"></span></div>
+      <div class="acts"><button class="pri">${tr('Salva','Save')}</button><button type="button" class="danger" data-a="delp">${tr('Elimina progetto','Delete project')}</button></div></form>`;
     const sync=()=>{const t=$('#oType').value;$('#oSftp').hidden=t!=='sftp';$('#oS3').hidden=t!=='s3';$('#oPathL').hidden=!t;$('#oActs').hidden=!t};
     $('#oType').onchange=sync;
   }
@@ -507,10 +546,10 @@ function ask(title,text){return new Promise(res=>{$('#askT').textContent=title;$
 async function deleteProject(p){
   let bk=[];try{bk=(await GET(`/projects/${p.id}/backups`)).filter(k=>k.status==='done')}catch(e){}
   const tot=bk.reduce((a,k)=>a+(k.size_bytes||0),0),d=$('#delDlg'),inp=$('#delIn'),ok=$('#delOk');
-  $('#delT').textContent=`Eliminare ${p.name}?`;$('#delN').textContent=p.name;
-  $('#delBr').textContent=`Istanze: ${p.branches.map(b=>b.name+(b.stage==='prod'?' (produzione)':'')).join(', ')||'nessuna'}.`;
+  $('#delT').textContent=tr(`Eliminare ${p.name}?`,`Delete ${p.name}?`);$('#delN').textContent=p.name;
+  $('#delBr').textContent=`${tr('Istanze','Instances')}: ${p.branches.map(b=>b.name+(b.stage==='prod'?tr(' (produzione)',' (production)'):'')).join(', ')||tr('nessuna','none')}.`;
   $('#delBkL').hidden=!bk.length;$('#delBk').checked=false;
-  $('#delBkT').textContent=`Elimina anche i ${bk.length} backup (${size(tot)}). Se non lo spunti restano sul server e li togli dopo da Sistema › Pulizia.`;
+  $('#delBkT').textContent=tr(`Elimina anche i ${bk.length} backup (${size(tot)}). Se non lo spunti restano sul server e li togli dopo da Sistema › Pulizia.`,`Also delete the ${bk.length} backups (${size(tot)}). If unchecked they stay on the server and you can remove them later from System › Cleanup.`);
   inp.value='';ok.disabled=true;$('#delErr').textContent='';
   inp.oninput=()=>{ok.disabled=inp.value.trim()!==p.name};
   d.showModal();inp.focus();
@@ -518,7 +557,7 @@ async function deleteProject(p){
     ok.disabled=true;$('#delErr').textContent='';
     try{await DEL(`/projects/${p.id}?confirm=${encodeURIComponent(p.name)}&with_backups=${$('#delBk').checked}`)}
     catch(err){$('#delErr').textContent=err.message;ok.disabled=false;return}
-    d.close();S.sel=null;S.branch=null;LS.set('forgia.sel',null);toast(`Progetto ${p.name} eliminato`);$('#view').innerHTML='';await refresh()};
+    d.close();S.sel=null;S.branch=null;LS.set('forgia.sel',null);toast(tr(`Progetto ${p.name} eliminato`,`Project ${p.name} deleted`));$('#view').innerHTML='';await refresh()};
 }
 async function busy(btn,fn){if(btn)btn.disabled=true;try{return await fn()}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
 
@@ -530,67 +569,67 @@ document.addEventListener('click',async e=>{
   if(t.dataset.b){S.branch=+t.dataset.b;S.build=null;renderBoard();renderDet();$('#det').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(t.dataset.t){S.tab=t.dataset.t;if(S.tab!=='log')S.build=null;renderDet();return}
   if(t.dataset.log){S.build=+t.dataset.log;S.tab='log';renderDet();return}
-  if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);toast('Copiato')}catch(err){toast('Copia non riuscita: selezionalo a mano',true)}return}
+  if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);toast(tr('Copiato','Copied'))}catch(err){toast(tr('Copia non riuscita: selezionalo a mano','Copy failed: select it by hand'),true)}return}
   const p=proj(),b=br();
-  if(t.dataset.r){if(!await ask('Ripristinare il backup?',`Il database e i file di “${b.name}” verranno sostituiti con quelli del backup.`))return;
-    await busy(t,async()=>{const x=await POST(`/backups/${t.dataset.r}/restore`,{branch_id:b.id});toast('Ripristino avviato');S.build=x.id;S.tab='log';await refresh();renderDet()})}
-  if(t.dataset.imp){if(!await ask('Importare i dati da Odoo.sh?',`Il database e i file di “${b.name}” verranno cancellati e sostituiti con quelli di ${t.dataset.imp}. La copia viene neutralizzata. Con un database grande ci vuole parecchio tempo.`))return;
-    await busy(t,async()=>{const x=await POST(`/branches/${b.id}/import`,{file:t.dataset.imp,delete_after:true});toast('Importazione avviata');S.build=x.id;S.tab='log';await refresh();renderDet()});return}
-  if(t.dataset.dimp){if(!await ask('Eliminare il file?',`${t.dataset.dimp} verrà cancellato dal server.`))return;await busy(t,async()=>{await DEL('/imports/'+encodeURIComponent(t.dataset.dimp));renderPane()});return}
-  if(t.dataset.dk){if(!await ask('Eliminare il backup?','I file del backup verranno cancellati dal server.'))return;await busy(t,async()=>{await DEL('/backups/'+t.dataset.dk);renderPane()})}
+  if(t.dataset.r){if(!await ask(tr('Ripristinare il backup?','Restore the backup?'),tr(`Il database e i file di “${b.name}” verranno sostituiti con quelli del backup.`,`The database and files of “${b.name}” will be replaced with those of the backup.`)))return;
+    await busy(t,async()=>{const x=await POST(`/backups/${t.dataset.r}/restore`,{branch_id:b.id});toast(tr('Ripristino avviato','Restore started'));S.build=x.id;S.tab='log';await refresh();renderDet()})}
+  if(t.dataset.imp){if(!await ask(tr('Importare i dati da Odoo.sh?','Import the data from Odoo.sh?'),tr(`Il database e i file di “${b.name}” verranno cancellati e sostituiti con quelli di ${t.dataset.imp}. La copia viene neutralizzata. Con un database grande ci vuole parecchio tempo.`,`The database and files of “${b.name}” will be deleted and replaced with those of ${t.dataset.imp}. The copy is neutralized. A large database takes quite a while.`)))return;
+    await busy(t,async()=>{const x=await POST(`/branches/${b.id}/import`,{file:t.dataset.imp,delete_after:true});toast(tr('Importazione avviata','Import started'));S.build=x.id;S.tab='log';await refresh();renderDet()});return}
+  if(t.dataset.dimp){if(!await ask(tr('Eliminare il file?','Delete the file?'),tr(`${t.dataset.dimp} verrà cancellato dal server.`,`${t.dataset.dimp} will be deleted from the server.`)))return;await busy(t,async()=>{await DEL('/imports/'+encodeURIComponent(t.dataset.dimp));renderPane()});return}
+  if(t.dataset.dk){if(!await ask(tr('Eliminare il backup?','Delete the backup?'),tr('I file del backup verranno cancellati dal server.','The backup files will be deleted from the server.')))return;await busy(t,async()=>{await DEL('/backups/'+t.dataset.dk);renderPane()})}
   switch(t.dataset.a){
     case 'new':$('#newBtn').click();break;
     case 'impopen':openImport();break;
     case 'sys':S.sys=true;S.systab=S.systab||'stato';$('#view').innerHTML='';renderSide();renderMain();break;
     case 'newbr':$('#brForm').reset();$('#brErr').textContent='';$('#brDlg').showModal();break;
-    case 'rebuild':await busy(t,async()=>{const x=await POST(`/branches/${b.id}/builds`);S.build=x.id;S.tab='log';toast('Build avviata');await refresh();renderDet()});break;
-    case 'merge':if(!await ask('Portare in produzione?',`Il branch “${b.name}” verrà unito su GitHub nel branch di produzione, poi parte il deploy con backup automatico.`))return;
-      await busy(t,async()=>{const x=await POST(`/branches/${b.id}/merge`);S.branch=x.branch_id;S.build=x.id;S.tab='log';toast('Deploy in produzione avviato');await refresh();renderDet()});break;
-    case 'bk':await busy(t,async()=>{await POST(`/projects/${p.id}/backups`,{});toast('Backup completato');renderPane();renderStats()});break;
+    case 'rebuild':await busy(t,async()=>{const x=await POST(`/branches/${b.id}/builds`);S.build=x.id;S.tab='log';toast(tr('Build avviata','Build started'));await refresh();renderDet()});break;
+    case 'merge':if(!await ask(tr('Portare in produzione?','Deploy to production?'),tr(`Il branch “${b.name}” verrà unito su GitHub nel branch di produzione, poi parte il deploy con backup automatico.`,`The branch “${b.name}” will be merged on GitHub into the production branch, then the deploy starts with an automatic backup.`)))return;
+      await busy(t,async()=>{const x=await POST(`/branches/${b.id}/merge`);S.branch=x.branch_id;S.build=x.id;S.tab='log';toast(tr('Deploy in produzione avviato','Production deploy started'));await refresh();renderDet()});break;
+    case 'bk':await busy(t,async()=>{await POST(`/projects/${p.id}/backups`,{});toast(tr('Backup completato','Backup completed'));renderPane();renderStats()});break;
     case 'srvlog':renderPane();break;
-    case 'otest':$('#oRes').textContent='Prova in corso…';await busy(t,async()=>{const r=await POST(`/projects/${p.id}/offsite/test`,offsiteForm());$('#oRes').textContent=r.message;$('#oRes').style.color=r.ok?'var(--ok)':'var(--bad)'});break;
-    case 'resetdb':if(!await ask('Ricreare il database da zero?',`Il database di “${b.name}” viene cancellato e ricreato vuoto, con i moduli del repository.${b.stage==='prod'?' Prima viene fatto un backup automatico.':''}`))return;
-      await busy(t,async()=>{const x=await POST(`/branches/${b.id}/reset`);S.build=x.id;S.tab='log';toast('Database in ricreazione');await refresh();renderDet()});break;
-    case 'rename':{const nn=$('#rnName').value.trim();if(!nn||nn===b.name){toast('Scrivi il nuovo nome',true);return}
-      if(!await ask(`Rinominare ${b.name} in ${nn}?`,`Il branch ${nn} deve già esistere su GitHub. L'istanza si ferma per qualche minuto: prima viene fatto un backup, poi database e file passano al nuovo nome e l'istanza riparte.`))return;
+    case 'otest':$('#oRes').textContent=tr('Prova in corso…','Testing…');await busy(t,async()=>{const r=await POST(`/projects/${p.id}/offsite/test`,offsiteForm());$('#oRes').textContent=srvT(r.message);$('#oRes').style.color=r.ok?'var(--ok)':'var(--bad)'});break;
+    case 'resetdb':if(!await ask(tr('Ricreare il database da zero?','Recreate the database from scratch?'),tr(`Il database di “${b.name}” viene cancellato e ricreato vuoto, con i moduli del repository.`,`The database of “${b.name}” is deleted and recreated empty, with the repository's modules.`)+(b.stage==='prod'?tr(' Prima viene fatto un backup automatico.',' An automatic backup is taken first.'):'')))return;
+      await busy(t,async()=>{const x=await POST(`/branches/${b.id}/reset`);S.build=x.id;S.tab='log';toast(tr('Database in ricreazione','Recreating the database'));await refresh();renderDet()});break;
+    case 'rename':{const nn=$('#rnName').value.trim();if(!nn||nn===b.name){toast(tr('Scrivi il nuovo nome','Type the new name'),true);return}
+      if(!await ask(tr(`Rinominare ${b.name} in ${nn}?`,`Rename ${b.name} to ${nn}?`),tr(`Il branch ${nn} deve già esistere su GitHub. L'istanza si ferma per qualche minuto: prima viene fatto un backup, poi database e file passano al nuovo nome e l'istanza riparte.`,`The branch ${nn} must already exist on GitHub. The instance stops for a few minutes: a backup is taken first, then database and files move to the new name and the instance restarts.`)))return;
       await busy(t,async()=>{let x;
         try{x=await POST(`/branches/${b.id}/rename`,{name:nn})}
-        catch(err){if(!/sostituirlo/.test(err.message))throw err;
-          if(!await ask(`Sostituire il branch ${nn}?`,`In Forgia c'è già un branch di sviluppo ${nn} (probabilmente creato dal push su GitHub). Verrà eliminato con il suo database e i suoi file, e al suo posto andrà ${b.name}.`))return;
+        catch(err){if(!/sostituirlo|replace it/.test(err.message))throw err;
+          if(!await ask(tr(`Sostituire il branch ${nn}?`,`Replace the branch ${nn}?`),tr(`In Forgia c'è già un branch di sviluppo ${nn} (probabilmente creato dal push su GitHub). Verrà eliminato con il suo database e i suoi file, e al suo posto andrà ${b.name}.`,`Forgia already has a development branch ${nn} (probably created by the push to GitHub). It will be deleted with its database and files, and ${b.name} will take its place.`)))return;
           x=await POST(`/branches/${b.id}/rename`,{name:nn,replace:true})}
-        S.build=x.id;S.tab='log';toast('Rinomina avviata');await refresh();renderDet()});break}
-    case 'delbr':if(!await ask('Eliminare il branch?',`Container, database e file di “${b.name}” verranno cancellati.`))return;
-      await busy(t,async()=>{await DEL('/branches/'+b.id);S.branch=null;S.tab='build';toast('Branch eliminato');await refresh();renderDet()});break;
+        S.build=x.id;S.tab='log';toast(tr('Rinomina avviata','Rename started'));await refresh();renderDet()});break}
+    case 'delbr':if(!await ask(tr('Eliminare il branch?','Delete the branch?'),tr(`Container, database e file di “${b.name}” verranno cancellati.`,`Container, database and files of “${b.name}” will be deleted.`)))return;
+      await busy(t,async()=>{await DEL('/branches/'+b.id);S.branch=null;S.tab='build';toast(tr('Branch eliminato','Branch deleted'));await refresh();renderDet()});break;
     case 'delp':await busy(t,()=>deleteProject(p));break;
   }
 });
 document.addEventListener('submit',async e=>{
   const f=e.target;e.preventDefault();
   if(f.id==='shF'){const i=$('#shIn'),c=i.value.trim();i.value='';if(!c)return;
-    if(DEMO){const T=$('#shT');T.insertAdjacentHTML('beforeend',`<span class="i">$ ${esc(c)}</span>\n(demo) nessun server collegato\n`);T.scrollTop=T.scrollHeight;return}
-    if(shellWs?.readyState===1){const T=$('#shT');T.insertAdjacentHTML('beforeend',`<span class="i">$ ${esc(c)}</span>\n<span class="w sh-pend">${shellPending.length?'in coda…':'in esecuzione…'}</span>\n`);T.scrollTop=T.scrollHeight;
+    if(DEMO){const T=$('#shT');T.insertAdjacentHTML('beforeend',`<span class="i">$ ${esc(c)}</span>\n${tr('(demo) nessun server collegato','(demo) no server connected')}\n`);T.scrollTop=T.scrollHeight;return}
+    if(shellWs?.readyState===1){const T=$('#shT');T.insertAdjacentHTML('beforeend',`<span class="i">$ ${esc(c)}</span>\n<span class="w sh-pend">${shellPending.length?tr('in coda…','queued…'):tr('in esecuzione…','running…')}</span>\n`);T.scrollTop=T.scrollHeight;
       const el=[...T.querySelectorAll('.sh-pend')].pop(),p={el,t0:Date.now()};
-      p.timer=setInterval(()=>{if(!el.isConnected)return clearInterval(p.timer);if(shellPending[0]===p)el.textContent=`in esecuzione… ${Math.round((Date.now()-p.t0)/1000)} s (il risultato compare quando il comando finisce)`},1000);
-      shellPending.push(p);shellWs.send(c)}else toast('Shell non connessa',true);return}
+      p.timer=setInterval(()=>{if(!el.isConnected)return clearInterval(p.timer);if(shellPending[0]===p)el.textContent=tr(`in esecuzione… ${Math.round((Date.now()-p.t0)/1000)} s (il risultato compare quando il comando finisce)`,`running… ${Math.round((Date.now()-p.t0)/1000)} s (the result appears when the command finishes)`)},1000);
+      shellPending.push(p);shellWs.send(c)}else toast(tr('Shell non connessa','Shell not connected'),true);return}
   const btn=f.querySelector('.pri');
-  if(f.id==='brSet'){await busy(btn,async()=>{const body={stage:$('#sStage').value};if($('#sRefresh'))body.refresh_from_prod=$('#sRefresh').checked;await PATCH('/branches/'+br().id,body);toast('Salvato');await refresh();renderDet()})}
+  if(f.id==='brSet'){await busy(btn,async()=>{const body={stage:$('#sStage').value};if($('#sRefresh'))body.refresh_from_prod=$('#sRefresh').checked;await PATCH('/branches/'+br().id,body);toast(tr('Salvato','Saved'));await refresh();renderDet()})}
   if(f.id==='pSet'){await busy(btn,async()=>{const p=proj(),body={repo:$('#pRepo').value.trim()||null,addons_subdir:$('#pSub').value.trim(),odoo_version:$('#pVer').value,auto_branches:$('#pAuto').checked,run_tests:$('#pTests').checked};
     Object.assign(body,{backup_frequency:$('#bFreq').value,backup_hour:+$('#bHour').value,backup_keep_days:+$('#bKeep').value||14,backup_staging:$('#bStaging').checked,offsite:offsiteForm()});
-    if($('#pTok').value)body.git_token=$('#pTok').value;await PATCH('/projects/'+p.id,body);toast(body.odoo_version!==p.odoo_version?'Salvato: ricostruisci i branch per usare la nuova versione':'Salvato');await refresh();renderDet()})}
+    if($('#pTok').value)body.git_token=$('#pTok').value;await PATCH('/projects/'+p.id,body);toast(body.odoo_version!==p.odoo_version?tr('Salvato: ricostruisci i branch per usare la nuova versione','Saved: rebuild the branches to use the new version'):tr('Salvato','Saved'));await refresh();renderDet()})}
   if(f.id==='newForm'){$('#newErr').textContent='';await busy(btn,async()=>{try{
     const body={name:$('#nName').value.trim(),odoo_version:f.querySelector('[name=ver]:checked').value,edition:$('#nEd').value,repo:$('#nRepo').value.trim()||null,production_branch:$('#nBr').value.trim()||'main'};
     if($('#nTok').value)body.git_token=$('#nTok').value;
-    const p=await POST('/projects',body);$('#newDlg').close();f.reset();S.sel=p.id;S.branch=null;S.tab='log';S.build=null;LS.set('forgia.sel',p.id);toast('Provisioning di '+p.name+' avviato');$('#view').innerHTML='';await refresh()}catch(err){$('#newErr').textContent=err.message}})}
-  if(f.id==='brForm'){$('#brErr').textContent='';await busy(btn,async()=>{try{const b=await POST(`/projects/${proj().id}/branches`,{name:$('#bName').value.trim(),stage:$('#bStage').value});$('#brDlg').close();S.branch=b.id;S.tab='log';S.build=null;toast('Branch creato, build avviata');await refresh();renderDet()}catch(err){$('#brErr').textContent=err.message}})}
+    const p=await POST('/projects',body);$('#newDlg').close();f.reset();S.sel=p.id;S.branch=null;S.tab='log';S.build=null;LS.set('forgia.sel',p.id);toast(tr('Provisioning di '+p.name+' avviato','Provisioning of '+p.name+' started'));$('#view').innerHTML='';await refresh()}catch(err){$('#newErr').textContent=err.message}})}
+  if(f.id==='brForm'){$('#brErr').textContent='';await busy(btn,async()=>{try{const b=await POST(`/projects/${proj().id}/branches`,{name:$('#bName').value.trim(),stage:$('#bStage').value});$('#brDlg').close();S.branch=b.id;S.tab='log';S.build=null;toast(tr('Branch creato, build avviata','Branch created, build started'));await refresh();renderDet()}catch(err){$('#brErr').textContent=err.message}})}
   if(f.id==='loginForm'){$('#loginErr').textContent='';TOKEN=$('#tok').value.trim();
-    try{const r=await fetch('/api/projects',{headers:{Authorization:'Bearer '+TOKEN}});if(!r.ok)throw new Error(r.status===401?'Token non valido':'Errore '+r.status);LS.set('forgia.token',TOKEN);$('#loginDlg').close();start()}catch(err){$('#loginErr').textContent=err.message}}
+    try{const r=await fetch('/api/projects',{headers:{Authorization:'Bearer '+TOKEN}});if(!r.ok)throw new Error(r.status===401?tr('Token non valido','Invalid token'):tr('Errore ','Error ')+r.status);LS.set('forgia.token',TOKEN);$('#loginDlg').close();start()}catch(err){$('#loginErr').textContent=err.message}}
 });
 $('#q').oninput=e=>{S.q=e.target.value;renderSide()};
 $('#nVer').innerHTML=VERS.map((v,i)=>`<label><input type="radio" name="ver" value="${v}" ${v==='19.0'?'checked':''}><span>${v}</span></label>`).join('');
 $('#newBtn').onclick=()=>{$('#newErr').textContent='';$('#newDlg').showModal()};
 $('#loginDlg').addEventListener('cancel',e=>e.preventDefault());
 function logout(){TOKEN=null;LS.set('forgia.token',null);stopLive();$('#loginDlg').open||$('#loginDlg').showModal()}
-$('#logout').onclick=()=>DEMO?toast('In demo non serve accedere'):logout();
+$('#logout').onclick=()=>DEMO?toast(tr('In demo non serve accedere','No sign-in needed in demo mode')):logout();
 const ro=new ResizeObserver(drawMon);ro.observe(document.body);
 
 let poller=null;
@@ -608,128 +647,140 @@ const IMP={busy:false,stop:false};
 function openImport(){
   const p=proj();if(!p)return;const cur=br();
   $('#impForm').reset();$('#impErr').textContent='';$('#impProg').hidden=true;$('#impBar').style.width='0';
-  $('#impBr').innerHTML=p.branches.map(x=>`<option value="${x.id}" ${x.id===cur?.id?'selected':''}>${esc(x.name)} (${{prod:'produzione',staging:'staging',dev:'sviluppo'}[x.stage]||x.stage})</option>`).join('');
+  $('#impBr').innerHTML=p.branches.map(x=>`<option value="${x.id}" ${x.id===cur?.id?'selected':''}>${esc(x.name)} (${(EN?{prod:'production',staging:'staging',dev:'development'}:{prod:'produzione',staging:'staging',dev:'sviluppo'})[x.stage]||x.stage})</option>`).join('');
   for(const el of $('#impForm').querySelectorAll('input,select'))el.disabled=false;
-  $('#impGo').disabled=false;$('#impStop').textContent='Annulla';$('#impDlg').showModal();
+  $('#impGo').disabled=false;$('#impStop').textContent=tr('Annulla','Cancel');$('#impDlg').showModal();
 }
 async function putChunk(id,offset,blob){
   if(DEMO){await new Promise(r=>setTimeout(r,150));return{received:offset+blob.size}}
   const r=await fetch(`/api/imports/upload/${id}?offset=${offset}`,{method:'PUT',headers:{'Authorization':'Bearer '+TOKEN,'Content-Type':'application/octet-stream'},body:blob});
-  if(r.status===401){logout();throw new Error('Sessione scaduta: accedi di nuovo')}
+  if(r.status===401){logout();throw new Error(tr('Sessione scaduta: accedi di nuovo','Session expired: sign in again'))}
   if(!r.ok)throw new Error(r.status+' '+r.statusText);
   return r.json();
 }
-const fmtTime=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':(s/3600).toFixed(1)+' ore';
+const fmtTime=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':(s/3600).toFixed(1)+tr(' ore',' hours');
 async function runImport(){
   const f=$('#impFile').files[0],p=proj(),b=p.branches.find(x=>x.id===+$('#impBr').value);
   $('#impErr').textContent='';
   if(!f||!b)return;
-  if(!/\.zip$/i.test(f.name)){$('#impErr').textContent='Serve lo zip scaricato da Odoo.sh';return}
+  if(!/\.zip$/i.test(f.name)){$('#impErr').textContent=tr('Serve lo zip scaricato da Odoo.sh','The zip downloaded from Odoo.sh is needed');return}
   let info;try{info=await GET('/imports')}catch(e){$('#impErr').textContent=e.message;return}
   const free=info.free_bytes,tight=free<f.size*2.6;
-  if(!await ask(`Importare ${f.name} in “${b.name}”?`,
+  if(!await ask(tr(`Importare ${f.name} in “${b.name}”?`,`Import ${f.name} into “${b.name}”?`),EN?
+    `I upload the file (${size(f.size)}) to the server, then delete the database and files of “${b.name}” and replace them with those of the backup. `+
+    `The current data of “${b.name}” will be lost. The copy is neutralized: no outgoing emails, scheduled actions or payments. `+
+    `Free space on the server: ${size(free)}.`+(tight?` WARNING: it may not be enough (about ${size(f.size*2.6)} is needed); the server checks it before deleting anything.`:''):
     `Carico il file (${size(f.size)}) sul server, poi cancello database e file di “${b.name}” e li sostituisco con quelli del backup. `+
     `I dati attuali di “${b.name}” andranno persi. La copia viene neutralizzata: niente email, azioni pianificate o pagamenti verso l'esterno. `+
     `Spazio libero sul server: ${size(free)}.`+(tight?` ATTENZIONE: potrebbe non bastare (serve circa ${size(f.size*2.6)}); il server lo verifica prima di cancellare qualcosa.`:'')))return;
   IMP.busy=true;IMP.stop=false;
   for(const el of $('#impForm').querySelectorAll('input,select'))el.disabled=true;
-  $('#impGo').disabled=true;$('#impStop').textContent='Interrompi';$('#impProg').hidden=false;
+  $('#impGo').disabled=true;$('#impStop').textContent=tr('Interrompi','Stop');$('#impProg').hidden=false;
   const txt=m=>$('#impTxt').textContent=m;
   try{
     const up=await POST('/imports/upload',{name:f.name,size:f.size,modified:f.lastModified});
     let got=up.received;const t0=Date.now(),from=got;
-    if(got)txt(`Riprendo il caricamento da ${size(got)}…`);
+    if(got)txt(tr(`Riprendo il caricamento da ${size(got)}…`,`Resuming the upload from ${size(got)}…`));
     const CH=8*2**20;
     while(got<f.size){
-      if(IMP.stop)throw new Error('Caricamento interrotto: rilanciandolo con lo stesso file riprende da qui.');
+      if(IMP.stop)throw new Error(tr('Caricamento interrotto: rilanciandolo con lo stesso file riprende da qui.','Upload stopped: starting it again with the same file resumes from here.'));
       let r,tries=0;
       for(;;){try{r=await putChunk(up.id,got,f.slice(got,Math.min(got+CH,f.size)));break}
-        catch(e){if(IMP.stop||++tries>6)throw e;txt(`Connessione persa, riprovo (${tries}/6)…`);await new Promise(z=>setTimeout(z,2000*tries))}}
+        catch(e){if(IMP.stop||++tries>6)throw e;txt(tr(`Connessione persa, riprovo (${tries}/6)…`,`Connection lost, retrying (${tries}/6)…`));await new Promise(z=>setTimeout(z,2000*tries))}}
       got=r.received;
       const pct=Math.floor(100*got/f.size),rate=(got-from)/Math.max(1,(Date.now()-t0)/1000);
       $('#impBar').style.width=pct+'%';
-      txt(`Caricamento ${pct}% · ${size(got)} di ${size(f.size)} · ${size(rate)}/s · mancano circa ${fmtTime((f.size-got)/Math.max(rate,1))}`);
+      txt(tr(`Caricamento ${pct}% · ${size(got)} di ${size(f.size)} · ${size(rate)}/s · mancano circa ${fmtTime((f.size-got)/Math.max(rate,1))}`,`Uploading ${pct}% · ${size(got)} of ${size(f.size)} · ${size(rate)}/s · about ${fmtTime((f.size-got)/Math.max(rate,1))} left`));
     }
-    txt('Controllo del file…');
+    txt(tr('Controllo del file…','Checking the file…'));
     const fin=DEMO?{name:'odoosh-demo.zip',filestore:true}:await POST(`/imports/upload/${up.id}/finish`);
-    txt('Avvio dell\'importazione…');
+    txt(tr('Avvio dell\'importazione…','Starting the import…'));
     const x=await POST(`/branches/${b.id}/import`,{file:fin.name,delete_after:$('#impDel').checked});
     IMP.busy=false;$('#impDlg').close();
-    toast(fin.filestore?'Importazione avviata':'Importazione avviata (backup senza file allegati)');
+    toast(fin.filestore?tr('Importazione avviata','Import started'):tr('Importazione avviata (backup senza file allegati)','Import started (backup without attachments)'));
     S.branch=b.id;S.build=x.id;S.tab='log';await refresh();renderDet();
   }catch(e){
-    $('#impErr').textContent=e.message;$('#impStop').textContent='Chiudi';
+    $('#impErr').textContent=e.message;$('#impStop').textContent=tr('Chiudi','Close');
     for(const el of $('#impForm').querySelectorAll('input,select'))el.disabled=false;$('#impGo').disabled=false;
   }finally{IMP.busy=false}
 }
 $('#impForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(!IMP.busy)runImport()},true);
-$('#impStop').addEventListener('click',()=>{if(IMP.busy){IMP.stop=true;$('#impTxt').textContent='Interruzione…'}else $('#impDlg').close()});
+$('#impStop').addEventListener('click',()=>{if(IMP.busy){IMP.stop=true;$('#impTxt').textContent=tr('Interruzione…','Stopping…')}else $('#impDlg').close()});
 $('#impDlg').addEventListener('cancel',e=>{if(IMP.busy)e.preventDefault()});
 addEventListener('beforeunload',e=>{if(IMP.busy){e.preventDefault();e.returnValue=''}});
 
 /* ---------- system page: state, space, cleanup, disk, logs ---------- */
 const pct=(a,b)=>b?Math.round(100*a/b):0;
-const dur=s=>s<3600?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' ore':Math.round(s/86400)+' giorni';
-const SYSTABS=[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],['enterprise','Enterprise'],['cert','Certificato'],['pulizia','Pulizia'],['disco','Disco'],['log','Log']];
+const dur=s=>s<3600?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+tr(' ore',' hours'):Math.round(s/86400)+tr(' giorni',' days');
+const SYSTABS=EN?[['stato','Status'],['andamento','Trends'],['spazio','Space'],['enterprise','Enterprise'],['cert','Certificate'],['pulizia','Cleanup'],['disco','Disk'],['log','Logs']]:[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],['enterprise','Enterprise'],['cert','Certificato'],['pulizia','Pulizia'],['disco','Disco'],['log','Log']];
 async function renderSystem(){
   $('#view').dataset.p='';
-  $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><h1>Sistema</h1><div class="meta"><span id="sysMeta">Server di Forgia</span></div></div>
-    <div class="acts"><button data-a="dbopen" title="Adminer: tabelle e query SQL sui database Postgres, dietro il login di Forgia">Apri database</button><button data-a="sysref">Aggiorna</button></div></header><div class="stats" id="sysStats"></div>
-    <section class="det" style="margin-top:22px"><div class="tabs" role="tablist">${SYSTABS.map(([k,l])=>`<button role="tab" data-st="${k}" aria-selected="${S.systab===k}">${l}</button>`).join('')}</div><div class="pane" id="sysPane"><p class="note">Caricamento…</p></div></section></div>`;
+  $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><h1>${tr('Sistema','System')}</h1><div class="meta"><span id="sysMeta">${tr('Server di Forgia','Forgia server')}</span></div></div>
+    <div class="acts"><button data-a="dbopen" title="${tr('Adminer: tabelle e query SQL sui database Postgres, dietro il login di Forgia','Adminer: tables and SQL queries on the Postgres databases, behind the Forgia login')}">${tr('Apri database','Open database')}</button><button data-a="sysref">${tr('Aggiorna','Refresh')}</button></div></header><div class="stats" id="sysStats"></div>
+    <section class="det" style="margin-top:22px"><div class="tabs" role="tablist">${SYSTABS.map(([k,l])=>`<button role="tab" data-st="${k}" aria-selected="${S.systab===k}">${l}</button>`).join('')}</div><div class="pane" id="sysPane"><p class="note">${tr('Caricamento…','Loading…')}</p></div></section></div>`;
   await sysOverview();sysPane();
 }
 async function sysOverview(){
-  let o;try{o=await GET('/system')}catch(e){$('#sysStats').innerHTML=`<div><span>Errore</span><strong>—</strong></div>`;toast(e.message,true);return}
+  let o;try{o=await GET('/system')}catch(e){$('#sysStats').innerHTML=`<div><span>${tr('Errore','Error')}</span><strong>—</strong></div>`;toast(e.message,true);return}
   S.sysinfo=o;if(!$('#sysStats'))return;
   const d=o.disk,m=o.memory,run=o.containers.filter(c=>c.status==='running').length,dp=pct(d.used,d.total);
-  $('#sysMeta').textContent=`VPS accesa da ${dur(o.uptime_s)} · Forgia avviata da ${dur(o.forgia_uptime_s)} · ${o.cpus} CPU`;
-  $('#sysStats').innerHTML=[['Disco liberi',size(d.free),`${dp}% usato di ${size(d.total)}`,dp>=90?'bad':dp>=80?'warn':''],
-    ['Memoria libera',size(m.available),`di ${size(m.total)}`+(m.swap_total?` · swap usato ${size(m.swap_total-m.swap_free)}`:''),pct(m.total-m.available,m.total)>=90?'bad':''],
-    ['Carico',o.load[0].toFixed(2),`su ${o.cpus} CPU · 15 min: ${o.load[2].toFixed(2)}`,o.load[0]>o.cpus*1.5?'warn':''],
-    ['Container',`${run} / ${o.containers.length}`,'attivi',o.containers.some(c=>c.status!=='running'&&!/-task|-import|core-list/.test(c.name))?'warn':'']]
+  $('#sysMeta').textContent=tr(`VPS accesa da ${dur(o.uptime_s)} · Forgia avviata da ${dur(o.forgia_uptime_s)} · ${o.cpus} CPU`,`VPS up for ${dur(o.uptime_s)} · Forgia running for ${dur(o.forgia_uptime_s)} · ${o.cpus} CPUs`);
+  $('#sysStats').innerHTML=[[tr('Disco liberi','Free disk'),size(d.free),tr(`${dp}% usato di ${size(d.total)}`,`${dp}% used of ${size(d.total)}`),dp>=90?'bad':dp>=80?'warn':''],
+    [tr('Memoria libera','Free memory'),size(m.available),tr('di ','of ')+size(m.total)+(m.swap_total?tr(' · swap usato ',' · swap used ')+size(m.swap_total-m.swap_free):''),pct(m.total-m.available,m.total)>=90?'bad':''],
+    [tr('Carico','Load'),o.load[0].toFixed(2),tr(`su ${o.cpus} CPU · 15 min: ${o.load[2].toFixed(2)}`,`on ${o.cpus} CPUs · 15 min: ${o.load[2].toFixed(2)}`),o.load[0]>o.cpus*1.5?'warn':''],
+    ['Container',`${run} / ${o.containers.length}`,tr('attivi','running'),o.containers.some(c=>c.status!=='running'&&!/-task|-import|core-list/.test(c.name))?'warn':'']]
     .map(([k,v,sub,cl])=>`<div><span>${k}</span><strong style="${cl?`color:var(--${cl})`:''}">${esc(v)}</strong><small class="note" style="display:block">${esc(sub)}</small></div>`).join('');
 }
 async function sysPane(){
   const el=$('#sysPane');if(!el)return;const tab=S.systab,still=()=>S.sys&&S.systab===tab&&$('#sysPane')===el;
   if(tab==='stato'){
-    const o=S.sysinfo;if(!o){el.innerHTML='<p class="note">Dati non disponibili.</p>';return}
+    const o=S.sysinfo;if(!o){el.innerHTML=`<p class="note">${tr('Dati non disponibili.','Data not available.')}</p>`;return}
     el.innerHTML=(o.error?`<p class="err">${esc(o.error)}</p>`:'')+`<div class="sysg">${o.containers.map(c=>`<div class="row2"><span class="dot ${c.status==='running'?'success':c.status==='exited'?'failed':'queued'}"></span><b class="mono">${esc(c.name)}</b>
-      <small>${esc(c.image)}</small><span class="tag ${c.status==='running'?'ok':'bad'}">${esc(c.status)}</span>${c.restarts?`<span class="tag bad">${c.restarts} riavvii</span>`:''}${c.oom?'<span class="tag bad">memoria esaurita</span>':''}
-      <small>${c.started_at&&!c.started_at.startsWith('0001')?'avviato '+ago(c.started_at):''}</small><button data-slog="${esc(c.name)}">Log</button></div>`).join('')}</div>
-      <p class="note" style="margin-top:10px">Ci sono solo i container di Forgia: gli altri progetti sul server non vengono mostrati né toccati.</p>`;
+      <small>${esc(c.image)}</small><span class="tag ${c.status==='running'?'ok':'bad'}">${esc(c.status)}</span>${c.restarts?`<span class="tag bad">${c.restarts} ${tr('riavvii','restarts')}</span>`:''}${c.oom?`<span class="tag bad">${tr('memoria esaurita','out of memory')}</span>`:''}
+      <small>${c.started_at&&!c.started_at.startsWith('0001')?tr('avviato ','started ')+ago(c.started_at):''}</small><button data-slog="${esc(c.name)}">Log</button></div>`).join('')}</div>
+      <p class="note" style="margin-top:10px">${tr('Ci sono solo i container di Forgia: gli altri progetti sul server non vengono mostrati né toccati.','Only Forgia containers are listed: other projects on the server are neither shown nor touched.')}</p>`;
   }
   if(tab==='spazio'){
-    el.innerHTML='<p class="note">Misuro database, file e immagini… con dischi grandi può volerci qualche decina di secondi.</p>';
+    el.innerHTML=`<p class="note">${tr('Misuro database, file e immagini… con dischi grandi può volerci qualche decina di secondi.','Measuring databases, files and images… with large disks this can take a few tens of seconds.')}</p>`;
     let r;try{r=await GET('/system/space')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
     const max=Math.max(1,...r.databases.map(x=>x.size),...r.volumes.map(x=>x.size),...r.folders.map(x=>x.size),...r.images.map(x=>x.size));
     const row=(name,sz,sub,tag)=>`<div class="row2"><b class="mono">${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}${tag||''}<span class="sizebar"><i style="width:${Math.max(1,pct(sz,max))}%"></i></span><span class="num">${sz>=0?size(sz):'—'}</span></div>`;
     const sum=a=>a.reduce((t,x)=>t+Math.max(0,x.size),0);
-    el.innerHTML=`<p class="note">Disco: ${size(r.disk.used)} usati di ${size(r.disk.total)}, liberi <b>${size(r.disk.free)}</b>. Qui sotto la parte di Forgia.</p>
-      <h4>Database (${size(sum(r.databases))})</h4><div class="sysg">${r.databases.map(x=>row(x.name,x.size,x.owner,x.owner||x.name==='postgres'?'':'<span class="tag bad">orfano</span>')).join('')}</div>
-      <h4 style="margin-top:18px">File allegati delle istanze (${size(sum(r.volumes))})</h4><div class="sysg">${r.volumes.map(x=>row(x.name,x.size,x.owner,x.owner?'':'<span class="tag bad">orfano</span>')).join('')||'<p class="note">Nessuno.</p>'}</div>
-      <h4 style="margin-top:18px">Cartella di Forgia (${size(sum(r.folders))})</h4><div class="sysg">${r.folders.map(x=>row(x.name,x.size,{backups:'backup e importazioni',src:'sorgenti dei branch',enterprise:'moduli Enterprise'}[x.name]||'')).join('')||'<p class="note">Non disponibile.</p>'}</div>
-      <h4 style="margin-top:18px">Immagini Docker (${size(sum(r.images))})</h4><div class="sysg">${r.images.map(x=>row(x.tag,x.size,'',x.in_use?'<span class="tag ok">in uso</span>':'<span class="tag">non usata</span>')).join('')}</div>
-      <p class="note" style="margin-top:10px">Cache di build Docker: ${size(r.build_cache)}. Gli elementi orfani o non usati si possono togliere dalla scheda Pulizia.</p>`;
+    const orf=`<span class="tag bad">${tr('orfano','orphan')}</span>`,none=`<p class="note">${tr('Nessuno.','None.')}</p>`;
+    el.innerHTML=`<p class="note">${tr(`Disco: ${size(r.disk.used)} usati di ${size(r.disk.total)}, liberi`,`Disk: ${size(r.disk.used)} used of ${size(r.disk.total)}, free`)} <b>${size(r.disk.free)}</b>. ${tr('Qui sotto la parte di Forgia.','Below, the part used by Forgia.')}</p>
+      <h4>Database (${size(sum(r.databases))})</h4><div class="sysg">${r.databases.map(x=>row(x.name,x.size,x.owner,x.owner||x.name==='postgres'?'':orf)).join('')}</div>
+      <h4 style="margin-top:18px">${tr('File allegati delle istanze','Instance attachments')} (${size(sum(r.volumes))})</h4><div class="sysg">${r.volumes.map(x=>row(x.name,x.size,x.owner,x.owner?'':orf)).join('')||none}</div>
+      <h4 style="margin-top:18px">${tr('Cartella di Forgia','Forgia folder')} (${size(sum(r.folders))})</h4><div class="sysg">${r.folders.map(x=>row(x.name,x.size,(EN?{backups:'backups and imports',src:'branch sources',enterprise:'Enterprise modules'}:{backups:'backup e importazioni',src:'sorgenti dei branch',enterprise:'moduli Enterprise'})[x.name]||'')).join('')||`<p class="note">${tr('Non disponibile.','Not available.')}</p>`}</div>
+      <h4 style="margin-top:18px">${tr('Immagini Docker','Docker images')} (${size(sum(r.images))})</h4><div class="sysg">${r.images.map(x=>row(x.tag,x.size,'',x.in_use?`<span class="tag ok">${tr('in uso','in use')}</span>`:`<span class="tag">${tr('non usata','unused')}</span>`)).join('')}</div>
+      <p class="note" style="margin-top:10px">${tr('Cache di build Docker:','Docker build cache:')} ${size(r.build_cache)}. ${tr('Gli elementi orfani o non usati si possono togliere dalla scheda Pulizia.','Orphan or unused items can be removed from the Cleanup tab.')}</p>`;
   }
   if(tab==='pulizia'){
-    el.innerHTML='<p class="note">Cerco cosa si può togliere senza rischi…</p>';
+    el.innerHTML=`<p class="note">${tr('Cerco cosa si può togliere senza rischi…','Looking for what can be safely removed…')}</p>`;
     let r;try{r=await GET('/system/cleanup')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
-    if(!r.items.length){el.innerHTML='<p class="note">Niente da pulire: non ci sono immagini, database o file inutilizzati di Forgia.</p>';return}
-    el.innerHTML=`<p class="note">Elementi di Forgia che non servono più. Database e file delle istanze esistenti, immagini in uso e tutto ciò che appartiene ad altri progetti non vengono mai proposti.</p>
-      <div class="sysg">${r.items.map(i=>`<label class="row2" style="cursor:pointer"><input type="checkbox" class="cl" value="${esc(i.id)}" data-size="${i.size}" ${i.kind==='backup'?'':'checked'}><b class="mono">${esc(i.name)}</b><span class="tag">${esc(i.kind)}</span><small>${esc(i.why)}</small><span class="num">${size(i.size)}</span></label>`).join('')}</div>
-      <div class="acts" style="margin-top:12px"><button class="pri" data-a="clean" id="cleanBtn">Libera ${size(r.total)}</button></div>`;
-    el.querySelectorAll('.cl').forEach(c=>c.onchange=()=>{const t=[...el.querySelectorAll('.cl:checked')].reduce((a,x)=>a+ +x.dataset.size,0);$('#cleanBtn').textContent='Libera '+size(t);$('#cleanBtn').disabled=!t});
+    if(!r.items.length){el.innerHTML=`<p class="note">${tr('Niente da pulire: non ci sono immagini, database o file inutilizzati di Forgia.','Nothing to clean up: there are no unused Forgia images, databases or files.')}</p>`;return}
+    el.innerHTML=`<p class="note">${tr('Elementi di Forgia che non servono più. Database e file delle istanze esistenti, immagini in uso e tutto ciò che appartiene ad altri progetti non vengono mai proposti.','Forgia items that are no longer needed. Databases and files of existing instances, images in use and anything belonging to other projects are never offered.')}</p>
+      <div class="sysg">${r.items.map(i=>`<label class="row2" style="cursor:pointer"><input type="checkbox" class="cl" value="${esc(i.id)}" data-size="${i.size}" ${i.kind==='backup'?'':'checked'}><b class="mono">${esc(i.name)}</b><span class="tag">${esc(srvT(i.kind))}</span><small>${esc(srvT(i.why))}</small><span class="num">${size(i.size)}</span></label>`).join('')}</div>
+      <div class="acts" style="margin-top:12px"><button class="pri" data-a="clean" id="cleanBtn">${tr('Libera','Free')} ${size(r.total)}</button></div>`;
+    el.querySelectorAll('.cl').forEach(c=>c.onchange=()=>{const t=[...el.querySelectorAll('.cl:checked')].reduce((a,x)=>a+ +x.dataset.size,0);$('#cleanBtn').textContent=tr('Libera ','Free ')+size(t);$('#cleanBtn').disabled=!t});
   }
   if(tab==='disco'){
-    el.innerHTML=`<p class="note">Se hai aumentato lo spazio dal pannello del provider, qui la VPS lo comincia a usare: allarga partizione, volume e filesystem a caldo, senza spegnere nulla. Prima un controllo che non modifica niente.</p>
-      <div class="acts" style="margin-bottom:10px"><button class="pri" data-a="diskchk">Controlla</button><button data-a="diskgrow" id="growBtn" hidden class="danger">Allarga il disco</button></div><div class="term" id="diskT" style="height:220px">Premi Controlla.</div>`;
+    el.innerHTML=`<p class="note">${tr('Se hai aumentato lo spazio dal pannello del provider, qui la VPS lo comincia a usare: allarga partizione, volume e filesystem a caldo, senza spegnere nulla. Prima un controllo che non modifica niente.','If you added space in the provider\'s panel, this is where the VPS starts using it: it grows partition, volume and filesystem live, without shutting anything down. First a check that changes nothing.')}</p>
+      <div class="acts" style="margin-bottom:10px"><button class="pri" data-a="diskchk">${tr('Controlla','Check')}</button><button data-a="diskgrow" id="growBtn" hidden class="danger">${tr('Allarga il disco','Grow the disk')}</button></div><div class="term" id="diskT" style="height:220px">${tr('Premi Controlla.','Press Check.')}</div>`;
   }
-  if(tab==='andamento'){el.innerHTML='<p class="note">CPU e memoria di tutta la VPS: Forgia, le istanze e gli altri progetti sul server. In fondo, chi consuma di più nel periodo scelto.</p><div id="sysHist"></div>';renderHistory($('#sysHist'),'/system/metrics',still,true)}
+  if(tab==='andamento'){el.innerHTML=`<p class="note">${tr('CPU e memoria di tutta la VPS: Forgia, le istanze e gli altri progetti sul server. In fondo, chi consuma di più nel periodo scelto.','CPU and memory of the whole VPS: Forgia, the instances and the other projects on the server. At the bottom, the biggest consumers in the chosen period.')}</p><div id="sysHist"></div>`;renderHistory($('#sysHist'),'/system/metrics',still,true)}
   if(tab==='cert'){
     let r;try{r=await GET('/system/tls')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
-    if(!r.enabled){el.innerHTML='<p class="note">Questa installazione usa un certificato pubblico (Let\'s Encrypt) o nessun HTTPS: non serve installare nulla.</p>';return}
-    const d=x=>new Date(x).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
-    el.innerHTML=`<p class="note">Console e istanze usano un certificato firmato dall'<b>autorità privata di Forgia</b>. Il browser smette di avvisare sui dispositivi dove la installi. L'autorità vale <b>solo</b> per <span class="mono">*.${esc(r.domain)}</span>: non può garantire nessun altro sito.</p>
+    if(!r.enabled){el.innerHTML=`<p class="note">${tr('Questa installazione usa un certificato pubblico (Let\'s Encrypt) o nessun HTTPS: non serve installare nulla.','This installation uses a public certificate (Let\'s Encrypt) or no HTTPS: nothing to install.')}</p>`;return}
+    const d=x=>new Date(x).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'});
+    el.innerHTML=EN?`<p class="note">Console and instances use a certificate signed by the <b>Forgia private certificate authority</b>. The browser stops warning on the devices where you install it. The authority is valid <b>only</b> for <span class="mono">*.${esc(r.domain)}</span>: it cannot vouch for any other site.</p>
+      <div class="sysg"><div class="row2"><b>Certificate in use</b><small>valid until ${d(r.cert_until)} · renewed automatically</small></div>
+      <div class="row2"><b>Private authority</b><small>valid until ${d(r.ca_until)}</small></div>
+      <div class="row2"><b>Fingerprint</b><small class="mono" style="word-break:break-all">${esc(r.ca_fingerprint)}</small></div></div>
+      <div class="acts" style="margin:12px 0"><a class="btn pri" href="/api/tls/ca.crt" download>Download the authority</a></div>
+      <h4>How to install it</h4>
+      <p class="note"><b>Windows (Chrome, Edge)</b>: run <b>fidati-forgia.cmd</b> from C:\odoo\Forgia, or open the downloaded file → Install certificate → Current user → “Trusted Root Certification Authorities”. Then reopen the browser.<br>
+      <b>iPhone/iPad</b>: open this page in Safari and download the file → Settings → Profile downloaded → Install; then General → About → Certificate Trust Settings → turn on “Forgia CA”.<br>
+      <b>Android</b>: download the file → Settings → Security → Encryption &amp; credentials → Install a certificate → CA certificate.</p>`:`<p class="note">Console e istanze usano un certificato firmato dall'<b>autorità privata di Forgia</b>. Il browser smette di avvisare sui dispositivi dove la installi. L'autorità vale <b>solo</b> per <span class="mono">*.${esc(r.domain)}</span>: non può garantire nessun altro sito.</p>
       <div class="sysg"><div class="row2"><b>Certificato in uso</b><small>valido fino al ${d(r.cert_until)} · rinnovato da solo</small></div>
       <div class="row2"><b>Autorità privata</b><small>valida fino al ${d(r.ca_until)}</small></div>
       <div class="row2"><b>Impronta</b><small class="mono" style="word-break:break-all">${esc(r.ca_fingerprint)}</small></div></div>
@@ -741,75 +792,75 @@ async function sysPane(){
   }
   if(tab==='enterprise'){
     let r;try{r=await GET('/system/enterprise')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
-    if(!r.enabled){el.innerHTML='<p class="note">Enterprise non è attivo in questa installazione di Forgia.</p>';return}
-    const d=x=>x?new Date(x).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
-    el.innerHTML=`<p class="note">I moduli Enterprise vengono scaricati da github.com/odoo/enterprise con il token GitHub dei tuoi progetti. Dopo un aggiornamento le istanze continuano con la versione che stanno usando finché non premi <b>Ricostruisci</b>; le versioni non più usate compaiono in Pulizia.</p>
+    if(!r.enabled){el.innerHTML=`<p class="note">${tr('Enterprise non è attivo in questa installazione di Forgia.','Enterprise is not enabled in this Forgia installation.')}</p>`;return}
+    const d=x=>x?new Date(x).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'}):'';
+    el.innerHTML=`<p class="note">${tr('I moduli Enterprise vengono scaricati da github.com/odoo/enterprise con il token GitHub dei tuoi progetti. Dopo un aggiornamento le istanze continuano con la versione che stanno usando finché non premi <b>Ricostruisci</b>; le versioni non più usate compaiono in Pulizia.','Enterprise modules are downloaded from github.com/odoo/enterprise with your projects\' GitHub token. After an update the instances keep the version they are using until you press <b>Rebuild</b>; versions no longer used show up in Cleanup.')}</p>
       <div class="sysg">${r.releases.map(v=>`<div class="row2"><b>Odoo ${esc(v.version)} Enterprise</b>
-        <small>${v.present?(v.date?`ultima modifica di Odoo: ${d(v.date)} · ${esc((v.subject||'').slice(0,90))}`:`scaricati il ${d(v.downloaded_at)} (versione precisa sconosciuta)`)+` · ${v.modules} moduli`:'non ancora scaricati'}${v.projects.length?' · usati da '+v.projects.map(esc).join(', '):''}</small>
-        <button class="${v.present?'':'pri'}" data-ent="${esc(v.version)}" ${r.job.running?'disabled':''}>${v.present?'Aggiorna':'Scarica'}</button></div>`).join('')||'<p class="note">Nessun progetto Enterprise.</p>'}</div>
+        <small>${v.present?(v.date?`${tr('ultima modifica di Odoo','latest Odoo change')}: ${d(v.date)} · ${esc((v.subject||'').slice(0,90))}`:tr(`scaricati il ${d(v.downloaded_at)} (versione precisa sconosciuta)`,`downloaded on ${d(v.downloaded_at)} (exact version unknown)`))+` · ${v.modules} ${tr('moduli','modules')}`:tr('non ancora scaricati','not downloaded yet')}${v.projects.length?tr(' · usati da ',' · used by ')+v.projects.map(esc).join(', '):''}</small>
+        <button class="${v.present?'':'pri'}" data-ent="${esc(v.version)}" ${r.job.running?'disabled':''}>${v.present?tr('Aggiorna','Update'):tr('Scarica','Download')}</button></div>`).join('')||`<p class="note">${tr('Nessun progetto Enterprise.','No Enterprise projects.')}</p>`}</div>
       <div class="term" id="entT" style="height:200px;margin-top:12px" ${r.job.version?'':'hidden'}>${colorLog((r.job.lines||[]).join('\n'))}</div>`;
     if(r.job.running)setTimeout(()=>{if(still())sysPane()},2000);
-    else if(S.entWatch&&r.job.version){S.entWatch=false;toast(r.job.rc===0?'Moduli Enterprise aggiornati':'Aggiornamento di Enterprise non riuscito',r.job.rc!==0)}
+    else if(S.entWatch&&r.job.version){S.entWatch=false;toast(r.job.rc===0?tr('Moduli Enterprise aggiornati','Enterprise modules updated'):tr('Aggiornamento di Enterprise non riuscito','Enterprise update failed'),r.job.rc!==0)}
   }
   if(tab==='log'){
     const cs=(S.sysinfo?.containers||[]).map(c=>c.name),cur=S.syslog&&cs.includes(S.syslog)?S.syslog:cs.find(n=>n==='forgia-api')||cs[0];
-    el.innerHTML=`<div class="acts" style="margin-bottom:8px"><select id="slogSel">${cs.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}</select><select id="slogN"><option>200</option><option selected>500</option><option>2000</option></select><button data-a="slog">Aggiorna</button></div><div class="term" id="slogT">Caricamento…</div>`;
+    el.innerHTML=`<div class="acts" style="margin-bottom:8px"><select id="slogSel">${cs.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}</select><select id="slogN"><option>200</option><option selected>500</option><option>2000</option></select><button data-a="slog">${tr('Aggiorna','Refresh')}</button></div><div class="term" id="slogT">${tr('Caricamento…','Loading…')}</div>`;
     $('#slogSel').onchange=$('#slogN').onchange=()=>sysLog();sysLog();
   }
 }
 async function sysLog(){
-  const n=$('#slogSel')?.value;if(!n)return;S.syslog=n;const t=$('#slogT');t.textContent='Caricamento…';
-  try{const r=await GET(`/system/logs?name=${encodeURIComponent(n)}&tail=${$('#slogN').value}`);t.innerHTML=colorLog(r.logs||'(nessun log)');t.scrollTop=t.scrollHeight}catch(e){t.textContent=e.message}
+  const n=$('#slogSel')?.value;if(!n)return;S.syslog=n;const t=$('#slogT');t.textContent=tr('Caricamento…','Loading…');
+  try{const r=await GET(`/system/logs?name=${encodeURIComponent(n)}&tail=${$('#slogN').value}`);t.innerHTML=colorLog(r.logs||tr('(nessun log)','(no logs)'));t.scrollTop=t.scrollHeight}catch(e){t.textContent=e.message}
 }
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t||!S.sys)return;
   if(t.dataset.st){S.systab=t.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-selected',String(x===t)));sysPane();return}
   if(t.dataset.slog){S.syslog=t.dataset.slog;S.systab='log';document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.st==='log')));sysPane();return}
   const a=t.dataset.a;
-  if(a==='dbopen'){if(DEMO){toast('In demo il database non è disponibile');return}
+  if(a==='dbopen'){if(DEMO){toast(tr('In demo il database non è disponibile','The database is not available in demo mode'));return}
     const w=window.open('about:blank','forgia-db');
     try{const r=await POST('/dbadmin/session');let copied=false;try{await navigator.clipboard.writeText(r.password);copied=true}catch(e){}
       if(w)w.location.href=r.url;else location.href=r.url;
-      toast(copied?`Password di ${r.user} copiata: incollala nel login di Adminer`:`Utente ${r.user}: la password è FORGIA_PG_PASSWORD nel file .env`)}
+      toast(copied?tr(`Password di ${r.user} copiata: incollala nel login di Adminer`,`Password of ${r.user} copied: paste it into the Adminer login`):tr(`Utente ${r.user}: la password è FORGIA_PG_PASSWORD nel file .env`,`User ${r.user}: the password is FORGIA_PG_PASSWORD in the .env file`))}
     catch(e){if(w)w.close();toast(e.message,true)}return}
   if(a==='sysref'){await busy(t,async()=>{await sysOverview();sysPane()})}
-  if(t.dataset.ent){const v=t.dataset.ent;if(!await ask(`Aggiornare Enterprise ${v}?`,`Scarico da GitHub l'ultima versione dei moduli Enterprise ${v} (qualche minuto, circa 650 MB). Le istanze in funzione non vengono toccate: useranno i moduli nuovi dalla prossima Ricostruisci.`))return;
+  if(t.dataset.ent){const v=t.dataset.ent;if(!await ask(tr(`Aggiornare Enterprise ${v}?`,`Update Enterprise ${v}?`),tr(`Scarico da GitHub l'ultima versione dei moduli Enterprise ${v} (qualche minuto, circa 650 MB). Le istanze in funzione non vengono toccate: useranno i moduli nuovi dalla prossima Ricostruisci.`,`I download the latest Enterprise ${v} modules from GitHub (a few minutes, about 650 MB). Running instances are not touched: they use the new modules from the next Rebuild.`)))return;
     await busy(t,async()=>{await POST(`/system/enterprise/${v}/update`);S.entWatch=true;sysPane()})}
   if(a==='slog')await busy(t,sysLog);
   if(a==='clean'){
     const ids=[...document.querySelectorAll('.cl:checked')].map(x=>x.value);if(!ids.length)return;
     const tot=[...document.querySelectorAll('.cl:checked')].reduce((s,x)=>s+ +x.dataset.size,0);
-    if(!await ask('Liberare spazio?',`Vengono eliminati ${ids.length} elementi (${size(tot)}). Immagini e librerie si ricreano da sole se tornano a servire; database e file orfani invece non si recuperano.`))return;
-    await busy(t,async()=>{const r=await POST('/system/cleanup',{ids});toast(`Liberati ${size(r.freed)}`+(r.failed.length?` · ${r.failed.length} non eliminati`:''),!!r.failed.length);await sysOverview();sysPane()});
+    if(!await ask(tr('Liberare spazio?','Free up space?'),tr(`Vengono eliminati ${ids.length} elementi (${size(tot)}). Immagini e librerie si ricreano da sole se tornano a servire; database e file orfani invece non si recuperano.`,`${ids.length} items (${size(tot)}) will be deleted. Images and libraries are rebuilt automatically if needed again; orphan databases and files cannot be recovered.`)))return;
+    await busy(t,async()=>{const r=await POST('/system/cleanup',{ids});toast(tr('Liberati ','Freed ')+size(r.freed)+(r.failed.length?` · ${r.failed.length} ${tr('non eliminati','not deleted')}`:''),!!r.failed.length);await sysOverview();sysPane()});
   }
-  if(a==='diskchk'){const d=$('#diskT');d.textContent='Controllo in corso…';await busy(t,async()=>{const r=await GET('/system/disk');d.innerHTML=colorLog(r.output||'(nessun risultato)');$('#growBtn').hidden=!r.can_grow})}
+  if(a==='diskchk'){const d=$('#diskT');d.textContent=tr('Controllo in corso…','Checking…');await busy(t,async()=>{const r=await GET('/system/disk');d.innerHTML=colorLog(srvT(r.output)||tr('(nessun risultato)','(no result)'));$('#growBtn').hidden=!r.can_grow})}
   if(a==='diskgrow'){
-    if(!await ask('Allargare il disco?','Vengono eseguiti i passi del PIANO mostrato: allargare la partizione o aggiungere al volume il disco nuovo (solo se completamente vuoto), poi allargare il filesystem. Tutto a caldo: non si spegne nulla e i dati restano. È comunque un’operazione sul sistema della VPS.'))return;
-    const d=$('#diskT');d.textContent='Allargamento in corso…';
-    await busy(t,async()=>{try{const r=await POST('/system/disk/grow');d.innerHTML=colorLog(r.output);t.hidden=true;toast(r.ok?'Disco allargato':'Operazione non riuscita',!r.ok);await sysOverview()}catch(err){d.textContent=err.message;throw err}});
+    if(!await ask(tr('Allargare il disco?','Grow the disk?'),tr('Vengono eseguiti i passi del PIANO mostrato: allargare la partizione o aggiungere al volume il disco nuovo (solo se completamente vuoto), poi allargare il filesystem. Tutto a caldo: non si spegne nulla e i dati restano. È comunque un’operazione sul sistema della VPS.','The steps of the PIANO (plan) shown are run: grow the partition or add the new disk to the volume (only if completely empty), then grow the filesystem. All live: nothing is shut down and the data stays. It is still an operation on the VPS system.')))return;
+    const d=$('#diskT');d.textContent=tr('Allargamento in corso…','Growing…');
+    await busy(t,async()=>{try{const r=await POST('/system/disk/grow');d.innerHTML=colorLog(r.output);t.hidden=true;toast(r.ok?tr('Disco allargato','Disk grown'):tr('Operazione non riuscita','Operation failed'),!r.ok);await sysOverview()}catch(err){d.textContent=err.message;throw err}});
   }
 });
 
 /* ---------- CPU / RAM history: range picker + two charts (average line, peak band) ---------- */
-const HRANGES=[['1d','Ultime 24 ore',1],['7d','Ultima settimana',7],['30d','Ultimo mese',30],['custom','Da data a data',0]];
+const HRANGES=EN?[['1d','Last 24 hours',1],['7d','Last week',7],['30d','Last month',30],['custom','Date range',0]]:[['1d','Ultime 24 ore',1],['7d','Ultima settimana',7],['30d','Ultimo mese',30],['custom','Da data a data',0]];
 function renderHistory(box,url,still,withTop){
   if(!box)return;const r=S.hrange||'1d',today=new Date().toISOString().slice(0,10),weekAgo=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
-  box.innerHTML=`<div class="hist-h"><h4>Storico</h4><select class="hSel">${HRANGES.map(([k,l])=>`<option value="${k}" ${k===r?'selected':''}>${l}</option>`).join('')}</select>
-    <span class="hCustom" ${r==='custom'?'':'hidden'}><input type="date" class="hFrom" value="${S.hfrom||weekAgo}" max="${today}"> → <input type="date" class="hTo" value="${S.hto||today}" max="${today}"> <button class="hGo">Mostra</button></span></div>
-    <div class="hBody"><p class="note">Caricamento…</p></div>`;
+  box.innerHTML=`<div class="hist-h"><h4>${tr('Storico','History')}</h4><select class="hSel">${HRANGES.map(([k,l])=>`<option value="${k}" ${k===r?'selected':''}>${l}</option>`).join('')}</select>
+    <span class="hCustom" ${r==='custom'?'':'hidden'}><input type="date" class="hFrom" value="${S.hfrom||weekAgo}" max="${today}"> → <input type="date" class="hTo" value="${S.hto||today}" max="${today}"> <button class="hGo">${tr('Mostra','Show')}</button></span></div>
+    <div class="hBody"><p class="note">${tr('Caricamento…','Loading…')}</p></div>`;
   const load=async()=>{
     const sel=box.querySelector('.hSel').value;S.hrange=sel;let frm,to;
     if(sel==='custom'){const f=box.querySelector('.hFrom').value,t=box.querySelector('.hTo').value;if(!f||!t)return;S.hfrom=f;S.hto=t;
       frm=new Date(f+'T00:00').toISOString();to=new Date(t+'T23:59:59').toISOString()}
     else{const d=HRANGES.find(x=>x[0]===sel)[2];to=new Date().toISOString();frm=new Date(Date.now()-d*864e5).toISOString()}
-    const body=box.querySelector('.hBody');body.innerHTML='<p class="note">Caricamento…</p>';
+    const body=box.querySelector('.hBody');body.innerHTML=`<p class="note">${tr('Caricamento…','Loading…')}</p>`;
     let h;try{h=await GET(`${url}?frm=${encodeURIComponent(frm)}&to=${encodeURIComponent(to)}`)}catch(e){if(still())body.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
     if(!still()||!box.isConnected)return;
-    if(!h.points.length){body.innerHTML='<p class="note">Nessun dato in questo periodo. Forgia registra CPU e memoria ogni minuto da quando è aggiornata a questa versione, e solo mentre l\'istanza è accesa.</p>';return}
-    const sm=h.summary,fmt=x=>new Date(x).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-    body.innerHTML=`<div class="hchart" data-k="cpu"><div class="lbl"><b>CPU</b><small>media ${sm.cpu_avg}% · picco ${sm.cpu_max}% il ${fmt(sm.cpu_max_at)} · 100% = tutte le ${h.cpus} CPU della VPS</small></div><svg></svg><div class="tip"></div></div>
-      <div class="hchart" data-k="mem"><div class="lbl"><b>Memoria</b><small>media ${size(sm.mem_avg*2**20)} · picco ${size(sm.mem_max*2**20)} il ${fmt(sm.mem_max_at)}${sm.mem_limit?' · disponibile '+size(sm.mem_limit*2**20):''}</small></div><svg></svg><div class="tip"></div></div>
-      <p class="note">Linea: media; fascia chiara: picchi. Un punto ogni ${h.step_s<3600?Math.round(h.step_s/60)+' min':Math.round(h.step_s/3600)+' ore'} (dati al ${h.resolution}).</p>`;
+    if(!h.points.length){body.innerHTML=`<p class="note">${tr('Nessun dato in questo periodo. Forgia registra CPU e memoria ogni minuto da quando è aggiornata a questa versione, e solo mentre l\'istanza è accesa.','No data for this period. Forgia records CPU and memory every minute since it was updated to this version, and only while the instance is running.')}</p>`;return}
+    const sm=h.summary,fmt=x=>new Date(x).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    body.innerHTML=`<div class="hchart" data-k="cpu"><div class="lbl"><b>CPU</b><small>${tr(`media ${sm.cpu_avg}% · picco ${sm.cpu_max}% il ${fmt(sm.cpu_max_at)} · 100% = tutte le ${h.cpus} CPU della VPS`,`average ${sm.cpu_avg}% · peak ${sm.cpu_max}% on ${fmt(sm.cpu_max_at)} · 100% = all ${h.cpus} CPUs of the VPS`)}</small></div><svg></svg><div class="tip"></div></div>
+      <div class="hchart" data-k="mem"><div class="lbl"><b>${tr('Memoria','Memory')}</b><small>${tr('media','average')} ${size(sm.mem_avg*2**20)} · ${tr('picco','peak')} ${size(sm.mem_max*2**20)} ${tr('il','on')} ${fmt(sm.mem_max_at)}${sm.mem_limit?tr(' · disponibile ',' · available ')+size(sm.mem_limit*2**20):''}</small></div><svg></svg><div class="tip"></div></div>
+      <p class="note">${tr('Linea: media; fascia chiara: picchi. Un punto ogni','Line: average; light band: peaks. One point every')} ${h.step_s<3600?Math.round(h.step_s/60)+' min':Math.round(h.step_s/3600)+tr(' ore',' hours')} (${EN?({minuto:'per-minute',ora:'hourly'}[h.resolution]||h.resolution)+' data':'dati al '+h.resolution}).</p>`;
     body.querySelectorAll('.hchart').forEach(c=>drawHist(c,h,c.dataset.k));
     if(withTop){const tb=document.createElement('div');body.appendChild(tb);renderTop(tb,frm,to,h.cpus,still)}
   };
@@ -825,7 +876,7 @@ function drawHist(c,h,k){
   const unit=v=>k==='cpu'?v.toFixed(1)+'%':size(v*2**20);
   let g='';
   for(let i=0;i<=4;i++){const v=ymax*i/4,y=Y(v);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${P.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mut)">${k==='cpu'?Math.round(v)+'%':size(v*2**20).replace(' ','')}</text>`}
-  const ticks=5;for(let i=0;i<=ticks;i++){const t=t0+(t1-t0)*i/ticks,d=new Date(t),lab=(t1-t0)>2*864e5?d.toLocaleDateString('it-IT',{day:'numeric',month:'short'}):d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  const ticks=5;for(let i=0;i<=ticks;i++){const t=t0+(t1-t0)*i/ticks,d=new Date(t),lab=(t1-t0)>2*864e5?d.toLocaleDateString(LOC,{day:'numeric',month:'short'}):d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
     g+=`<text x="${X(t)}" y="${H-4}" text-anchor="${i===0?'start':i===ticks?'end':'middle'}" font-size="11" fill="var(--mut)">${lab}</text>`}
   for(const s of segs){if(!s.length)continue;
     const band=s.map(p=>`${X(p.t)},${Y(p.m)}`).join(' ')+' '+s.slice().reverse().map(p=>`${X(p.t)},${Y(p.v)}`).join(' ');
@@ -837,25 +888,25 @@ function drawHist(c,h,k){
     let best=null;for(const p of pts)if(!best||Math.abs(p.t-t)<Math.abs(best.t-t))best=p;if(!best)return;
     const ln=svg.querySelector('.cur');ln.setAttribute('x1',X(best.t));ln.setAttribute('x2',X(best.t));ln.setAttribute('visibility','visible');
     tip.style.display='block';tip.style.left=(X(best.t)/W*r.width)+'px';tip.style.top=(Y(best.m)/H*r.height)+'px';
-    tip.textContent=`${new Date(best.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · media ${unit(best.v)} · picco ${unit(best.m)}`};
+    tip.textContent=`${new Date(best.t).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${tr('media','average')} ${unit(best.v)} · ${tr('picco','peak')} ${unit(best.m)}`};
   svg.onmouseleave=()=>{tip.style.display='none';svg.querySelector('.cur').setAttribute('visibility','hidden')};
 }
 
 async function renderTop(box,frm,to,cpus,still){
-  box.innerHTML='<h4 style="margin-top:22px">Chi consuma di più</h4><p class="note">Caricamento…</p>';
+  const TOPH=`<h4 style="margin-top:22px">${tr('Chi consuma di più','Biggest consumers')}</h4>`;box.innerHTML=TOPH+`<p class="note">${tr('Caricamento…','Loading…')}</p>`;
   let r;try{r=await GET(`/system/metrics/top?frm=${encodeURIComponent(frm)}&to=${encodeURIComponent(to)}`)}catch(e){if(still())box.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
   if(!still()||!box.isConnected)return;
-  if(!r.items.length){box.innerHTML='<h4 style="margin-top:22px">Chi consuma di più</h4><p class="note">Nessun dato per questo periodo.</p>';return}
+  if(!r.items.length){box.innerHTML=TOPH+`<p class="note">${tr('Nessun dato per questo periodo.','No data for this period.')}</p>`;return}
   const by=S.topBy||'cpu',items=r.items.slice().sort((a,b)=>by==='cpu'?b.cpu_avg-a.cpu_avg:b.mem_avg-a.mem_avg);
   const mc=Math.max(...items.map(i=>i.cpu_avg),r.rest?.cpu_avg||0,.1),mm=Math.max(...items.map(i=>i.mem_avg),r.rest?.mem_avg||0,1);
   const lab=n=>/^forgia-(api|postgres|backend)/.test(n)?'Forgia':'';
-  const row=(name,grp,i,rest)=>`<div class="toprow"><b class="mono" title="${esc(name)}">${esc(name)}</b><small>${esc(grp)}${!rest&&i.running_share<1?` · acceso ${Math.round(i.running_share*100)}%`:''}</small>
+  const row=(name,grp,i,rest)=>`<div class="toprow"><b class="mono" title="${esc(name)}">${esc(name)}</b><small>${esc(grp)}${!rest&&i.running_share<1?` · ${tr('acceso','running')} ${Math.round(i.running_share*100)}%`:''}</small>
     <span class="num">${i.cpu_avg.toFixed(1)}%</span><span class="sizebar"><i style="width:${Math.max(1,100*i.cpu_avg/mc)}%"></i></span>
     <span class="num">${size(i.mem_avg*2**20)}</span><span class="sizebar"><i style="width:${Math.max(1,100*i.mem_avg/mm)}%;background:var(--ok)"></i></span>
     <small class="num">${rest?'':`${i.cpu_max}% · ${size(i.mem_max*2**20)}`}</small></div>`;
-  box.innerHTML=`<div class="hist-h"><h4>Chi consuma di più</h4><span class="note">Ordina per</span><button data-topby="cpu" aria-pressed="${by==='cpu'}" class="${by==='cpu'?'pri':''}">CPU</button><button data-topby="mem" aria-pressed="${by==='mem'}" class="${by==='mem'?'pri':''}">Memoria</button></div>
-    <p class="note">Medie del periodo (CPU in % di tutta la VPS, ${cpus} CPU; il tempo in cui un programma è spento conta zero) e picchi raggiunti. Ogni riga è un container: istanze Odoo, Postgres, Forgia e gli altri progetti sul server.</p>
-    <div><div class="toprow th"><span>Programma</span><span>Progetto</span><span class="num">CPU</span><span></span><span class="num">Memoria</span><span></span><span class="num">Picchi</span></div>${items.map(i=>row(i.name,i.group||lab(i.name),i,false)).join('')}${r.rest?row('resto del sistema','fuori da Docker',r.rest,true):''}</div>`;
+  box.innerHTML=`<div class="hist-h"><h4>${tr('Chi consuma di più','Biggest consumers')}</h4><span class="note">${tr('Ordina per','Sort by')}</span><button data-topby="cpu" aria-pressed="${by==='cpu'}" class="${by==='cpu'?'pri':''}">CPU</button><button data-topby="mem" aria-pressed="${by==='mem'}" class="${by==='mem'?'pri':''}">${tr('Memoria','Memory')}</button></div>
+    <p class="note">${tr(`Medie del periodo (CPU in % di tutta la VPS, ${cpus} CPU; il tempo in cui un programma è spento conta zero) e picchi raggiunti. Ogni riga è un container: istanze Odoo, Postgres, Forgia e gli altri progetti sul server.`,`Averages for the period (CPU as % of the whole VPS, ${cpus} CPUs; time when a program is stopped counts as zero) and peaks reached. Each row is a container: Odoo instances, Postgres, Forgia and the other projects on the server.`)}</p>
+    <div><div class="toprow th"><span>${tr('Programma','Program')}</span><span>${tr('Progetto','Project')}</span><span class="num">CPU</span><span></span><span class="num">${tr('Memoria','Memory')}</span><span></span><span class="num">${tr('Picchi','Peaks')}</span></div>${items.map(i=>row(i.name,i.group||lab(i.name),i,false)).join('')}${r.rest?row(tr('resto del sistema','rest of the system'),tr('fuori da Docker','outside Docker'),r.rest,true):''}</div>`;
   box.querySelectorAll('[data-topby]').forEach(b=>b.onclick=()=>{S.topBy=b.dataset.topby;renderTop(box,frm,to,cpus,still)});
 }
 
