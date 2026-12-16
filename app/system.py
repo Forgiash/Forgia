@@ -232,6 +232,7 @@ class UpdatePlanIn(BaseModel):
     enterprise: bool = True
     community: bool = False
     rebuild: Literal["none", "dev", "staging"] = "none"   # production is never rebuilt automatically
+    changelog: bool = True                                # list what changed in each update
 
 
 @router.put("/updates/{version}")
@@ -241,6 +242,11 @@ async def updates_save(version: str, data: UpdatePlanIn, actor: Actor = Depends(
           f"{data.frequency} {data.weekday} {data.hour}:00 ent={data.enterprise} com={data.community} "
           f"rebuild={data.rebuild}")
     return plan
+
+
+@router.get("/updates/{version}/changes")
+async def updates_changes(version: str):
+    return await T(updates.changes, _version(version))
 
 
 @router.post("/updates/{version}/run", status_code=202)

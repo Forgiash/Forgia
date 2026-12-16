@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import select
 
-from . import builder, enterprise
+from . import builder, changelog, enterprise
 from .config import settings
 from .db import SessionLocal
 from .models import Project, UpdatePlan, utcnow
@@ -68,7 +68,7 @@ def _versions(s) -> dict[str, dict]:
 
 
 DEFAULT = {"frequency": "off", "weekday": 6, "hour": 4, "enterprise": True, "community": False, "rebuild": "none",
-           "last_run_at": None, "last_trigger": "", "last_status": "", "last_message": "", "last_enterprise": "",
+           "changelog": True, "last_run_at": None, "last_trigger": "", "last_status": "", "last_message": "", "last_enterprise": "",
            "last_community": "", "last_rebuilt": 0, "last_log": ""}
 _task: asyncio.Task | None = None
 
@@ -76,7 +76,7 @@ _task: asyncio.Task | None = None
 def _plan_out(plan: UpdatePlan | None, version: str) -> dict:
     if plan is None:
         return dict(DEFAULT)
-    return {k: getattr(plan, k) for k in ("frequency", "weekday", "hour", "enterprise", "community", "rebuild",
+    return {k: getattr(plan, k) for k in ("frequency", "weekday", "hour", "enterprise", "community", "rebuild", "changelog",
                                          "last_run_at", "last_trigger", "last_status", "last_message",
                                          "last_enterprise", "last_community", "last_rebuilt", "last_log")}
 
@@ -92,7 +92,9 @@ def overview() -> dict:
         for v in sorted(versions, key=_vkey):
             plan = s.get(UpdatePlan, v)
             row = {"version": v, **versions[v], "enterprise_release": ent.get(v),
-                   "image": f"{settings.odoo_image}:{v}", **_plan_out(plan, v)}
+                   "image": f"{settings.odoo_image}:{v}", **_plan_out(plan, v),
+                   "changes": {src: {k: rep.get(k) for k in ("counts", "total", "truncated", "since", "until", "at")}
+                               for src, rep in ((plan.last_changes or {}) if plan else {}).items() if rep}}
             if plan and plan.frequency != "off":
                 nxt = slot(plan, now) + (timedelta(days=7) if plan.frequency == "weekly" else timedelta(days=1))
                 row["next_run"] = nxt.isoformat(timespec="minutes")
@@ -116,6 +118,26 @@ def save_plan(version: str, data: dict) -> dict:
             plan.armed_at = utcnow()
         s.commit()
         return _plan_out(plan, version)
+
+
+def _summary_line(rep: dict) -> str:
+    c = rep["counts"]
+    return (f"Novita' {rep['source']}: {rep['total']} commit - {c['security']} sicurezza, {c['fix']} correzioni "
+            f"({c['important']} importanti), {c['improvement']} migliorie, {c['other']} altro")
+
+
+def _any_token(version: str) -> str | None:
+    """A GitHub token for the public odoo/odoo API (higher rate limit): any project's will do."""
+    with SessionLocal() as s:
+        ps = s.scalars(select(Project).where(Project.git_token.is_not(None))).all()
+    ps.sort(key=lambda p: p.odoo_version != version)
+    return next((p.git_token for p in ps if p.git_token), None)
+
+
+def changes(version: str) -> dict:
+    with SessionLocal() as s:
+        plan = s.get(UpdatePlan, version)
+        return dict(plan.last_changes or {}) if plan else {}
 
 
 def _rebuild(version: str, stages: tuple, enterprise_only: bool, say) -> int:
@@ -142,21 +164,27 @@ async def _run(version: str, trigger: str, say) -> None:
         cfg = _plan_out(plan, version)
         info = _versions(s).get(version, {"projects": [], "enterprise_projects": []})
     ent_state = com_state = ""
+    changes: dict = {}
     message = ""
     ent_wanted = cfg["enterprise"] and enterprise.root() is not None and (
         info["enterprise_projects"] or (enterprise.root() / version / "web_enterprise").is_dir())
     if ent_wanted:
         say(f"== Moduli Enterprise {version} ==")
-        res: dict = {}
+        res: dict = {"changelog": cfg["changelog"]}
         rc = await asyncio.to_thread(enterprise._download, version, say, res)
+        if res.get("changes"):
+            changes["enterprise"] = res["changes"]
+            say(_summary_line(res["changes"]))
         ent_state = "failed" if rc else ("updated" if res.get("changed") else "unchanged")
         if rc:
             message = "download dei moduli Enterprise non riuscito"
     if cfg["community"]:
         ref = f"{settings.odoo_image}:{version}"
         say(f"== Immagine Odoo Community {ref} ==")
+        rt = get_runtime()
         try:
-            old, new = await asyncio.to_thread(get_runtime().pull_image, ref)
+            old_rel = await asyncio.to_thread(rt.image_release, ref)
+            old, new = await asyncio.to_thread(rt.pull_image, ref)
             if old == new:
                 com_state = "unchanged"
                 say("Gia' aggiornata: Docker Hub non ha un'immagine piu' recente")
@@ -164,6 +192,17 @@ async def _run(version: str, trigger: str, say) -> None:
                 com_state = "updated"
                 say(f"Nuova immagine {new[7:19]}" + (f" (prima {old[7:19]})" if old else ""))
                 say("Quella precedente resta finche' qualche istanza la usa, poi compare in Pulizia")
+                if cfg["changelog"]:
+                    new_rel = await asyncio.to_thread(rt.image_release, ref)
+                    try:
+                        rep = await asyncio.to_thread(changelog.community, version, old_rel, new_rel, _any_token(version))
+                        if rep:
+                            changes["community"] = rep
+                            say(_summary_line(rep))
+                        else:
+                            say("Novita' di Odoo Community non disponibili: data dell'immagine precedente sconosciuta")
+                    except Exception as e:  # noqa: BLE001 - the update itself went fine
+                        say(f"Elenco delle novita' di Odoo Community non disponibile ({str(e)[:200]})")
         except Exception as e:  # noqa: BLE001
             com_state = "failed"
             say(f"ERRORE: {e}")
@@ -192,6 +231,9 @@ async def _run(version: str, trigger: str, say) -> None:
         plan.last_status, plan.last_enterprise, plan.last_community = status, ent_state, com_state
         plan.last_rebuilt, plan.last_message = rebuilt, message
         plan.last_log = "\n".join(enterprise.JOB.get("lines", []))[-20000:]
+        if changes:  # the last report with something new stays visible after runs with nothing new
+            at = utcnow().isoformat(timespec="minutes")
+            plan.last_changes = {k: {**v, "at": at} for k, v in changes.items()}
         s.commit()
     enterprise.JOB["rc"] = 1 if status == "failed" else 0
 

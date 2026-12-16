@@ -523,11 +523,33 @@ def test_enterprise_download_and_update(c, tmp_path):
         assert j["rc"] == 0, j["lines"]
         v = next(x for x in c.get("/api/system/updates", headers=H).json()["versions"] if x["version"] == "19.0")
         assert v["last_enterprise"] == "unchanged" and v["last_community"] == "" and v["enterprise_release"]["present"]
-        (up / "web_gantt" / "y.py").write_text("# fix 2"); git("add", "."); git("commit", "-q", "-m", "altra correzione")
+        for i, msg in enumerate(["[IMP] web_gantt: drag and drop of many records",
+                                 "[FIX] account_accountant: traceback when reconciling a refund",
+                                 "[FIX] web_studio: typo in a label",
+                                 "[FIX] website: prevent XSS in the snippet options",
+                                 "altra correzione"]):
+            (up / "web_gantt" / f"y{i}.py").write_text("# fix"); git("add", "."); git("commit", "-q", "-m", msg)
         c.post("/api/system/updates/19.0/run", headers=H)
-        _wait_update(c)
+        j = _wait_update(c)
         v = next(x for x in c.get("/api/system/updates", headers=H).json()["versions"] if x["version"] == "19.0")
         assert v["last_status"] == "updated" and v["enterprise_release"]["subject"] == "altra correzione"
+        assert v["changes"]["enterprise"]["total"] == 5, j["lines"]
+        assert v["changes"]["enterprise"]["counts"] == {"security": 1, "fix": 2, "improvement": 1, "other": 1,
+                                                        "important": 1}
+        rep = c.get("/api/system/updates/19.0/changes", headers=H).json()["enterprise"]
+        assert [i["category"] for i in rep["items"]] == ["security", "fix", "fix", "improvement", "other"]
+        assert rep["items"][0]["module"] == "website" and rep["items"][1]["important"]
+        assert rep["items"][1]["module"] == "account_accountant"
+        assert rep["items"][0]["url"].startswith("https://github.com/odoo/enterprise/commit/")
+        assert "correzione gantt" not in [i["subject"] for i in rep["items"]]  # older than the release in use
+        assert any("Novita' enterprise: 5 commit" in line for line in j["lines"])
+        # changelog turned off: no history, the previous report stays
+        c.put("/api/system/updates/19.0", headers=H, json={"changelog": False})
+        (up / "web_gantt" / "z.py").write_text("# z"); git("add", "."); git("commit", "-q", "-m", "[FIX] web: z")
+        c.post("/api/system/updates/19.0/run", headers=H)
+        _wait_update(c)
+        rep2 = c.get("/api/system/updates/19.0/changes", headers=H).json()["enterprise"]
+        assert rep2["total"] == 5
         assert c.post("/api/system/enterprise/19.0/update", headers=H).status_code == 202  # old button still works
         _wait_update(c)
     finally:
@@ -1137,10 +1159,27 @@ def test_update_community_rebuilds_dev_never_prod(c):
     assert v["frequency"] == "weekly" and v["next_run"]
 
     # a new image on Docker Hub: pulled, the dev branch is rebuilt, staging and production are not
+    from app import changelog
     rt.image_ids["odoo:17.0"] = "sha256:vecchia000000000000"
     rt.published["odoo:17.0"] = "sha256:nuova00000000000000"
-    assert c.post("/api/system/updates/17.0/run", headers=H).status_code == 202
-    j = _wait_update(c)
+    rt.releases.update({"sha256:vecchia000000000000": "20261201", "sha256:nuova00000000000000": "20261208"})
+    asked = []
+    def fake_github(url, params, token):
+        asked.append((url, params))
+        return [{"sha": f"{n:040x}", "commit": {"message": m + "\n\nbody", "committer": {"date": "2026-12-05T10:00:00Z"}}}
+                for n, m in enumerate(["[FIX] stock: wrong amount on returns", "[IMP] sale: faster search",
+                                       "[REF] base: cleanup", "Merge pull request #1"])]
+    old_fetch, changelog.fetch_json = changelog.fetch_json, fake_github
+    try:
+        assert c.post("/api/system/updates/17.0/run", headers=H).status_code == 202
+        j = _wait_update(c)
+    finally:
+        changelog.fetch_json = old_fetch
+    assert asked and asked[0][0].endswith("/repos/odoo/odoo/commits") and asked[0][1]["sha"] == "17.0"
+    assert asked[0][1]["since"] == "2026-12-02T00:00:00Z" and asked[0][1]["until"] == "2026-12-09T00:00:00Z"
+    com = c.get("/api/system/updates/17.0/changes", headers=H).json()["community"]
+    assert com["total"] == 4 and com["counts"]["fix"] == 1 and com["counts"]["important"] == 1
+    assert com["items"][0]["module"] == "stock" and com["items"][0]["url"].startswith("https://github.com/odoo/odoo/")
     assert j["rc"] == 0, j["lines"]
     text = "\n".join(j["lines"])
     assert "Nuova immagine" in text and "feat-agg: ricostruzione avviata" in text
@@ -1195,3 +1234,19 @@ def test_scheduled_update_runs_when_due(c):
     asyncio.run(updates.scheduled_updates())  # not due again until tomorrow
     with SessionLocal() as s:
         assert s.get(UpdatePlan, "16.0").last_scheduled_at == s.get(UpdatePlan, "16.0").last_run_at
+
+
+def test_changelog_classification():
+    from app.changelog import classify_one, release_date
+    assert classify_one("[FIX] account: traceback on refund") == ("fix", "account", True)
+    assert classify_one("[FIX] web: typo") == ("fix", "web", False)
+    assert classify_one("[IMP] sale, stock: faster") == ("improvement", "sale,stock", False)
+    assert classify_one("[ADD] new_mod: new module")[0] == "improvement"
+    assert classify_one("[FIX] website: prevent XSS")[0] == "security"
+    assert classify_one("[SEC] base: fix")[0] == "security"
+    assert classify_one("[REV] mail: revert x")[0] == "fix"
+    assert classify_one("[FW][FIX] point_of_sale: x")[:2] == ("fix", "point_of_sale")
+    assert classify_one("[MERGE] forward port branch saas-18.4")[0] == "other"
+    assert classify_one("[I18N] *: export")[0] == "other"
+    assert classify_one("random message") == ("other", "", False)
+    assert release_date("20261210") .day == 10 and release_date("latest") is None and release_date(None) is None

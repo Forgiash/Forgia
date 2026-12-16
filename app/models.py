@@ -192,6 +192,7 @@ class UpdatePlan(Base):
     enterprise: Mapped[bool] = mapped_column(default=True)              # Enterprise modules from GitHub
     community: Mapped[bool] = mapped_column(default=False)              # docker pull odoo:<version>
     rebuild: Mapped[str] = mapped_column(String(10), default="none")    # none | dev | staging (+dev); never prod
+    changelog: Mapped[bool] = mapped_column(default=True)               # list what changed in each update
     armed_at: Mapped[datetime] = mapped_column(default=utcnow)          # schedule saved: first run after it
     last_scheduled_at: Mapped[datetime | None]
     last_run_at: Mapped[datetime | None]
@@ -202,3 +203,4 @@ class UpdatePlan(Base):
     last_rebuilt: Mapped[int] = mapped_column(default=0)                # branches queued for a rebuild
     last_message: Mapped[str] = mapped_column(String(300), default="")
     last_log: Mapped[str] = mapped_column(Text, default="")
+    last_changes: Mapped[dict] = mapped_column(JSON, default=dict)      # {"enterprise": report, "community": report}

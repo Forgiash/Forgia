@@ -53,6 +53,14 @@ class DockerRuntime:
         self.client.images.pull(repo, tag=tag)
         return old, self.client.images.get(ref).id
 
+    def image_release(self, ref: str) -> str | None:
+        """ODOO_RELEASE of an official Odoo image (the date of its nightly build), None if absent."""
+        try:
+            env = self.client.images.get(ref).attrs.get("Config", {}).get("Env") or []
+        except self.errors.ImageNotFound:
+            return None
+        return next((e.split("=", 1)[1] for e in env if e.startswith("ODOO_RELEASE=")), None)
+
     def image_id(self, ref: str) -> str:
         self._pull(ref)
         return self.client.images.get(ref).id
@@ -339,6 +347,7 @@ class FakeRuntime:
         self.delay = 0.01
         self.image_ids: dict[str, str] = {}
         self.published: dict[str, str] = {}  # tests: a newer image "on Docker Hub"
+        self.releases: dict[str, str] = {}   # image id -> ODOO_RELEASE
 
     def ensure_network(self) -> None:
         pass
@@ -383,6 +392,9 @@ class FakeRuntime:
         old = self.image_ids.get(ref)
         self.image_ids[ref] = self.published.get(ref, old or "sha256:fake-" + ref)
         return old, self.image_ids[ref]
+
+    def image_release(self, ref: str) -> str | None:
+        return self.releases.get(self.image_ids.get(ref, ""))
 
     def image_id(self, ref: str) -> str:
         return self.image_ids.setdefault(ref, "sha256:fake-" + ref)

@@ -13,12 +13,12 @@ import os
 import shutil
 import subprocess
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from sqlalchemy import select
 
-from . import odoo
+from . import changelog, odoo
 from .config import settings
 from .db import SessionLocal
 from .models import Project
@@ -94,9 +94,18 @@ def _download(version: str, log, result: dict | None = None) -> int:
     auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     log(f"Scarico odoo/enterprise {version} da GitHub (qualche minuto)...")
+    cur = r / version
+    old = _meta(cur.resolve()) if cur.exists() else {}
+    depth = ["--depth", "1"]
+    if result is not None and result.get("changelog") and old.get("commit") and old.get("date"):
+        # history back to the release in use, to list what changed (a few MB more than --depth 1)
+        try:
+            since = datetime.fromisoformat(old["date"]) - timedelta(days=1)
+            depth = ["--shallow-since", since.strftime("%Y-%m-%d")]
+        except ValueError:
+            pass
     rc, out = _run(["git", "-c", f"http.extraheader=Authorization: Basic {auth}", "clone", "--quiet",
-                    "--depth", "1", "--single-branch", "--branch", version,
-                    REPO_URL, str(tmp)], env)
+                    *depth, "--single-branch", "--branch", version, REPO_URL, str(tmp)], env)
     out = out.replace(token, "***").replace(auth, "***")
     if rc != 0 or not (tmp / "web_enterprise").is_dir():
         shutil.rmtree(tmp, ignore_errors=True)
@@ -106,9 +115,9 @@ def _download(version: str, log, result: dict | None = None) -> int:
         return 3
     _, info = _run(["git", "log", "-1", "--format=%H%x1f%cI%x1f%s"], env, cwd=str(tmp))
     sha, date, subject = (info.split("\x1f") + ["", "", ""])[:3]
+    if depth[0] == "--shallow-since" and old.get("commit") != sha:
+        result["changes"] = _changes(tmp, env, old, date)
     shutil.rmtree(tmp / ".git", ignore_errors=True)
-    cur = r / version
-    old = _meta(cur.resolve()) if cur.exists() else {}
     if old.get("commit") == sha:
         shutil.rmtree(tmp, ignore_errors=True)
         log(f"Gia' aggiornato: l'ultima modifica di Odoo e' del {date[:10]} ({subject[:120]})")
@@ -141,6 +150,25 @@ def _download(version: str, log, result: dict | None = None) -> int:
         f"ultima modifica di Odoo del {date[:10]} ({subject[:120]})")
     log("Le istanze li useranno dalla prossima build: premi Ricostruisci sui branch che vuoi aggiornare.")
     return 0
+
+
+def _changes(repo: Path, env: dict, old: dict, new_date: str) -> dict:
+    """Commits after the release in use, from the history just cloned."""
+    _, out = _run(["git", "log", "--topo-order", f"--max-count={changelog.LIMIT + 1}",
+                   "--format=%H%x1f%cI%x1f%s", "HEAD"], env, cwd=str(repo))
+    commits, found = [], False
+    for line in out.splitlines():
+        parts = line.split("\x1f")
+        if len(parts) < 3:
+            continue
+        if parts[0] == old["commit"]:
+            found = True
+            break
+        commits.append({"sha": parts[0], "date": parts[1], "subject": parts[2]})
+    if not found:  # history cut before the old release: keep what is newer than it
+        commits = [c for c in commits if c["date"] > old.get("date", "")]
+    return changelog.summarize(commits[:changelog.LIMIT], "odoo/enterprise", "enterprise", old.get("date", "")[:10],
+                               new_date[:10], truncated=len(commits) > changelog.LIMIT)
 
 
 async def start(version: str) -> dict:
