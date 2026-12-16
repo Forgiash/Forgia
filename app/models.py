@@ -124,3 +124,58 @@ class MetricHourly(Base):
     mem_max: Mapped[float] = mapped_column(default=0.0)
     mem_limit: Mapped[float] = mapped_column(default=0.0)
     n: Mapped[int] = mapped_column(default=0)
+
+
+ROLES = ("admin", "tester", "developer")   # role in a project, as on Odoo.sh
+USER_KINDS = ("admin", "user")             # admin = every project and the server; user = assigned projects
+
+
+class User(Base):
+    """A person who signs in to the console. An admin sees every project and the System page; a
+    user sees only the projects they collaborate on, each with its own role (ProjectMember)."""
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(40), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(200))
+    role: Mapped[str] = mapped_column(String(10), default="user")   # admin | user
+    active: Mapped[bool] = mapped_column(default=True)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    last_login: Mapped[datetime | None]
+    github_login: Mapped[str | None] = mapped_column(String(40))   # signs in with this GitHub account
+    totp_secret: Mapped[str | None] = mapped_column(String(64))    # two-step verification (base32)
+    totp_enabled: Mapped[bool] = mapped_column(default=False)
+    totp_last: Mapped[int] = mapped_column(default=0)              # last 30 s step used: no replay
+
+
+class ProjectMember(Base):
+    """A collaborator of a project and their role there (admin, tester, developer)."""
+    __tablename__ = "project_members"
+    __table_args__ = (UniqueConstraint("project_id", "user_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(10), default="developer")
+
+
+class UserSession(Base):
+    """A signed-in browser: only the SHA-256 of its token is stored, so a copy of the database
+    does not let anyone in. Deleting the row signs that browser out."""
+    __tablename__ = "user_sessions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    expires_at: Mapped[datetime]
+
+
+class AuditEvent(Base):
+    """Who did what: one row per action that changes something (and per sign-in)."""
+    __tablename__ = "audit_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ts: Mapped[datetime] = mapped_column(default=utcnow, index=True)
+    username: Mapped[str] = mapped_column(String(40), default="")
+    role: Mapped[str] = mapped_column(String(10), default="")
+    action: Mapped[str] = mapped_column(String(40))          # e.g. branch.rebuild, user.create
+    target: Mapped[str] = mapped_column(String(200), default="")   # e.g. bardini/main
+    detail: Mapped[str] = mapped_column(String(500), default="")
+    ip: Mapped[str] = mapped_column(String(64), default="")

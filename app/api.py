@@ -11,10 +11,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import backups, builder, bus, names
-from .auth import require_token, ws_authorized
+from .auth import (Actor, audit, current_actor, need, project_role, require_admin, require_token, stage_allowed,
+                   visible_projects, ws_authorized)
 from .config import settings
 from .db import SessionLocal, get_session
-from .models import Backup, Branch, Build, Project
+from .models import Backup, Branch, Build, Project, ProjectMember, User
 from .runtime import get_runtime
 from .schemas import (BackupCreate, BackupOut, BranchCreate, BranchOut, BranchRename, BranchUpdate, BuildDetail,
                       BuildOut, OffsiteIn, ProjectCreate, ProjectOut, ProjectUpdate, RestoreIn)
@@ -41,8 +42,13 @@ def branch_out(b: Branch) -> BranchOut:
     return out
 
 
-def project_out(p: Project) -> ProjectOut:
+def project_out(p: Project, actor: Actor | None = None, role: str | None = "admin") -> ProjectOut:
     out = ProjectOut.model_validate(p, from_attributes=True)
+    if actor is not None and role is None:
+        role = project_role(actor, p.id)
+    out.my_role = role or ""
+    if role != "admin":  # project settings are for the project's Admins (as on Odoo.sh)
+        out.webhook_secret = ""
     out.offsite = backups.offsite_public(p.offsite)
     out.backup_frequency = p.backup_frequency or "daily"
     out.backup_hour = 3 if p.backup_hour is None else p.backup_hour
@@ -79,12 +85,16 @@ SECOND_PASS_S = 60  # a thread of an interrupted build may still be finishing it
 
 # ---------- projects ----------
 @router.get("/projects", response_model=list[ProjectOut])
-def list_projects(s: Session = Depends(get_session)):
-    return [project_out(p) for p in s.scalars(select(Project).order_by(Project.name))]
+def list_projects(actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    """Admins see every project; a collaborator only the projects they are on."""
+    mine = visible_projects(actor)
+    return [project_out(p, actor, "admin" if mine is None else mine[p.id])
+            for p in s.scalars(select(Project).order_by(Project.name)) if mine is None or p.id in mine]
 
 
 @router.post("/projects", response_model=ProjectOut, status_code=201)
-async def create_project(data: ProjectCreate, s: Session = Depends(get_session)):
+async def create_project(data: ProjectCreate, actor: Actor = Depends(require_admin),
+                         s: Session = Depends(get_session)):
     if s.scalar(select(Project).where(Project.name == data.name)):
         raise HTTPException(409, "nome già in uso")
     p = Project(**data.model_dump(exclude={"production_branch"}), webhook_secret=secrets.token_urlsafe(24))
@@ -94,17 +104,21 @@ async def create_project(data: ProjectCreate, s: Session = Depends(get_session))
     s.commit()
     builder.queue_build(s, b, "create", message="creazione istanza")
     s.refresh(p)
+    audit(actor, "project.create", p.name, f"Odoo {p.odoo_version} {p.edition}")
     return project_out(p)
 
 
 @router.get("/projects/{pid}", response_model=ProjectOut)
-def get_project(pid: int, s: Session = Depends(get_session)):
-    return project_out(_get(s, Project, pid))
+def get_project(pid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    p = _get(s, Project, pid)
+    return project_out(p, actor, need(actor, p))
 
 
 @router.patch("/projects/{pid}", response_model=ProjectOut)
-def update_project(pid: int, data: ProjectUpdate, s: Session = Depends(get_session)):
+def update_project(pid: int, data: ProjectUpdate, actor: Actor = Depends(current_actor),
+                   s: Session = Depends(get_session)):
     p = _get(s, Project, pid)
+    need(actor, p, admin=True)
     fields = data.model_dump(exclude_unset=True)
     off = fields.pop("offsite", None)
     for k, v in fields.items():
@@ -112,7 +126,10 @@ def update_project(pid: int, data: ProjectUpdate, s: Session = Depends(get_sessi
     if off is not None:
         p.offsite = _merge_offsite(p.offsite, off)
     s.commit()
-    return project_out(p)
+    audit(actor, "project.update", p.name, ", ".join(sorted(k for k in fields if k != "git_token")
+                                                     + (["git_token"] if "git_token" in fields else [])
+                                                     + (["offsite"] if off is not None else [])))
+    return project_out(p, actor, "admin")
 
 
 def _merge_offsite(old: dict | None, new: dict) -> dict:
@@ -126,9 +143,11 @@ def _merge_offsite(old: dict | None, new: dict) -> dict:
 
 
 @router.post("/projects/{pid}/offsite/test")
-async def test_offsite(pid: int, data: OffsiteIn | None = None, s: Session = Depends(get_session)):
+async def test_offsite(pid: int, data: OffsiteIn | None = None, actor: Actor = Depends(current_actor),
+                       s: Session = Depends(get_session)):
     """Try the off-site destination: the stored one, or the one being edited (not saved)."""
     p = _get(s, Project, pid)
+    need(actor, p, admin=True)
     cfg = _merge_offsite(p.offsite, data.model_dump()) if data else dict(p.offsite or {})
     ok, msg = await backups.test_offsite(cfg)
     return {"ok": ok, "message": msg}
@@ -136,7 +155,7 @@ async def test_offsite(pid: int, data: OffsiteIn | None = None, s: Session = Dep
 
 @router.delete("/projects/{pid}", status_code=204)
 async def delete_project(pid: int, confirm: str = "", with_backups: bool = False,
-                         s: Session = Depends(get_session)):
+                         actor: Actor = Depends(require_admin), s: Session = Depends(get_session)):
     """Delete a project with all its instances: containers, databases, files and sources.
     `confirm` must repeat the project name. With `with_backups` its backups go too."""
     p = _get(s, Project, pid)
@@ -147,8 +166,10 @@ async def delete_project(pid: int, confirm: str = "", with_backups: bool = False
     s.expire_all()
     p = _get(s, Project, pid)
     rels = [bk.rel_path for bk in p.backups]
+    s.execute(ProjectMember.__table__.delete().where(ProjectMember.project_id == p.id))
     s.delete(p)
     s.commit()
+    audit(actor, "project.delete", pname, "con i backup" if with_backups else "")
 
     async def cleanup():
         for b in branches:
@@ -169,10 +190,74 @@ async def delete_project(pid: int, confirm: str = "", with_backups: bool = False
     spawn(cleanup())
 
 
+# ---------- collaborators ----------
+class MemberIn(BaseModel):
+    role: str = "developer"
+
+
+@router.get("/projects/{pid}/members")
+def list_members(pid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    """The project's collaborators, and the people who could be added (project Admins only)."""
+    p = _get(s, Project, pid)
+    need(actor, p, admin=True)
+    rows = s.execute(select(ProjectMember, User).join(User, User.id == ProjectMember.user_id)
+                     .where(ProjectMember.project_id == pid).order_by(User.username)).all()
+    taken = {u.id for _, u in rows}
+    others = s.scalars(select(User).where(User.active.is_(True), User.role != "admin").order_by(User.username))
+    return {"members": [{"user_id": u.id, "username": u.username, "role": m.role, "active": u.active}
+                        for m, u in rows],
+            "candidates": [{"user_id": u.id, "username": u.username} for u in others if u.id not in taken]}
+
+
+@router.put("/projects/{pid}/members/{uid}")
+def set_member(pid: int, uid: int, data: MemberIn, actor: Actor = Depends(current_actor),
+               s: Session = Depends(get_session)):
+    """Add a collaborator or change their role in the project."""
+    from .models import ROLES
+    p = _get(s, Project, pid)
+    need(actor, p, admin=True)
+    if data.role not in ROLES:
+        raise HTTPException(422, "ruolo non valido")
+    u = s.get(User, uid)
+    if u is None:
+        raise HTTPException(404, "utente non trovato")
+    if u.role == "admin":
+        raise HTTPException(400, "gli Admin di Forgia vedono gia' tutti i progetti")
+    if uid == actor.user_id:
+        raise HTTPException(400, "non puoi cambiare il tuo ruolo nel progetto")
+    m = s.scalar(select(ProjectMember).where(ProjectMember.project_id == pid, ProjectMember.user_id == uid))
+    old = m.role if m else None
+    if m is None:
+        m = ProjectMember(project_id=pid, user_id=uid, role=data.role)
+        s.add(m)
+    m.role = data.role
+    s.commit()
+    if old != data.role:
+        audit(actor, "member.set", f"{p.name}/{u.username}", data.role if old is None else f"{old} -> {data.role}")
+    return {"user_id": uid, "username": u.username, "role": m.role}
+
+
+@router.delete("/projects/{pid}/members/{uid}", status_code=204)
+def remove_member(pid: int, uid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    p = _get(s, Project, pid)
+    need(actor, p, admin=True)
+    m = s.scalar(select(ProjectMember).where(ProjectMember.project_id == pid, ProjectMember.user_id == uid))
+    if m is None:
+        raise HTTPException(404, "collaboratore non trovato")
+    if uid == actor.user_id:
+        raise HTTPException(400, "non puoi toglierti da solo dal progetto")
+    u = s.get(User, uid)
+    s.delete(m)
+    s.commit()
+    audit(actor, "member.remove", f"{p.name}/{u.username if u else uid}")
+
+
 # ---------- branches ----------
 @router.post("/projects/{pid}/branches", response_model=BranchOut, status_code=201)
-async def create_branch(pid: int, data: BranchCreate, s: Session = Depends(get_session)):
+async def create_branch(pid: int, data: BranchCreate, actor: Actor = Depends(current_actor),
+                        s: Session = Depends(get_session)):
     p = _get(s, Project, pid)
+    need(actor, p, data.stage)
     if any(b.name == data.name for b in p.branches):
         raise HTTPException(409, "branch già presente")
     b = Branch(project_id=p.id, name=data.name, stage=data.stage)
@@ -180,12 +265,17 @@ async def create_branch(pid: int, data: BranchCreate, s: Session = Depends(get_s
     s.commit()
     builder.queue_build(s, b, "create", message="nuovo branch")
     s.refresh(b)
+    audit(actor, "branch.create", f"{p.name}/{b.name}", b.stage)
     return branch_out(b)
 
 
 @router.patch("/branches/{bid}", response_model=BranchOut)
-def update_branch(bid: int, data: BranchUpdate, s: Session = Depends(get_session)):
+def update_branch(bid: int, data: BranchUpdate, actor: Actor = Depends(current_actor),
+                  s: Session = Depends(get_session)):
     b = _get(s, Branch, bid)
+    need(actor, b.project, b.stage)
+    if data.stage:
+        need(actor, b.project, data.stage)
     if data.stage and (data.stage == "prod") != (b.stage == "prod"):
         raise HTTPException(400, "la produzione non si sposta: unisci il branch con /merge")
     if data.stage and data.stage != b.stage:
@@ -196,25 +286,31 @@ def update_branch(bid: int, data: BranchUpdate, s: Session = Depends(get_session
     if data.auto_build is not None:
         b.auto_build = data.auto_build
     s.commit()
+    audit(actor, "branch.update", f"{b.project.name}/{b.name}",
+          ", ".join(f"{k}={v}" for k, v in data.model_dump(exclude_unset=True).items()))
     return branch_out(b)
 
 
 @router.delete("/branches/{bid}", status_code=204)
-async def delete_branch(bid: int, s: Session = Depends(get_session)):
+async def delete_branch(bid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
     b = _get(s, Branch, bid)
+    need(actor, b.project, b.stage)
     if b.stage == "prod":
         raise HTTPException(400, "il branch di produzione non si elimina")
     pname, bname = b.project.name, b.name
     s.delete(b)
     s.commit()
+    audit(actor, "branch.delete", f"{pname}/{bname}")
     spawn(destroy_branch(pname, bname))
 
 
 @router.post("/branches/{bid}/rename", response_model=BuildOut, status_code=202)
-async def rename_branch(bid: int, data: BranchRename, s: Session = Depends(get_session)):
+async def rename_branch(bid: int, data: BranchRename, actor: Actor = Depends(current_actor),
+                        s: Session = Depends(get_session)):
     """Follow a branch renamed on GitHub: the instance (database, files, history, backups) moves to
     the new name, after a safety backup. The new branch must already exist on GitHub."""
     b = _get(s, Branch, bid)
+    need(actor, b.project, b.stage)
     new = data.name.strip()
     if new == b.name:
         raise HTTPException(400, "il nome e' gia' questo")
@@ -236,15 +332,18 @@ async def rename_branch(bid: int, data: BranchRename, s: Session = Depends(get_s
     bd = Build(branch_id=b.id, message=f"rinomina {b.name} -> {new}"[:300], trigger="rename")
     s.add(bd)
     s.commit()
+    audit(actor, "branch.rename", f"{b.project.name}/{b.name}", new)
     builder.track(b.id, spawn(builder.run_rename(bd.id, new)))
     return BuildOut.model_validate(bd)
 
 
 @router.post("/branches/{bid}/merge", response_model=BuildOut, status_code=202)
-async def merge_into_production(bid: int, s: Session = Depends(get_session)):
+async def merge_into_production(bid: int, actor: Actor = Depends(current_actor),
+                                s: Session = Depends(get_session)):
     """Promote a branch: merge it into the production branch on GitHub, then deploy."""
     b = _get(s, Branch, bid)
     p = b.project
+    need(actor, p, admin=True)
     prod = next((x for x in p.branches if x.stage == "prod"), None)
     if b.stage == "prod" or prod is None:
         raise HTTPException(400, "serve un branch diverso dalla produzione")
@@ -268,25 +367,33 @@ async def merge_into_production(bid: int, s: Session = Depends(get_session)):
             raise HTTPException(502, f"GitHub ha risposto {r.status_code}: {r.text[:200]}")
         sha = r.json()["sha"] if r.status_code == 201 else None
     bd = builder.queue_build(s, prod, "merge", commit=sha, message=f"merge di {b.name}")
+    audit(actor, "branch.merge", f"{p.name}/{b.name}", f"-> {prod.name}")
     return BuildOut.model_validate(bd)
 
 
 @router.get("/branches/{bid}/builds", response_model=list[BuildOut])
-def list_builds(bid: int, limit: int = 30, s: Session = Depends(get_session)):
+def list_builds(bid: int, limit: int = 30, actor: Actor = Depends(current_actor),
+                s: Session = Depends(get_session)):
+    need(actor, _get(s, Branch, bid).project)
     return s.scalars(select(Build).where(Build.branch_id == bid).order_by(Build.id.desc()).limit(limit)).all()
 
 
 @router.post("/branches/{bid}/builds", response_model=BuildOut, status_code=202)
-async def rebuild(bid: int, s: Session = Depends(get_session)):
+async def rebuild(bid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
     b = _get(s, Branch, bid)
-    return BuildOut.model_validate(builder.queue_build(s, b, "manual", message="ricostruzione manuale"))
+    need(actor, b.project, b.stage)
+    bd = builder.queue_build(s, b, "manual", message="ricostruzione manuale")
+    audit(actor, "branch.rebuild", f"{b.project.name}/{b.name}")
+    return BuildOut.model_validate(bd)
 
 
 @router.post("/branches/{bid}/reset", response_model=BuildOut, status_code=202)
-async def reset_database(bid: int, s: Session = Depends(get_session)):
+async def reset_database(bid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
     """Drop the branch database (production: after a backup) and rebuild it from scratch."""
     b = _get(s, Branch, bid)
+    need(actor, b.project, b.stage)
     bd = builder.queue_build(s, b, "reset", message="database ricreato da zero", reset_db=True)
+    audit(actor, "branch.reset", f"{b.project.name}/{b.name}")
     return BuildOut.model_validate(bd)
 
 
@@ -302,7 +409,7 @@ def _import_file(name: str):
     return path
 
 
-@router.get("/imports")
+@router.get("/imports", dependencies=[Depends(require_admin)])
 def list_imports():
     """Odoo.sh backups uploaded to the server, ready to import, and the free disk space."""
     d = builder.imports_dir()
@@ -316,8 +423,9 @@ def list_imports():
 
 
 @router.delete("/imports/{name}", status_code=204)
-def delete_import(name: str):
+def delete_import(name: str, actor: Actor = Depends(require_admin)):
     _import_file(name).unlink()
+    audit(actor, "import.delete", name)
 
 
 # Upload from the console in chunks: a multi-GB zip survives a dropped connection (the upload
@@ -337,7 +445,7 @@ def _part(uid: str):
     return builder.imports_dir() / f".upload-{uid}.part"
 
 
-@router.post("/imports/upload")
+@router.post("/imports/upload", dependencies=[Depends(require_admin)])
 def upload_start(data: UploadStart):
     """Start (or resume) an upload: the same file gets the same id, and `received` says where to go on."""
     import hashlib
@@ -362,7 +470,7 @@ def upload_start(data: UploadStart):
     return {"id": uid, "received": received, "free_bytes": free}
 
 
-@router.put("/imports/upload/{uid}")
+@router.put("/imports/upload/{uid}", dependencies=[Depends(require_admin)])
 async def upload_chunk(uid: str, request: Request, offset: int):
     part = _part(uid)
     have = part.stat().st_size if part.exists() else 0
@@ -375,7 +483,7 @@ async def upload_chunk(uid: str, request: Request, offset: int):
 
 
 @router.post("/imports/upload/{uid}/finish")
-def upload_finish(uid: str):
+def upload_finish(uid: str, actor: Actor = Depends(require_admin)):
     import zipfile
     from datetime import datetime as dt
     part = _part(uid)
@@ -392,6 +500,7 @@ def upload_finish(uid: str):
         raise HTTPException(400, "nello zip non c'e' dump.sql: serve un backup scaricato da Odoo.sh")
     name = f"odoosh-{dt.now():%Y%m%d-%H%M%S}.zip"
     part.rename(builder.imports_dir() / name)
+    audit(actor, "import.upload", name)
     return {"name": name, "filestore": any(n.startswith("filestore/") for n in names)}
 
 
@@ -401,19 +510,23 @@ class ImportIn(BaseModel):
 
 
 @router.post("/branches/{bid}/import", response_model=BuildOut, status_code=202)
-async def import_odoosh(bid: int, data: ImportIn, s: Session = Depends(get_session)):
+async def import_odoosh(bid: int, data: ImportIn, actor: Actor = Depends(require_admin),
+                        s: Session = Depends(get_session)):
     """Replace the branch database and files with an Odoo.sh backup (always neutralized)."""
     b = _get(s, Branch, bid)
     _import_file(data.file)
     bd = builder.queue_build(s, b, "import", message=f"importazione da Odoo.sh ({data.file})",
                              import_file=data.file, delete_import=data.delete_after)
+    audit(actor, "branch.import", f"{b.project.name}/{b.name}", data.file)
     return BuildOut.model_validate(bd)
 
 
 @router.get("/builds/{build_id}", response_model=BuildDetail)
-def get_build(build_id: int, after: int | None = None, s: Session = Depends(get_session)):
+def get_build(build_id: int, after: int | None = None, actor: Actor = Depends(current_actor),
+              s: Session = Depends(get_session)):
     """With ?after=N only the log lines from N on: a long build log is not resent every poll."""
     bd = _get(s, Build, build_id)
+    need(actor, bd.branch.project)
     out = BuildDetail.model_validate(bd)
     lines = list(builder.ACTIVE[build_id].lines) if build_id in builder.ACTIVE else (bd.log or "").split("\n")
     if lines == [""]:
@@ -424,50 +537,67 @@ def get_build(build_id: int, after: int | None = None, s: Session = Depends(get_
 
 
 @router.get("/branches/{bid}/logs")
-def runtime_logs(bid: int, tail: int = 200, s: Session = Depends(get_session)):
+def runtime_logs(bid: int, tail: int = 200, actor: Actor = Depends(current_actor),
+                 s: Session = Depends(get_session)):
     b = _get(s, Branch, bid)
+    need(actor, b.project, b.stage)
     return {"logs": get_runtime().logs(names.container(b.project.name, b.name), min(tail, 5000))}
 
 
 @router.get("/branches/{bid}/metrics")
-def metrics(bid: int, s: Session = Depends(get_session)):
+def metrics(bid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
     b = _get(s, Branch, bid)
+    need(actor, b.project, b.stage)
     return get_runtime().stats(names.container(b.project.name, b.name))
 
 
 @router.get("/branches/{bid}/metrics/history")
 async def metrics_history(bid: int, frm: str | None = None, to: str | None = None,
-                          s: Session = Depends(get_session)):
+                          actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
     from . import metrics, system
-    _get(s, Branch, bid)
+    b = _get(s, Branch, bid)
+    need(actor, b.project, b.stage)
     start, end = system._range(frm, to)
     return await asyncio.to_thread(metrics.history, f"b:{bid}", start, end)
 
 
 # ---------- backups ----------
+def _backup_stage(bk: Backup) -> str:
+    """Stage of the branch a backup was taken from; a branch that no longer exists counts as production."""
+    b = next((x for x in bk.project.branches if x.name == bk.branch_name), None)
+    return b.stage if b else "prod"
+
+
 @router.get("/projects/{pid}/backups", response_model=list[BackupOut])
-def list_backups(pid: int, s: Session = Depends(get_session)):
-    return _get(s, Project, pid).backups
+def list_backups(pid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    p = _get(s, Project, pid)
+    need(actor, p)
+    return p.backups
 
 
 @router.post("/projects/{pid}/backups", response_model=BackupOut, status_code=201)
-async def create_backup(pid: int, data: BackupCreate | None = None, s: Session = Depends(get_session)):
+async def create_backup(pid: int, data: BackupCreate | None = None, actor: Actor = Depends(current_actor),
+                        s: Session = Depends(get_session)):
     p = _get(s, Project, pid)
     bid = data.branch_id if data else None
     b = _get(s, Branch, bid) if bid else next((x for x in p.branches if x.stage == "prod"), None)
     if b is None or b.project_id != p.id:
         raise HTTPException(400, "branch non valido")
+    need(actor, p, b.stage)
     try:
         backup_id = await backups.backup(p.id, p.name, b.name, "manual")
     except RuntimeError as e:
         raise HTTPException(409, str(e)) from e
+    audit(actor, "backup.create", f"{p.name}/{b.name}", f"backup {backup_id}")
     s.expire_all()
     return s.get(Backup, backup_id)
 
 
 @router.post("/backups/{backup_id}/restore", response_model=BuildOut, status_code=202)
-async def restore_backup(backup_id: int, data: RestoreIn | None = None, s: Session = Depends(get_session)):
+async def restore_backup(backup_id: int, data: RestoreIn | None = None, actor: Actor = Depends(current_actor),
+                         s: Session = Depends(get_session)):
     bk = _get(s, Backup, backup_id)
+    need(actor, bk.project, _backup_stage(bk))  # the data of the backup...
     if bk.status != "done":
         raise HTTPException(400, "backup non completo")
     if data and data.branch_id:
@@ -476,17 +606,21 @@ async def restore_backup(backup_id: int, data: RestoreIn | None = None, s: Sessi
         target = next((x for x in bk.project.branches if x.name == bk.branch_name), None)
     if target is None or target.project_id != bk.project_id:
         raise HTTPException(400, "branch di destinazione non valido")
+    need(actor, bk.project, target.stage)  # ...and the branch it goes into
     bd = builder.queue_build(s, target, "restore", message=f"ripristino backup {bk.id}",
                              restore_backup_id=bk.id)
+    audit(actor, "backup.restore", f"{bk.project.name}/{target.name}", f"backup {bk.id} ({bk.branch_name})")
     return BuildOut.model_validate(bd)
 
 
 @router.get("/backups/{backup_id}/download")
-def download_backup(backup_id: int, part: str = "db", s: Session = Depends(get_session)):
+def download_backup(backup_id: int, part: str = "db", actor: Actor = Depends(current_actor),
+                    s: Session = Depends(get_session)):
     """The database dump (part=db, pg_dump custom format) or the files (part=files, .tgz) of a backup,
     e.g. to work locally on a copy of the (neutralized) staging data."""
     from fastapi.responses import FileResponse
     bk = _get(s, Backup, backup_id)
+    need(actor, bk.project, _backup_stage(bk))
     if bk.status != "done":
         raise HTTPException(400, "backup non completo")
     ext = {"db": ".dump", "files": ".tgz"}.get(part)
@@ -495,16 +629,19 @@ def download_backup(backup_id: int, part: str = "db", s: Session = Depends(get_s
     path = names.backups_dir() / (bk.rel_path + ext)
     if not path.is_file():
         raise HTTPException(404, "file del backup non trovato sul server")
+    audit(actor, "backup.download", f"{bk.project.name}/{bk.branch_name}", f"backup {bk.id} {part}")
     return FileResponse(path, filename=f"{bk.project.name}-{names.slug(bk.branch_name)}-{bk.id}{ext}",
                         media_type="application/octet-stream")
 
 
 @router.delete("/backups/{backup_id}", status_code=204)
-def delete_backup(backup_id: int, s: Session = Depends(get_session)):
+def delete_backup(backup_id: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
     bk = _get(s, Backup, backup_id)
+    need(actor, bk.project, admin=True)
     backups.delete_files(bk.rel_path)
     s.delete(bk)
     s.commit()
+    audit(actor, "backup.delete", f"{bk.project.name}/{bk.branch_name}", f"backup {bk.id}")
 
 
 # ---------- websockets ----------
@@ -512,8 +649,13 @@ def delete_backup(backup_id: int, s: Session = Depends(get_session)):
 async def ws_build_log(ws: WebSocket, build_id: int):
     """Sends the log so far, then new lines live; closes when the build ends."""
     await ws.accept()
-    if not await ws_authorized(ws):
+    if not (actor := await ws_authorized(ws)):
         return
+    with SessionLocal() as s:
+        bd = s.get(Build, build_id)
+        if bd is not None and project_role(actor, bd.branch.project_id) is None:
+            await ws.close(code=4403)
+            return
     try:
         while (live := builder.ACTIVE.get(build_id)) is None:
             with SessionLocal() as s:
@@ -544,10 +686,14 @@ async def ws_build_log(ws: WebSocket, build_id: int):
 async def ws_shell(ws: WebSocket, bid: int):
     """One command per message, run with bash inside the branch container."""
     await ws.accept()
-    if not await ws_authorized(ws):
+    if not (actor := await ws_authorized(ws)):
         return
     with SessionLocal() as s:
         b = s.get(Branch, bid)
+        if b is not None and not stage_allowed(project_role(actor, b.project_id), b.stage):
+            await ws.close(code=4403)
+            return
+        target = f"{b.project.name}/{b.name}" if b else ""
         cname = names.container(b.project.name, b.name) if b else None
         # psql works out of the box: psql -c "select ..." on this branch's database
         env = {"PGHOST": settings.pg_container, "PGUSER": settings.pg_user, "PGPASSWORD": settings.pg_password,
@@ -560,6 +706,7 @@ async def ws_shell(ws: WebSocket, bid: int):
             cmd = (await ws.receive_text()).strip()
             if not cmd:
                 continue
+            audit(actor, "branch.shell", target, cmd)
             code, out = await asyncio.to_thread(get_runtime().exec, cname, cmd, env)
             await ws.send_json({"cmd": cmd, "exit_code": code, "output": out[-200_000:]})
     except WebSocketDisconnect:

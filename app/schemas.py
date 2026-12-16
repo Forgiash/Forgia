@@ -151,6 +151,7 @@ class ProjectOut(ORM):
     auto_branches: bool
     run_tests: bool
     webhook_secret: str
+    my_role: str = ""          # the caller's role in this project: admin | tester | developer
     backup_frequency: str = "daily"
     backup_hour: int = 3
     backup_keep_days: int = 14

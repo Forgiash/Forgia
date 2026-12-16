@@ -43,5 +43,10 @@ class Settings(BaseSettings):
     backup_retention_days: int = 14
     healthcheck_timeout: int = 180     # seconds
 
+    # Sign-in with GitHub (optional): an OAuth App on github.com with callback
+    # https://console.<domain>/api/auth/github/callback
+    github_client_id: str = ""
+    github_client_secret: str = ""
+
 
 settings = Settings()

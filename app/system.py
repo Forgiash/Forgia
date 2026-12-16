@@ -14,13 +14,13 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from . import builder, enterprise, metrics, names, tls
-from .auth import require_token
+from .auth import Actor, audit, require_admin
 from .config import settings
 from .db import SessionLocal
 from .models import Project
 from .runtime import get_runtime
 
-router = APIRouter(prefix="/api/system", dependencies=[Depends(require_token)])
+router = APIRouter(prefix="/api/system", dependencies=[Depends(require_admin)])  # the server is for Admins
 T = asyncio.to_thread
 STARTED = time.time()
 
@@ -193,7 +193,7 @@ async def enterprise_status():
 
 
 @router.post("/enterprise/{version}/update", status_code=202)
-async def enterprise_update(version: str):
+async def enterprise_update(version: str, actor: Actor = Depends(require_admin)):
     import re
     if not re.fullmatch(r"\d{2}\.\d", version):
         raise HTTPException(400, "versione non valida")
@@ -203,6 +203,7 @@ async def enterprise_update(version: str):
         job = await enterprise.start(version)
     except RuntimeError as e:
         raise HTTPException(409, str(e)) from None
+    audit(actor, "system.enterprise", f"Enterprise {version}")
     return {k: v for k, v in job.items()}
 
 
@@ -217,7 +218,7 @@ class CleanupIn(BaseModel):
 
 
 @router.post("/cleanup")
-async def cleanup(data: CleanupIn):
+async def cleanup(data: CleanupIn, actor: Actor = Depends(require_admin)):
     rt = get_runtime()
     plan = {i["id"]: i for i in await _plan()}
     done, failed = [], []
@@ -243,6 +244,8 @@ async def cleanup(data: CleanupIn):
             done.append(item)
         except Exception as e:  # noqa: BLE001
             failed.append({"id": item_id, "error": str(e)[:200]})
+    if done:
+        audit(actor, "system.cleanup", "", ", ".join(i["id"] for i in done))
     return {"freed": sum(i["size"] for i in done), "done": [i["id"] for i in done], "failed": failed}
 
 
@@ -326,11 +329,12 @@ async def disk_check():
 
 
 @router.post("/disk/grow")
-async def disk_grow():
+async def disk_grow(actor: Actor = Depends(require_admin)):
     check = await _grow("check")
     if not check["can_grow"]:
         if check["result"] == "full":
             raise HTTPException(409, "il disco usa gia' tutto lo spazio disponibile")
         raise HTTPException(409, "niente da allargare: " + check["output"].splitlines()[-1] if check["output"]
                             else "controllo non riuscito")
+    audit(actor, "system.disk", "")
     return await _grow("apply")

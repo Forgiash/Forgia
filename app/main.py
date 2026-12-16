@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import update
 
-from . import api, backups, dbadmin, metrics, names, system, tls, webhooks
+from . import accounts, api, backups, dbadmin, metrics, names, system, tls, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine
 from .models import Base, Build, utcnow
@@ -63,6 +63,7 @@ def forgia_ca():
                     headers={"Content-Disposition": f'attachment; filename="forgia-ca-{settings.base_domain}.crt"'})
 
 
+app.include_router(accounts.router)
 app.include_router(api.router)
 app.include_router(system.router)
 app.include_router(api.ws_router)

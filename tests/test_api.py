@@ -802,3 +802,218 @@ def test_dbadmin_cookie_gate(c):
     assert c.get("/api/dbadmin/check", cookies={"forgia_db": f"{int(exp) + 1}.{sig}"}).status_code == 401
     assert c.get("/api/dbadmin/check", cookies={"forgia_db": "0." + sig}).status_code == 401
     c.cookies.clear()
+
+
+def _login(c, name, pw):
+    r = c.post("/api/auth/login", json={"username": name, "password": pw})
+    assert r.status_code == 200, r.text
+    return {"Authorization": "Bearer " + r.json()["token"]}
+
+
+def test_users_roles_and_audit(c):
+    from app import accounts
+    accounts._FAILS.clear()
+    r = c.post("/api/projects", headers=H, json={"name": "ruoli", "odoo_version": "18.0"})
+    p = r.json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    st = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "collaudo", "stage": "staging"}).json()
+    altro = c.post("/api/projects", headers=H, json={"name": "altro-cliente", "odoo_version": "18.0"}).json()
+
+    # the emergency token is an Admin; users are created by an Admin only
+    me = c.get("/api/auth/me", headers=H).json()
+    assert (me["username"], me["role"], me["emergency"]) == ("token", "admin", True)
+    assert c.post("/api/users", headers=H, json={"username": "Bad Name", "password": "x" * 12}).status_code == 422
+    assert c.post("/api/users", headers=H, json={"username": "anna", "password": "corta"}).status_code == 422
+    assert c.post("/api/users", headers=H, json={"username": "anna", "password": "x" * 12, "role": "tester"}).status_code == 422
+    ids = {}
+    for name, role in (("anna", "admin"), ("tina", "user"), ("dario", "user"), ("pia", "user")):
+        r = c.post("/api/users", headers=H, json={"username": name, "password": name * 4, "role": role})
+        assert r.status_code == 201, r.text
+        ids[name] = r.json()["id"]
+    assert c.post("/api/users", headers=H, json={"username": "anna", "password": "y" * 12}).status_code == 409
+
+    # collaborators: a role per project, set by the project's Admins
+    for name, role in (("tina", "tester"), ("dario", "developer"), ("pia", "admin")):
+        assert c.put(f"/api/projects/{p['id']}/members/{ids[name]}", headers=H, json={"role": role}).status_code == 200
+    assert c.put(f"/api/projects/{p['id']}/members/{ids['anna']}", headers=H, json={"role": "tester"}).status_code == 400
+    assert c.put(f"/api/projects/{p['id']}/members/{ids['tina']}", headers=H, json={"role": "boss"}).status_code == 422
+
+    # sign-in: wrong password refused, right one gives a session
+    assert c.post("/api/auth/login", json={"username": "tina", "password": "sbagliata!!"}).status_code == 401
+    A, T, D, P = (_login(c, n, n * 4) for n in ("anna", "tina", "dario", "pia"))
+    assert c.get("/api/auth/me", headers=T).json()["role"] == "user"
+
+    # a collaborator sees only their projects; the others do not exist for them
+    assert [x["name"] for x in c.get("/api/projects", headers=T).json()] == ["ruoli"]
+    assert c.get(f"/api/projects/{altro['id']}", headers=T).status_code == 404
+    assert c.get(f"/api/branches/{altro['branches'][0]['id']}/builds", headers=T).status_code == 404
+    assert c.get(f"/api/projects/{altro['id']}/backups", headers=D).status_code == 404
+    assert {x["name"] for x in c.get("/api/projects", headers=A).json()} >= {"ruoli", "altro-cliente"}
+    seen = c.get(f"/api/projects/{p['id']}", headers=D).json()
+    assert seen["webhook_secret"] == "" and seen["my_role"] == "developer" and len(seen["branches"]) == 2
+    assert c.get(f"/api/projects/{p['id']}", headers=P).json()["webhook_secret"]
+
+    # project Admin: settings and collaborators of their project, nothing of the server
+    assert c.patch(f"/api/projects/{p['id']}", headers=P, json={"run_tests": False}).status_code == 200
+    assert c.patch(f"/api/projects/{p['id']}", headers=T, json={"run_tests": False}).status_code == 403
+    m = c.get(f"/api/projects/{p['id']}/members", headers=P).json()
+    assert {x["username"]: x["role"] for x in m["members"]} == {"tina": "tester", "dario": "developer", "pia": "admin"}
+    assert c.get(f"/api/projects/{p['id']}/members", headers=T).status_code == 403
+    assert c.put(f"/api/projects/{p['id']}/members/{ids['pia']}", headers=P, json={"role": "tester"}).status_code == 400
+    assert c.post("/api/projects", headers=P, json={"name": "nuovo"}).status_code == 403
+    for hdr in (T, P):
+        assert c.get("/api/system", headers=hdr).status_code == 403
+        assert c.post("/api/dbadmin/session", headers=hdr).status_code == 403
+        assert c.get("/api/users", headers=hdr).status_code == 403
+        assert c.get("/api/imports", headers=hdr).status_code == 403
+
+    # per stage: developer only dev, tester dev + staging, never production
+    assert c.post(f"/api/branches/{prod['id']}/builds", headers=T).status_code == 403
+    assert c.get(f"/api/branches/{prod['id']}/logs", headers=T).status_code == 403
+    assert c.post(f"/api/projects/{p['id']}/backups", headers=T, json={}).status_code == 403
+    assert c.post(f"/api/branches/{st['id']}/builds", headers=D).status_code == 403
+    assert c.get(f"/api/branches/{st['id']}/logs", headers=D).status_code == 403
+    assert c.get(f"/api/branches/{st['id']}/logs", headers=T).status_code == 200
+    assert c.get(f"/api/branches/{prod['id']}/logs", headers=P).status_code == 200
+    assert c.post(f"/api/projects/{p['id']}/branches", headers=D, json={"name": "s2", "stage": "staging"}).status_code == 403
+    dev = c.post(f"/api/projects/{p['id']}/branches", headers=D, json={"name": "feat-d", "stage": "dev"})
+    assert dev.status_code == 201
+    assert c.patch(f"/api/branches/{dev.json()['id']}", headers=D, json={"stage": "staging"}).status_code == 403
+    assert c.post(f"/api/branches/{st['id']}/merge", headers=T).status_code == 403
+    assert c.get(f"/api/branches/{prod['id']}/builds", headers=D).status_code == 200   # history is for everyone
+    with c.websocket_connect(f"/api/ws/branches/{prod['id']}/shell?token={T['Authorization'][7:]}") as ws:
+        with pytest.raises(Exception):
+            ws.receive_text()
+
+    # backups of production: not for testers, not even into their own branches
+    bk = c.post(f"/api/projects/{p['id']}/backups", headers=P, json={}).json()
+    assert c.get(f"/api/backups/{bk['id']}/download", headers=T).status_code == 403
+    assert c.post(f"/api/backups/{bk['id']}/restore", headers=T, json={"branch_id": st["id"]}).status_code == 403
+    assert c.delete(f"/api/backups/{bk['id']}", headers=T).status_code == 403
+
+    # removing a collaborator hides the project at once
+    assert c.delete(f"/api/projects/{p['id']}/members/{ids['dario']}", headers=P).status_code == 204
+    assert c.get("/api/projects", headers=D).json() == []
+    assert c.get(f"/api/projects/{p['id']}", headers=D).status_code == 404
+
+    # role change and deactivation sign the user out
+    assert c.patch(f"/api/users/{ids['anna']}", headers=A, json={"role": "user"}).status_code == 400
+    assert c.delete(f"/api/users/{ids['anna']}", headers=A).status_code == 400
+    assert c.patch(f"/api/users/{ids['tina']}", headers=A, json={"role": "admin"}).json()["role"] == "admin"
+    assert c.get("/api/auth/me", headers=T).status_code == 401
+    T = _login(c, "tina", "tina" * 4)
+    assert c.get("/api/system", headers=T).status_code == 200
+    assert c.patch(f"/api/users/{ids['dario']}", headers=A, json={"active": False}).status_code == 200
+    assert c.get("/api/auth/me", headers=D).status_code == 401
+    assert c.post("/api/auth/login", json={"username": "dario", "password": "dario" * 4}).status_code == 401
+    assert c.get("/api/users", headers=A).json()[0]["projects"] >= 0
+
+    # own password; logout ends the session
+    assert c.post("/api/auth/password", headers=T, json={"current": "no", "new": "z" * 12}).status_code == 400
+    assert c.post("/api/auth/password", headers=T, json={"current": "tina" * 4, "new": "z" * 12}).status_code == 204
+    assert c.post("/api/auth/password", headers=H, json={"current": "", "new": "z" * 12}).status_code == 400
+    assert c.post("/api/auth/logout", headers=T).status_code == 204
+    assert c.get("/api/auth/me", headers=T).status_code == 401
+    _login(c, "tina", "z" * 12)
+
+    # deleting a user drops their collaborations too
+    assert c.delete(f"/api/users/{ids['pia']}", headers=A).status_code == 204
+    assert "pia" not in {x["username"] for x in c.get(f"/api/projects/{p['id']}/members", headers=A).json()["members"]}
+
+    # the audit log says who did what
+    ev = c.get("/api/audit", headers=A).json()
+    acts = {(e["username"], e["action"]) for e in ev}
+    for want in [("token", "project.create"), ("token", "user.create"), ("token", "member.set"), ("dario", "branch.create"),
+                 ("pia", "backup.create"), ("pia", "member.remove"), ("anna", "user.update"), ("", "login.failed"),
+                 ("tina", "login"), ("tina", "user.password"), ("tina", "logout"), ("pia", "project.update")]:
+        assert want in acts, want
+    assert all(e["username"] == "tina" for e in c.get("/api/audit?user=tina", headers=A).json())
+
+
+def test_two_step_verification(c):
+    import time as _t
+    from app import accounts
+    from app.auth import _hotp
+    accounts._FAILS.clear()
+    assert c.post("/api/users", headers=H, json={"username": "otto", "password": "otto" * 4}).status_code == 201
+    O = _login(c, "otto", "otto" * 4)
+    assert c.post("/api/auth/2fa/setup", headers=H).status_code == 400          # the token has no user
+    st = c.post("/api/auth/2fa/setup", headers=O).json()
+    assert st["uri"].startswith("otpauth://totp/") and "<svg" in st["qr_svg"]
+    code = lambda dt=0: _hotp(st["secret"], int((_t.time() + dt) // 30))
+    assert c.post("/api/auth/2fa/enable", headers=O, json={"code": "000000"}).status_code == 400
+    assert c.post("/api/auth/2fa/enable", headers=O, json={"code": code()}).status_code == 204
+    assert c.get("/api/auth/me", headers=O).json()["totp_enabled"] is True
+
+    # password alone is no longer enough; a code is used once only
+    r = c.post("/api/auth/login", json={"username": "otto", "password": "otto" * 4}).json()
+    assert r == {"need_code": True}
+    assert c.post("/api/auth/login", json={"username": "otto", "password": "otto" * 4, "code": "123456"}).status_code == 401
+    nxt = code(30)  # the next step: still within the allowed drift
+    assert c.post("/api/auth/login", json={"username": "otto", "password": "otto" * 4, "code": nxt}).status_code == 200
+    assert c.post("/api/auth/login", json={"username": "otto", "password": "otto" * 4, "code": nxt}).status_code == 401
+    accounts._FAILS.clear()
+
+    # an Admin can reset it (lost phone); the user can switch it off with password + code
+    uid = next(u["id"] for u in c.get("/api/users", headers=H).json() if u["username"] == "otto")
+    assert c.patch(f"/api/users/{uid}", headers=H, json={"reset_2fa": True}).json()["totp_enabled"] is False
+    assert "token" in c.post("/api/auth/login", json={"username": "otto", "password": "otto" * 4}).json()
+
+
+def test_github_sign_in(c, monkeypatch):
+    from app import accounts
+    from app.config import settings
+    accounts._FAILS.clear()
+    assert c.get("/api/auth/options").json() == {"github": False}
+    assert c.get("/api/auth/github/start", follow_redirects=False).status_code == 404
+    monkeypatch.setattr(settings, "github_client_id", "cid")
+    monkeypatch.setattr(settings, "github_client_secret", "csecret")
+    assert c.get("/api/auth/options").json() == {"github": True}
+    r = c.post("/api/users", headers=H, json={"username": "gina", "password": "gina" * 4, "github_login": "@Gina-Dev"})
+    assert r.status_code == 201 and r.json()["github_login"] == "Gina-Dev"
+    assert c.post("/api/users", headers=H, json={"username": "gina2", "password": "g" * 12,
+                                                 "github_login": "gina-dev"}).status_code == 409
+
+    async def fake_user(code, redirect_uri):
+        assert redirect_uri.endswith("/api/auth/github/callback")
+        return {"ok": "gina-dev", "x": "sconosciuto"}[code]
+    monkeypatch.setattr(accounts, "_github_user", fake_user)
+
+    start = c.get("/api/auth/github/start", follow_redirects=False)
+    assert start.status_code == 302 and start.headers["location"].startswith("https://github.com/login/oauth/authorize?")
+    state = start.headers["location"].split("state=")[1].split("&")[0]
+    cookie = start.cookies.get(accounts.STATE_COOKIE)
+
+    # forged state refused
+    bad = c.get(f"/api/auth/github/callback?code=ok&state=altro", cookies={accounts.STATE_COOKIE: cookie},
+                follow_redirects=False)
+    assert bad.headers["location"].endswith("#login-error=state")
+    # a GitHub account not linked to any user
+    r = c.get(f"/api/auth/github/callback?code=x&state={state}", cookies={accounts.STATE_COOKIE: cookie},
+              follow_redirects=False)
+    assert r.headers["location"].endswith("#login-error=unknown")
+    # the linked one gets a session
+    r = c.get(f"/api/auth/github/callback?code=ok&state={state}", cookies={accounts.STATE_COOKIE: cookie},
+              follow_redirects=False)
+    tok = r.headers["location"].split("#login=")[1]
+    assert c.get("/api/auth/me", headers={"Authorization": "Bearer " + tok}).json()["username"] == "gina"
+    ev = c.get("/api/audit?user=gina", headers=H).json()
+    assert ev[0]["action"] == "login" and "GitHub" in ev[0]["detail"]
+    c.cookies.clear()
+
+
+def test_login_throttle(c):
+    from app import accounts
+    accounts._FAILS.clear()
+    for _ in range(5):
+        assert c.post("/api/auth/login", json={"username": "nessuno", "password": "x"}).status_code == 401
+    assert c.post("/api/auth/login", json={"username": "nessuno", "password": "x"}).status_code == 429
+    accounts._FAILS.clear()
+
+
+def test_password_hash_roundtrip():
+    from app.auth import check_password, hash_password
+    h = hash_password("segreta-lunga")
+    assert h.startswith("scrypt$") and "segreta" not in h
+    assert check_password("segreta-lunga", h) and not check_password("altra", h) and not check_password("x", "rotto")
