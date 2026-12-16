@@ -178,7 +178,7 @@ label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16
 label.chk input{width:20px;height:20px;min-height:0}
 input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
 [hidden]{display:none!important}
-.sysg{display:grid;gap:6px}.sysg .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.sysg{display:grid;gap:6px}.updv{border:1px solid var(--line);border-radius:10px;padding:4px 14px 14px;margin:12px 0}.updv .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0}.updv .row2>b{flex:1;min-width:120px;font-size:16px}.updv .row2 small{color:var(--mut)}.sysg .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
 .sysg .row2>b{flex:1;min-width:180px;font-weight:500}.sysg .row2 small{color:var(--mut)}
 .sizebar{flex:2;min-width:120px;height:8px;border-radius:5px;background:var(--line);overflow:hidden}.sizebar i{display:block;height:100%;background:var(--acc)}
 .num{font-variant-numeric:tabular-nums;min-width:80px;text-align:right}
@@ -191,6 +191,9 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 @media(max-width:820px){.toprow{grid-template-columns:1fr 56px 78px}.toprow>:nth-child(2),.toprow>:nth-child(4),.toprow>:nth-child(6),.toprow>:nth-child(7){display:none}}
 .pbar{height:10px;border-radius:6px;background:var(--line,#8883);overflow:hidden;margin:6px 0}
 .pbar i{display:block;height:100%;width:0;background:var(--acc,#e8542a);transition:width .3s}
+.pbar.run i{background-image:linear-gradient(45deg,#fff4 25%,transparent 25%,transparent 50%,#fff4 50%,#fff4 75%,transparent 75%);background-size:20px 20px;animation:pbarS 1s linear infinite}
+@keyframes pbarS{to{background-position:20px 0}}
+@media (prefers-reduced-motion:reduce){.pbar.run i{animation:none}}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
 .copy{display:flex;gap:8px}.copy input{flex:1;font-family:"JetBrains Mono",monospace;font-size:14px}
 .note{color:var(--mut);font-size:14px;margin:0}
@@ -336,7 +339,7 @@ const SRVX={"nome già in uso":"name already in use","per eliminare il progetto 
   "il progetto non ha un repository":"the project has no repository","serve un token GitHub con permesso di scrittura":"a GitHub token with write permission is needed","conflitto di merge: risolvilo su GitHub":"merge conflict: resolve it on GitHub",
   "nome di file non valido":"invalid file name","file non trovato: caricalo prima con importa-odoosh.cmd":"file not found: upload it first","caricamento non valido":"invalid upload","serve lo zip scaricato da Odoo.sh":"the zip downloaded from Odoo.sh is needed",
   "caricamento non trovato":"upload not found","il file non e' uno zip valido (caricamento incompleto?)":"the file is not a valid zip (incomplete upload?)","nello zip non c'e' dump.sql: serve un backup scaricato da Odoo.sh":"there is no dump.sql in the zip: a backup downloaded from Odoo.sh is needed",
-  "branch non valido":"invalid branch","backup non completo":"backup not complete","branch di destinazione non valido":"invalid target branch","file del backup non trovato sul server":"backup file not found on the server",
+  "branch non valido":"invalid branch","backup gia' in corso su questo branch":"a backup is already running on this branch","backup non completo":"backup not complete","branch di destinazione non valido":"invalid target branch","file del backup non trovato sul server":"backup file not found on the server",
   "token mancante o non valido":"missing or invalid token","autorita' privata non attiva in questa installazione":"private certificate authority not enabled in this installation","date non valide":"invalid dates",
   "la data iniziale deve essere prima di quella finale":"the start date must be before the end date","versione non valida":"invalid version","Enterprise non e' attivo in questa installazione di Forgia":"Enterprise is not enabled in this Forgia installation",
   "container non di Forgia":"not a Forgia container","controllo non riuscito":"check failed","payload non valido":"invalid payload","firma non valida o repository sconosciuto":"invalid signature or unknown repository",
@@ -344,7 +347,8 @@ const SRVX={"nome già in uso":"name already in use","per eliminare il progetto 
   "non piu' nell'elenco":"no longer in the list","progetto non trovato":"project not found","branch non trovato":"branch not found","build non trovata":"build not found","non disponibile in demo":"not available in demo mode",
   "immagine con le librerie Python di una versione precedente: si ricrea se serve":"image with the Python libraries of an older version: rebuilt if needed","versione di Odoo non usata da nessun progetto":"Odoo version not used by any project",
   "file di un'istanza che non esiste piu'":"files of an instance that no longer exists","copia temporanea rimasta da una build interrotta":"temporary copy left by an interrupted build","database di un'istanza che non esiste piu'":"database of an instance that no longer exists",
-  "moduli Enterprise di un aggiornamento precedente, non piu' usati da nessuna istanza":"Enterprise modules of an older update, no longer used by any instance","backup di un progetto eliminato: dopo non si possono piu' ripristinare":"backups of a deleted project: once removed they cannot be restored",
+  "moduli Enterprise di un aggiornamento precedente, non piu' usati da nessuna istanza":"Enterprise modules of an older update, no longer used by any instance","immagine di Odoo sostituita da un aggiornamento, non piu' usata":"Odoo image replaced by an update, no longer used",
+  "download dei moduli Enterprise non riuscito":"Enterprise modules download failed","download dell'immagine di Odoo non riuscito":"Odoo image download failed","backup di un progetto eliminato: dopo non si possono piu' ripristinare":"backups of a deleted project: once removed they cannot be restored",
   "caricamento da Odoo.sh non finito":"unfinished upload from Odoo.sh","immagine":"image","caricamento":"upload",
   "creazione istanza":"instance creation","nuovo branch":"new branch","rinomina":"rename","ricostruzione manuale":"manual rebuild","database ricreato da zero":"database recreated from scratch","riavvio dopo una rinomina non riuscita":"restart after a failed rename",
   "Sessione scaduta: accedi di nuovo":"Session expired: sign in again","(demo) niente da allargare":"(demo) nothing to grow","il disco usa gia' tutto lo spazio disponibile":"the disk already uses all available space","build automatica disattivata":"automatic build turned off",
@@ -363,7 +367,7 @@ const SRVX={"nome già in uso":"name already in use","per eliminare il progetto 
   "accesso con GitHub non configurato":"sign-in with GitHub is not configured","attivata":"turned on","disattivata":"turned off","GitHub scollegato":"GitHub unlinked",
   "verifica in due passaggi azzerata":"two-step verification reset","codice della verifica in due passaggi":"two-step verification code","GitHub: account non collegato a un utente attivo":"GitHub: account not linked to an active user"};
 const SRVR=[[/^(\w+) (\S+) non trovato$/,'$1 $2 not found'],[/^esiste gia' un branch (.+) in Forgia: confermi di sostituirlo\?$/,'a branch $1 already exists in Forgia: replace it?'],[/^esiste gia' un branch (.+) in Forgia$/,'a branch $1 already exists in Forgia'],
-  [/^GitHub ha risposto (\d+):/,'GitHub answered $1:'],[/^spazio insufficiente sul server: liberi (.+), il file e' (.+)$/,'not enough space on the server: $1 free, the file is $2'],[/^e' gia' in corso lo scaricamento di Enterprise (.+)$/,'Enterprise $1 is already being downloaded'],
+  [/^GitHub ha risposto (\d+):/,'GitHub answered $1:'],[/^spazio insufficiente sul server: liberi (.+), il file e' (.+)$/,'not enough space on the server: $1 free, the file is $2'],[/^e' gia' in corso lo scaricamento di Enterprise (.+)$/,'Enterprise $1 is already being downloaded'],[/^e' gia' in corso l'aggiornamento di Odoo (.+)$/,'the Odoo $1 update is already running'],[/^aggiornamento di Odoo (.+)$/,'Odoo $1 update'],
   [/^niente da allargare: /,'nothing to grow: '],[/^il database (.+) non esiste$/,'database $1 does not exist'],[/^operazione sul filestore fallita \((.+)\)$/,'filestore operation failed ($1)'],
   [/^Errore \((.+?)\): nessun dettaglio$/,'Error ($1): no details'],[/^Errore \((.+?)\): /,'Error ($1): '],[/^rclone uscito con codice (\d+)$/,'rclone exited with code $1'],
   [/^rinomina (.+) -> (.+)$/,'rename $1 -> $2'],[/^merge di (.+)$/,'merge of $1'],[/^importazione da Odoo\.sh \((.+)\)$/,'import from Odoo.sh ($1)'],[/^ripristino backup (\d+)$/,'restore of backup $1'],[/^avvio come (.+)$/,'start as $1'],[/^ruolo (\w+) -> (\w+)$/,'role $1 -> $2']];
@@ -461,6 +465,12 @@ async function mock(method,path,body){
     case 'GET /branches/:/builds':return M.builds.filter(x=>x.branch_id===n[0]).sort((a,c)=>c.id-a.id);
     case 'GET /system':return{disk:{total:39*2**30,used:28*2**30,free:11*2**30},memory:{total:7.8*2**30,available:6.1*2**30,swap_total:2**29,swap_free:2**29},load:[0.42,0.51,0.48],cpus:4,uptime_s:860000,forgia_uptime_s:7300,containers:[{name:'forgia-api',status:'running',restarts:0,started_at:iso(),oom:false,image:'forgia-backend-api'},{name:'forgia-postgres',status:'running',restarts:0,started_at:iso(),oom:false,image:'postgres:16'}],error:''};
     case 'GET /system/space':return{disk:{total:39*2**30,used:28*2**30,free:11*2**30},databases:[{name:'demo__main',size:1.4*2**30,owner:'demo / main'}],volumes:[],folders:[{name:'backups',size:2.1*2**30}],images:[{tag:'odoo:19.0',size:2.1*2**30,in_use:true}],build_cache:0};
+    case 'GET /system/updates':{const D={frequency:'off',weekday:6,hour:4,enterprise:true,community:false,rebuild:'none',last_run_at:null,last_trigger:'',last_status:'',last_message:'',last_enterprise:'',last_community:'',last_rebuilt:0,last_log:''};
+      const U=M.upd||(M.upd={'18.0':{...D},'19.0':{...D,frequency:'weekly',community:true,rebuild:'dev',last_run_at:iso(Date.now()-2*864e5),last_trigger:'scheduled',last_status:'updated',last_enterprise:'updated',last_community:'unchanged',last_rebuilt:1,last_log:"04:00:02 == Moduli Enterprise 19.0 ==\n04:03:40 Pronti 620 moduli Enterprise 19.0\n04:03:41 == Immagine Odoo Community odoo:19.0 ==\n04:03:55 Gia' aggiornata\n04:03:55 == Ricostruzione ==\n04:03:55 demo/feat-x: ricostruzione avviata"}});
+      return{enterprise_enabled:true,server_time:iso().slice(0,16),server_tz:'UTC',job:{},versions:Object.keys(U).sort().map(v=>({version:v,projects:M.projects.filter(p=>p.odoo_version===v).map(p=>p.name),enterprise_projects:M.projects.filter(p=>p.odoo_version===v&&p.edition==='enterprise').map(p=>p.name),
+        enterprise_release:v==='19.0'?{version:'19.0',present:true,modules:620,date:iso(),subject:'[FIX] web_gantt: demo'}:null,image:'odoo:'+v,...U[v],next_run:U[v].frequency==='off'?null:iso(Date.now()+864e5).slice(0,11)+String(U[v].hour).padStart(2,'0')+':00'}))}}
+    case 'PUT /system/updates/:.:':{const v=path.split('/')[3];Object.assign(M.upd[v],body);return M.upd[v]}
+    case 'POST /system/updates/:.:/run':{const v=path.split('/')[3],u=M.upd[v];Object.assign(u,{last_run_at:iso(),last_trigger:'manual',last_status:'unchanged',last_enterprise:u.enterprise?'unchanged':'',last_community:u.community?'unchanged':'',last_rebuilt:0,last_log:"(demo) Gia' aggiornato"});return{version:v,running:false,lines:["(demo) Gia' aggiornato"],rc:0}}
     case 'GET /system/enterprise':return{enabled:true,releases:[{version:'19.0',present:true,modules:620,projects:['demo'],date:iso(),subject:'[FIX] web_gantt: demo'}],job:{}};
     case 'GET /system/metrics':case 'GET /branches/:/metrics/history':{const to=Date.now(),fr=to-864e5,pts=[];for(let i=0;i<288;i++){const c=8+6*Math.sin(i/20)+Math.random()*4,m=900+120*Math.sin(i/45);pts.push({t:new Date(fr+i*3e5).toISOString(),cpu:+c.toFixed(1),cpu_max:+(c*1.8).toFixed(1),mem:Math.round(m),mem_max:Math.round(m+80)})}
       return{target:'demo',from:new Date(fr).toISOString(),to:new Date(to).toISOString(),step_s:300,resolution:'minuto',points:pts,cpus:4,summary:{cpu_avg:9.8,cpu_max:31.2,cpu_max_at:pts[140].t,mem_avg:905,mem_max:1100,mem_max_at:pts[70].t,mem_limit:7900}}}
@@ -476,7 +486,10 @@ async function mock(method,path,body){
     case 'GET /branches/:/logs':{const[p,b]=B(n[0]);return{logs:`INFO ${p.name}__${b.name} werkzeug: 192.168.1.20 - "GET /web HTTP/1.1" 200\nINFO odoo.service.server: HTTP service (werkzeug) running on 0.0.0.0:8069\nINFO ${p.name}__${b.name} odoo.addons.base.models.ir_cron: Job 'Mail: Email Queue Manager' done.`}}
     case 'GET /branches/:/metrics':{const[,b]=B(n[0]);return b.container_status!=='running'?{status:b.container_status}:{status:'running',cpu_percent:+(5+Math.random()*30).toFixed(1),memory_mb:+(500+Math.random()*300).toFixed(1),memory_limit_mb:4096}}
     case 'GET /projects/:/backups':return M.backups.filter(k=>k.project_id===n[0]).sort((a,c)=>c.id-a.id);
-    case 'POST /projects/:/backups':{const p=P(n[0]);const k={id:++M.id,project_id:p.id,branch_name:p.branches.find(b=>b.stage==='prod').name,kind:'manual',status:'done',size_bytes:1.8*2**30,created_at:iso()};M.backups.push(k);return k}
+    case 'GET /projects/:/backups/running':{const r=M.bkrun;if(!r||r.pid!==n[0])return[];const el=(Date.now()-r.t0)/1000,pct=Math.min(98,Math.round(100*el/r.dur));
+      return[{id:0,branch_name:r.branch,kind:'manual',phase:pct<70?'db':'files',percent:pct,done_bytes:Math.round(1.8*2**30*pct/100),total_bytes:1.8*2**30,elapsed:Math.round(el)}]}
+    case 'POST /projects/:/backups':{const p=P(n[0]);if(M.bkrun)fail("backup gia' in corso su questo branch");M.bkrun={pid:p.id,branch:p.branches.find(b=>b.stage==='prod').name,t0:Date.now(),dur:8};
+      try{await new Promise(z=>setTimeout(z,8000))}finally{M.bkrun=null}const k={id:++M.id,project_id:p.id,branch_name:p.branches.find(b=>b.stage==='prod').name,kind:'manual',status:'done',size_bytes:1.8*2**30,created_at:iso()};M.backups.push(k);return k}
     case 'POST /backups/:/restore':{const k=M.backups.find(x=>x.id===n[0]);const[,b]=B(body.branch_id);return mRun(b,'restore','ripristino backup '+k.id)}
     case 'DELETE /backups/:':M.backups=M.backups.filter(k=>k.id!==n[0]);return null;
   }
@@ -598,9 +611,23 @@ function renderDet(){
 }
 const lineCls=l=>/ (ERROR|CRITICAL) |ERRORE|fallit/.test(l)?'e':/ WARNING /.test(l)?'w':/Servizio avviato|terminata: success|completat/.test(l)?'o':/^\d\d:\d\d:\d\d \$ /.test(l)?'i':'';
 const colorLog=t=>t.split('\n').map(l=>{const c=lineCls(l);return c?`<span class="${c}">${esc(l)}</span>`:esc(l)}).join('\n');
-let logTimer=null,shellWs=null,monTimer=null,shellPending=[];
+let logTimer=null,shellWs=null,monTimer=null,shellPending=[],bkTimer=null;
+/* backup progress: the server says how far the running backup is (database dump, then attachments, then off-site copy) */
+function bkShow(r,starting){const g=$('#bkProg');if(!g)return;const btn=$('[data-a="bk"]');
+  if(!r&&!starting){g.hidden=true;if(btn)btn.disabled=false;return}
+  g.hidden=false;if(btn)btn.disabled=true;
+  if(!r){$('#bkBar').style.width='2%';$('#bkTxt').textContent=tr('Avvio del backup…','Starting the backup…');return}
+  const ph={db:tr('copia del database','copying the database'),files:tr('archivio dei file allegati','archiving the attachments'),offsite:tr('copia fuori dalla VPS','copying off the VPS')}[r.phase]||'';
+  $('#bkBar').style.width=r.percent+'%';
+  $('#bkTxt').textContent=tr(`Backup di ${r.branch_name} in corso: ${ph} · ${r.percent}% · ${size(r.done_bytes)} scritti · ${fmtTime(r.elapsed)}`,`Backing up ${r.branch_name}: ${ph} · ${r.percent}% · ${size(r.done_bytes)} written · ${fmtTime(r.elapsed)}`)}
+function bkPoll(p,onEnd){clearInterval(bkTimer);const g=$('#bkProg');if(!g)return;let seen=false;
+  const tick=async()=>{if(!g.isConnected){clearInterval(bkTimer);return}
+    let r=[];try{r=await GET(`/projects/${p.id}/backups/running`)}catch(e){return}
+    if(!g.isConnected)return;
+    if(r.length){seen=true;bkShow(r[0])}else if(S.bkPending!==p.id){bkShow(null);if(seen){clearInterval(bkTimer);onEnd?.()}}};
+  tick();bkTimer=setInterval(tick,1500)}
 const series={cpu:[],mem:[]};
-function stopLive(){clearTimeout(logTimer);clearInterval(monTimer);if(shellWs){shellWs.close();shellWs=null}}
+function stopLive(){clearTimeout(logTimer);clearInterval(monTimer);clearInterval(bkTimer);if(shellWs){shellWs.close();shellWs=null}}
 
 async function renderPane(){
   stopLive();
@@ -660,9 +687,12 @@ async function renderPane(){
     const kinds=EN?{scheduled:'Scheduled',daily:'Daily',manual:'Manual','pre-deploy':'Before deploy','pre-rename':'Before rename',import:'Imported'}:{scheduled:'Pianificato',daily:'Giornaliero',manual:'Manuale','pre-deploy':'Prima del deploy','pre-rename':'Prima della rinomina',import:'Importato'};
     const offs={ok:tr(' · copiato fuori dalla VPS',' · copied off the VPS'),failed:tr(' · copia esterna non riuscita',' · off-site copy failed')};
     el.innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="bk">${tr('Backup della produzione ora','Back up production now')}</button>${HB('7.3')}</div>
+    <div id="bkProg" ${S.bkPending===p.id?'':'hidden'} style="max-width:560px;margin-bottom:10px"><div class="pbar run"><i id="bkBar"></i></div><p class="note" id="bkTxt" aria-live="polite"></p></div>
     <p class="note">${tr('I ripristini vanno sul branch selezionato','Restores go to the selected branch')} (${esc(b.name)})${tr('; fuori dalla produzione il database viene neutralizzato.','; outside production the database is neutralized.')} ${HB('7.6')}</p>
     ${bk.length?`<ul class="hist">${bk.map(k=>`<li><div><b>${esc(kinds[k.kind]||k.kind)}</b> · ${esc(k.branch_name)}<br><small>${when(k.created_at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})} · ${size(k.size_bytes)}${k.status!=='done'?' · '+esc(k.status):''}<span ${k.offsite_status==='failed'?'class="danger" title="'+esc(srvT(k.offsite_message||''))+'"':''}>${offs[k.offsite_status]||''}</span></small></div>${k.status==='done'?`<button data-r="${k.id}">${tr('Ripristina qui','Restore here')}</button>`:''}<button class="danger" data-dk="${k.id}">${tr('Elimina','Delete')}</button></li>`).join('')}</ul>`:`<p class="note">${tr('Nessun backup.','No backups.')}</p>`}
     <p class="note" style="margin-top:22px">${tr('Per portare qui un backup scaricato da Odoo.sh usa','To bring a backup downloaded from Odoo.sh here, use')} <a href="#/sys" data-sysimp="1">${tr('Sistema › Importa da Odoo.sh','System › Import from Odoo.sh')}</a>.</p>`;
+    if(S.bkPending===p.id)bkShow(null,true);
+    bkPoll(p,()=>{delete S.lastbk[p.id];renderPane()});
   }
   if(tab==='branch'){
     const RDB=tr('Ricrea database da zero','Recreate database from scratch');
@@ -810,7 +840,9 @@ document.addEventListener('click',async e=>{
     case 'rebuild':await busy(t,async()=>{const x=await POST(`/branches/${b.id}/builds`);S.build=x.id;S.tab='log';toast(tr('Build avviata','Build started'));await refresh();renderDet()});break;
     case 'merge':if(!await ask(tr('Portare in produzione?','Deploy to production?'),tr(`Il branch “${b.name}” verrà unito su GitHub nel branch di produzione, poi parte il deploy con backup automatico.`,`The branch “${b.name}” will be merged on GitHub into the production branch, then the deploy starts with an automatic backup.`),'5.6'))return;
       await busy(t,async()=>{const x=await POST(`/branches/${b.id}/merge`);S.branch=x.branch_id;S.build=x.id;S.tab='log';toast(tr('Deploy in produzione avviato','Production deploy started'));await refresh();renderDet()});break;
-    case 'bk':await busy(t,async()=>{await POST(`/projects/${p.id}/backups`,{});toast(tr('Backup completato','Backup completed'));delete S.lastbk[p.id];renderPane()});break;
+    case 'bk':S.bkPending=p.id;bkShow(null,true);bkPoll(p);
+      await busy(t,async()=>{try{await POST(`/projects/${p.id}/backups`,{})}finally{S.bkPending=false}toast(tr('Backup completato','Backup completed'));delete S.lastbk[p.id];renderPane()});
+      S.bkPending=false;if(t.isConnected)bkPoll(p,()=>{delete S.lastbk[p.id];renderPane()});break;
     case 'srvlog':renderPane();break;
     case 'otest':$('#oRes').textContent=tr('Prova in corso…','Testing…');await busy(t,async()=>{const r=await POST(`/projects/${p.id}/offsite/test`,offsiteForm());$('#oRes').textContent=srvT(r.message);$('#oRes').style.color=r.ok?'var(--ok)':'var(--bad)'});break;
     case 'resetdb':if(!await ask(tr('Ricreare il database da zero?','Recreate the database from scratch?'),tr(`Il database di “${b.name}” viene cancellato e ricreato vuoto, con i moduli del repository.`,`The database of “${b.name}” is deleted and recreated empty, with the repository's modules.`)+(b.stage==='prod'?tr(' Prima viene fatto un backup automatico.',' An automatic backup is taken first.'):''),'6.4'))return;
@@ -840,7 +872,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='mAdd'){await busy(btn,async()=>{await api('PUT',`/projects/${proj().id}/members/${$('#mUser').value}`,{role:$('#mRole').value});toast(tr('Collaboratore aggiunto','Collaborator added'));renderPane()})}
   if(f.id==='tfaOn'){await busy(btn,async()=>{try{await POST('/auth/2fa/enable',{code:$('#tfaCode').value.trim()});ME.totp_enabled=true;toast(tr('Verifica in due passaggi attiva','Two-step verification is on'));tfaBox()}catch(err){$('#tfaErr').textContent=err.message}})}
   if(f.id==='tfaOff'){await busy(btn,async()=>{try{await POST('/auth/2fa/disable',{current:$('#tfaPw').value,new:$('#tfaCode2').value.trim()});ME.totp_enabled=false;toast(tr('Verifica in due passaggi disattivata','Two-step verification is off'));tfaBox()}catch(err){$('#tfaErr').textContent=err.message}})}
-  if(f.id==='uNew'){await busy(btn,async()=>{const u=$('#uName').value.trim().toLowerCase();await POST('/users',{username:u,password:$('#uPass').value,role:$('#uRole').value,github_login:$('#uGh').value.trim()||null});toast(tr(`Utente ${u} creato`,`User ${u} created`));sysPane()})}
+  if(f.id==='uNew'){$('#uErr').textContent='';await busy(btn,async()=>{const u=$('#uName').value.trim().toLowerCase();try{await POST('/users',{username:u,password:$('#uPass').value,role:$('#uRole').value,github_login:$('#uGh').value.trim().replace(/^@/,'')||null})}catch(err){$('#uErr').textContent=tr('Utente non creato: ','User not created: ')+err.message;return}toast(tr(`Utente ${u} creato`,`User ${u} created`));S.unew=u;sysPane()})}
   if(f.id==='brSet'){await busy(btn,async()=>{const body={auto_build:$('#sAuto').checked};if($('#sStage'))body.stage=$('#sStage').value;if($('#sRefresh'))body.refresh_from_prod=$('#sRefresh').checked;await PATCH('/branches/'+br().id,body);toast(tr('Salvato','Saved'));await refresh();renderDet()})}
   if(f.id==='pSet'){await busy(btn,async()=>{const p=proj(),body={repo:$('#pRepo').value.trim()||null,addons_subdir:$('#pSub').value.trim(),odoo_version:$('#pVer').value,auto_branches:$('#pAuto').checked,run_tests:$('#pTests').checked};
     Object.assign(body,{backup_frequency:$('#bFreq').value,backup_hour:+$('#bHour').value,backup_keep_days:+$('#bKeep').value||14,backup_staging:$('#bStaging').checked,offsite:offsiteForm()});
@@ -979,7 +1011,7 @@ addEventListener('beforeunload',e=>{if(IMP.busy){e.preventDefault();e.returnValu
 /* ---------- system page: state, space, cleanup, disk, logs ---------- */
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 const dur=s=>s<3600?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+tr(' ore',' hours'):Math.round(s/86400)+tr(' giorni',' days');
-const SYSTABS=EN?[['stato','Status'],['andamento','Trends'],['spazio','Space'],['enterprise','Enterprise'],['cert','Certificate'],['pulizia','Cleanup'],['disco','Disk'],['odoosh','Import from Odoo.sh'],['log','Logs'],['utenti','Users'],['registro','Activity']]:[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],['enterprise','Enterprise'],['cert','Certificato'],['pulizia','Pulizia'],['disco','Disco'],['odoosh','Importa da Odoo.sh'],['log','Log'],['utenti','Utenti'],['registro','Registro']];
+const SYSTABS=EN?[['stato','Status'],['andamento','Trends'],['spazio','Space'],['enterprise','Odoo updates'],['cert','Certificate'],['pulizia','Cleanup'],['disco','Disk'],['odoosh','Import from Odoo.sh'],['log','Logs'],['utenti','Users'],['registro','Activity']]:[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],['enterprise','Aggiornamenti Odoo'],['cert','Certificato'],['pulizia','Pulizia'],['disco','Disco'],['odoosh','Importa da Odoo.sh'],['log','Log'],['utenti','Utenti'],['registro','Registro']];
 async function renderSystem(){
   $('#view').dataset.p='';
   $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><a class="back" href="#/">← ${tr('Progetti','Projects')}</a><h1>${tr('Sistema','System')}</h1><div class="meta"><span id="sysMeta">${tr('Server di Forgia','Forgia server')}</span></div></div>
@@ -1060,16 +1092,44 @@ async function sysPane(){
       <b>Android</b>: scarica il file → Impostazioni → Sicurezza → Crittografia e credenziali → Installa un certificato → Certificato CA.</p>`;
   }
   if(tab==='enterprise'){
-    let r;try{r=await GET('/system/enterprise')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
-    if(!r.enabled){el.innerHTML=`<p class="note">${tr('Enterprise non è attivo in questa installazione di Forgia.','Enterprise is not enabled in this Forgia installation.')}</p>`;return}
+    let r;try{r=await GET('/system/updates')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
     const d=x=>x?new Date(x).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'}):'';
-    el.innerHTML=`<p class="note">${tr('I moduli Enterprise vengono scaricati da github.com/odoo/enterprise con il token GitHub dei tuoi progetti. Dopo un aggiornamento le istanze continuano con la versione che stanno usando finché non premi <b>Ricostruisci</b>; le versioni non più usate compaiono in Pulizia.','Enterprise modules are downloaded from github.com/odoo/enterprise with your projects\' GitHub token. After an update the instances keep the version they are using until you press <b>Rebuild</b>; versions no longer used show up in Cleanup.')}</p>
-      <div class="sysg">${r.releases.map(v=>`<div class="row2"><b>Odoo ${esc(v.version)} Enterprise</b>
-        <small>${v.present?(v.date?`${tr('ultima modifica di Odoo','latest Odoo change')}: ${d(v.date)} · ${esc((v.subject||'').slice(0,90))}`:tr(`scaricati il ${d(v.downloaded_at)} (versione precisa sconosciuta)`,`downloaded on ${d(v.downloaded_at)} (exact version unknown)`))+` · ${v.modules} ${tr('moduli','modules')}`:tr('non ancora scaricati','not downloaded yet')}${v.projects.length?tr(' · usati da ',' · used by ')+v.projects.map(esc).join(', '):''}</small>
-        <button class="${v.present?'':'pri'}" data-ent="${esc(v.version)}" ${r.job.running?'disabled':''}>${v.present?tr('Aggiorna','Update'):tr('Scarica','Download')}</button></div>`).join('')||`<p class="note">${tr('Nessun progetto Enterprise.','No Enterprise projects.')}</p>`}</div>
-      <div class="term" id="entT" style="height:200px;margin-top:12px" ${r.job.version?'':'hidden'}>${colorLog((r.job.lines||[]).join('\n'))}</div>`;
-    if(r.job.running)setTimeout(()=>{if(still())sysPane()},2000);
-    else if(S.entWatch&&r.job.version){S.entWatch=false;toast(r.job.rc===0?tr('Moduli Enterprise aggiornati','Enterprise modules updated'):tr('Aggiornamento di Enterprise non riuscito','Enterprise update failed'),r.job.rc!==0)}
+    const dt=x=>x?new Date(x).toLocaleString(LOC,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    const DAYS=EN?['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']:['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
+    const FREQ=EN?[['off','Off (manual only)'],['daily','Every day'],['weekly','Every week']]:[['off','Spenta (solo a mano)'],['daily','Ogni giorno'],['weekly','Ogni settimana']];
+    const REB=EN?[['none','Rebuild nothing'],['dev','Rebuild development branches'],['staging','Rebuild development and staging branches']]:[['none','Non ricostruire nulla'],['dev','Ricostruisci i branch di sviluppo'],['staging','Ricostruisci i branch di sviluppo e di staging']];
+    const ST=EN?{updated:'new version installed',unchanged:'already up to date',failed:'failed'}:{updated:'installata una versione nuova',unchanged:'già aggiornato',failed:'non riuscito'};
+    const opt=(list,cur)=>list.map(([v,l])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('');
+    const job=r.job||{};
+    const card=v=>{const er=v.enterprise_release,run=job.running&&job.version===v.version;
+      const entInfo=!r.enterprise_enabled?tr('Enterprise non è attivo in questa installazione di Forgia','Enterprise is not enabled in this Forgia installation'):!v.enterprise_projects.length&&!(er&&er.present)?tr('nessun progetto Enterprise con questa versione: non viene scaricato nulla','no Enterprise project on this version: nothing is downloaded'):er&&er.present?(er.date?`${tr('ultima modifica di Odoo','latest Odoo change')}: ${d(er.date)} · ${esc((er.subject||'').slice(0,90))}`:tr(`scaricati il ${d(er.downloaded_at)} (versione precisa sconosciuta)`,`downloaded on ${d(er.downloaded_at)} (exact version unknown)`))+` · ${er.modules} ${tr('moduli','modules')}`:tr('non ancora scaricati','not downloaded yet');
+      const last=v.last_run_at?`<span class="dot ${v.last_status==='failed'?'failed':'success'}"></span> ${tr('Ultimo aggiornamento','Last update')} ${ago(v.last_run_at)} (${v.last_trigger==='scheduled'?tr('programmato','scheduled'):tr('a mano','manual')}): <b>${ST[v.last_status]||esc(v.last_status)}</b>`
+        +[v.last_enterprise&&`Enterprise: ${ST[v.last_enterprise]||esc(v.last_enterprise)}`,v.last_community&&`Community: ${ST[v.last_community]||esc(v.last_community)}`,v.last_rebuilt?tr(`${v.last_rebuilt} branch in ricostruzione`,`${v.last_rebuilt} branch${v.last_rebuilt>1?'es':''} rebuilt`):''].filter(Boolean).map(x=>' · '+x).join('')
+        +(v.last_message?` · <span class="err">${esc(srvT(v.last_message))}</span>`:''):tr('Mai aggiornato da questa pagina.','Never updated from this page.');
+      return`<div class="updv" data-uv="${esc(v.version)}">
+      <div class="row2"><b>Odoo ${esc(v.version)}</b><small>${v.projects.length?tr('usato da ','used by ')+v.projects.map(esc).join(', '):tr('nessun progetto','no projects')}</small>
+        <button data-updnow="${esc(v.version)}" ${job.running?'disabled':''}>${run?tr('Aggiornamento in corso…','Updating…'):tr('Aggiorna ora','Update now')}</button></div>
+      <p class="note" style="margin:6px 0">${last}${v.next_run?`<br>${tr('Prossimo aggiornamento','Next update')}: ${dt(v.next_run)} (${tr('ora del server','server time')} ${esc(r.server_tz)})`:''}</p>
+      <div class="set" style="max-width:none">
+        <div class="two">
+          <label>${tr('Programmazione','Schedule')}<select class="uFreq">${opt(FREQ,v.frequency)}</select></label>
+          <label class="uDayL" ${v.frequency==='weekly'?'':'hidden'}>${tr('Giorno','Day')}<select class="uDay">${opt(DAYS.map((n,i)=>[String(i),n]),String(v.weekday))}</select></label>
+          <label>${tr('Ora','Time')} (${tr('ora del server','server time')} ${esc(r.server_tz)})<select class="uHour">${opt(Array.from({length:24},(_,h)=>[String(h),String(h).padStart(2,'0')+':00']),String(v.hour))}</select></label>
+        </div>
+        <label class="chk"><input type="checkbox" class="uEnt" ${v.enterprise&&r.enterprise_enabled?'checked':''} ${r.enterprise_enabled?'':'disabled'}> <span>${tr('Moduli Enterprise da github.com/odoo/enterprise','Enterprise modules from github.com/odoo/enterprise')}<br><small class="note">${entInfo}</small></span></label>
+        <label class="chk"><input type="checkbox" class="uCom" ${v.community?'checked':''}> <span>${tr(`Odoo Community: immagine ${esc(v.image)} da Docker Hub`,`Odoo Community: ${esc(v.image)} image from Docker Hub`)}<br><small class="note">${tr('Contiene Odoo stesso, con le correzioni pubblicate da Odoo.','It holds Odoo itself, with the fixes Odoo has published.')}</small></span></label>
+        <label>${tr('Se arriva una versione nuova','When a new version arrives')}<select class="uReb">${opt(REB,v.rebuild)}</select></label>
+        <p class="note" style="margin:0">${tr('La <b>produzione non viene mai ricostruita in automatico</b>: continua con la versione che ha finché non premi <b>Ricostruisci</b>, dopo averla provata in staging. I branch con la build automatica disattivata non vengono ricostruiti.','<b>Production is never rebuilt automatically</b>: it keeps its version until you press <b>Rebuild</b>, after trying the update in staging. Branches with automatic build turned off are not rebuilt.')}</p>
+        <div><button data-updsave="${esc(v.version)}">${tr('Salva programmazione','Save schedule')}</button></div>
+        ${v.last_log?`<details><summary>${tr('Log dell\'ultimo aggiornamento','Log of the last update')}</summary><div class="term" style="height:200px;margin-top:8px">${colorLog(v.last_log)}</div></details>`:''}
+      </div></div>`};
+    el.innerHTML=`<p class="note">${tr('Odoo pubblica spesso correzioni. Qui scegli, per ogni versione, quando Forgia scarica da solo l\'ultima versione dei moduli Enterprise (con il token GitHub dei tuoi progetti) e dell\'immagine Odoo Community. Le istanze in funzione non vengono toccate; le versioni non più usate compaiono in Pulizia.','Odoo often publishes fixes. Here you choose, for each version, when Forgia downloads on its own the latest Enterprise modules (with your projects\' GitHub token) and the latest Odoo Community image. Running instances are not touched; versions no longer used show up in Cleanup.')}</p>
+      ${r.versions.map(card).join('')||`<p class="note">${tr('Nessun progetto: le versioni di Odoo compaiono qui quando crei un progetto.','No projects: Odoo versions show up here when you create a project.')}</p>`}
+      <div class="term" id="entT" style="height:220px;margin-top:12px" ${job.version&&(job.running||S.entWatch)?'':'hidden'}>${colorLog((job.lines||[]).join('\n'))}</div>`;
+    el.querySelectorAll('.uFreq').forEach(x=>x.onchange=()=>{x.closest('.updv').querySelector('.uDayL').hidden=x.value!=='weekly'});
+    if(job.running){const poll=async()=>{if(!still())return;let q;try{q=await GET('/system/updates')}catch(e){return}if(!still())return;
+        if(q.job.running){const t=$('#entT');if(t){t.hidden=false;t.innerHTML=colorLog((q.job.lines||[]).join('\n'));t.scrollTop=t.scrollHeight}setTimeout(poll,2000)}else sysPane()};setTimeout(poll,2000)}
+    else if(S.entWatch&&job.version){S.entWatch=false;toast(job.rc===0?tr(`Aggiornamento di Odoo ${job.version} concluso`,`Odoo ${job.version} update finished`):tr(`Aggiornamento di Odoo ${job.version} non riuscito`,`Odoo ${job.version} update failed`),job.rc!==0)}
   }
   if(tab==='odoosh'){
     if(!S.projects.some(p=>p.id===S.imp.p))S.imp={p:S.projects[0]?.id??null,b:null};
@@ -1098,7 +1158,7 @@ const ACTL={'member.set':['Collaboratore aggiunto o cambiato','Collaborator adde
   'branch.merge':['Portato in produzione','Deployed to production'],'branch.rebuild':['Ricostruzione','Rebuild'],'branch.reset':['Database ricreato','Database recreated'],'branch.import':['Importazione da Odoo.sh','Import from Odoo.sh'],'branch.shell':['Comando nella shell','Shell command'],
   'backup.create':['Backup creato','Backup created'],'backup.restore':['Backup ripristinato','Backup restored'],'backup.download':['Backup scaricato','Backup downloaded'],'backup.delete':['Backup eliminato','Backup deleted'],
   'import.upload':['File di Odoo.sh caricato','Odoo.sh file uploaded'],'import.delete':['File di Odoo.sh eliminato','Odoo.sh file deleted'],
-  'system.cleanup':['Pulizia del server','Server cleanup'],'system.disk':['Disco allargato','Disk grown'],'system.enterprise':['Aggiornamento Enterprise','Enterprise update'],'system.dbadmin':['Database aperto (Adminer)','Database opened (Adminer)']};
+  'system.cleanup':['Pulizia del server','Server cleanup'],'system.disk':['Disco allargato','Disk grown'],'system.enterprise':['Aggiornamento Enterprise','Enterprise update'],'system.update':['Aggiornamento di Odoo','Odoo update'],'system.update_plan':['Programmazione aggiornamenti di Odoo','Odoo update schedule'],'system.dbadmin':['Database aperto (Adminer)','Database opened (Adminer)']};
 const actL=a=>ACTL[a]?tr(...ACTL[a]):a;
 const detT=d=>d.split(', ').map(srvT).join(', ');
 const fmtT=iso=>when(iso).toLocaleString(LOC,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -1108,20 +1168,24 @@ const newPw=()=>{const a='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ234567
 async function sysUsers(el,still){
   let us;try{us=await GET('/users')}catch(e){if(still())el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}if(!still())return;
   el.innerHTML=`<p class="note">${tr('Un <b>Admin di Forgia</b> vede tutti i progetti, la pagina Sistema e gli utenti. Un <b>Utente</b> vede solo i progetti in cui è collaboratore, con il ruolo che ha in ciascuno (Admin, Tester o Developer, come su Odoo.sh): lo assegni dalla scheda <b>Collaboratori</b> del progetto. Con il nome utente GitHub la persona può entrare anche con <b>Entra con GitHub</b>. Il token del file .env resta come accesso di emergenza.','A <b>Forgia Admin</b> sees every project, the System page and the users. A <b>User</b> sees only the projects they collaborate on, with their role in each (Admin, Tester or Developer, as on Odoo.sh): you set it from the project\'s <b>Collaborators</b> tab. With a GitHub username the person can also use <b>Sign in with GitHub</b>. The token in the .env file stays as emergency access.')}</p>
-    <form class="set" id="uNew" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:14px 0">
-      <label>${tr('Nome utente','Username')}<input id="uName" required autocomplete="off" autocapitalize="off" spellcheck="false" pattern="[a-z0-9][a-z0-9._\-]{2,39}" title="${tr('3-40 caratteri: minuscole, numeri, punto, trattino','3-40 characters: lowercase letters, digits, dot, hyphen')}"></label>
-      <label>${tr('Password (almeno 10 caratteri)','Password (at least 10 characters)')}<input id="uPass" required minlength="10" autocomplete="new-password"></label>
-      <label>${tr('Tipo','Type')}<select id="uRole">${kindOpts('user')}</select></label>
-      <label>${tr('Utente GitHub (facoltativo)','GitHub user (optional)')}<input id="uGh" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${tr('@nome','@name')}"></label>
-      <button class="pri">${tr('Aggiungi utente','Add user')}</button></form>
-    <p class="note" id="uMsg"></p>
-    <div class="sysg">${us.map(u=>`<div class="row2"><span class="dot ${u.active?'success':'queued'}"></span><b class="mono">${esc(u.username)}</b>${u.username===ME?.username?`<span class="tag ok">${tr('tu','you')}</span>`:''}
+    <h3 style="margin:14px 0 4px">${tr(`Utenti di Forgia (${us.length})`,`Forgia users (${us.length})`)}</h3>
+    <div class="sysg">${us.map(u=>`<div class="row2"${u.username===S.unew?' style="background:var(--hl,rgba(230,90,40,.08))"':''}><span class="dot ${u.active?'success':'queued'}"></span><b class="mono">${esc(u.username)}</b>${u.username===ME?.username?`<span class="tag ok">${tr('tu','you')}</span>`:''}
       <small>${u.last_login?tr('ultimo accesso ','last sign-in ')+ago(u.last_login):tr('mai entrato','never signed in')}</small>${u.active?'':`<span class="tag bad">${tr('disattivato','deactivated')}</span>`}
       ${u.totp_enabled?`<span class="tag ok" title="${tr('Verifica in due passaggi attiva','Two-step verification on')}">2FA</span>`:''}${u.github_login?`<small class="mono" title="GitHub">@${esc(u.github_login)}</small>`:''}${u.role!=='admin'?`<small>${u.projects===1?tr('1 progetto','1 project'):tr(`${u.projects} progetti`,`${u.projects} projects`)}</small>`:''}
       <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"><select data-urole="${u.id}" aria-label="${tr('Tipo','Type')}">${kindOpts(u.role)}</select>
       <button data-ugh="${u.id}" data-un="${esc(u.username)}" data-v="${esc(u.github_login||'')}">GitHub…</button>${u.totp_enabled?`<button data-u2fa="${u.id}" data-un="${esc(u.username)}">${tr('Azzera 2FA','Reset 2FA')}</button>`:''}
       <button data-upw="${u.id}" data-un="${esc(u.username)}">${tr('Nuova password','New password')}</button><button data-uact="${u.id}" data-on="${u.active?0:1}">${u.active?tr('Disattiva','Deactivate'):tr('Riattiva','Reactivate')}</button>
-      <button class="danger" data-udel="${u.id}" data-un="${esc(u.username)}">${tr('Elimina','Delete')}</button></span></div>`).join('')||`<p class="note">${tr('Nessun utente: per ora si entra solo con il token di emergenza.','No users yet: for now only the emergency token signs in.')}</p>`}</div>`;
+      <button class="danger" data-udel="${u.id}" data-un="${esc(u.username)}">${tr('Elimina','Delete')}</button></span></div>`).join('')||`<p class="note">${tr('Nessun utente ancora: compila il modulo qui sotto e premi <b>Aggiungi utente</b>.','No users yet: fill in the form below and press <b>Add user</b>.')}</p>`}
+      <div class="row2"><span class="dot success"></span><b>${tr('Token di emergenza','Emergency token')}</b><small>${tr('accesso di riserva dal file .env, sempre Admin: non si modifica da qui','fallback access from the .env file, always Admin: not editable here')}</small></div></div>
+    <p class="note" id="uMsg"></p>
+    <h3 style="margin:22px 0 4px">${tr('Aggiungi un utente','Add a user')}</h3>
+    <form class="set" id="uNew" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:8px 0 0">
+      <label>${tr('Nome utente','Username')}<input id="uName" required autocomplete="off" autocapitalize="off" spellcheck="false" pattern="[a-z0-9][a-z0-9._\-]{2,39}" title="${tr('3-40 caratteri: minuscole, numeri, punto, trattino','3-40 characters: lowercase letters, digits, dot, hyphen')}"></label>
+      <label>${tr('Password (almeno 10 caratteri)','Password (at least 10 characters)')}<input id="uPass" type="password" required minlength="10" autocomplete="new-password"></label>
+      <label>${tr('Tipo','Type')}<select id="uRole">${kindOpts('user')}</select></label>
+      <label>${tr('Utente GitHub (facoltativo)','GitHub user (optional)')}<input id="uGh" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${tr('@nome','@name')}"></label>
+      <button class="pri">${tr('Aggiungi utente','Add user')}</button></form>
+    <p class="err" id="uErr" role="alert"></p>`;S.unew=null;
   for(const s of el.querySelectorAll('[data-urole]'))s.onchange=async()=>{try{await PATCH('/users/'+s.dataset.urole,{role:s.value});toast(tr('Ruolo cambiato: vale dal prossimo accesso','Role changed: it applies from the next sign-in'))}catch(e){toast(e.message,true)}sysPane()};
 }
 async function sysAudit(el,still){
@@ -1172,8 +1236,11 @@ document.addEventListener('click',async e=>{
     if(!await ask(tr('Importare i dati da Odoo.sh?','Import the data from Odoo.sh?'),tr(`Il database e i file di “${p.name} › ${b.name}” verranno cancellati e sostituiti con quelli di ${t.dataset.imp}. La copia viene neutralizzata. Con un database grande ci vuole parecchio tempo.`,`The database and files of “${p.name} › ${b.name}” will be deleted and replaced with those of ${t.dataset.imp}. The copy is neutralized. A large database takes quite a while.`),'7.8'))return;
     await busy(t,async()=>{const x=await POST(`/branches/${b.id}/import`,{file:t.dataset.imp,delete_after:true});toast(tr('Importazione avviata','Import started'));await load();go('#/p/'+p.id,{branch:b.id,build:x.id,tab:'log'})});return}
   if(t.dataset.dimp){if(!await ask(tr('Eliminare il file?','Delete the file?'),tr(`${t.dataset.dimp} verrà cancellato dal server.`,`${t.dataset.dimp} will be deleted from the server.`),'7.8'))return;await busy(t,async()=>{await DEL('/imports/'+encodeURIComponent(t.dataset.dimp));sysPane()});return}
-  if(t.dataset.ent){const v=t.dataset.ent;if(!await ask(tr(`Aggiornare Enterprise ${v}?`,`Update Enterprise ${v}?`),tr(`Scarico da GitHub l'ultima versione dei moduli Enterprise ${v} (qualche minuto, circa 650 MB). Le istanze in funzione non vengono toccate: useranno i moduli nuovi dalla prossima Ricostruisci.`,`I download the latest Enterprise ${v} modules from GitHub (a few minutes, about 650 MB). Running instances are not touched: they use the new modules from the next Rebuild.`),'8.7'))return;
-    await busy(t,async()=>{await POST(`/system/enterprise/${v}/update`);S.entWatch=true;sysPane()})}
+  if(t.dataset.updsave){const v=t.dataset.updsave,c=t.closest('.updv');
+    await busy(t,async()=>{await api('PUT',`/system/updates/${v}`,{frequency:c.querySelector('.uFreq').value,weekday:+c.querySelector('.uDay').value,hour:+c.querySelector('.uHour').value,enterprise:c.querySelector('.uEnt').checked,community:c.querySelector('.uCom').checked,rebuild:c.querySelector('.uReb').value});toast(tr(`Programmazione di Odoo ${v} salvata`,`Odoo ${v} schedule saved`));sysPane()});return}
+  if(t.dataset.updnow){const v=t.dataset.updnow,c=t.closest('.updv');
+    if(!await ask(tr(`Aggiornare Odoo ${v} adesso?`,`Update Odoo ${v} now?`),tr(`Scarico subito l'ultima versione di quello che è spuntato per Odoo ${v} (qualche minuto: i moduli Enterprise sono circa 650 MB, l'immagine Community circa 1 GB), con le impostazioni salvate. Se c'è una versione nuova ricostruisco i branch scelti; la produzione non viene toccata.`,`I download now the latest version of what is ticked for Odoo ${v} (a few minutes: Enterprise modules are about 650 MB, the Community image about 1 GB), with the saved settings. If there is a new version I rebuild the chosen branches; production is not touched.`),'8.7'))return;
+    await busy(t,async()=>{await POST(`/system/updates/${v}/run`);S.entWatch=true;sysPane()});return}
   if(a==='slog')await busy(t,sysLog);
   if(a==='clean'){
     const ids=[...document.querySelectorAll('.cl:checked')].map(x=>x.value);if(!ids.length)return;

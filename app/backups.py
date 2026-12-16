@@ -64,12 +64,67 @@ async def restore_filestore(project: str, branch: str, rel: str, out: Callable[[
 
 async def _tar_filestore(project: str, branch: str, rel: str, out: Callable[[str], None]) -> None:
     db = names.db_name(project, branch)
+    # the first line says how big the files are, so the console can show how far the archive is
     script = (f"mkdir -p $(dirname /backups/{rel}) /tmp/empty && "
-              f"if [ -d /fs/filestore/{db} ]; then tar czf /backups/{rel}.tgz -C /fs/filestore/{db} .; "
+              f"if [ -d /fs/filestore/{db} ]; then echo FORGIA_SIZE $(du -sb /fs/filestore/{db} | cut -f1); "
+              f"tar czf /backups/{rel}.tgz -C /fs/filestore/{db} .; "
               f"else tar czf /backups/{rel}.tgz -C /tmp/empty .; fi")
     vols = {names.volume(project, branch): {"bind": "/fs", "mode": "ro"},
             str(names.backups_dir()): {"bind": "/backups", "mode": "rw"}}
     await asyncio.to_thread(_helper, names.container(project, branch) + "-fs", script, vols, out)
+
+
+# ---------- progress of the backups running now (in memory: a restart forgets them) ----------
+# phase: db (pg_dump) | files (tar of the filestore) | offsite (copy off the VPS)
+RUNNING: dict[int, dict] = {}
+DUMP_RATIO = 0.15  # first backup of a branch: a pg_dump -Fc is roughly this share of the database size
+
+
+def _fsize(rel_file: str) -> int:
+    try:
+        return (names.backups_dir() / rel_file).stat().st_size
+    except OSError:
+        return 0
+
+
+def _previous(project_id: int, branch: str, rel: str) -> tuple[int, int]:
+    """Sizes of the .dump and .tgz of the last complete backup of the branch: the best estimate there is."""
+    with SessionLocal() as s:
+        prev = s.scalars(select(Backup).where(Backup.project_id == project_id, Backup.branch_name == branch,
+                                              Backup.status == "done", Backup.rel_path != rel)
+                         .order_by(Backup.created_at.desc()).limit(5)).all()
+    for bk in prev:
+        d, f = _fsize(bk.rel_path + ".dump"), _fsize(bk.rel_path + ".tgz")
+        if d:
+            return d, f
+    return 0, 0
+
+
+def running(project_id: int) -> list[dict]:
+    """Backups of a project in progress, with how far they are (percent is an estimate, 0-99)."""
+    now, res = datetime.now(), []
+    for bid, r in list(RUNNING.items()):
+        if r["project_id"] != project_id:
+            continue
+        db_done, fs_done = _fsize(r["rel"] + ".dump"), _fsize(r["rel"] + ".tgz")
+        db_est, fs_est = max(r["db_est"], 1), r["fs_est"]
+        if r["phase"] != "db":
+            db_est = max(db_done, 1)  # the dump is finished: it weighs what it weighs
+        if r["phase"] == "files" and not fs_est:
+            fs_est = db_est  # size of the files not known yet: count them as much as the database
+        if r["phase"] == "offsite":
+            fs_est = fs_done
+        total = db_est + fs_est
+        done = min(db_done, db_est * 0.97) + (min(fs_done, fs_est * 0.97) if fs_est else 0)
+        pct = 99 if r["phase"] == "offsite" else max(1, min(98, int(100 * done / max(total, 1))))
+        res.append({"id": bid, "branch_name": r["branch"], "kind": r["kind"], "phase": r["phase"],
+                    "percent": pct, "done_bytes": db_done + fs_done, "total_bytes": int(total),
+                    "elapsed": int((now - r["started"]).total_seconds())})
+    return res
+
+
+def busy(project_id: int, branch: str) -> bool:
+    return any(r["project_id"] == project_id and r["branch"] == branch for r in RUNNING.values())
 
 
 async def backup(project_id: int, project: str, branch: str, kind: str,
@@ -82,15 +137,33 @@ async def backup(project_id: int, project: str, branch: str, kind: str,
         s.add(bk)
         s.commit()
         bid = bk.id
+    prog = RUNNING[bid] = {"project_id": project_id, "branch": branch, "kind": kind, "rel": rel,
+                           "phase": "db", "db_est": 0, "fs_est": 0, "started": datetime.now()}
     status = "failed"
     try:
         db = names.db_name(project, branch)
         if not await asyncio.to_thread(rt.db_exists, db):
             raise RuntimeError(f"il database {db} non esiste")
+        prev_db, prev_fs = await asyncio.to_thread(_previous, project_id, branch, rel)
+        if not prev_db:
+            try:
+                prev_db = int(await asyncio.to_thread(rt.db_size, db) * DUMP_RATIO)
+            except Exception:
+                prev_db = 0
+        prog["db_est"], prog["fs_est"] = prev_db, prev_fs
         out(f"Backup {kind}: dump di {db}")
         await asyncio.to_thread(rt.dump_db, db, rel + ".dump")
+        prog["phase"] = "files"
         if settings.runtime != "fake":
-            await _tar_filestore(project, branch, rel, out)
+            def tar_out(line: str) -> None:
+                if line.startswith("FORGIA_SIZE "):  # files are mostly already compressed: about 1:1
+                    try:
+                        prog["fs_est"] = int(line.split()[1])
+                    except (IndexError, ValueError):
+                        pass
+                    return
+                out(line)
+            await _tar_filestore(project, branch, rel, tar_out)
         status = "done"
         out("Backup completato")
     finally:
@@ -100,8 +173,14 @@ async def backup(project_id: int, project: str, branch: str, kind: str,
             bk = s.get(Backup, bid)
             bk.status, bk.size_bytes = status, size
             s.commit()
-    if status == "done":
-        await send_offsite(project_id, bid, out)
+        if status != "done":
+            RUNNING.pop(bid, None)
+    try:
+        if status == "done":
+            prog["phase"] = "offsite"
+            await send_offsite(project_id, bid, out)
+    finally:
+        RUNNING.pop(bid, None)
     return bid
 
 

@@ -575,6 +575,14 @@ def list_backups(pid: int, actor: Actor = Depends(current_actor), s: Session = D
     return p.backups
 
 
+@router.get("/projects/{pid}/backups/running")
+def running_backups(pid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    """Backups of the project in progress and how far they are, for the console's progress bar."""
+    p = _get(s, Project, pid)
+    need(actor, p)
+    return backups.running(p.id)
+
+
 @router.post("/projects/{pid}/backups", response_model=BackupOut, status_code=201)
 async def create_backup(pid: int, data: BackupCreate | None = None, actor: Actor = Depends(current_actor),
                         s: Session = Depends(get_session)):
@@ -584,6 +592,8 @@ async def create_backup(pid: int, data: BackupCreate | None = None, actor: Actor
     if b is None or b.project_id != p.id:
         raise HTTPException(400, "branch non valido")
     need(actor, p, b.stage)
+    if backups.busy(p.id, b.name):
+        raise HTTPException(409, "backup gia' in corso su questo branch")
     try:
         backup_id = await backups.backup(p.id, p.name, b.name, "manual")
     except RuntimeError as e:

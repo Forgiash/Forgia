@@ -517,6 +517,19 @@ def test_enterprise_download_and_update(c, tmp_path):
         r = c.post("/api/system/cleanup", headers=H, json={"ids": [i["id"] for i in items]}).json()
         assert len(r["done"]) == 2 and (root / "19.0" / "web_gantt" / "x.py").exists()
         assert c.post("/api/system/enterprise/19.0;rm/update", headers=H).status_code == 400
+        # the same download through the scheduled update: nothing new upstream, Enterprise only for 19.0
+        assert c.post("/api/system/updates/19.0/run", headers=H).status_code == 202
+        j = _wait_update(c)
+        assert j["rc"] == 0, j["lines"]
+        v = next(x for x in c.get("/api/system/updates", headers=H).json()["versions"] if x["version"] == "19.0")
+        assert v["last_enterprise"] == "unchanged" and v["last_community"] == "" and v["enterprise_release"]["present"]
+        (up / "web_gantt" / "y.py").write_text("# fix 2"); git("add", "."); git("commit", "-q", "-m", "altra correzione")
+        c.post("/api/system/updates/19.0/run", headers=H)
+        _wait_update(c)
+        v = next(x for x in c.get("/api/system/updates", headers=H).json()["versions"] if x["version"] == "19.0")
+        assert v["last_status"] == "updated" and v["enterprise_release"]["subject"] == "altra correzione"
+        assert c.post("/api/system/enterprise/19.0/update", headers=H).status_code == 202  # old button still works
+        _wait_update(c)
     finally:
         settings.enterprise_dir, enterprise.REPO_URL = old_dir, old_url
 
@@ -1017,3 +1030,168 @@ def test_password_hash_roundtrip():
     h = hash_password("segreta-lunga")
     assert h.startswith("scrypt$") and "segreta" not in h
     assert check_password("segreta-lunga", h) and not check_password("altra", h) and not check_password("x", "rotto")
+
+
+def test_backup_progress(c):
+    """While a backup runs the console can read how far it is; a second one on the same branch is refused."""
+    import asyncio
+    import threading
+    from pathlib import Path
+    from app import backups
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "avanza"}).json()
+    wait_build(c, c.get(f"/api/branches/{p['branches'][0]['id']}/builds", headers=H).json()[0]["id"])
+    assert c.get(f"/api/projects/{p['id']}/backups/running", headers=H).json() == []
+    go, seen = threading.Event(), []
+    orig = rt.dump_db
+
+    def slow_dump(db, rel_file):  # writes half of the estimate, then waits to be let go
+        f = Path(TMP) / "backups" / rel_file
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"x" * int(rt.db_size(db) * backups.DUMP_RATIO / 2))
+        go.wait(5)
+        orig(db, rel_file)
+
+    async def run():
+        task = asyncio.create_task(backups.backup(p["id"], "avanza", "main", "manual"))
+        for _ in range(100):
+            await asyncio.sleep(0.02)
+            if backups.running(p["id"]) and backups.running(p["id"])[0]["done_bytes"]:
+                break
+        seen.extend(c.get(f"/api/projects/{p['id']}/backups/running", headers=H).json())
+        seen.append(c.post(f"/api/projects/{p['id']}/backups", headers=H, json={}).status_code)
+        go.set()
+        return await task
+
+    rt.dump_db = slow_dump
+    try:
+        asyncio.run(run())
+    finally:
+        rt.dump_db = orig
+    r, busy = seen
+    assert r["branch_name"] == "main" and r["phase"] == "db" and 40 <= r["percent"] <= 60, r
+    assert busy == 409
+    assert c.get(f"/api/projects/{p['id']}/backups/running", headers=H).json() == []
+    assert c.post(f"/api/projects/{p['id']}/backups", headers=H, json={}).status_code == 201
+
+
+def test_update_schedule_due():
+    from datetime import datetime
+    from types import SimpleNamespace as N
+    from app.updates import due, slot
+    armed = datetime(2026, 12, 1)
+    daily = N(frequency="daily", hour=4, weekday=6, last_scheduled_at=None, armed_at=datetime(2026, 12, 16, 15, 0))
+    # turned on at 15:00: today's 4:00 is already past, the first run is tomorrow at 4:00
+    assert not due(daily, datetime(2026, 12, 16, 15, 5), datetime(2026, 12, 16, 15, 5))
+    assert not due(daily, datetime(2026, 12, 17, 3, 59), datetime(2026, 12, 17, 3, 59))
+    assert due(daily, datetime(2026, 12, 17, 4, 1), datetime(2026, 12, 17, 4, 1))
+    daily.last_scheduled_at = datetime(2026, 12, 17, 4, 1)
+    assert not due(daily, datetime(2026, 12, 17, 23, 0), datetime(2026, 12, 17, 23, 0))
+    # server off at 4:00: caught up when it comes back
+    assert due(daily, datetime(2026, 12, 18, 9, 0), datetime(2026, 12, 18, 9, 0))
+    # weekly on Wednesday (2) at 22:00; 16/12/2026 is a Wednesday
+    weekly = N(frequency="weekly", hour=22, weekday=2, last_scheduled_at=None, armed_at=armed)
+    assert slot(weekly, datetime(2026, 12, 16, 21, 0)) == datetime(2026, 12, 9, 22, 0)
+    assert slot(weekly, datetime(2026, 12, 16, 22, 30)) == datetime(2026, 12, 16, 22, 0)
+    weekly.last_scheduled_at = datetime(2026, 12, 9, 22, 1)
+    assert not due(weekly, datetime(2026, 12, 16, 21, 0), datetime(2026, 12, 16, 21, 0))
+    assert due(weekly, datetime(2026, 12, 16, 22, 30), datetime(2026, 12, 16, 22, 30))
+    assert not due(N(frequency="off", hour=4, weekday=6, last_scheduled_at=None, armed_at=armed),
+                   datetime(2026, 12, 16, 5), datetime(2026, 12, 16, 5))
+
+
+def _wait_update(c):
+    for _ in range(200):
+        j = c.get("/api/system/updates", headers=H).json()["job"]
+        if not j.get("running"):
+            return j
+        time.sleep(0.05)
+    raise AssertionError("aggiornamento bloccato")
+
+
+def test_update_community_rebuilds_dev_never_prod(c):
+    from app.runtime import get_runtime
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "agg-com", "odoo_version": "17.0"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    dev = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "feat-agg"}).json()
+    st = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "st-agg", "stage": "staging"}).json()
+    for b in (dev, st):
+        for bd in c.get(f"/api/branches/{b['id']}/builds", headers=H).json():
+            wait_build(c, bd["id"])
+    count = {b["id"]: len(c.get(f"/api/branches/{b['id']}/builds", headers=H).json()) for b in (prod, dev, st)}
+
+    v = next(x for x in c.get("/api/system/updates", headers=H).json()["versions"] if x["version"] == "17.0")
+    assert v["frequency"] == "off" and "agg-com" in v["projects"] and v["image"] == "odoo:17.0"
+    # validation
+    assert c.put("/api/system/updates/17.0", headers=H, json={"frequency": "hourly"}).status_code == 422
+    assert c.put("/api/system/updates/17.0", headers=H, json={"hour": 24}).status_code == 422
+    assert c.put("/api/system/updates/17.0", headers=H, json={"rebuild": "prod"}).status_code == 422
+    assert c.put("/api/system/updates/1x;rm", headers=H, json={}).status_code == 400
+    assert c.post("/api/system/updates/17.0;rm/run", headers=H).status_code == 400
+    r = c.put("/api/system/updates/17.0", headers=H, json={"frequency": "weekly", "weekday": 0, "hour": 5,
+                                                            "enterprise": True, "community": True, "rebuild": "dev"})
+    assert r.status_code == 200 and r.json()["rebuild"] == "dev"
+    v = next(x for x in c.get("/api/system/updates", headers=H).json()["versions"] if x["version"] == "17.0")
+    assert v["frequency"] == "weekly" and v["next_run"]
+
+    # a new image on Docker Hub: pulled, the dev branch is rebuilt, staging and production are not
+    rt.image_ids["odoo:17.0"] = "sha256:vecchia000000000000"
+    rt.published["odoo:17.0"] = "sha256:nuova00000000000000"
+    assert c.post("/api/system/updates/17.0/run", headers=H).status_code == 202
+    j = _wait_update(c)
+    assert j["rc"] == 0, j["lines"]
+    text = "\n".join(j["lines"])
+    assert "Nuova immagine" in text and "feat-agg: ricostruzione avviata" in text
+    assert "non viene ricostruita in automatico" in text
+    v = next(x for x in c.get("/api/system/updates", headers=H).json()["versions"] if x["version"] == "17.0")
+    assert v["last_status"] == "updated" and v["last_community"] == "updated" and v["last_rebuilt"] == 1
+    assert v["last_enterprise"] == "" and v["last_trigger"] == "manual" and "Nuova immagine" in v["last_log"]
+    builds = c.get(f"/api/branches/{dev['id']}/builds", headers=H).json()
+    assert len(builds) == count[dev["id"]] + 1 and builds[0]["trigger"] == "update"
+    assert builds[0]["message"] == "aggiornamento di Odoo 17.0"
+    wait_build(c, builds[0]["id"])
+    for b in (prod, st):
+        assert len(c.get(f"/api/branches/{b['id']}/builds", headers=H).json()) == count[b["id"]]
+
+    # nothing new: nothing rebuilt
+    assert c.post("/api/system/updates/17.0/run", headers=H).status_code == 202
+    j = _wait_update(c)
+    v = next(x for x in c.get("/api/system/updates", headers=H).json()["versions"] if x["version"] == "17.0")
+    assert v["last_status"] == "unchanged" and v["last_rebuilt"] == 0
+    assert len(c.get(f"/api/branches/{dev['id']}/builds", headers=H).json()) == count[dev["id"]] + 1
+
+    # "staging" rebuilds development and staging, still never production
+    c.put("/api/system/updates/17.0", headers=H, json={"frequency": "off", "community": True, "rebuild": "staging"})
+    rt.published["odoo:17.0"] = "sha256:ancora-piu-nuova000"
+    c.post("/api/system/updates/17.0/run", headers=H)
+    _wait_update(c)
+    assert len(c.get(f"/api/branches/{st['id']}/builds", headers=H).json()) == count[st["id"]] + 1
+    assert len(c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()) == count[prod["id"]]
+    for b in (dev, st):
+        for bd in c.get(f"/api/branches/{b['id']}/builds", headers=H).json():
+            wait_build(c, bd["id"])
+    # the audit log has both actions
+    acts = {e["action"] for e in c.get("/api/audit", headers=H).json()}
+    assert {"system.update_plan", "system.update"} <= acts
+
+
+def test_scheduled_update_runs_when_due(c):
+    import asyncio
+    from datetime import timedelta
+    from app import updates
+    from app.db import SessionLocal
+    from app.models import UpdatePlan, utcnow
+    c.put("/api/system/updates/16.0", headers=H, json={"frequency": "daily", "hour": 0, "community": True})
+    with SessionLocal() as s:  # saved yesterday: today's slot is due
+        s.get(UpdatePlan, "16.0").armed_at = utcnow() - timedelta(days=2)
+        s.commit()
+    asyncio.run(updates.scheduled_updates())
+    v = next(x for x in c.get("/api/system/updates", headers=H).json()["versions"] if x["version"] == "16.0")
+    assert v["last_trigger"] == "scheduled" and v["last_status"] in ("updated", "unchanged")
+    with SessionLocal() as s:
+        assert s.get(UpdatePlan, "16.0").last_scheduled_at is not None
+    asyncio.run(updates.scheduled_updates())  # not due again until tomorrow
+    with SessionLocal() as s:
+        assert s.get(UpdatePlan, "16.0").last_scheduled_at == s.get(UpdatePlan, "16.0").last_run_at

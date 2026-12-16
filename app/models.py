@@ -179,3 +179,26 @@ class AuditEvent(Base):
     target: Mapped[str] = mapped_column(String(200), default="")   # e.g. bardini/main
     detail: Mapped[str] = mapped_column(String(500), default="")
     ip: Mapped[str] = mapped_column(String(64), default="")
+
+
+class UpdatePlan(Base):
+    """Automatic update of one Odoo version: Enterprise modules and/or the Community image."""
+    __tablename__ = "update_plans"
+
+    version: Mapped[str] = mapped_column(String(10), primary_key=True)
+    frequency: Mapped[str] = mapped_column(String(10), default="off")   # off | daily | weekly
+    weekday: Mapped[int] = mapped_column(default=6)                     # weekly: 0 = Monday ... 6 = Sunday
+    hour: Mapped[int] = mapped_column(default=4)                        # server hour
+    enterprise: Mapped[bool] = mapped_column(default=True)              # Enterprise modules from GitHub
+    community: Mapped[bool] = mapped_column(default=False)              # docker pull odoo:<version>
+    rebuild: Mapped[str] = mapped_column(String(10), default="none")    # none | dev | staging (+dev); never prod
+    armed_at: Mapped[datetime] = mapped_column(default=utcnow)          # schedule saved: first run after it
+    last_scheduled_at: Mapped[datetime | None]
+    last_run_at: Mapped[datetime | None]
+    last_trigger: Mapped[str] = mapped_column(String(10), default="")   # scheduled | manual
+    last_status: Mapped[str] = mapped_column(String(10), default="")    # updated | unchanged | failed
+    last_enterprise: Mapped[str] = mapped_column(String(10), default="")  # updated | unchanged | failed | ""
+    last_community: Mapped[str] = mapped_column(String(10), default="")
+    last_rebuilt: Mapped[int] = mapped_column(default=0)                # branches queued for a rebuild
+    last_message: Mapped[str] = mapped_column(String(300), default="")
+    last_log: Mapped[str] = mapped_column(Text, default="")

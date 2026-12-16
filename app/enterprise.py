@@ -81,7 +81,8 @@ def _run(cmd: list[str], env: dict, cwd: str | None = None) -> tuple[int, str]:
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
-def _download(version: str, log) -> int:
+def _download(version: str, log, result: dict | None = None) -> int:
+    """Download the latest release; result["changed"] is set when a new release was installed."""
     r = root()
     token = _token(version)
     if not token:
@@ -134,6 +135,8 @@ def _download(version: str, log) -> int:
     link.unlink(missing_ok=True)
     link.symlink_to(release.name)
     os.replace(link, cur)  # atomic switch
+    if result is not None:
+        result["changed"] = True
     log(f"Pronti {len(odoo.detect_modules(release))} moduli Enterprise {version}: "
         f"ultima modifica di Odoo del {date[:10]} ({subject[:120]})")
     log("Le istanze li useranno dalla prossima build: premi Ricostruisci sui branch che vuoi aggiornare.")

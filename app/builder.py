@@ -399,9 +399,11 @@ async def _python_requirements(p, src, extra: list[str], log: BuildLog) -> None:
         return
     extra_txt = ("\n".join(extra) + "\n").encode() if extra else b""
     base = f"{settings.odoo_image}:{p.odoo_version}"
-    recipe = data + extra_txt + base.encode() + odoo.REQUIREMENTS_SCRIPT.encode()
-    tag = f"forgia-{p.name}:{p.odoo_version}-{hashlib.sha1(recipe).hexdigest()[:10]}"
     rt = get_runtime()
+    # the base image id is part of the recipe: after an update of odoo:<version> the image is redone
+    base_id = await asyncio.to_thread(rt.image_id, base)
+    recipe = data + extra_txt + base.encode() + base_id.encode() + odoo.REQUIREMENTS_SCRIPT.encode()
+    tag = f"forgia-{p.name}:{p.odoo_version}-{hashlib.sha1(recipe).hexdigest()[:10]}"
     if not await asyncio.to_thread(rt.image_exists, tag):
         if extra:
             log.write(f"Librerie dichiarate nei moduli: {', '.join(extra)}")

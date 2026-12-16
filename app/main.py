@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import update
 
-from . import accounts, api, backups, dbadmin, metrics, names, system, tls, webhooks
+from . import accounts, api, backups, dbadmin, metrics, names, system, tls, updates, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine
 from .models import Base, Build, utcnow
@@ -41,10 +41,12 @@ async def lifespan(_app: FastAPI):
         log.exception("Docker non raggiungibile: controlla /var/run/docker.sock")
     sched = spawn(backups.scheduler())
     sampler = spawn(metrics.sampler())
+    upd = spawn(updates.scheduler())
     renew = spawn(tls.renewer()) if tls.enabled() else None
     yield
     sched.cancel()
     sampler.cancel()
+    upd.cancel()
     if renew:
         renew.cancel()
 

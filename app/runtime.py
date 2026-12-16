@@ -43,6 +43,20 @@ class DockerRuntime:
         except self.errors.ImageNotFound:
             self.client.images.pull(image)
 
+    def pull_image(self, ref: str) -> tuple[str | None, str]:
+        """Download the latest image for this tag; returns (id before, id after)."""
+        try:
+            old = self.client.images.get(ref).id
+        except self.errors.ImageNotFound:
+            old = None
+        repo, _, tag = ref.rpartition(":")
+        self.client.images.pull(repo, tag=tag)
+        return old, self.client.images.get(ref).id
+
+    def image_id(self, ref: str) -> str:
+        self._pull(ref)
+        return self.client.images.get(ref).id
+
     def remove(self, name: str) -> None:
         c = self._get(name)
         if c:
@@ -218,6 +232,11 @@ class DockerRuntime:
         self.drop_db(dst)
         self._pg_ok(f"createdb -U {u} {d} && pg_dump -U {u} -Fc {s} | pg_restore -U {u} -d {d} --no-owner")
 
+    def db_size(self, db: str) -> int:
+        out = self._pg_ok(f"psql -X -q -U {shlex.quote(settings.pg_user)} -d postgres -tAc "
+                          + shlex.quote(f"SELECT pg_database_size('{db}')"))
+        return int(out.strip().splitlines()[-1])
+
     def dump_db(self, db: str, rel_file: str) -> None:
         u = shlex.quote(settings.pg_user)
         target = f"{settings.pg_backup_mount}/{rel_file}"
@@ -262,6 +281,11 @@ class DockerRuntime:
         for im in df.get("Images") or []:
             tags = im.get("RepoTags") or []
             tag = next((t for t in tags if t != "<none>:<none>"), "")
+            if not tag and any(d.startswith(settings.odoo_image + "@") for d in im.get("RepoDigests") or []):
+                # an Odoo image replaced by a newer one of the same version (automatic update)
+                images.append({"tag": "", "id": im["Id"], "size": im.get("Size", 0), "old_odoo": True,
+                               "in_use": im["Id"] in used or im.get("Containers", 0) > 0})
+                continue
             if not tag.startswith(("forgia-", "odoo:", "traefik:", "postgres:", "pgvector/", "alpine:", "rclone/")):
                 continue
             images.append({"tag": tag, "id": im["Id"], "size": im.get("Size", 0),
@@ -313,6 +337,8 @@ class FakeRuntime:
         self.dbs: set[str] = set()
         self.calls: list[tuple] = []
         self.delay = 0.01
+        self.image_ids: dict[str, str] = {}
+        self.published: dict[str, str] = {}  # tests: a newer image "on Docker Hub"
 
     def ensure_network(self) -> None:
         pass
@@ -351,6 +377,15 @@ class FakeRuntime:
 
     def image_exists(self, tag: str) -> bool:
         return False
+
+    def pull_image(self, ref: str) -> tuple[str | None, str]:
+        self.calls.append(("pull", ref))
+        old = self.image_ids.get(ref)
+        self.image_ids[ref] = self.published.get(ref, old or "sha256:fake-" + ref)
+        return old, self.image_ids[ref]
+
+    def image_id(self, ref: str) -> str:
+        return self.image_ids.setdefault(ref, "sha256:fake-" + ref)
 
     def build_image(self, tag: str, files: dict, on_line) -> None:
         self.calls.append(("build", tag))
@@ -409,6 +444,9 @@ class FakeRuntime:
         if src not in self.dbs:
             raise RuntimeError(f"postgres: database {src} inesistente")
         self.dbs.add(dst)
+
+    def db_size(self, db: str) -> int:
+        return 50 * 2**20 if db in self.dbs else 0
 
     def dump_db(self, db: str, rel_file: str) -> None:
         p = Path(settings.data_dir) / "backups" / rel_file

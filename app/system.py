@@ -10,10 +10,12 @@ import time
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from typing import Literal
+
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from . import builder, enterprise, metrics, names, tls
+from . import builder, enterprise, metrics, names, tls, updates
 from .auth import Actor, audit, require_admin
 from .config import settings
 from .db import SessionLocal
@@ -112,6 +114,10 @@ async def _plan() -> list[dict]:
     items = []
     usage = await T(rt.docker_usage)
     for im in usage["images"]:
+        if im.get("old_odoo") and not im["in_use"]:
+            items.append({"id": "image:" + im["id"], "kind": "immagine", "name": f"{settings.odoo_image} ({im['id'][7:19]})",
+                          "size": im["size"], "why": "immagine di Odoo sostituita da un aggiornamento, non piu' usata"})
+            continue
         if im["in_use"] or not im["tag"]:
             continue
         if im["tag"].startswith("forgia-"):
@@ -205,6 +211,46 @@ async def enterprise_update(version: str, actor: Actor = Depends(require_admin))
         raise HTTPException(409, str(e)) from None
     audit(actor, "system.enterprise", f"Enterprise {version}")
     return {k: v for k, v in job.items()}
+
+
+def _version(version: str) -> str:
+    import re
+    if not re.fullmatch(r"\d{2}\.\d", version):
+        raise HTTPException(400, "versione non valida")
+    return version
+
+
+@router.get("/updates")
+async def updates_status():
+    return await T(updates.overview)
+
+
+class UpdatePlanIn(BaseModel):
+    frequency: Literal["off", "daily", "weekly"] = "off"
+    weekday: int = Field(6, ge=0, le=6)
+    hour: int = Field(4, ge=0, le=23)
+    enterprise: bool = True
+    community: bool = False
+    rebuild: Literal["none", "dev", "staging"] = "none"   # production is never rebuilt automatically
+
+
+@router.put("/updates/{version}")
+async def updates_save(version: str, data: UpdatePlanIn, actor: Actor = Depends(require_admin)):
+    plan = await T(updates.save_plan, _version(version), data.model_dump())
+    audit(actor, "system.update_plan", f"Odoo {version}",
+          f"{data.frequency} {data.weekday} {data.hour}:00 ent={data.enterprise} com={data.community} "
+          f"rebuild={data.rebuild}")
+    return plan
+
+
+@router.post("/updates/{version}/run", status_code=202)
+async def updates_run(version: str, actor: Actor = Depends(require_admin)):
+    try:
+        job = await updates.start(_version(version), "manual")
+    except RuntimeError as e:
+        raise HTTPException(409, str(e)) from None
+    audit(actor, "system.update", f"Odoo {version}")
+    return job
 
 
 @router.get("/cleanup")
