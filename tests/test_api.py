@@ -839,6 +839,34 @@ def test_dbadmin_cookie_gate(c):
     c.cookies.clear()
 
 
+def test_dbadmin_tool_chosen_at_install(c, monkeypatch):
+    from app.config import settings
+    # installations made before the choice: Adminer with Odoo's own user, as before
+    r = c.post("/api/dbadmin/session", headers=H).json()
+    assert r["tool"] == "adminer" and r["user"] == settings.pg_user and r["ask_password"]
+    assert r["password"] == settings.pg_password and not r["custom_password"]
+    assert c.get("/api/system", headers=H).json()["db_tool"] == "adminer"
+    # Adminer with the password chosen at install time: login filled with the dedicated user
+    monkeypatch.setattr(settings, "db_password", "Scelta.123")
+    r = c.post("/api/dbadmin/session", headers=H).json()
+    assert r["user"] == "forgia" and r["password"] == "Scelta.123" and r["custom_password"]
+    assert r["url"] == f"/db/?pgsql={settings.pg_container}&username=forgia" and r["ask_password"]
+    # pgAdmin: already connected through the pgpass file, nothing to type; same cookie gate
+    monkeypatch.setattr(settings, "db_tool", "pgadmin")
+    r = c.post("/api/dbadmin/session", headers=H)
+    j = r.json()
+    assert j["tool"] == "pgadmin" and j["name"] == "pgAdmin" and j["url"] == "/db/" and not j["ask_password"]
+    assert c.get("/api/dbadmin/check", cookies={"forgia_db": r.cookies.get("forgia_db")}).status_code == 200
+    assert c.get("/api/system", headers=H).json()["db_tool"] == "pgadmin"
+    # pgAdmin without a chosen password cannot read a pgpass file: it asks, and the console copies it
+    monkeypatch.setattr(settings, "db_password", "")
+    assert c.post("/api/dbadmin/session", headers=H).json()["ask_password"]
+    # an unknown value in .env falls back to Adminer
+    monkeypatch.setattr(settings, "db_tool", "phpmyadmin")
+    assert c.post("/api/dbadmin/session", headers=H).json()["tool"] == "adminer"
+    c.cookies.clear()
+
+
 def _login(c, name, pw):
     r = c.post("/api/auth/login", json={"username": name, "password": pw})
     assert r.status_code == 200, r.text

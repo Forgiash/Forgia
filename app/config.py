@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     # ship data for them fail with "Invalid language code" when they are missing
     languages: str = "it_IT"
     pg_password: str = "odoo"
+    # Database tool behind Forgia's login at https://console.<domain>/db/, chosen at install time:
+    # "adminer" (light) or "pgadmin" (complete, heavier). It logs in as db_user, a Postgres role that acts
+    # as pg_user, with the password chosen at install time (empty: pg_user with pg_password, as before).
+    db_tool: str = "adminer"
+    db_user: str = "forgia"
+    db_password: str = ""
     # Where data_dir/backups is mounted inside the Postgres container
     pg_backup_mount: str = "/backups"
 

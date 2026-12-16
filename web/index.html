@@ -1077,16 +1077,19 @@ function lastProj(){let l;try{l=JSON.parse(LS.get('forgia.last')||'null')}catch(
   return{p,b:p.branches.find(x=>x.id===l.b)||null}}
 function lastLink(){const l=lastProj();if(!l)return'';
   return `<a class="back" href="#/p/${l.p.id}" data-last="1" title="${tr("Torna all'ultimo progetto aperto","Back to the last opened project")}">← ${esc(l.p.name)}${l.b?` <small>· ${esc(l.b.name)}</small>`:''}</a>`}
+// title of "Open database": the tool chosen at install time (Adminer or pgAdmin)
+const dbTitle=t=>t==='pgadmin'?tr('pgAdmin: tabelle, query SQL e strumenti di amministrazione sui database Postgres, già collegato, dietro il login di Forgia','pgAdmin: tables, SQL queries and admin tools on the Postgres databases, already connected, behind the Forgia login')
+  :tr('Adminer: tabelle e query SQL sui database Postgres, dietro il login di Forgia','Adminer: tables and SQL queries on the Postgres databases, behind the Forgia login');
 async function renderSystem(){
   $('#view').dataset.p='';
   $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><div class="backs"><a class="back" href="#/">← ${tr('Progetti','Projects')}</a>${lastLink()}</div><h1>${tr('Sistema','System')}</h1><div class="meta"><span id="sysMeta">${tr('Server di Forgia','Forgia server')}</span></div></div>
-    <div class="acts">${HB('8.9')}<button data-a="mailopen" title="${tr('Mailpit: tutte le email catturate di staging e sviluppo, dietro il login di Forgia','Mailpit: every caught email of staging and development, behind the Forgia login')}">${tr('Apri email','Open emails')}</button><button data-a="dbopen" title="${tr('Adminer: tabelle e query SQL sui database Postgres, dietro il login di Forgia','Adminer: tables and SQL queries on the Postgres databases, behind the Forgia login')}">${tr('Apri database','Open database')}</button><button data-a="sysref">${tr('Aggiorna','Refresh')}</button></div></header><div class="stats" id="sysStats"></div>
+    <div class="acts">${HB('8.9')}<button data-a="mailopen" title="${tr('Mailpit: tutte le email catturate di staging e sviluppo, dietro il login di Forgia','Mailpit: every caught email of staging and development, behind the Forgia login')}">${tr('Apri email','Open emails')}</button><button data-a="dbopen" id="dbOpen" title="${dbTitle(S.sysinfo?.db_tool)}">${tr('Apri database','Open database')}</button><button data-a="sysref">${tr('Aggiorna','Refresh')}</button></div></header><div class="stats" id="sysStats"></div>
     <section class="det" style="margin-top:22px"><div class="tabs" role="tablist">${SYSTABS.map(([k,l])=>`<button role="tab" data-st="${k}" aria-selected="${S.systab===k}">${l}</button>`).join('')}<span id="sysHelp">${HB(SYSHELP[S.systab]||'8')}</span></div><div class="pane" id="sysPane"><p class="note">${tr('Caricamento…','Loading…')}</p></div></section></div>`;
   await sysOverview();sysPane();
 }
 async function sysOverview(){
   let o;try{o=await GET('/system')}catch(e){$('#sysStats').innerHTML=`<div><span>${tr('Errore','Error')}</span><strong>—</strong></div>`;toast(e.message,true);return}
-  S.sysinfo=o;if(!$('#sysStats'))return;
+  S.sysinfo=o;if($('#dbOpen'))$('#dbOpen').title=dbTitle(o.db_tool);if(!$('#sysStats'))return;
   const d=o.disk,m=o.memory,run=o.containers.filter(c=>c.status==='running').length,dp=pct(d.used,d.total);
   $('#sysMeta').textContent=tr(`VPS accesa da ${dur(o.uptime_s)} · Forgia avviata da ${dur(o.forgia_uptime_s)} · ${o.cpus} CPU`,`VPS up for ${dur(o.uptime_s)} · Forgia running for ${dur(o.forgia_uptime_s)} · ${o.cpus} CPUs`);
   $('#sysStats').innerHTML=[[tr('Disco liberi','Free disk'),size(d.free),tr(`${dp}% usato di ${size(d.total)}`,`${dp}% used of ${size(d.total)}`),dp>=90?'bad':dp>=80?'warn':''],
@@ -1240,7 +1243,7 @@ const ACTL={'member.set':['Collaboratore aggiunto o cambiato','Collaborator adde
   'branch.merge':['Portato in produzione','Deployed to production'],'branch.rebuild':['Ricostruzione','Rebuild'],'branch.reset':['Database ricreato','Database recreated'],'branch.import':['Importazione da Odoo.sh','Import from Odoo.sh'],'branch.shell':['Comando nella shell','Shell command'],'branch.mail':['Email catturata aperta','Caught email opened'],'branch.mail_clear':['Email catturate cancellate','Caught emails deleted'],
   'backup.create':['Backup creato','Backup created'],'backup.restore':['Backup ripristinato','Backup restored'],'backup.download':['Backup scaricato','Backup downloaded'],'backup.delete':['Backup eliminato','Backup deleted'],
   'import.upload':['File di Odoo.sh caricato','Odoo.sh file uploaded'],'import.delete':['File di Odoo.sh eliminato','Odoo.sh file deleted'],
-  'system.cleanup':['Pulizia del server','Server cleanup'],'system.disk':['Disco allargato','Disk grown'],'system.enterprise':['Aggiornamento Enterprise','Enterprise update'],'system.update':['Aggiornamento di Odoo','Odoo update'],'system.update_plan':['Programmazione aggiornamenti di Odoo','Odoo update schedule'],'system.dbadmin':['Database aperto (Adminer)','Database opened (Adminer)'],'system.mailcatcher':['Email aperte (Mailpit)','Emails opened (Mailpit)']};
+  'system.cleanup':['Pulizia del server','Server cleanup'],'system.disk':['Disco allargato','Disk grown'],'system.enterprise':['Aggiornamento Enterprise','Enterprise update'],'system.update':['Aggiornamento di Odoo','Odoo update'],'system.update_plan':['Programmazione aggiornamenti di Odoo','Odoo update schedule'],'system.dbadmin':['Database aperto','Database opened'],'system.mailcatcher':['Email aperte (Mailpit)','Emails opened (Mailpit)']};
 const actL=a=>ACTL[a]?tr(...ACTL[a]):a;
 const detT=d=>d.split(', ').map(srvT).join(', ');
 const fmtT=iso=>when(iso).toLocaleString(LOC,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -1298,9 +1301,13 @@ document.addEventListener('click',async e=>{
     try{const r=await POST('/mailcatcher/session');if(w)w.location.href=r.url;else location.href=r.url}catch(e){if(w)w.close();toast(e.message,true)}return}
   if(a==='dbopen'){if(DEMO){toast(tr('In demo il database non è disponibile','The database is not available in demo mode'));return}
     const w=window.open('about:blank','forgia-db');
-    try{const r=await POST('/dbadmin/session');let copied=false;try{await navigator.clipboard.writeText(r.password);copied=true}catch(e){}
+    try{const r=await POST('/dbadmin/session');let copied=false;if(r.ask_password!==false)try{await navigator.clipboard.writeText(r.password);copied=true}catch(e){}
       if(w)w.location.href=r.url;else location.href=r.url;
-      toast(copied?tr(`Password di ${r.user} copiata: incollala nel login di Adminer`,`Password of ${r.user} copied: paste it into the Adminer login`):tr(`Utente ${r.user}: la password è FORGIA_PG_PASSWORD nel file .env`,`User ${r.user}: the password is FORGIA_PG_PASSWORD in the .env file`))}
+      const n=r.name||'Adminer';
+      toast(r.ask_password===false?tr(`${n} si apre già collegato come ${r.user}: nessuna password da scrivere`,`${n} opens already connected as ${r.user}: no password to type`)
+        :copied?tr(`Password di ${r.user} copiata: incollala nel login di ${n}`,`Password of ${r.user} copied: paste it into the ${n} login`)
+        :r.custom_password?tr(`Utente ${r.user}: la password è quella scelta all'installazione`,`User ${r.user}: the password is the one chosen at install time`)
+        :tr(`Utente ${r.user}: la password è FORGIA_PG_PASSWORD nel file .env`,`User ${r.user}: the password is FORGIA_PG_PASSWORD in the .env file`))}
     catch(e){if(w)w.close();toast(e.message,true)}return}
   if(a==='sysref'){await busy(t,async()=>{await sysOverview();sysPane()})}
   if(t.dataset.ugh){const sp=document.createElement('span');sp.style.cssText='display:flex;gap:6px';

@@ -50,10 +50,13 @@ services:
       traefik.http.services.forgia-api.loadbalancer.server.port: "8000"
     networks: [forgia]
 
-  # Database browser, reachable only at https://console.<domain>/db/ after Forgia's login (app/dbadmin.py)
+  # Database tool, reachable only at https://console.<domain>/db/ after Forgia's login (app/dbadmin.py).
+  # Only one of the two runs: install-vps.sh writes COMPOSE_PROFILES=adminer or =pgadmin in .env.
+  # Adminer: light (about 20 MB of RAM), login with server and user already filled in.
   adminer:
     image: adminer:5
     container_name: forgia-adminer
+    profiles: [adminer]
     restart: unless-stopped
     mem_limit: 128m
     environment:
@@ -69,6 +72,41 @@ services:
       traefik.http.middlewares.forgia-db-auth.forwardauth.address: http://forgia-api:8000/api/dbadmin/check
       traefik.http.middlewares.forgia-db-strip.stripprefix.prefixes: /db
       traefik.http.services.forgia-db.loadbalancer.server.port: "8080"
+    networks: [forgia]
+
+  # pgAdmin: complete but heavier (250-400 MB of RAM, capped at 512 MB). Desktop mode, so no pgAdmin login of
+  # its own: Forgia's login protects it. The "Forgia" server is preconfigured (pgadmin/servers.json) and the
+  # password comes from /srv/forgia/pgadmin/pgpass, written by install-vps.sh.
+  pgadmin:
+    image: dpage/pgadmin4:9
+    container_name: forgia-pgadmin
+    profiles: [pgadmin]
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      SCRIPT_NAME: /db
+      PGADMIN_LISTEN_PORT: "8080"
+      PGADMIN_DEFAULT_EMAIL: forgia@forgia.app
+      PGADMIN_DEFAULT_PASSWORD: forgia-desktop-mode   # unused in desktop mode, but the image wants it
+      PGADMIN_DISABLE_POSTFIX: "true"
+      GUNICORN_THREADS: "8"
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PGADMIN_CONFIG_UPGRADE_CHECK_ENABLED: "False"
+    volumes:
+      - pgadmin:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - /srv/forgia/pgadmin/pgpass:/pgadmin4/pgpass:ro
+    depends_on: [api, postgres]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.forgia-pga.rule: Host(`console.${FORGIA_BASE_DOMAIN}`) && PathPrefix(`/db`)
+      traefik.http.routers.forgia-pga.priority: "100"
+      traefik.http.routers.forgia-pga.entrypoints: websecure
+      traefik.http.routers.forgia-pga.tls: "true"
+      traefik.http.routers.forgia-pga.middlewares: forgia-pga-auth
+      traefik.http.middlewares.forgia-pga-auth.forwardauth.address: http://forgia-api:8000/api/dbadmin/check
+      traefik.http.services.forgia-pga.loadbalancer.server.port: "8080"
     networks: [forgia]
 
   # Mail catcher for staging and development (app/mailcatcher.py): their Odoo sends here instead of to the
@@ -104,6 +142,7 @@ services:
 
 volumes:
   pgdata:
+  pgadmin:
   mailpit:
 
 networks:

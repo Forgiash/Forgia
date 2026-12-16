@@ -1,27 +1,37 @@
 #!/bin/sh
 # Installa Forgia su una VPS Linux con IP pubblico (es. Aruba Cloud, Ubuntu 24.04 + Docker).
 #
-# Uso:  sh install-vps.sh tua@email.it [--dominio=odoo.tuodominio.it] [--porta=8443]
+# Uso:  sh install-vps.sh tua@email.it [--dominio=odoo.tuodominio.it] [--porta=8443] [--db=adminer|pgadmin]
 #
 #  senza --porta  usa le porte 80/443 con certificati Let's Encrypt validi;
 #                 se 80/443 sono occupate da apache/nginx o da un container, li ferma.
 #  con --porta=N  lascia stare 80/443 e pubblica tutto su https://...:N
 #                 con un certificato self-signed (il browser chiede conferma la prima volta).
 #  senza --dominio usa <ip-con-trattini>.sslip.io (nessun DNS da configurare).
+#  --db=adminer|pgadmin  strumento per il database su https://console.../db/ (senza: quello di prima,
+#                 la prima volta Adminer). La password per entrarci arriva nella variabile
+#                 FORGIA_NEW_DB_PASSWORD (vuota: resta quella di prima, la prima volta ne genera una).
 set -e
 cd "$(dirname "$0")"
 say()  { printf '\n\033[1m%s\033[0m\n' "$1"; }
 fail() { printf '\n\033[31mERRORE: %s\033[0m\n' "$1"; exit 1; }
 
-EMAIL=""; DOMAIN_ARG=""; PORT=""
+EMAIL=""; DOMAIN_ARG=""; PORT=""; DBTOOL=""
 for a in "$@"; do
   case "$a" in
     --porta=*)   PORT="${a#--porta=}" ;;
+    --db=*)      DBTOOL="${a#--db=}" ;;
     --dominio=*) DOMAIN_ARG="${a#--dominio=}" ;;
     -*)          fail "opzione sconosciuta: $a" ;;
     *)           EMAIL="$a" ;;
   esac
 done
+case "$DBTOOL" in ""|adminer|pgadmin) ;; *) fail "--db vuole adminer oppure pgadmin" ;; esac
+NEWPW="${FORGIA_NEW_DB_PASSWORD:-}"; unset FORGIA_NEW_DB_PASSWORD
+# stesse regole dell'installatore per Windows: niente caratteri che .env, Docker o pgpass leggerebbero male
+if [ -n "$NEWPW" ] && ! printf '%s' "$NEWPW" | grep -Eq '^[A-Za-z0-9._+!?@*%,=~^-]{8,64}$'; then
+  fail "la password del database vuole 8-64 caratteri tra lettere, cifre e . _ - + ! ? @ * % , = ~ ^"
+fi
 [ "$(id -u)" = "0" ] || fail "serve root: lancia  sudo sh install-vps.sh tua@email.it"
 
 free() { ! ss -tlnH "sport = :$1" | grep -q .; }
@@ -116,6 +126,21 @@ setenv FORGIA_BASE_DOMAIN "$DOMAIN"
 setenv FORGIA_CERT_RESOLVER "$RESOLVER"
 setenv FORGIA_PUBLIC_PORT "$PORT"
 setenv ACME_EMAIL "$EMAIL"
+# strumento per il database e la sua password: si ricordano tra un'installazione e l'altra
+[ -n "$DBTOOL" ] || DBTOOL=$(sed -n 's/^FORGIA_DB_TOOL=//p' .env)
+case "$DBTOOL" in adminer|pgadmin) ;; *) DBTOOL=adminer ;; esac
+setenv FORGIA_DB_TOOL "$DBTOOL"
+setenv COMPOSE_PROFILES "$DBTOOL"
+if [ -n "$NEWPW" ]; then setenv FORGIA_DB_PASSWORD "$NEWPW"; echo "Password del database: quella scelta ora"
+elif grep -q '^FORGIA_DB_PASSWORD=.' .env; then echo "Password del database: invariata"
+else setenv FORGIA_DB_PASSWORD "$(rnd | cut -c1-20)"; echo "Password del database: generata (la console la copia quando apri il database)"
+fi
+DBPW=$(sed -n 's/^FORGIA_DB_PASSWORD=//p' .env)
+DBUSER=$(sed -n 's/^FORGIA_DB_USER=//p' .env); DBUSER=${DBUSER:-forgia}
+# pgAdmin legge la password da qui (formato pgpass); deve poterlo leggere solo il suo utente (uid 5050)
+mkdir -p /srv/forgia/pgadmin
+printf 'forgia-postgres:5432:*:%s:%s\n' "$DBUSER" "$DBPW" > /srv/forgia/pgadmin/pgpass
+chown 5050:5050 /srv/forgia/pgadmin/pgpass; chmod 600 /srv/forgia/pgadmin/pgpass
 # rete interna Docker che non si sovrapponga a nessuna rete gia' presente sul server
 if ! grep -q '^FORGIA_SUBNET=' .env; then
   SUBNET=$(python3 - <<'PY'
@@ -149,7 +174,30 @@ fi
 
 mkdir -p /srv/forgia/tls/traefik
 say "3/5 Costruzione e avvio dei container (qualche minuto la prima volta)"
-docker compose -f "$COMPOSE" up -d --build --remove-orphans
+docker compose -f "$COMPOSE" --profile "$DBTOOL" up -d --build --remove-orphans
+# l'altro strumento per il database, se c'era da un'installazione precedente, si ferma e libera la RAM
+for T in adminer pgadmin; do
+  [ "$T" = "$DBTOOL" ] || docker rm -f "forgia-$T" >/dev/null 2>&1 || true
+done
+
+# utente Postgres dello strumento per il database: entra con la password scelta e lavora come l'utente
+# di Odoo (stessi permessi, e i database creati da li' appartengono a Odoo). La password interna di Odoo
+# (FORGIA_PG_PASSWORD) non cambia: le istanze Odoo gia' avviate continuano a funzionare.
+i=0
+until docker exec forgia-postgres pg_isready -U odoo -q 2>/dev/null; do
+  i=$((i+1)); [ $i -lt 40 ] || fail "Postgres non risponde"; sleep 3
+done
+docker exec -i forgia-postgres psql -X -q -U odoo -d postgres -v ON_ERROR_STOP=1 -v u="$DBUSER" -v pw="$DBPW" >/dev/null <<'SQL' \
+  || fail "non riesco a creare l'utente del database"
+SET client_min_messages = warning;
+SELECT NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'u') AS nuovo \gset
+\if :nuovo
+CREATE ROLE :"u" LOGIN;
+\endif
+ALTER ROLE :"u" WITH LOGIN PASSWORD :'pw';
+GRANT odoo TO :"u";
+ALTER ROLE :"u" SET role = 'odoo';
+SQL
 
 say "4/5 Attendo che la console risponda"
 URL="https://console.$DOMAIN$SUFFIX"
@@ -175,6 +223,8 @@ echo "Console:        $URL"
 echo "Token:          $TOKEN"
 echo "Istanze Odoo:   https://<nome-progetto>.$DOMAIN$SUFFIX"
 echo "Webhook GitHub: $URL/api/webhooks/github"
+[ "$DBTOOL" = pgadmin ] && DBNAME=pgAdmin || DBNAME=Adminer
+echo "Database:       $URL/db/  ($DBNAME, utente $DBUSER: Sistema > Apri database nella console)"
 if [ -n "$PORT" ]; then
   echo
   echo "Il certificato e' firmato dall'autorita' privata di Forgia: per togliere l'avviso del browser"

@@ -1,9 +1,14 @@
-"""Database browser (Adminer) behind Forgia's own login.
+"""Database tool (Adminer or pgAdmin, chosen at install time) behind Forgia's own login.
 
-Adminer runs as its own container on the "forgia" network with no published port. Traefik routes
+The tool runs as its own container on the "forgia" network with no published port. Traefik routes
 https://console.<domain>/db/ to it only after asking /api/dbadmin/check (forwardAuth): that check
 wants the short-lived cookie the console sets with /api/dbadmin/session, which needs an Admin.
-Postgres itself stays unreachable from outside."""
+Postgres itself stays unreachable from outside.
+
+Both tools log in as settings.db_user, a Postgres role that install-vps.sh creates with the password
+chosen at install time and that acts as the owner of Odoo's databases (ALTER ROLE ... SET role).
+pgAdmin finds the server already configured and reads that password from a pgpass file, so it opens
+without asking anything; Adminer shows its login with server and user filled in."""
 import hashlib
 import hmac
 import time
@@ -18,6 +23,19 @@ router = APIRouter(prefix="/api/dbadmin")
 COOKIE = "forgia_db"
 PATH = "/db"
 TTL = 8 * 3600
+TOOLS = {"adminer": "Adminer", "pgadmin": "pgAdmin"}
+
+
+def tool() -> str:
+    return settings.db_tool if settings.db_tool in TOOLS else "adminer"
+
+
+def credentials() -> tuple[str, str]:
+    """The Postgres user and password of the database tool: the dedicated role when the installer set
+    its password, otherwise Odoo's own user (installations made before the choice existed)."""
+    if settings.db_password:
+        return settings.db_user, settings.db_password
+    return settings.pg_user, settings.pg_password
 
 
 def _sign(exp: int) -> str:
@@ -34,15 +52,20 @@ def _valid(value: str | None) -> bool:
 
 @router.post("/session")
 def open_session(request: Request, response: Response, actor: Actor = Depends(require_admin)):
-    """Sets the cookie that opens /db/ for a few hours, and says how to log into Adminer."""
+    """Sets the cookie that opens /db/ for a few hours, and says how to log into the tool."""
     exp = int(time.time()) + TTL
     https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
     response.set_cookie(COOKIE, f"{exp}.{_sign(exp)}", max_age=TTL, path=PATH, httponly=True,
                         secure=https, samesite="strict")
-    audit(actor, "system.dbadmin", "Adminer")
-    return {"url": f"{PATH}/?pgsql={settings.pg_container}&username={settings.pg_user}",
-            "server": settings.pg_container, "user": settings.pg_user, "password": settings.pg_password,
-            "expires_in": TTL}
+    name = tool()
+    user, password = credentials()
+    audit(actor, "system.dbadmin", TOOLS[name])
+    # pgAdmin is already connected (pgpass file) only with the dedicated role written by the installer
+    pgadmin = name == "pgadmin"
+    url = f"{PATH}/" if pgadmin else f"{PATH}/?pgsql={settings.pg_container}&username={user}"
+    return {"tool": name, "name": TOOLS[name], "url": url, "server": settings.pg_container, "user": user,
+            "password": password, "ask_password": not (pgadmin and settings.db_password),
+            "custom_password": bool(settings.db_password), "expires_in": TTL}
 
 
 @router.get("/check", include_in_schema=False)
@@ -50,5 +73,7 @@ def check(request: Request):
     """Called by Traefik before every request to /db/: the browser's cookies come along."""
     if _valid(request.cookies.get(COOKIE)):
         return PlainTextResponse("ok")
-    return PlainTextResponse("Accesso negato: apri il database dalla console di Forgia (Sistema > Apri database).",
+    # plain page shown by the browser outside the console: both languages
+    return PlainTextResponse("Accesso negato: apri il database dalla console di Forgia (Sistema > Apri database).\n"
+                             "Access denied: open the database from the Forgia console (System > Open database).",
                              status_code=401)

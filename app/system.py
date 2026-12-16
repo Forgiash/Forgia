@@ -15,7 +15,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from . import builder, enterprise, metrics, names, tls, updates
+from . import builder, dbadmin, enterprise, metrics, names, tls, updates
 from .auth import Actor, audit, require_admin
 from .config import settings
 from .db import SessionLocal
@@ -74,7 +74,7 @@ async def overview():
         containers, err = [], str(e)
     else:
         err = ""
-    return {**_host(), "containers": containers, "error": err}
+    return {**_host(), "containers": containers, "error": err, "db_tool": dbadmin.tool()}
 
 
 def _folders() -> list[dict]:
