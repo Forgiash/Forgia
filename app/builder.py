@@ -352,6 +352,8 @@ async def start_service(p, b, log: BuildLog) -> bool:
     await asyncio.to_thread(rt.start_service, cname, odoo.image(p), odoo.service_cmd(p, b),
                             odoo.env(), odoo.volumes(p, b), odoo.labels(p, b))
     log.write(f"Servizio avviato: {names.url(p.name, b.name, b.stage)}")
+    if odoo.mail_args(p, b):
+        log.write("Email in uscita catturate dal mail catcher (nessuna arriva ai destinatari): scheda Email")
     if settings.runtime == "fake":
         return True
     import httpx

@@ -119,9 +119,24 @@ def demo_args(p: Project, with_demo: bool) -> list[str]:
     return [] if with_demo else ["--without-demo=all"]
 
 
+def mail_tag(p: Project, b: Branch) -> str:
+    """Name under which the mail catcher files this branch's mail (the SMTP user Odoo signs in with)."""
+    return names.container(p.name, b.name)
+
+
+def mail_args(p: Project, b: Branch) -> list[str]:
+    """Outside production Odoo's default outgoing server is the mail catcher: neutralization turns off
+    the copied mail servers, so everything falls back to this one and nobody gets a real email.
+    Production keeps its own servers and sends for real."""
+    if b.stage == "prod" or not settings.mail_catcher:
+        return []
+    return ["--smtp-server", settings.mail_catcher, "--smtp-port", str(settings.mail_catcher_smtp_port),
+            "--smtp-user", mail_tag(p, b), "--smtp-password", "forgia"]
+
+
 def init_cmd(p: Project, b: Branch, modules: list[str], with_demo: bool, tests: bool) -> list[str]:
     cmd = ["odoo", *base_args(p, b), "-i", ",".join(["base", *modules]),
-           *demo_args(p, with_demo), "--stop-after-init", "--no-http"]
+           *demo_args(p, with_demo), *mail_args(p, b), "--stop-after-init", "--no-http"]
     langs = ",".join(x.strip() for x in settings.languages.split(",") if x.strip())
     if langs:
         cmd += [f"--load-language={langs}"]
@@ -131,16 +146,17 @@ def init_cmd(p: Project, b: Branch, modules: list[str], with_demo: bool, tests: 
 
 
 def update_cmd(p: Project, b: Branch, modules: list[str]) -> list[str]:
-    return ["odoo", *base_args(p, b), "-u", ",".join(modules), "--stop-after-init", "--no-http"]
+    return ["odoo", *base_args(p, b), "-u", ",".join(modules), *mail_args(p, b), "--stop-after-init", "--no-http"]
 
 
 def neutralize_cmd(p: Project, b: Branch) -> list[str]:
-    # Disables outgoing mail servers, crons, payment providers... on non-production copies
+    # Disables outgoing mail servers, crons, payment providers... on non-production copies:
+    # from then on mail goes to the mail catcher (mail_args)
     return ["odoo", "neutralize", *base_args(p, b)]
 
 
 def service_cmd(p: Project, b: Branch) -> list[str]:
-    cmd = ["odoo", *base_args(p, b), "--proxy-mode", "--no-database-list"]
+    cmd = ["odoo", *base_args(p, b), *mail_args(p, b), "--proxy-mode", "--no-database-list"]
     if b.stage == "prod" and settings.prod_workers > 0:
         cmd += ["--workers", str(settings.prod_workers), "--max-cron-threads", "1"]
     return cmd

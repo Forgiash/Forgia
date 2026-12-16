@@ -145,6 +145,11 @@ class DockerRuntime:
         c = self._get(name)
         return c.status if c else "absent"
 
+    def command(self, name: str) -> list[str] | None:
+        """The command line the container was started with (None if it does not exist)."""
+        c = self._get(name)
+        return list(c.attrs.get("Config", {}).get("Cmd") or []) if c else None
+
     def logs(self, name: str, tail: int = 200) -> str:
         c = self._get(name)
         return c.logs(tail=tail).decode(errors="replace") if c else ""
@@ -344,6 +349,7 @@ class FakeRuntime:
         self.containers: dict[str, str] = {}
         self.dbs: set[str] = set()
         self.calls: list[tuple] = []
+        self.commands: dict[str, list[str]] = {}
         self.delay = 0.01
         self.image_ids: dict[str, str] = {}
         self.published: dict[str, str] = {}  # tests: a newer image "on Docker Hub"
@@ -406,6 +412,10 @@ class FakeRuntime:
     def start_service(self, name, image, command, env, volumes, labels) -> None:
         self.calls.append(("service", name, labels))
         self.containers[name] = "running"
+        self.commands[name] = list(command)
+
+    def command(self, name: str) -> list[str] | None:
+        return self.commands.get(name) if name in self.containers else None
 
     def status(self, name: str) -> str:
         return self.containers.get(name, "absent")

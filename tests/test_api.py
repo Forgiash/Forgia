@@ -1250,3 +1250,136 @@ def test_changelog_classification():
     assert classify_one("[I18N] *: export")[0] == "other"
     assert classify_one("random message") == ("other", "", False)
     assert release_date("20261210") .day == 10 and release_date("latest") is None and release_date(None) is None
+
+
+class FakeMailpit:
+    """Mailpit's API in memory: tags by SMTP user, search by tag, delete by search."""
+
+    def __init__(self):
+        self.msgs: dict[str, dict] = {}
+
+    def send(self, user, subject, attach=False):
+        mid = f"m{len(self.msgs) + 1}"
+        self.msgs[mid] = {"ID": mid, "Username": user, "Tags": [user], "Subject": subject, "Read": False,
+                          "From": {"Name": "Shop", "Address": "shop@example.com"},
+                          "To": [{"Name": "", "Address": "cliente@example.com"}], "Cc": None, "ReplyTo": [],
+                          "Created": "2026-12-16T10:00:00Z", "Date": "2026-12-16T10:00:00Z", "Size": 900,
+                          "Snippet": "Ciao", "Text": "Ciao", "HTML": "<p>Ciao</p>",
+                          "Attachments": [{"PartID": "2", "FileName": "fattura.pdf", "ContentType": "application/pdf",
+                                           "Size": 4}] if attach else []}
+        return mid
+
+    def handler(self, request):
+        import httpx
+        path, q = request.url.path, request.url.params.get("query", "")
+        tag = q[len('tag:"'):-1] if q.startswith('tag:"') else None
+        if path.endswith("/search"):
+            hit = [m for m in self.msgs.values() if tag in m["Tags"]]
+            if request.method == "DELETE":
+                for m in hit:
+                    self.msgs.pop(m["ID"])
+                return httpx.Response(200, text="ok")
+            listed = [{**m, "Attachments": len(m["Attachments"])} for m in hit]
+            return httpx.Response(200, json={"total": len(self.msgs), "messages_count": len(hit),
+                                             "messages_unread": len(hit), "messages": listed})
+        parts = path.split("/message/")[1].split("/") if "/message/" in path else []
+        m = self.msgs.get(parts[0]) if parts else None
+        if m is None:
+            return httpx.Response(404, text="not found")
+        if len(parts) == 3:  # /message/<id>/part/<n>
+            return httpx.Response(200, content=b"%PDF")
+        return httpx.Response(200, json=m)
+
+
+def test_mail_catcher(c, monkeypatch):
+    import httpx
+    from app import mailcatcher, odoo
+    from app.db import SessionLocal
+    from app.models import Branch
+    fake = FakeMailpit()
+    monkeypatch.setattr(mailcatcher, "client", lambda: httpx.Client(base_url="http://mp/mail/api/v1",
+                                                                     transport=httpx.MockTransport(fake.handler)))
+    p = c.post("/api/projects", headers=H, json={"name": "posta", "odoo_version": "18.0"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    st = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "collaudo", "stage": "staging"}).json()
+    dv = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "feat-mail", "stage": "dev"}).json()
+    for x in (st, dv):
+        done = wait_build(c, c.get(f"/api/branches/{x['id']}/builds", headers=H).json()[0]["id"])
+        assert done["status"] == "success" and "mail catcher" in done["log"]
+
+    # Odoo outside production sends to the catcher, signed in with its own branch name; production never
+    rt = get_runtime()
+    with SessionLocal() as s:
+        bp, bs, bd = (s.get(Branch, x["id"]) for x in (prod, st, dv))
+        tags = {x: odoo.mail_tag(bb.project, bb) for x, bb in (("s", bs), ("d", bd))}
+        assert odoo.mail_args(bp.project, bp) == []
+        for bb in (bs, bd):
+            assert odoo.mail_args(bb.project, bb)[:4] == ["--smtp-server", "forgia-mailpit", "--smtp-port", "1025"]
+            assert odoo.mail_tag(bb.project, bb) in odoo.service_cmd(bb.project, bb)
+            assert "forgia-mailpit" in odoo.update_cmd(bb.project, bb, ["sale"])
+        assert "forgia-mailpit" not in odoo.service_cmd(bp.project, bp)
+        assert "forgia-mailpit" not in odoo.update_cmd(bp.project, bp, ["sale"])
+        assert "forgia-mailpit" in rt.command(names.container("posta", "collaudo"))
+        assert "forgia-mailpit" not in rt.command(names.container("posta", prod["name"]))
+    assert tags["s"] != tags["d"]
+
+    m1 = fake.send(tags["s"], "Ordine S00012", attach=True)
+    fake.send(tags["d"], "Benvenuto")
+    r = c.get(f"/api/branches/{st['id']}/mails", headers=H).json()
+    assert r["catching"] is True and r["total"] == 1 and [x["subject"] for x in r["messages"]] == ["Ordine S00012"]
+    assert r["messages"][0]["attachments"] == 1 and r["messages"][0]["from"] == "Shop <shop@example.com>"
+    one = c.get(f"/api/branches/{st['id']}/mails/{m1}", headers=H).json()
+    assert one["html"] == "<p>Ciao</p>" and one["files"][0]["name"] == "fattura.pdf"
+    att = c.get(f"/api/branches/{st['id']}/mails/{m1}/part/2", headers=H)
+    assert att.content == b"%PDF" and att.headers["content-disposition"].startswith("attachment")
+    assert c.get(f"/api/branches/{st['id']}/mails/{m1}/part/9", headers=H).status_code == 404
+    # another branch's message is not reachable through this branch
+    assert c.get(f"/api/branches/{dv['id']}/mails/{m1}", headers=H).status_code == 404
+    assert c.get(f"/api/branches/{dv['id']}/mails/{m1}/part/2", headers=H).status_code == 404
+    # production really sends: nothing to catch
+    assert c.get(f"/api/branches/{prod['id']}/mails", headers=H).status_code == 400
+
+    # roles as for logs and shell: Tester development + staging, Developer development only
+    ids = {}
+    for name in ("teo", "dina"):
+        ids[name] = c.post("/api/users", headers=H, json={"username": name, "password": name * 5, "role": "user"}).json()["id"]
+    c.put(f"/api/projects/{p['id']}/members/{ids['teo']}", headers=H, json={"role": "tester"})
+    c.put(f"/api/projects/{p['id']}/members/{ids['dina']}", headers=H, json={"role": "developer"})
+    T, D = _login(c, "teo", "teo" * 5), _login(c, "dina", "dina" * 5)
+    assert c.get(f"/api/branches/{st['id']}/mails", headers=T).status_code == 200
+    assert c.get(f"/api/branches/{dv['id']}/mails", headers=T).status_code == 200
+    assert c.get(f"/api/branches/{st['id']}/mails", headers=D).status_code == 403
+    assert c.get(f"/api/branches/{st['id']}/mails/{m1}", headers=D).status_code == 403
+    assert c.delete(f"/api/branches/{st['id']}/mails", headers=D).status_code == 403
+    assert c.get(f"/api/branches/{dv['id']}/mails", headers=D).json()["total"] == 1
+    assert c.post("/api/mailcatcher/session", headers=T).status_code == 403
+
+    # emptying a branch's mailbox leaves the others alone; both actions are in the log
+    assert c.delete(f"/api/branches/{st['id']}/mails", headers=T).status_code == 204
+    assert c.get(f"/api/branches/{st['id']}/mails", headers=H).json()["total"] == 0
+    assert c.get(f"/api/branches/{dv['id']}/mails", headers=H).json()["total"] == 1
+    acts = [(e["username"], e["action"], e["target"]) for e in c.get("/api/audit", headers=H).json()]
+    assert ("teo", "branch.mail_clear", "posta/collaudo") in acts and ("token", "branch.mail", "posta/collaudo") in acts
+
+    # Mailpit unreachable: a clear error, not a crash
+    def down():
+        raise httpx.ConnectError("no")
+    monkeypatch.setattr(mailcatcher, "client", lambda: httpx.Client(transport=httpx.MockTransport(lambda r: down())))
+    r = c.get(f"/api/branches/{dv['id']}/mails", headers=H)
+    assert r.status_code == 503 and r.json()["detail"] == "mail catcher non raggiungibile"
+
+
+def test_mail_catcher_admin_page(c):
+    assert c.get("/api/mailcatcher/check").status_code == 401
+    assert c.post("/api/mailcatcher/session").status_code == 401
+    r = c.post("/api/mailcatcher/session", headers=H)
+    assert r.status_code == 200 and r.json()["url"] == "/mail/"
+    cookie = r.cookies.get("forgia_mail")
+    assert cookie and "path=/mail" in r.headers["set-cookie"].lower()
+    assert c.get("/api/mailcatcher/check", cookies={"forgia_mail": cookie}).status_code == 200
+    # the Adminer cookie does not open the mail page, and vice versa
+    assert c.get("/api/dbadmin/check", cookies={"forgia_db": cookie}).status_code == 401
+    exp, sig = cookie.split(".")
+    assert c.get("/api/mailcatcher/check", cookies={"forgia_mail": f"{int(exp) + 1}.{sig}"}).status_code == 401
+    c.cookies.clear()

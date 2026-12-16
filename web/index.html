@@ -161,6 +161,12 @@ main{overflow:auto;display:flex;flex-direction:column}
 .hist li>div{flex:1}
 .hist small{color:var(--mut)}
 .hist .lnk{border:0;background:none;padding:0;min-height:0;text-align:left;justify-content:flex-start;font-weight:600}
+.mails{list-style:none;margin:0;padding:0;max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.mails li{border-bottom:1px solid var(--line)}.mails li:last-child{border-bottom:0}
+.mails button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;border:0;border-radius:0;background:none;text-align:left;padding:9px 12px;min-height:0;justify-content:stretch;font-weight:400}
+.mails button[aria-current=true]{background:var(--line)}.mails .un b{font-weight:700}.mails b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mails small{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mailv{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.mailv h3{margin:0 0 6px;font-size:17px}.mailv dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0 0 10px;font-size:13px}.mailv dt{color:var(--mut)}.mailv dd{margin:0;overflow-wrap:anywhere}
+.mailv iframe{width:100%;height:56vh;border:1px solid var(--line);border-radius:8px;background:#fff}.mailv pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:0}.mailv .files{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .mon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .mon span{color:var(--mut);font-size:13px}.mon strong{display:block;font-family:"Sofia Sans Condensed";font-size:30px}
 .mon svg{width:100%;height:70px;display:block}
@@ -367,12 +373,14 @@ const SRVX={"nome già in uso":"name already in use","per eliminare il progetto 
   "con il token di emergenza non c'e' un utente da modificare":"the emergency token has no user to change","la verifica in due passaggi e' gia' attiva":"two-step verification is already on",
   "prima genera il codice QR":"generate the QR code first","codice non valido: usa quello che l'app mostra adesso":"invalid code: use the one the app shows now",
   "accesso con GitHub non configurato":"sign-in with GitHub is not configured","attivata":"turned on","disattivata":"turned off","GitHub scollegato":"GitHub unlinked",
-  "verifica in due passaggi azzerata":"two-step verification reset","codice della verifica in due passaggi":"two-step verification code","GitHub: account non collegato a un utente attivo":"GitHub: account not linked to an active user"};
+  "verifica in due passaggi azzerata":"two-step verification reset","codice della verifica in due passaggi":"two-step verification code","GitHub: account non collegato a un utente attivo":"GitHub: account not linked to an active user",
+  "in produzione le email partono davvero: il mail catcher non le cattura":"in production emails are really sent: the mail catcher does not catch them","mail catcher non attivo in questa installazione":"mail catcher not active in this installation",
+  "mail catcher non raggiungibile":"mail catcher not reachable","email non trovata":"email not found","allegato non trovato":"attachment not found"};
 const SRVR=[[/^(\w+) (\S+) non trovato$/,'$1 $2 not found'],[/^esiste gia' un branch (.+) in Forgia: confermi di sostituirlo\?$/,'a branch $1 already exists in Forgia: replace it?'],[/^esiste gia' un branch (.+) in Forgia$/,'a branch $1 already exists in Forgia'],
   [/^GitHub ha risposto (\d+):/,'GitHub answered $1:'],[/^spazio insufficiente sul server: liberi (.+), il file e' (.+)$/,'not enough space on the server: $1 free, the file is $2'],[/^e' gia' in corso lo scaricamento di Enterprise (.+)$/,'Enterprise $1 is already being downloaded'],[/^e' gia' in corso l'aggiornamento di Odoo (.+)$/,'the Odoo $1 update is already running'],[/^aggiornamento di Odoo (.+)$/,'Odoo $1 update'],
   [/^niente da allargare: /,'nothing to grow: '],[/^il database (.+) non esiste$/,'database $1 does not exist'],[/^operazione sul filestore fallita \((.+)\)$/,'filestore operation failed ($1)'],
   [/^Errore \((.+?)\): nessun dettaglio$/,'Error ($1): no details'],[/^Errore \((.+?)\): /,'Error ($1): '],[/^rclone uscito con codice (\d+)$/,'rclone exited with code $1'],
-  [/^rinomina (.+) -> (.+)$/,'rename $1 -> $2'],[/^merge di (.+)$/,'merge of $1'],[/^importazione da Odoo\.sh \((.+)\)$/,'import from Odoo.sh ($1)'],[/^ripristino backup (\d+)$/,'restore of backup $1'],[/^avvio come (.+)$/,'start as $1'],[/^ruolo (\w+) -> (\w+)$/,'role $1 -> $2']];
+  [/^rinomina (.+) -> (.+)$/,'rename $1 -> $2'],[/^merge di (.+)$/,'merge of $1'],[/^importazione da Odoo\.sh \((.+)\)$/,'import from Odoo.sh ($1)'],[/^ripristino backup (\d+)$/,'restore of backup $1'],[/^avvio come (.+)$/,'start as $1'],[/^ruolo (\w+) -> (\w+)$/,'role $1 -> $2'],[/^il mail catcher ha risposto (\d+)$/,'the mail catcher answered $1']];
 const srvT=m=>{if(!EN||typeof m!=='string')return m;if(SRVX[m])return SRVX[m];for(const[r,e]of SRVR)if(r.test(m))return m.replace(r,e);return m};
 const toast=(t,bad)=>{const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.textContent=t;$('#toasts').append(d);setTimeout(()=>d.remove(),4000)};
 const when=iso=>iso?new Date(/Z|[+-]\d\d:?\d\d$/.test(iso)?iso:iso+'Z'):null;
@@ -426,6 +434,10 @@ function seedDemo(){
   M.audit=[['giulia','user','branch.rebuild','acme-erp/staging-dicembre','',2e6],['marco','user','branch.create','acme-erp/feat-corriere','dev',6e5],['demo','admin','backup.create','acme-erp/main','backup 7',3.1e5],['demo','admin','login','','',1e5]].map(([u,r,a,tg,d,ago])=>({id:++M.id,ts:iso(Date.now()-ago),username:u,role:r,action:a,target:tg,detail:d,ip:'192.168.1.20'})).reverse();
 }
 function mOut(p){return{...p,my_role:'admin',branches:p.branches.map(b=>{const bs=M.builds.filter(x=>x.branch_id===b.id).sort((a,c)=>c.id-a.id);return{...b,url:`https://${b.stage==='prod'?p.name:p.name+'-'+b.name}.demo.forgia`,last_build:bs[0]||null}})}}
+function mMails(b){M.mails=M.mails||{};if(M.mails[b.id])return M.mails[b.id];
+  const mk=(i,subj,to,html,ago,files)=>({id:String(900+b.id*10+i),from:'Acme Srl <info@acme.example>',to:[to],cc:[],reply_to:[],subject:subj,created:iso(Date.now()-ago),date:iso(Date.now()-ago),read:i>1,size:4200,attachments:files.length,snippet:'',text:html.replace(/<[^>]+>/g,''),html:`<div style="font-family:sans-serif">${html}</div>`,files});
+  return M.mails[b.id]=[mk(1,tr('Preventivo S00042','Quotation S00042'),'Mario Rossi <mario@cliente.example>',tr('<p>Gentile Mario,</p><p>in allegato il preventivo <b>S00042</b> di 1.250,00 €.</p>','<p>Dear Mario,</p><p>please find attached quotation <b>S00042</b> for €1,250.00.</p>'),9e5,[{part:'2',name:'S00042.pdf',type:'application/pdf',size:48000}]),
+    mk(2,tr('Benvenuto nel portale','Welcome to the portal'),'giulia@cliente.example',tr('<p>Il tuo account è pronto: imposta la password dal link.</p>','<p>Your account is ready: set your password from the link.</p>'),3.6e6,[])]}
 async function mock(method,path,body){
   await new Promise(r=>setTimeout(r,120));
   const qs=new URLSearchParams(path.split('?')[1]||'');path=path.split('?')[0];
@@ -464,6 +476,9 @@ async function mock(method,path,body){
     case 'POST /branches/:/builds':{const[,b]=B(n[0]);return mRun(b,'manual','ricostruzione manuale')}
     case 'POST /branches/:/reset':{const[,b]=B(n[0]);return mRun(b,'reset','database ricreato da zero')}
     case 'POST /branches/:/merge':{const[p,b]=B(n[0]);const prod=p.branches.find(x=>x.stage==='prod');return mRun(prod,'merge','merge di '+b.name)}
+    case 'GET /branches/:/mails':{const[,b]=B(n[0]);if(b.stage==='prod')fail('in produzione le email partono davvero: il mail catcher non le cattura');const l=mMails(b);return{catching:true,total:l.length,unread:l.filter(m=>!m.read).length,messages:l}}
+    case 'GET /branches/:/mails/:':{const[,b]=B(n[0]);const m=mMails(b).find(x=>x.id===String(n[1]))||fail('email non trovata');m.read=true;return m}
+    case 'DELETE /branches/:/mails':{const[,b]=B(n[0]);M.mails[b.id]=[];return null}
     case 'GET /branches/:/builds':return M.builds.filter(x=>x.branch_id===n[0]).sort((a,c)=>c.id-a.id);
     case 'GET /system':return{disk:{total:39*2**30,used:28*2**30,free:11*2**30},memory:{total:7.8*2**30,available:6.1*2**30,swap_total:2**29,swap_free:2**29},load:[0.42,0.51,0.48],cpus:4,uptime_s:860000,forgia_uptime_s:7300,containers:[{name:'forgia-api',status:'running',restarts:0,started_at:iso(),oom:false,image:'forgia-backend-api'},{name:'forgia-postgres',status:'running',restarts:0,started_at:iso(),oom:false,image:'postgres:16'}],error:''};
     case 'GET /system/space':return{disk:{total:39*2**30,used:28*2**30,free:11*2**30},databases:[{name:'demo__main',size:1.4*2**30,owner:'demo / main'}],volumes:[],folders:[{name:'backups',size:2.1*2**30}],images:[{tag:'odoo:19.0',size:2.1*2**30,in_use:true}],build_cache:0};
@@ -599,9 +614,10 @@ async function loadLastBackups(){
   finally{bkLoading=false}
   if(S.view==='home')renderHome();
 }
-const TABS=[['build','Build'],['log',tr('Log build','Build log')],['server',tr('Log server','Server log')],['shell','Shell'],['mon',tr('Monitoraggio','Monitoring')],['backup','Backup'],['branch','Branch'],['settings',tr('Progetto','Project')],['team',tr('Collaboratori','Collaborators')]];
-/* history for everyone; server tools where the role reaches the branch; backups and project settings for Admins */
-const tabOk=(k,b)=>k==='build'||k==='log'||(k==='backup'||k==='settings'||k==='team'?pAdm():canSt(b.stage));
+const TABS=[['build','Build'],['log',tr('Log build','Build log')],['server',tr('Log server','Server log')],['shell','Shell'],['mail','Email'],['mon',tr('Monitoraggio','Monitoring')],['backup','Backup'],['branch','Branch'],['settings',tr('Progetto','Project')],['team',tr('Collaboratori','Collaborators')]];
+/* history for everyone; server tools where the role reaches the branch; caught emails outside production;
+   backups and project settings for Admins */
+const tabOk=(k,b)=>k==='build'||k==='log'||(k==='mail'?b.stage!=='prod'&&canSt(b.stage):k==='backup'||k==='settings'||k==='team'?pAdm():canSt(b.stage));
 function renderDet(){
   const p=proj(),b=br(),el=$('#det');if(!el)return;if(!b){el.innerHTML='';el.dataset.k='';return}
   if(!tabOk(S.tab,b))S.tab='build';
@@ -634,6 +650,25 @@ function bkPoll(p,onEnd){clearInterval(bkTimer);const g=$('#bkProg');if(!g)retur
 const series={cpu:[],mem:[]};
 function stopLive(){clearTimeout(logTimer);clearInterval(monTimer);clearInterval(bkTimer);if(shellWs){shellWs.close();shellWs=null}}
 
+/* one caught email: headers, attachments, body in a sandboxed frame (no scripts, no access to the console) */
+async function mailShow(b,id){
+  const v=$('#mailV');if(!v)return;v.innerHTML=`<p class="note">${tr('Caricamento…','Loading…')}</p>`;
+  let m;try{m=await GET(`/branches/${b.id}/mails/${encodeURIComponent(id)}`)}catch(e){v.innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
+  if(S.mail!==id||!v.isConnected)return;
+  const row=(l,x)=>x&&x.length?`<dt>${l}</dt><dd>${esc(Array.isArray(x)?x.join(', '):x)}</dd>`:'';
+  v.className='mailv';
+  v.innerHTML=`<h3>${esc(m.subject||tr('(senza oggetto)','(no subject)'))}</h3><dl>${row(tr('Da','From'),m.from)}${row(tr('A','To'),m.to)}${row('Cc',m.cc)}${row(tr('Rispondi a','Reply to'),m.reply_to)}${row(tr('Data','Date'),when(m.date||m.created)?.toLocaleString(EN?'en-GB':'it-IT'))}</dl>
+    ${m.files.length?`<div class="files">${m.files.map(f=>`<button data-mpart="${esc(f.part)}" data-mname="${esc(f.name)}" title="${tr('Scarica','Download')}">📎 ${esc(f.name)} · ${size(f.size)}</button>`).join('')}</div>`:''}
+    ${m.html?`<iframe sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" title="${tr('Contenuto dell\'email','Email content')}"></iframe>`:`<pre>${esc(m.text||'')}</pre>`}`;
+  if(m.html)v.querySelector('iframe').srcdoc='<base target="_blank">'+m.html;
+  const li=document.querySelector(`.mails [data-mail="${CSS.escape(id)}"]`);if(li)li.classList.remove('un');
+}
+async function mailPart(b,part,name){
+  if(DEMO){toast(tr('In demo gli allegati non si scaricano','Attachments cannot be downloaded in demo mode'));return}
+  const r=await fetch(`/api/branches/${b.id}/mails/${encodeURIComponent(S.mail)}/part/${encodeURIComponent(part)}`,{headers:{'Authorization':'Bearer '+TOKEN}});
+  if(!r.ok){let m=r.status+' '+r.statusText;try{const j=await r.json();if(typeof j.detail==='string')m=srvT(j.detail)}catch(e){}throw new Error(m)}
+  const u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download=name||'allegato';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
 async function renderPane(){
   stopLive();
   const p=proj(),b=br(),el=$('#pane'),tab=S.tab;if(!el)return;
@@ -675,6 +710,18 @@ async function renderPane(){
         else out(`<span class="i">$ ${esc(m.cmd)}</span>\n${res}\n`)};
       ws.onclose=e=>{if(shellWs===ws)out(`<span class="w">${tr('Connessione chiusa','Connection closed')}${e.code===4401?tr(': token non valido',': invalid token'):e.code===4403?tr(': il tuo ruolo non permette la shell su questo branch',': your role does not allow the shell on this branch'):''}</span>\n`)}}
     $('#shIn').focus();
+  }
+  if(tab==='mail'){
+    el.innerHTML=`<p class="note">${tr('Caricamento…','Loading…')}</p>`;
+    let r;try{r=await GET(`/branches/${b.id}/mails`)}catch(e){if(still())el.innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
+    if(!still())return;
+    if(S.mail&&!r.messages.some(m=>m.id===S.mail))S.mail=null;
+    el.innerHTML=`<p class="note">${tr('Le email che l\'Odoo di questo branch invia non arrivano ai destinatari: Forgia le cattura e le mostra qui. In produzione invece partono davvero.','Emails sent by this branch\'s Odoo never reach their recipients: Forgia catches them and shows them here. In production they are really sent.')}</p>
+    ${r.catching?'':`<p class="note" style="color:#b54708">${tr('Questa istanza è partita prima che ci fosse il mail catcher: premi Ricostruisci perché le sue email finiscano qui. Fino ad allora non ne invia.','This instance started before the mail catcher existed: press Rebuild so its emails land here. Until then it sends none.')}</p>`}
+    <div class="acts" style="margin:8px 0"><button data-a="mailref">${tr('Aggiorna','Refresh')}</button>${r.total?`<button data-a="mailclr">${tr('Svuota','Empty')}</button>`:''}<small class="note">${r.total===1?tr('1 email','1 email'):tr(`${r.total} email`,`${r.total} emails`)}${r.unread?tr(` · ${r.unread} da leggere`,` · ${r.unread} unread`):''}</small></div>
+    ${r.messages.length?`<ul class="mails">${r.messages.map(m=>`<li><button data-mail="${esc(m.id)}" aria-current="${S.mail===m.id}" class="${m.read?'':'un'}"><b>${esc(m.subject||tr('(senza oggetto)','(no subject)'))}</b><small>${ago(m.created)}</small><small>${esc(m.from)} → ${esc(m.to.join(', '))}</small><small>${m.attachments?'📎 '+m.attachments:''}</small></button></li>`).join('')}</ul>`:`<p class="note">${tr('Nessuna email catturata.','No emails caught.')}</p>`}
+    <div id="mailV"></div>`;
+    if(S.mail)mailShow(b,S.mail);
   }
   if(tab==='mon'){
     series.cpu=[];series.mem=[];
@@ -799,7 +846,7 @@ async function busy(btn,fn){if(btn)btn.disabled=true;try{return await fn()}catch
 
 /* ---------- help: the "?" buttons open the manual (web/manual, language of the console) at the pages of a section ---------- */
 const HB=k=>`<button type="button" class="hlp" data-help="${k}" title="${tr('Apri il manuale su questa funzione','Open the manual on this feature')}" aria-label="${tr('Guida','Help')}">?</button>`;
-const TABHELP={team:'3.2',build:'6.3',log:'6.3',server:'6.6',shell:'6.5',mon:'6.9',backup:'7',branch:'5',settings:'4.5'};
+const TABHELP={mail:'6.10',team:'3.2',build:'6.3',log:'6.3',server:'6.6',shell:'6.5',mon:'6.9',backup:'7',branch:'5',settings:'4.5'};
 const SYSHELP={utenti:'3.2',registro:'3.2',stato:'8.1',andamento:'8.2',spazio:'8.3',enterprise:'8.7',cert:'8.5',pulizia:'8.4',disco:'8.6',odoosh:'7.8',log:'8.8'};
 const ctxHelp=()=>S.view==='sys'?SYSHELP[S.systab]||'8':S.view==='proj'?TABHELP[S.tab]||'5':'1.8';
 let manual=null;
@@ -833,6 +880,8 @@ document.addEventListener('click',async e=>{
     await busy(t,async()=>{await DEL(`/projects/${p.id}/members/${t.dataset.mdel}`);renderPane()});return}
   if(t.dataset.t){S.tab=t.dataset.t;if(S.tab!=='log')S.build=null;renderDet();return}
   if(t.dataset.log){S.build=+t.dataset.log;S.tab='log';renderDet();return}
+  if(t.dataset.mail){S.mail=t.dataset.mail;document.querySelectorAll('.mails [data-mail]').forEach(x=>x.setAttribute('aria-current',String(x===t)));mailShow(br(),S.mail);return}
+  if(t.dataset.mpart){await busy(t,()=>mailPart(br(),t.dataset.mpart,t.dataset.mname));return}
   if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);toast(tr('Copiato','Copied'))}catch(err){toast(tr('Copia non riuscita: selezionalo a mano','Copy failed: select it by hand'),true)}return}
   const p=proj(),b=br();
   if(t.dataset.r){if(!await ask(tr('Ripristinare il backup?','Restore the backup?'),tr(`Il database e i file di “${b.name}” verranno sostituiti con quelli del backup.`,`The database and files of “${b.name}” will be replaced with those of the backup.`),'7.6'))return;
@@ -842,6 +891,9 @@ document.addEventListener('click',async e=>{
     case 'new':$('#newErr').textContent='';$('#newDlg').showModal();break;
     case 'pset':go('#/p/'+t.dataset.pid,{tab:'settings'});break;
     case 'newbr':$('#brForm').reset();$('#bStage option[value=staging]').disabled=!canSt('staging');if(t.dataset.stage)$('#bStage').value=t.dataset.stage;$('#brErr').textContent='';$('#brDlg').showModal();break;
+    case 'mailref':renderPane();break;
+    case 'mailclr':if(!await ask(tr('Svuotare le email di questo branch?','Empty this branch\'s emails?'),tr(`Le email catturate di “${b.name}” vengono cancellate. Quelle degli altri branch restano.`,`The caught emails of “${b.name}” are deleted. Those of the other branches stay.`),'6.10'))return;
+      await busy(t,async()=>{await DEL(`/branches/${b.id}/mails`);S.mail=null;toast(tr('Email cancellate','Emails deleted'));renderPane()});break;
     case 'rebuild':await busy(t,async()=>{const x=await POST(`/branches/${b.id}/builds`);S.build=x.id;S.tab='log';toast(tr('Build avviata','Build started'));await refresh();renderDet()});break;
     case 'merge':if(!await ask(tr('Portare in produzione?','Deploy to production?'),tr(`Il branch “${b.name}” verrà unito su GitHub nel branch di produzione, poi parte il deploy con backup automatico.`,`The branch “${b.name}” will be merged on GitHub into the production branch, then the deploy starts with an automatic backup.`),'5.6'))return;
       await busy(t,async()=>{const x=await POST(`/branches/${b.id}/merge`);S.branch=x.branch_id;S.build=x.id;S.tab='log';toast(tr('Deploy in produzione avviato','Production deploy started'));await refresh();renderDet()});break;
@@ -1020,7 +1072,7 @@ const SYSTABS=EN?[['stato','Status'],['andamento','Trends'],['spazio','Space'],[
 async function renderSystem(){
   $('#view').dataset.p='';
   $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><a class="back" href="#/">← ${tr('Progetti','Projects')}</a><h1>${tr('Sistema','System')}</h1><div class="meta"><span id="sysMeta">${tr('Server di Forgia','Forgia server')}</span></div></div>
-    <div class="acts">${HB('8.9')}<button data-a="dbopen" title="${tr('Adminer: tabelle e query SQL sui database Postgres, dietro il login di Forgia','Adminer: tables and SQL queries on the Postgres databases, behind the Forgia login')}">${tr('Apri database','Open database')}</button><button data-a="sysref">${tr('Aggiorna','Refresh')}</button></div></header><div class="stats" id="sysStats"></div>
+    <div class="acts">${HB('8.9')}<button data-a="mailopen" title="${tr('Mailpit: tutte le email catturate di staging e sviluppo, dietro il login di Forgia','Mailpit: every caught email of staging and development, behind the Forgia login')}">${tr('Apri email','Open emails')}</button><button data-a="dbopen" title="${tr('Adminer: tabelle e query SQL sui database Postgres, dietro il login di Forgia','Adminer: tables and SQL queries on the Postgres databases, behind the Forgia login')}">${tr('Apri database','Open database')}</button><button data-a="sysref">${tr('Aggiorna','Refresh')}</button></div></header><div class="stats" id="sysStats"></div>
     <section class="det" style="margin-top:22px"><div class="tabs" role="tablist">${SYSTABS.map(([k,l])=>`<button role="tab" data-st="${k}" aria-selected="${S.systab===k}">${l}</button>`).join('')}<span id="sysHelp">${HB(SYSHELP[S.systab]||'8')}</span></div><div class="pane" id="sysPane"><p class="note">${tr('Caricamento…','Loading…')}</p></div></section></div>`;
   await sysOverview();sysPane();
 }
@@ -1177,10 +1229,10 @@ const ACTL={'member.set':['Collaboratore aggiunto o cambiato','Collaborator adde
   'user.create':['Utente creato','User created'],'user.update':['Utente modificato','User changed'],'user.delete':['Utente eliminato','User deleted'],'user.password':['Password cambiata','Password changed'],
   'project.create':['Progetto creato','Project created'],'project.update':['Impostazioni progetto','Project settings'],'project.delete':['Progetto eliminato','Project deleted'],
   'branch.create':['Branch creato','Branch created'],'branch.update':['Impostazioni branch','Branch settings'],'branch.delete':['Branch eliminato','Branch deleted'],'branch.rename':['Branch rinominato','Branch renamed'],
-  'branch.merge':['Portato in produzione','Deployed to production'],'branch.rebuild':['Ricostruzione','Rebuild'],'branch.reset':['Database ricreato','Database recreated'],'branch.import':['Importazione da Odoo.sh','Import from Odoo.sh'],'branch.shell':['Comando nella shell','Shell command'],
+  'branch.merge':['Portato in produzione','Deployed to production'],'branch.rebuild':['Ricostruzione','Rebuild'],'branch.reset':['Database ricreato','Database recreated'],'branch.import':['Importazione da Odoo.sh','Import from Odoo.sh'],'branch.shell':['Comando nella shell','Shell command'],'branch.mail':['Email catturata aperta','Caught email opened'],'branch.mail_clear':['Email catturate cancellate','Caught emails deleted'],
   'backup.create':['Backup creato','Backup created'],'backup.restore':['Backup ripristinato','Backup restored'],'backup.download':['Backup scaricato','Backup downloaded'],'backup.delete':['Backup eliminato','Backup deleted'],
   'import.upload':['File di Odoo.sh caricato','Odoo.sh file uploaded'],'import.delete':['File di Odoo.sh eliminato','Odoo.sh file deleted'],
-  'system.cleanup':['Pulizia del server','Server cleanup'],'system.disk':['Disco allargato','Disk grown'],'system.enterprise':['Aggiornamento Enterprise','Enterprise update'],'system.update':['Aggiornamento di Odoo','Odoo update'],'system.update_plan':['Programmazione aggiornamenti di Odoo','Odoo update schedule'],'system.dbadmin':['Database aperto (Adminer)','Database opened (Adminer)']};
+  'system.cleanup':['Pulizia del server','Server cleanup'],'system.disk':['Disco allargato','Disk grown'],'system.enterprise':['Aggiornamento Enterprise','Enterprise update'],'system.update':['Aggiornamento di Odoo','Odoo update'],'system.update_plan':['Programmazione aggiornamenti di Odoo','Odoo update schedule'],'system.dbadmin':['Database aperto (Adminer)','Database opened (Adminer)'],'system.mailcatcher':['Email aperte (Mailpit)','Emails opened (Mailpit)']};
 const actL=a=>ACTL[a]?tr(...ACTL[a]):a;
 const detT=d=>d.split(', ').map(srvT).join(', ');
 const fmtT=iso=>when(iso).toLocaleString(LOC,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -1233,6 +1285,9 @@ document.addEventListener('click',async e=>{
   if(t.dataset.st){S.systab=t.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-selected',String(x===t)));sysPane();return}
   if(t.dataset.slog){S.syslog=t.dataset.slog;S.systab='log';document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.st==='log')));sysPane();return}
   const a=t.dataset.a;
+  if(a==='mailopen'){if(DEMO){toast(tr('In demo il mail catcher non è disponibile','The mail catcher is not available in demo mode'));return}
+    const w=window.open('about:blank','forgia-mail');
+    try{const r=await POST('/mailcatcher/session');if(w)w.location.href=r.url;else location.href=r.url}catch(e){if(w)w.close();toast(e.message,true)}return}
   if(a==='dbopen'){if(DEMO){toast(tr('In demo il database non è disponibile','The database is not available in demo mode'));return}
     const w=window.open('about:blank','forgia-db');
     try{const r=await POST('/dbadmin/session');let copied=false;try{await navigator.clipboard.writeText(r.password);copied=true}catch(e){}

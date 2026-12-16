@@ -71,8 +71,40 @@ services:
       traefik.http.services.forgia-db.loadbalancer.server.port: "8080"
     networks: [forgia]
 
+  # Mail catcher for staging and development (app/mailcatcher.py): their Odoo sends here instead of to the
+  # real recipients; one tag per branch. Production never uses it. Mailpit's own page is at
+  # https://console.<domain>/mail/ for Forgia Admins only, after Forgia's login.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    container_name: forgia-mailpit
+    restart: unless-stopped
+    mem_limit: 96m
+    environment:
+      MP_WEBROOT: /mail/
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+      MP_TAGS_USERNAME: "true"
+      MP_MAX_MESSAGES: "5000"
+      MP_MAX_AGE: 30d
+      MP_DATABASE: /data/mailpit.db
+      MP_DISABLE_VERSION_CHECK: "true"
+    volumes:
+      - mailpit:/data
+    depends_on: [api]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.forgia-mail.rule: Host(`console.${FORGIA_BASE_DOMAIN}`) && PathPrefix(`/mail`)
+      traefik.http.routers.forgia-mail.priority: "100"
+      traefik.http.routers.forgia-mail.entrypoints: websecure
+      traefik.http.routers.forgia-mail.tls: "true"
+      traefik.http.routers.forgia-mail.middlewares: forgia-mail-auth
+      traefik.http.middlewares.forgia-mail-auth.forwardauth.address: http://forgia-api:8000/api/mailcatcher/check
+      traefik.http.services.forgia-mail.loadbalancer.server.port: "8025"
+    networks: [forgia]
+
 volumes:
   pgdata:
+  mailpit:
 
 networks:
   forgia:

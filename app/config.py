@@ -43,6 +43,13 @@ class Settings(BaseSettings):
     backup_retention_days: int = 14
     healthcheck_timeout: int = 180     # seconds
 
+    # Mail catcher (Mailpit) for staging and development: their Odoo sends mail to it instead of the
+    # real recipients, and the console shows it per branch. Empty host = no catcher (Odoo's own setup).
+    # Production never uses it.
+    mail_catcher: str = "forgia-mailpit"
+    mail_catcher_smtp_port: int = 1025
+    mail_catcher_api: str = "http://forgia-mailpit:8025/mail"
+
     # Sign-in with GitHub (optional): an OAuth App on github.com with callback
     # https://console.<domain>/api/auth/github/callback
     github_client_id: str = ""
