@@ -44,6 +44,7 @@ body{display:flex;flex-direction:column}
 aside{border-right:1px solid var(--line);background:var(--pan);display:flex;flex-direction:column;padding:16px 12px;gap:10px;overflow:auto}
 .back{color:var(--mut);text-decoration:none;font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:32px;align-self:flex-start}
 .back:hover{color:var(--acc)}
+.backs{display:flex;flex-wrap:wrap;gap:4px 18px}.backs small{color:var(--mut);font-size:12px}
 .pj{padding:2px 8px 8px;border-bottom:1px solid var(--line)}
 .pj b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:26px;line-height:1.1;overflow-wrap:anywhere}
 .pj small{color:var(--mut);font-size:13px}
@@ -559,7 +560,7 @@ function renderSide(){
   $('#sysBtn').setAttribute('aria-current',String(S.view==='sys'));
   $('#app').classList.toggle('full',S.view!=='proj');document.body.classList.toggle('inproj',S.view==='proj');
   const p=proj();if(S.view!=='proj'||!p){setHTML($('#side'),'');return}
-  const cur=br();
+  const cur=br();LS.set('forgia.last',JSON.stringify({p:p.id,b:cur?.id??null}));
   const item=b=>{const x=b.last_build||{};
     return `<div class="bi" aria-current="${b===cur}"><button class="bb" data-b="${b.id}" title="${esc(srvT(x.message||''))}"><span class="dot ${bStatus(b)}"></span><span style="min-width:0"><span class="bn">${esc(b.name)}</span><small>${esc(STATUS[x.status]||tr('Nessuna build','No builds'))}${x.created_at?' · '+ago(x.created_at):''}${b.container_status!=='running'&&!['running','queued'].includes(x.status)?' · '+tr('ferma','stopped'):''}</small></span></button>${live(b)?`<a class="btn op" href="${esc(b.url)}" target="_blank" rel="noopener" title="${tr('Apri Odoo in una nuova scheda','Open Odoo in a new tab')}" aria-label="${tr('Apri','Open')} ${esc(b.name)}">${OPENI}</a>`:''}</div>`};
   const prod=p.branches.filter(b=>b.stage==='prod');
@@ -874,6 +875,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.close!==undefined){t.closest('dialog').close();return}
   if(t.dataset.menu){const id=+t.dataset.menu;S.menu=S.menu===id?null:id;renderHome();return}
   if(t.dataset.p){go('#/p/'+t.dataset.p);return}
+  if(t.dataset.last){e.preventDefault();const l=lastProj();if(l)go('#/p/'+l.p.id,l.b?{branch:l.b.id}:{});else go('#/');return}
   if(t.dataset.sysimp){e.preventDefault();const b=br();S.imp={p:S.sel,b:b?.id??null};go('#/sys',{systab:'odoosh'});return}
   if(t.dataset.b){const p=proj(),b=p?.branches.find(x=>x.id===+t.dataset.b);S.branch=+t.dataset.b;S.build=null;if(b&&b.stage!=='prod')S.acc[b.stage]=true;renderSide();renderDet();navOpen(false);$('#main').scrollTop=0;return}
   if(t.dataset.mdel){const p=proj();if(!await ask(tr('Togliere dal progetto?','Remove from the project?'),tr(`${t.dataset.un} non vedrà più ${p.name}.`,`${t.dataset.un} will no longer see ${p.name}.`),'3.2'))return;
@@ -1069,9 +1071,15 @@ addEventListener('beforeunload',e=>{if(IMP.busy){e.preventDefault();e.returnValu
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 const dur=s=>s<3600?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+tr(' ore',' hours'):Math.round(s/86400)+tr(' giorni',' days');
 const SYSTABS=EN?[['stato','Status'],['andamento','Trends'],['spazio','Space'],['enterprise','Odoo updates'],['cert','Certificate'],['pulizia','Cleanup'],['disco','Disk'],['odoosh','Import from Odoo.sh'],['log','Logs'],['utenti','Users'],['registro','Activity']]:[['stato','Stato'],['andamento','Andamento'],['spazio','Spazio'],['enterprise','Aggiornamenti Odoo'],['cert','Certificato'],['pulizia','Pulizia'],['disco','Disco'],['odoosh','Importa da Odoo.sh'],['log','Log'],['utenti','Utenti'],['registro','Registro']];
+/* last opened project (remembered in this browser): quick way back from System */
+function lastProj(){let l;try{l=JSON.parse(LS.get('forgia.last')||'null')}catch(e){}
+  const p=l&&S.projects.find(x=>x.id===l.p);if(!p)return null;
+  return{p,b:p.branches.find(x=>x.id===l.b)||null}}
+function lastLink(){const l=lastProj();if(!l)return'';
+  return `<a class="back" href="#/p/${l.p.id}" data-last="1" title="${tr("Torna all'ultimo progetto aperto","Back to the last opened project")}">← ${esc(l.p.name)}${l.b?` <small>· ${esc(l.b.name)}</small>`:''}</a>`}
 async function renderSystem(){
   $('#view').dataset.p='';
-  $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><a class="back" href="#/">← ${tr('Progetti','Projects')}</a><h1>${tr('Sistema','System')}</h1><div class="meta"><span id="sysMeta">${tr('Server di Forgia','Forgia server')}</span></div></div>
+  $('#view').innerHTML=`<div id="sysv"><header class="hd"><div><div class="backs"><a class="back" href="#/">← ${tr('Progetti','Projects')}</a>${lastLink()}</div><h1>${tr('Sistema','System')}</h1><div class="meta"><span id="sysMeta">${tr('Server di Forgia','Forgia server')}</span></div></div>
     <div class="acts">${HB('8.9')}<button data-a="mailopen" title="${tr('Mailpit: tutte le email catturate di staging e sviluppo, dietro il login di Forgia','Mailpit: every caught email of staging and development, behind the Forgia login')}">${tr('Apri email','Open emails')}</button><button data-a="dbopen" title="${tr('Adminer: tabelle e query SQL sui database Postgres, dietro il login di Forgia','Adminer: tables and SQL queries on the Postgres databases, behind the Forgia login')}">${tr('Apri database','Open database')}</button><button data-a="sysref">${tr('Aggiorna','Refresh')}</button></div></header><div class="stats" id="sysStats"></div>
     <section class="det" style="margin-top:22px"><div class="tabs" role="tablist">${SYSTABS.map(([k,l])=>`<button role="tab" data-st="${k}" aria-selected="${S.systab===k}">${l}</button>`).join('')}<span id="sysHelp">${HB(SYSHELP[S.systab]||'8')}</span></div><div class="pane" id="sysPane"><p class="note">${tr('Caricamento…','Loading…')}</p></div></section></div>`;
   await sysOverview();sysPane();
