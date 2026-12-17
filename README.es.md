@@ -1,0 +1,245 @@
+# Forgia: hosting gestionado para Odoo
+
+[Italiano](README.it.md) · [English](README.md) · **Español** · [Français](README.fr.md)
+
+Backend de una plataforma al estilo de Odoo.sh / EasyInstance: crea instancias de Odoo en
+contenedores Docker, las conecta a un repositorio de GitHub, las reconstruye en cada push, gestiona
+producción, staging y desarrollo, y se ocupa de las copias de seguridad y las restauraciones.
+
+Forgia es una alternativa autoalojada a Odoo.sh: funciona en tu propio servidor o NAS, con tus
+propias copias de seguridad y tus propios datos.
+
+## Forgia y Odoo.sh comparados
+
+| Aspecto | Odoo.sh | Forgia | Diferencias principales (ventajas / inconvenientes) |
+|---|---|---|---|
+| Infraestructura y datos | Nube gestionada por Odoo en centros de datos de Google Cloud (Europa: Bélgica). La región se elige al crear el proyecto y no se puede cambiar. | Tu propio servidor con Docker: VPS Linux, NAS Synology (x86_64 o arm64) o máquina local. | **Ventaja de Forgia:** control total y soberanía de los datos, tú eliges dónde están. **Inconveniente de Forgia:** el mantenimiento del servidor, la red, el dominio y el sistema operativo corre de tu cuenta. |
+| Modelo de coste | Dos partes: licencia de Odoo Enterprise (plan Custom, por usuario y mes) más el hosting de Odoo.sh según el uso: workers, GB de almacenamiento, entornos de staging adicionales, servidor dedicado opcional. | Sin cuota de hosting, nada por worker ni por staging: solo pagas el servidor que tienes o alquilas. La licencia de Odoo por usuario sigue siendo necesaria para Enterprise; Community no necesita licencia. | **Ventaja de Forgia:** coste de hosting fijo y previsible, staging y workers sin coste adicional. **Igual:** la licencia Enterprise por usuario se paga en ambos casos. |
+| Copias de seguridad: ubicación y duración | Producción: diarias, se conservan 7 diarias, 4 semanales y 3 mensuales (hasta 3 meses), en 3 servidores de copia en lugares distintos; las mensuales solo a través del soporte. Copia automática "Update" cuando un merge sube la versión de un módulo. Las copias manuales (producción y staging) duran 3 días, como máximo 5 al día. Staging solo manuales, desarrollo nunca. | Locales (/srv/forgia/backups/) más una copia externa opcional en SFTP/NAS o S3. Programadas (cada 6 h, 12 h, día o semana; producción y, si quieres, staging) y previas a cada build de producción, con conservación por proyecto (14 días por defecto) aplicada también a la copia externa. Las copias manuales no se borran nunca, ni en local ni fuera. Las copias previas a un cambio de nombre no se borran nunca en local, pero fuera siguen la conservación. Al eliminar un proyecto, los archivos de copia quedan en el servidor (salvo que marques "Eliminar también las copias de seguridad") y la copia externa no se toca, pero salen de la consola: recupéralos a mano o elimínalos en Sistema › Limpieza. | **Ventaja de Forgia:** las copias manuales no caducan nunca, tampoco fuera; frecuencia y conservación a tu elección; copias automáticas de staging; copia en tu propio almacenamiento; importación directa de los zip de Odoo.sh. **Inconveniente de Forgia:** la redundancia geográfica la configuras tú (copia externa); no hay copia inmutable de terceros. |
+| Actualizaciones del núcleo de Odoo y lista de cambios | Automáticas cada semana en odoo, enterprise y themes (más ejecuciones extra para correcciones de seguridad urgentes), producción incluida. Una rama de desarrollo puede fijar una revisión, que caduca a los 3 meses. Sin lista de cambios. | Por versión de Odoo: manual, diaria o semanal (desactivada por defecto). Eliges si actualizar Enterprise y/o la imagen Community y qué reconstruir: nada, desarrollo, o desarrollo y staging. Producción no se reconstruye nunca automáticamente. Ventana "Qué ha cambiado" con los nuevos commits agrupados en Seguridad, Correcciones de errores, Mejoras y Otros cambios, con los importantes señalados. | **Ventaja de Forgia:** decides cuándo ponerte al día y ves qué cambia antes de reconstruir producción. **Inconveniente de Forgia:** las correcciones de seguridad llegan solo cuando programas o ejecutas la actualización. |
+| Documentación y ayuda en la aplicación | Documentación y FAQ en odoo.com / odoo.sh. | Botón ? junto a las funciones y en cada página de la consola: abre el manual PDF en la página de esa función, en italiano, inglés, español o francés. | **Ventaja de Forgia:** ayuda contextual integrada en el idioma de la consola. |
+| Idioma de la interfaz | Inglés. | Consola en italiano, inglés, español y francés, elegido en el menú de arriba (la primera vez, el idioma del navegador). | **Ventaja de Forgia:** interfaz y manual en cuatro idiomas. |
+| Módulos Enterprise | Fuentes Enterprise proporcionadas y actualizadas por la plataforma; la licencia no está incluida en el precio del hosting (hace falta una suscripción de Odoo). | Se descargan de GitHub (odoo/enterprise) con el token de GitHub de un proyecto que tenga acceso al repositorio. | **Ventaja de Odoo.sh:** sin configuración. **Inconveniente de Forgia:** necesita acceso al repositorio Enterprise y un token. **Igual:** en ambos casos hace falta una suscripción de Odoo. |
+| Alta disponibilidad (HA) | Replicación del almacenamiento en tiempo real, copias en 3 servidores, supervisión 24/7, servidores gestionados y migrados por Odoo. No es un clúster activo-activo declarado. | Ninguna: un solo servidor y un solo PostgreSQL compartido por todas las instancias. | **Ventaja de Odoo.sh:** redundancia de datos e intervención gestionada. **Inconveniente de Forgia:** un fallo del servidor detiene todas las instancias; la recuperación corre de tu cuenta. |
+| Entornos y despliegue | Producción, staging (neutralizado, con mail catcher) y desarrollo (datos de demostración y tests), actualizados en cada push a GitHub. El staging que supera el incluido se paga; las bases de datos de staging se borran al cabo de un mes, las de desarrollo al cabo de unos 3 días. | Producción, staging neutralizado (sin acciones programadas ni pagos reales) y desarrollo (datos de demostración, tests opcionales), actualizados en cada push mediante un webhook de GitHub firmado (HMAC SHA-256). Mail catcher (Mailpit) en staging y desarrollo: los correos se leen en la pestaña Email de la rama, con las reglas del rol. Staging ilimitado y gratuito; las bases de datos no se borran nunca automáticamente. | **Igual:** flujo por ramas, merge a producción, neutralización y mail catcher. **Ventaja de Forgia:** staging ilimitado y gratuito, bases de datos persistentes. |
+| Acceso y seguridad | Solo cuenta de GitHub (con su verificación en dos pasos); SSH a las builds con una clave personal. | Usuario y contraseña locales con verificación en dos pasos (TOTP), inicio de sesión con GitHub opcional, token de emergencia (también para scripts). | **Ventaja de Forgia:** los colaboradores no necesitan una cuenta de GitHub. |
+| Herramientas de desarrollo | Web shell interactivo (varias pestañas), SSH, editor en línea (IDE), profiler, mail catcher, logs en directo (odoo, install, update, consultas lentas, webshell, editor), pestaña Upgrade. | SSH al servidor (VPS o NAS) con acceso root: desde ahí `docker exec -it` da un shell interactivo en cualquier contenedor y `psql` en todas las bases de datos. En la consola: shell del contenedor, un comando no interactivo cada vez (psql ya configurado), dentro de los límites del rol y con cada comando registrado; logs de build y del servidor; explorador de bases de datos (Adminer) para los Administradores de Forgia; descarga de copias. | **Ventaja de Forgia:** acceso root completo al servidor, explorador web de bases de datos. **Ventaja de Odoo.sh:** editor en línea, profiler, shell interactivo y SSH para cada colaborador según su rol (en Forgia el SSH es para quien gestiona el servidor, fuera de los roles y del registro de actividad). |
+| Auditoría, supervisión y API | Registro de auditoría para los Admin del proyecto y log del webshell; Monitor con memoria, CPU, almacenamiento, peticiones HTTP, tiempos de respuesta y correo (datos antiguos agregados). API: solo la XML-RPC de Odoo, sin API de la plataforma; PostgreSQL externo de solo lectura solo en hosting dedicado. | Registro de actividad (inicios de sesión e intentos fallidos, cada comando del shell, builds, copias, usuarios, sistema) conservado 1 año. CPU y memoria por rama y por servidor: por minuto durante 35 días, por hora durante 400 días. API REST completa de la plataforma más WebSocket (logs de build y shell). | **Ventaja de Forgia:** API de la plataforma para scripts y automatización, historial de métricas más largo, registro de cada comando. **Inconveniente de Forgia:** métricas limitadas a CPU y memoria (sin HTTP, tiempos de respuesta ni correo). |
+| Roles y permisos | Admin, Tester, Developer por proyecto; solo los Admin ven los ajustes y la auditoría. | Los mismos roles con los mismos límites por etapa, más el Administrador de Forgia, que gestiona el servidor, todos los proyectos y los usuarios. | **Ventaja de Forgia:** nivel de administración global y gestión central de usuarios. |
+| Ciclo de vida de las versiones de Odoo | Pasados 3,5 años, +25 % en la suscripción; a los 6 años la versión se retira y las bases de datos se bloquean. | Sin bloqueo: mantienes la versión que quieras, bajo tu responsabilidad. | **Ventaja de Forgia:** ninguna actualización impuesta por la plataforma. |
+
+Fuentes sobre Odoo.sh: documentación oficial ([Branches](https://www.odoo.com/documentation/19.0/administration/odoo_sh/getting_started/branches.html), [Settings](https://www.odoo.com/documentation/19.0/administration/odoo_sh/getting_started/settings.html)), [precios](https://www.odoo.sh/pricing) y [FAQ](https://www.odoo.sh/faq), consultadas en diciembre de 2026.
+
+## Cómo funciona
+
+```
+GitHub ──push──▶ /api/webhooks/github ──▶ build ──▶ Odoo container ──▶ Traefik ──▶ https://project.domain
+                                              │
+                         shared Postgres ◀────┘──▶ backups in /srv/forgia/backups
+```
+
+Cada **proyecto** tiene un repositorio de módulos y varias **ramas**. Cada rama es una instancia
+de Odoo con su propia base de datos, filestore y dirección:
+
+| Tipo | Dirección | Qué ocurre en cada build |
+|---|---|---|
+| Producción | `proyecto.dominio` | copia de seguridad y luego actualización de módulos (`-u`). Si la actualización falla, se restauran automáticamente la copia y el código anterior |
+| Staging | `proyecto-rama.dominio` | en la primera build (o cuando se pide) una copia de la base de datos de producción, **neutralizada** (sin correo, cron ni pagos reales), y luego actualización de módulos |
+| Desarrollo | `proyecto-rama.dominio` | una base de datos nueva con datos de demostración, instalación de los módulos del repositorio, tests automáticos |
+
+Cada push a una rama nueva crea automáticamente una rama de desarrollo. Para pasar una rama a
+producción usa `POST /api/branches/{id}/merge`, que hace el merge en GitHub y lanza el despliegue,
+como en Odoo.sh.
+
+Una build termina como `success`, `warning` (Odoo arrancó pero el log contiene errores, por
+ejemplo tests fallidos) o `failed`.
+
+## Pruébalo ya, sin Docker
+
+El modo simulado finge contenedores y bases de datos: sirve para desarrollar la interfaz o probar
+la API.
+
+```bash
+pip install -r requirements-dev.txt
+FORGIA_RUNTIME=fake FORGIA_API_TOKEN=prova FORGIA_DATA_DIR=./data FORGIA_CERT_RESOLVER= \
+  uvicorn app.main:app --reload
+```
+
+La consola se abre en http://localhost:8000 (token `prova`); la documentación de la API en
+http://localhost:8000/docs. Para ejecutar los tests: `pytest -q`.
+
+## Instalación con un solo comando en un VPS (por ejemplo Aruba Cloud)
+
+Necesitas un VPS Linux con IP pública y los puertos 22, 80 y 443 abiertos. Desde tu ordenador:
+
+```bash
+scp forgia.tar.gz root@IP-DEL-VPS:/root/
+ssh root@IP-DEL-VPS
+tar xzf forgia.tar.gz && cd forgia-backend
+sh install-vps.sh tu@correo.com
+```
+
+Sin un dominio propio, el script usa `<ip-con-guiones>.sslip.io`, con un certificado HTTPS
+válido. Para usar tu dominio, pásalo como segundo argumento y crea antes el registro DNS comodín
+(ver más abajo). Al final el script muestra la dirección de la consola y el token.
+
+## Instalación manual en un servidor
+
+Requisitos: un servidor Linux con Docker (al menos 4 GB de RAM para unas pocas instancias) y un
+dominio.
+
+1. **DNS:** crea un registro comodín `*.odoo.tudominio.com` que apunte a la IP del servidor.
+2. **Configuración:**
+   ```bash
+   sudo mkdir -p /srv/forgia/backups
+   cp .env.example .env   # luego cambia token, dominio, contraseña y correo
+   ```
+3. **Arranque:**
+   ```bash
+   docker compose up -d --build
+   ```
+   La consola (interfaz + API) responde en `https://console.odoo.tudominio.com`: inicia sesión con
+   el valor de `FORGIA_API_TOKEN`. Traefik obtiene los certificados HTTPS de Let's Encrypt.
+
+Para probarlo en tu ordenador sin HTTPS: en `.env` pon `FORGIA_BASE_DOMAIN=forgia.localhost` y
+deja vacío `FORGIA_CERT_RESOLVER`, luego
+`docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build`.
+La API está en http://localhost:8000 y las instancias en http://nombreproyecto.forgia.localhost.
+
+## Instalación en un NAS Synology (red doméstica)
+
+Funciona en Synology con procesador x86_64 o ARM de 64 bits y al menos 4 GB de RAM. Los puertos
+80 y 443 siguen siendo de DSM: Forgia usa el **8000** para la consola y el **8080** para las
+instancias de Odoo.
+
+1. En DSM, instala **Container Manager** desde el Centro de paquetes.
+2. También en DSM, abre Panel de control → Terminal y SNMP y activa **SSH**. El usuario con el que
+   entras debe ser administrador.
+3. Con File Station sube `forgia.tar.gz` a la carpeta compartida `docker`.
+4. Desde tu ordenador abre un terminal y ejecuta:
+   ```bash
+   ssh tuusuario@IP-DEL-NAS
+   cd /volume1/docker && tar xzf forgia.tar.gz && cd forgia-backend
+   sudo sh install-nas.sh
+   ```
+   El script comprueba el NAS, crea `.env` con un token y una contraseña aleatorios, construye y
+   arranca los contenedores y al final muestra la dirección de la consola y el token.
+5. Abre `http://IP-DEL-NAS:8000` e inicia sesión con el token.
+
+Las instancias responden en `http://<proyecto>.<ip-con-guiones>.sslip.io:8080`, por ejemplo
+`http://acme.192-168-1-10.sslip.io:8080`. sslip.io es un DNS público que responde con la IP
+escrita en el nombre, así que no hay nada que configurar.
+
+**Si las instancias no se abren:** algunos routers (por ejemplo FRITZ!Box) bloquean los nombres
+públicos que apuntan a direcciones domésticas: se llama protección contra DNS rebinding. En los
+ajustes DNS del router añade `sslip.io` a las excepciones. Como alternativa, en el ordenador añade
+una línea por instancia al archivo hosts, por ejemplo `192.168.1.10 acme.192-168-1-10.sslip.io`.
+
+**Conviene saber en un NAS:**
+- **Push desde GitHub:** GitHub no puede llegar a un NAS doméstico, así que los push no lanzan
+  builds solos. Después de un push pulsa "Reconstruir" en la consola.
+- **Rendimiento:** producción funciona sin workers (`FORGIA_PROD_WORKERS=0`) para ahorrar memoria.
+  Con 4 GB mantén como mucho dos o tres instancias en marcha y elimina las ramas de desarrollo que
+  no uses.
+- **Cortafuegos:** si el cortafuegos de DSM está activo, abre los puertos 8000 y 8080 para la red
+  local.
+- **Comandos útiles**, desde la carpeta `forgia-backend`:
+  - logs: `sudo docker compose -f docker-compose.nas.yml logs -f api`
+  - parar: `sudo docker compose -f docker-compose.nas.yml down`
+  - reiniciar tras una actualización: `sudo sh install-nas.sh`
+
+## Primer proyecto
+
+```bash
+TOKEN=tu-token; API=https://console.odoo.tudominio.com/api
+
+# crea el proyecto: la build de producción arranca enseguida (rama main)
+curl -X POST $API/projects -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"acme-erp","repo":"acme/odoo-addons","odoo_version":"18.0","git_token":"ghp_..."}'
+```
+
+La respuesta contiene `webhook_secret`. En GitHub abre el repositorio y ve a
+**Settings → Webhooks → Add webhook**, luego indica:
+
+- Payload URL: `https://console.odoo.tudominio.com/api/webhooks/github`
+- Content type: `application/json`
+- Secret: el valor de `webhook_secret`
+- Events: solo `push`
+
+Desde ese momento cada push lanza una build. El `git_token` hace falta para los repositorios
+privados y para hacer merge a producción. Usa un token "fine-grained" con
+*Contents: read and write* solo en ese repositorio.
+
+## API principal
+
+Todas las llamadas requieren `Authorization: Bearer <FORGIA_API_TOKEN>`.
+
+| Método | Ruta | Uso |
+|---|---|---|
+| GET/POST | `/api/projects` | listar y crear proyectos |
+| GET/PATCH/DELETE | `/api/projects/{id}` | detalle, modificación (versión, repositorio...), eliminación |
+| POST | `/api/projects/{id}/branches` | nueva rama (`dev` o `staging`) |
+| PATCH/DELETE | `/api/branches/{id}` | cambiar el tipo, `refresh_from_prod`, eliminar |
+| POST | `/api/branches/{id}/builds` | reconstruir |
+| POST | `/api/branches/{id}/merge` | pasar la rama a producción |
+| GET | `/api/branches/{id}/builds` · `/api/builds/{id}` | historial y log de las builds |
+| GET | `/api/branches/{id}/logs` · `/metrics` | log del servidor Odoo, CPU y memoria |
+| GET/POST | `/api/projects/{id}/backups` | listar y hacer una copia manual |
+| POST | `/api/backups/{id}/restore` | restaurar (también en otra rama, por ejemplo staging) |
+| WS | `/api/ws/builds/{id}?token=` | log de la build en tiempo real |
+| WS | `/api/ws/branches/{id}/shell?token=` | comandos dentro del contenedor de la rama |
+
+Las copias de producción son **automáticas cada día** (después de `FORGIA_BACKUP_HOUR`), más una
+antes de cada despliegue. Se conservan `FORGIA_BACKUP_RETENTION_DAYS` días; las manuales no se
+borran nunca.
+
+## Odoo Enterprise
+
+Los módulos Enterprise no están incluidos: necesitas una suscripción de Odoo y acceso a su
+repositorio. Pon los módulos en `/srv/forgia/enterprise/<versión>` (por ejemplo `18.0/`), define
+`FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` y crea el proyecto con `"edition":"enterprise"`.
+
+## Antes de pasar a producción
+
+- **Seguridad:** la API tiene acceso al socket de Docker, así que quien tiene el token controla el
+  servidor. Usa un token largo, mantén la API detrás de HTTPS y, si puedes, limita las IP que
+  pueden alcanzarla. El shell ejecuta comandos dentro de los contenedores de Odoo.
+- **Un solo servidor:** todas las instancias funcionan en la misma máquina con un único Postgres.
+  Muchos clientes necesitan más nodos y un Postgres separado (por ejemplo gestionado).
+- **Copias fuera del servidor:** copia `/srv/forgia/backups` a otro sitio con regularidad (S3, otro
+  servidor...). Una copia en la misma máquina no te protege de un fallo del disco.
+- **Datos de la plataforma:** por defecto están en SQLite (`/srv/forgia/forgia.db`). Para más
+  seguridad usa Postgres: `FORGIA_DATABASE_URL=postgresql+psycopg://...`.
+- **Usuarios:** hay un único token de administrador. Varias cuentas, roles y facturación son el
+  siguiente paso.
+
+## Estructura
+
+`web/index.html` es la consola: la sirve el backend en la misma dirección que la API. Abierta por
+sí sola, sin servidor, arranca en modo demo con datos simulados.
+
+```
+app/
+  main.py      arranque, tablas, planificador de copias
+  api.py       API REST y websocket
+  webhooks.py  webhook de GitHub (firma HMAC, push → build)
+  builder.py   pipeline de build para producción / staging / desarrollo
+  odoo.py      comandos de Odoo, volúmenes, etiquetas de Traefik
+  backups.py   volcado de la base de datos + filestore, restauración, copias diarias
+  runtime.py   Docker real o simulado
+  gitops.py    clone / fetch / checkout
+tests/         tests de extremo a extremo en modo simulado
+```
+
+## Documentación
+
+En `docs/` hay cuatro manuales de usuario completos, de 46 páginas cada uno:
+
+- `docs/Forgia-Manual-ES.pdf`: español
+- `docs/Forgia-Manual-EN.pdf`: inglés
+- `docs/Forgia-Manuale-IT.pdf`: italiano
+- `docs/Forgia-Manuel-FR.pdf`: francés
+
+Cubren la instalación en VPS, en NAS y en local, proyectos y ramas, builds y logs, copias de
+seguridad y restauración (incluida la importación desde Odoo.sh), supervisión, seguridad y la
+referencia completa de la API.

@@ -1,6 +1,6 @@
 # Forgia: managed hosting for Odoo
 
-[Italiano](README.it.md) · **English**
+[Italiano](README.it.md) · **English** · [Español](README.es.md) · [Français](README.fr.md)
 
 Backend of an Odoo.sh / EasyInstance-style platform: it creates Odoo instances in Docker
 containers, connects them to a GitHub repository, rebuilds them on every push, runs production,
@@ -17,8 +17,8 @@ backups and your own data.
 | Cost model | Two parts: Odoo Enterprise licence (Custom plan, per user per month) plus usage-based Odoo.sh hosting: workers, GB of storage, extra staging environments, optional dedicated server. | No hosting fee, nothing per worker or staging: you only pay for the server you own or rent. The per-user Odoo licence is still due for Enterprise; Community needs no licence. | **Forgia pro:** fixed, predictable hosting cost, staging and workers at no extra charge. **Same:** the per-user Enterprise licence is paid either way. |
 | Backups: location and lifetime | Production: daily, keeping 7 daily, 4 weekly and 3 monthly (up to 3 months), on 3 backup servers in different locations; monthly ones only through support. Automatic "Update" backup when a merge bumps a module version. Manual backups (production and staging) last 3 days, at most 5 a day. Staging manual only, development never. | Local (/srv/forgia/backups/) plus optional off-site copy to SFTP/NAS or S3. Scheduled (every 6 h, 12 h, day or week; production and optionally staging) and pre-deploy before every production build, with per-project retention (14 days by default) applied off-site too. Manual backups never deleted, locally or off-site. Pre-rename backups never deleted locally, but follow retention off-site. Deleting a project leaves the backup files on the server (unless "Also delete the backups" is ticked) and the off-site copy untouched, but they leave the console: recover them by hand or remove them in System › Cleanup. | **Forgia pro:** manual backups never expire, even off-site; frequency and retention of your choice; automatic staging backups; copy on your own storage; direct import of Odoo.sh zips. **Forgia con:** geographic redundancy is yours to set up (off-site copy); no third-party immutable copy. |
 | Odoo core updates and changelog | Automatic every week on odoo, enterprise and themes (plus extra runs for urgent security fixes), production included. A development branch can pin a revision, which expires after 3 months. No list of changes. | Per Odoo version: manual, or daily or weekly (off by default). Choose whether to update Enterprise and/or the Community image and what to rebuild: nothing, development, or development and staging. Production is never rebuilt automatically. "What changed" window with the new commits grouped as Security, Bug fixes, Improvements and Other, important ones flagged. | **Forgia pro:** you decide when to catch up and see what changes before rebuilding production. **Forgia con:** security fixes arrive only when you schedule or run the update. |
-| Documentation and in-app help | Docs and FAQ on odoo.com / odoo.sh. | ? button next to features and on every console page: opens the PDF manual at that feature's page, in Italian or English. | **Forgia pro:** built-in contextual help in the console's language. |
-| Interface language | English. | Bilingual Italian / English console. | **Forgia pro:** interface and manual in Italian. |
+| Documentation and in-app help | Docs and FAQ on odoo.com / odoo.sh. | ? button next to features and on every console page: opens the PDF manual at that feature's page, in Italian, English, Spanish or French. | **Forgia pro:** built-in contextual help in the console's language. |
+| Interface language | English. | Console in Italian, English, Spanish and French, chosen from the menu at the top (the browser language the first time). | **Forgia pro:** interface and manual in four languages, Italian included. |
 | Enterprise modules | Enterprise sources provided and updated by the platform; the licence is not included in the hosting price (an Odoo subscription is needed). | Downloaded from GitHub (odoo/enterprise) with the GitHub token of a project that can access the repository. | **Odoo.sh pro:** no setup. **Forgia con:** needs access to the Enterprise repository and a token. **Same:** an Odoo subscription is needed either way. |
 | High availability (HA) | Live storage replication, backups on 3 servers, 24/7 monitoring, servers managed and migrated by Odoo. Not a declared active-active cluster. | None: a single server and a single PostgreSQL shared by every instance. | **Odoo.sh pro:** data redundancy and managed intervention. **Forgia con:** a server failure stops every instance; recovery is on you. |
 | Environments and deployment | Production, staging (neutralized, with mail catcher) and development (demo data and tests), updated on every GitHub push. Staging beyond those included is paid; staging databases deleted after a month, development ones after about 3 days. | Production, neutralized staging (no scheduled actions or real payments) and development (demo data, optional tests), updated on every push via a signed GitHub webhook (HMAC SHA-256). Mail catcher (Mailpit) on staging and development: emails are read in the branch's Email tab, with the role's rules. Unlimited free staging; databases are never deleted automatically. | **Same:** branch workflow, merge to production, neutralization and mail catcher. **Forgia pro:** unlimited free staging, persistent databases. |
@@ -231,10 +231,12 @@ tests/         end-to-end tests in simulated mode
 
 ## Documentation
 
-Two complete user manuals are in `docs/`:
+Four complete user manuals, 46 pages each, are in `docs/`:
 
-- `docs/Forgia-Manual-EN.pdf` — English, 37 pages
-- `docs/Forgia-Manuale-IT.pdf` — Italian, 37 pages
+- `docs/Forgia-Manual-EN.pdf` — English
+- `docs/Forgia-Manuale-IT.pdf` — Italian
+- `docs/Forgia-Manual-ES.pdf` — Spanish
+- `docs/Forgia-Manuel-FR.pdf` — French
 
 They cover installation on a VPS, a NAS and locally, projects and branches, builds and logs,
 backup and restore (including the import from Odoo.sh), monitoring, security and the full API
