@@ -130,7 +130,7 @@ def mail_args(p: Project, b: Branch) -> list[str]:
     Production keeps its own servers and sends for real."""
     if b.stage == "prod" or not settings.mail_catcher:
         return []
-    return ["--smtp-server", settings.mail_catcher, "--smtp-port", str(settings.mail_catcher_smtp_port),
+    return ["--smtp", settings.mail_catcher, "--smtp-port", str(settings.mail_catcher_smtp_port),
             "--smtp-user", mail_tag(p, b), "--smtp-password", "forgia"]
 
 

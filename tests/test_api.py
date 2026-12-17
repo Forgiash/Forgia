@@ -1427,7 +1427,7 @@ def test_mail_catcher(c, monkeypatch):
         tags = {x: odoo.mail_tag(bb.project, bb) for x, bb in (("s", bs), ("d", bd))}
         assert odoo.mail_args(bp.project, bp) == []
         for bb in (bs, bd):
-            assert odoo.mail_args(bb.project, bb)[:4] == ["--smtp-server", "forgia-mailpit", "--smtp-port", "1025"]
+            assert odoo.mail_args(bb.project, bb)[:4] == ["--smtp", "forgia-mailpit", "--smtp-port", "1025"]
             assert odoo.mail_tag(bb.project, bb) in odoo.service_cmd(bb.project, bb)
             assert "forgia-mailpit" in odoo.update_cmd(bb.project, bb, ["sale"])
         assert "forgia-mailpit" not in odoo.service_cmd(bp.project, bp)
@@ -1621,3 +1621,26 @@ def test_standby_revive_after_promotion(c):
     c.portal.call(standby.revive_all)
     last = c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]
     assert last["trigger"] == "failover" and last["status"] == "failed" and db not in rt.dbs
+
+
+# Odoo's own command-line options for outgoing mail (odoo/tools/config.py, the same in 16.0 to 19.0 and master):
+# Odoo refuses any other "--smtp..." option and the build fails ("no such option: --smtp-server").
+ODOO_SMTP_OPTIONS = {"--smtp", "--smtp-port", "--smtp-ssl", "--smtp-user", "--smtp-password",
+                     "--smtp-ssl-certificate-filename", "--smtp-ssl-private-key-filename"}
+
+
+def test_mail_catcher_options_known_to_odoo(c):
+    from app import odoo
+    from app.db import SessionLocal
+    from app.models import Branch, Project
+    with SessionLocal() as s:
+        for b in s.query(Branch).all():
+            for cmd in (odoo.service_cmd(b.project, b), odoo.update_cmd(b.project, b, ["sale"]),
+                        odoo.init_cmd(b.project, b, ["sale"], with_demo=False, tests=False)):
+                flags = {a for a in cmd if a.startswith("--smtp")}
+                assert flags <= ODOO_SMTP_OPTIONS, flags
+                if b.stage != "prod":
+                    i = cmd.index("--smtp")
+                    assert cmd[i + 1] == "forgia-mailpit" and cmd[cmd.index("--smtp-port") + 1] == "1025"
+                else:
+                    assert not flags
