@@ -73,7 +73,9 @@ def check(request: Request):
     """Called by Traefik before every request to /db/: the browser's cookies come along."""
     if _valid(request.cookies.get(COOKIE)):
         return PlainTextResponse("ok")
-    # plain page shown by the browser outside the console: both languages
+    # plain page shown by the browser outside the console: all four languages
     return PlainTextResponse("Accesso negato: apri il database dalla console di Forgia (Sistema > Apri database).\n"
-                             "Access denied: open the database from the Forgia console (System > Open database).",
+                             "Access denied: open the database from the Forgia console (System > Open database).\n"
+                             "Acceso denegado: abre la base de datos desde la consola de Forgia (Sistema > Abrir base de datos).\n"
+                             "Accès refusé : ouvrez la base de données depuis la console Forgia (Système > Ouvrir la base de données).",
                              status_code=401)

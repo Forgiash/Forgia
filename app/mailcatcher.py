@@ -177,5 +177,7 @@ def check(request: Request):
     if _valid(request.cookies.get(COOKIE)):
         return PlainTextResponse("ok")
     return PlainTextResponse("Accesso negato: apri le email dalla console di Forgia (Sistema > Apri email).\n"
-                             "Access denied: open the emails from the Forgia console (System > Open emails).",
+                             "Access denied: open the emails from the Forgia console (System > Open emails).\n"
+                             "Acceso denegado: abre los correos desde la consola de Forgia (Sistema > Abrir correos).\n"
+                             "Accès refusé : ouvrez les e-mails depuis la console Forgia (Système > Ouvrir les e-mails).",
                              status_code=401)
