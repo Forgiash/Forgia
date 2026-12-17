@@ -75,7 +75,7 @@ async def _tar_filestore(project: str, branch: str, rel: str, out: Callable[[str
 
 
 # ---------- progress of the backups running now (in memory: a restart forgets them) ----------
-# phase: db (pg_dump) | files (tar of the filestore) | offsite (copy off the VPS)
+# phase: db (pg_dump) | files (tar of the filestore) | offsite (copies off the VPS, dest_index/dest_total)
 RUNNING: dict[int, dict] = {}
 DUMP_RATIO = 0.15  # first backup of a branch: a pg_dump -Fc is roughly this share of the database size
 
@@ -119,7 +119,9 @@ def running(project_id: int) -> list[dict]:
         pct = 99 if r["phase"] == "offsite" else max(1, min(98, int(100 * done / max(total, 1))))
         res.append({"id": bid, "branch_name": r["branch"], "kind": r["kind"], "phase": r["phase"],
                     "percent": pct, "done_bytes": db_done + fs_done, "total_bytes": int(total),
-                    "elapsed": int((now - r["started"]).total_seconds())})
+                    "elapsed": int((now - r["started"]).total_seconds()),
+                    "dest_index": r.get("dest_index", 0), "dest_total": r.get("dest_total", 0),
+                    "dest_name": r.get("dest_name", "")})
     return res
 
 
@@ -178,24 +180,72 @@ async def backup(project_id: int, project: str, branch: str, kind: str,
     try:
         if status == "done":
             prog["phase"] = "offsite"
-            await send_offsite(project_id, bid, out)
+            await send_offsite(project_id, bid, out, prog)
     finally:
         RUNNING.pop(bid, None)
     return bid
 
 
-# ---------- off-site copy (rclone: SFTP for a NAS, or any S3 storage) ----------
+# ---------- off-site copies (rclone: SFTP for a NAS, or any S3 storage) ----------
+# A project can have any number of destinations; every backup is copied to each enabled one.
 RCLONE_IMAGE = "rclone/rclone:1.68"
 SECRET_KEYS = ("password", "secret_key")
 
 
-def offsite_public(cfg: dict | None) -> dict:
-    """Off-site settings without secrets, plus has_<secret> flags."""
-    cfg = dict(cfg or {})
-    out = {k: v for k, v in cfg.items() if k not in SECRET_KEYS}
-    for k in SECRET_KEYS:
-        out[f"has_{k}"] = bool(cfg.get(k))
+def destinations(raw) -> list[dict]:
+    """The project's off-site destinations as a list. Older versions stored a single
+    destination as a dict: it becomes the first item of the list (id "d1")."""
+    if isinstance(raw, dict):
+        raw = [dict(raw, id=raw.get("id") or "d1")] if raw.get("type") else []
+    out, seen = [], set()
+    for i, d in enumerate(raw if isinstance(raw, list) else [], 1):
+        if not isinstance(d, dict) or not d.get("type"):
+            continue
+        d = dict(d)
+        if not d.get("id") or d["id"] in seen:
+            d["id"] = f"d{i}"
+            while d["id"] in seen:
+                d["id"] += "x"
+        seen.add(d["id"])
+        d.setdefault("enabled", True)
+        out.append(d)
     return out
+
+
+def dest_label(cfg: dict) -> str:
+    """What the console and the logs call a destination: its name, or where it points."""
+    if cfg.get("name"):
+        return cfg["name"]
+    if cfg.get("type") == "s3":
+        return "S3 " + (cfg.get("bucket") or cfg.get("endpoint") or "")
+    return "SFTP " + (cfg.get("host") or "")
+
+
+def offsite_public(raw) -> list[dict]:
+    """Off-site destinations without secrets, plus has_<secret> flags."""
+    res = []
+    for cfg in destinations(raw):
+        d = {k: v for k, v in cfg.items() if k not in SECRET_KEYS}
+        for k in SECRET_KEYS:
+            d[f"has_{k}"] = bool(cfg.get(k))
+        res.append(d)
+    return res
+
+
+def merge_destinations(old, new: list[dict]) -> list[dict]:
+    """Destinations sent by the console: an empty secret keeps the stored one of the same id."""
+    stored = {d["id"]: d for d in destinations(old)}
+    merged = []
+    for d in new:
+        if not d.get("type"):
+            continue
+        m = {k: v for k, v in d.items() if v is not None and not k.startswith("has_")}
+        prev = stored.get(m.get("id") or "")
+        for k in SECRET_KEYS:
+            if not m.get(k) and prev and prev.get(k) and prev.get("type") == m["type"]:
+                m[k] = prev[k]
+        merged.append(m)
+    return destinations(merged)
 
 
 def _rclone_env(cfg: dict, obscured_password: str = "") -> dict:
@@ -256,14 +306,7 @@ async def test_offsite(cfg: dict) -> tuple[bool, str]:
     return rc == 0, ("Connessione riuscita" if rc == 0 else f"Errore ({rc}): {msg or 'nessun dettaglio'}")
 
 
-async def send_offsite(project_id: int, backup_id: int, out: Callable[[str], None] = _quiet) -> None:
-    with SessionLocal() as s:
-        p, bk = s.get(Project, project_id), s.get(Backup, backup_id)
-        cfg, rel, pname = dict(p.offsite or {}), bk.rel_path, p.name
-    if not cfg.get("type"):
-        return
-    out("Copia del backup fuori dalla VPS…")
-    status, msg = "ok", ""
+async def _send_one(cfg: dict, rel: str, out: Callable[[str], None]) -> tuple[str, str]:
     for ext in (".dump", ".tgz"):
         f = names.backups_dir() / (rel + ext)
         if not f.exists():
@@ -272,15 +315,39 @@ async def send_offsite(project_id: int, backup_id: int, out: Callable[[str], Non
         rc, m = await asyncio.to_thread(_rclone, cfg, args, out,
                                         {str(names.backups_dir()): {"bind": "/backups", "mode": "ro"}})
         if rc != 0:
-            status, msg = "failed", (m or f"rclone uscito con codice {rc}")[-300:]
-            break
+            return "failed", (m or f"rclone uscito con codice {rc}")[-300:]
+    return "ok", ""
+
+
+async def send_offsite(project_id: int, backup_id: int, out: Callable[[str], None] = _quiet,
+                       prog: dict | None = None) -> None:
+    """Copy a backup to every enabled destination, one after the other. A destination that
+    fails does not stop the others: each result is kept on the backup."""
+    with SessionLocal() as s:
+        p, bk = s.get(Project, project_id), s.get(Backup, backup_id)
+        dests = [d for d in destinations(p.offsite) if d.get("enabled", True)]
+        rel, pname = bk.rel_path, p.name
+    if not dests:
+        return
+    results = []
+    for i, cfg in enumerate(dests, 1):
+        label = dest_label(cfg)
+        if prog is not None:
+            prog.update(dest_index=i, dest_total=len(dests), dest_name=label)
+        out(f"Copia del backup fuori dalla VPS ({i}/{len(dests)}): {label}…")
+        status, msg = await _send_one(cfg, rel, out)
+        results.append({"id": cfg["id"], "name": label, "status": status, "message": msg})
+        out(f"Copia esterna completata: {label}" if status == "ok"
+            else f"ATTENZIONE: copia esterna non riuscita su {label}: {msg}")
+        if status != "ok":
+            log.warning("offsite copy to %s failed for %s: %s", label, pname, msg)
+    failed = [r for r in results if r["status"] != "ok"]
+    overall = "ok" if not failed else "failed" if len(failed) == len(results) else "partial"
+    summary = "; ".join(f"{r['name']}: {r['message'] or 'errore'}" for r in failed)[:300]
     with SessionLocal() as s:
         bk = s.get(Backup, backup_id)
-        bk.offsite_status, bk.offsite_message = status, msg
+        bk.offsite_status, bk.offsite_message, bk.offsite_results = overall, summary, results
         s.commit()
-    out("Copia esterna completata" if status == "ok" else f"ATTENZIONE: copia esterna non riuscita: {msg}")
-    if status != "ok":
-        log.warning("offsite copy failed for %s: %s", pname, msg)
 
 
 # ---------- retention and schedule ----------
@@ -350,13 +417,15 @@ async def scheduled_backups() -> None:
         except Exception:
             log.exception("scheduled backup failed for %s/%s", pname, bname)
     prune()
-    if jobs:  # same retention on the off-site copy (manual backups are kept there too)
+    if jobs:  # same retention on every off-site copy (manual backups are kept there too)
         with SessionLocal() as s:
-            remote = [(dict(p.offsite or {}), p.name, p.backup_keep_days or 14)
-                      for p in s.scalars(select(Project)).all() if (p.offsite or {}).get("type")]
+            remote = [(cfg, p.name, p.backup_keep_days or 14) for p in s.scalars(select(Project)).all()
+                      for cfg in destinations(p.offsite) if cfg.get("enabled", True)]
         for cfg, pname, keep in remote:
-            await asyncio.to_thread(_rclone, cfg, ["delete", "--min-age", f"{keep}d", "--exclude", "*-manual.*",
-                                                   _remote_path(cfg, pname)], _quiet)
+            rc, msg = await asyncio.to_thread(_rclone, cfg, ["delete", "--min-age", f"{keep}d", "--exclude",
+                                                             "*-manual.*", _remote_path(cfg, pname)], _quiet)
+            if rc != 0:
+                log.warning("offsite retention on %s failed for %s: %s", dest_label(cfg), pname, msg)
 
 
 async def scheduler() -> None:

@@ -56,7 +56,10 @@ Frequency = Literal["off", "6h", "12h", "daily", "weekly"]
 
 
 class OffsiteIn(BaseModel):
-    """Off-site copy. Secrets left empty keep the stored value."""
+    """One off-site destination. Secrets left empty keep the stored value of the same id."""
+    id: str = Field("", max_length=40)
+    name: str = Field("", max_length=60)   # shown in the console and in the logs
+    enabled: bool = True
     type: Literal["", "sftp", "s3"] = ""
     host: str = ""            # sftp
     port: int = 22
@@ -75,7 +78,8 @@ class ProjectUpdate(BaseModel):
     backup_hour: int | None = Field(None, ge=0, le=23)
     backup_keep_days: int | None = Field(None, ge=1, le=3650)
     backup_staging: bool | None = None
-    offsite: OffsiteIn | None = None
+    # any number of destinations; a single object (older consoles) is one destination
+    offsite: list[OffsiteIn] | OffsiteIn | None = None
     repo: str | None = None
     git_token: str | None = None
     odoo_version: Version | None = None
@@ -156,9 +160,14 @@ class ProjectOut(ORM):
     backup_hour: int = 3
     backup_keep_days: int = 14
     backup_staging: bool = False
-    offsite: dict = {}
+    offsite: list[dict] = []
     created_at: datetime
     branches: list[BranchOut] = []
+
+    @field_validator("offsite", mode="before")
+    @classmethod
+    def _offsite(cls, v):  # filled in by project_out (an older version stored a single dict)
+        return v if isinstance(v, list) else []
 
     @model_validator(mode="before")
     @classmethod
@@ -179,7 +188,13 @@ class BackupOut(ORM):
     size_bytes: int
     offsite_status: str | None = ""
     offsite_message: str | None = ""
+    offsite_results: list[dict] = []   # one entry per destination
     created_at: datetime
+
+    @field_validator("offsite_results", mode="before")
+    @classmethod
+    def _results(cls, v):
+        return v if isinstance(v, list) else []
 
 
 class BackupCreate(BaseModel):

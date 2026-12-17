@@ -124,7 +124,7 @@ def update_project(pid: int, data: ProjectUpdate, actor: Actor = Depends(current
     for k, v in fields.items():
         setattr(p, k, v)
     if off is not None:
-        p.offsite = _merge_offsite(p.offsite, off)
+        p.offsite = backups.merge_destinations(p.offsite, off if isinstance(off, list) else [off])
     s.commit()
     audit(actor, "project.update", p.name, ", ".join(sorted(k for k in fields if k != "git_token")
                                                      + (["git_token"] if "git_token" in fields else [])
@@ -132,25 +132,31 @@ def update_project(pid: int, data: ProjectUpdate, actor: Actor = Depends(current
     return project_out(p, actor, "admin")
 
 
-def _merge_offsite(old: dict | None, new: dict) -> dict:
-    if not new.get("type"):
-        return {}
-    merged = {k: v for k, v in new.items() if v is not None}
-    for k in backups.SECRET_KEYS:  # empty secret = keep the stored one
-        if not new.get(k) and (old or {}).get(k):
-            merged[k] = old[k]
-    return merged
-
-
 @router.post("/projects/{pid}/offsite/test")
 async def test_offsite(pid: int, data: OffsiteIn | None = None, actor: Actor = Depends(current_actor),
                        s: Session = Depends(get_session)):
-    """Try the off-site destination: the stored one, or the one being edited (not saved)."""
+    """Try one off-site destination (the one being edited, even if not saved: an empty secret uses
+    the stored one with the same id), or, without a body, every stored destination."""
     p = _get(s, Project, pid)
     need(actor, p, admin=True)
-    cfg = _merge_offsite(p.offsite, data.model_dump()) if data else dict(p.offsite or {})
-    ok, msg = await backups.test_offsite(cfg)
-    return {"ok": ok, "message": msg}
+    if data is not None:
+        cfgs = backups.merge_destinations(p.offsite, [data.model_dump()])
+        if not cfgs:
+            return {"ok": False, "message": "nessuna destinazione configurata", "results": []}
+    else:
+        cfgs = backups.destinations(p.offsite)
+        if not cfgs:
+            return {"ok": False, "message": "nessuna destinazione configurata", "results": []}
+    results = []
+    for cfg in cfgs:
+        ok, msg = await backups.test_offsite(cfg)
+        results.append({"id": cfg["id"], "name": backups.dest_label(cfg), "ok": ok, "message": msg})
+    first = results[0]
+    if len(results) == 1:
+        return {"ok": first["ok"], "message": first["message"], "results": results}
+    bad = [r for r in results if not r["ok"]]
+    return {"ok": not bad, "message": "Connessione riuscita" if not bad else "; ".join(
+        f"{r['name']}: {r['message']}" for r in bad), "results": results}
 
 
 @router.delete("/projects/{pid}", status_code=204)

@@ -34,8 +34,9 @@ class Project(Base):
     backup_hour: Mapped[int] = mapped_column(default=3)            # local hour for daily/weekly
     backup_keep_days: Mapped[int] = mapped_column(default=14)      # automatic backups kept this long
     backup_staging: Mapped[bool] = mapped_column(default=False)    # also back up staging branches
-    # off-site copy: {"type": "sftp"|"s3", ...}; secrets never leave the API
-    offsite: Mapped[dict] = mapped_column(JSON, default=dict)
+    # off-site copies: [{"id", "name", "enabled", "type": "sftp"|"s3", ...}, ...], as many as wanted;
+    # older versions stored one dict (backups.destinations() reads both). Secrets never leave the API
+    offsite: Mapped[list | dict] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     branches: Mapped[list["Branch"]] = relationship(
@@ -91,8 +92,9 @@ class Backup(Base):
     status: Mapped[str] = mapped_column(String(10), default="running")  # running|done|failed
     rel_path: Mapped[str] = mapped_column(String(300))  # under data_dir/backups, without extension
     size_bytes: Mapped[int] = mapped_column(default=0)
-    offsite_status: Mapped[str] = mapped_column(String(10), default="")  # "" | ok | failed
+    offsite_status: Mapped[str] = mapped_column(String(10), default="")  # "" | ok | partial | failed
     offsite_message: Mapped[str] = mapped_column(String(300), default="")
+    offsite_results: Mapped[list | dict] = mapped_column(JSON, default=list)  # [{id, name, status, message}]
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     project: Mapped[Project] = relationship(back_populates="backups")

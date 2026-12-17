@@ -235,23 +235,24 @@ def test_backup_settings_and_offsite(c):
     from app import backups
     p = c.post("/api/projects", headers=H, json={"name": "bk-test"}).json()
     wait_build(c, c.get(f"/api/branches/{p['branches'][0]['id']}/builds", headers=H).json()[0]["id"])
-    assert p["backup_frequency"] == "daily" and p["offsite"]["has_password"] is False
+    assert p["backup_frequency"] == "daily" and p["offsite"] == []
 
     body = {"backup_frequency": "6h", "backup_hour": 2, "backup_keep_days": 30, "backup_staging": True,
-            "offsite": {"type": "sftp", "host": "100.64.0.5", "user": "forgia", "password": "segreta",
-                        "path": "forgia-backups"}}
+            "offsite": [{"name": "NAS ufficio", "type": "sftp", "host": "100.64.0.5", "user": "forgia",
+                         "password": "segreta", "path": "forgia-backups"}]}
     out = c.patch(f"/api/projects/{p['id']}", headers=H, json=body).json()
     assert out["backup_frequency"] == "6h" and out["backup_keep_days"] == 30
-    assert out["offsite"]["has_password"] is True and "password" not in out["offsite"]
+    [d] = out["offsite"]
+    assert d["has_password"] is True and "password" not in d and d["id"] and d["enabled"] is True
     # saving again without the password keeps it
-    body["offsite"]["password"] = None
+    body["offsite"][0].update(id=d["id"], password=None)
     out = c.patch(f"/api/projects/{p['id']}", headers=H, json=body).json()
-    assert out["offsite"]["has_password"] is True
+    assert out["offsite"][0]["has_password"] is True
     assert c.post(f"/api/projects/{p['id']}/offsite/test", headers=H).json()["ok"] is True
 
     # a manual backup is copied off-site
     bk = c.post(f"/api/projects/{p['id']}/backups", headers=H, json={}).json()
-    assert bk["offsite_status"] == "ok"
+    assert bk["offsite_status"] == "ok" and [r["status"] for r in bk["offsite_results"]] == ["ok"]
     calls = [x for x in get_runtime().calls if x[0] == "task" and x[1].startswith("rclone/")]
     assert any(cmd[0] == "copyto" for _, _, cmd in calls)
     assert any(cmd[0] == "obscure" for _, _, cmd in calls)
@@ -261,9 +262,86 @@ def test_backup_settings_and_offsite(c):
     kinds = [x["kind"] for x in c.get(f"/api/projects/{p['id']}/backups", headers=H).json()]
     assert "scheduled" in kinds
 
-    # turning the off-site copy off clears it
-    out = c.patch(f"/api/projects/{p['id']}", headers=H, json={"offsite": {"type": ""}}).json()
-    assert out["offsite"] == {"has_password": False, "has_secret_key": False}
+    # turning the off-site copies off clears them
+    out = c.patch(f"/api/projects/{p['id']}", headers=H, json={"offsite": []}).json()
+    assert out["offsite"] == []
+
+
+def test_many_offsite_destinations(c, monkeypatch):
+    """Any number of destinations: each gets every backup, one failing does not stop the others."""
+    import asyncio
+    from app import backups
+    p = c.post("/api/projects", headers=H, json={"name": "bk-molte"}).json()
+    wait_build(c, c.get(f"/api/branches/{p['branches'][0]['id']}/builds", headers=H).json()[0]["id"])
+    dests = [{"name": f"NAS {i}", "type": "sftp", "host": f"10.0.0.{i}", "user": "f", "password": f"pw{i}"}
+             for i in range(1, 8)]
+    dests += [{"name": "Backblaze", "type": "s3", "endpoint": "https://s3.example.com", "bucket": "b",
+               "access_key": "AK", "secret_key": "SK"},
+              {"name": "Spento", "type": "sftp", "host": "10.9.9.9", "enabled": False}]
+    out = c.patch(f"/api/projects/{p['id']}", headers=H, json={"offsite": dests}).json()["offsite"]
+    assert len(out) == 9 and len({d["id"] for d in out}) == 9
+    assert all(d["has_password"] for d in out[:7]) and out[7]["has_secret_key"] and not out[8]["enabled"]
+
+    # removing one, editing another without retyping its secret, adding a new one
+    ids = [d["id"] for d in out]
+    keep = [dict(d, password=None) for d in out if d["name"] != "NAS 3"]
+    keep[0]["host"] = "10.0.0.100"
+    keep.append({"name": "Nuovo", "type": "s3", "endpoint": "https://s3.altro.it", "bucket": "c",
+                 "access_key": "K2", "secret_key": "S2"})
+    out = c.patch(f"/api/projects/{p['id']}", headers=H, json={"offsite": keep}).json()["offsite"]
+    assert [d["name"] for d in out][-1] == "Nuovo" and "NAS 3" not in [d["name"] for d in out]
+    assert out[0]["host"] == "10.0.0.100" and out[0]["id"] == ids[0] and out[0]["has_password"]
+    from app.db import SessionLocal
+    from app.models import Project
+    with SessionLocal() as s:
+        stored = s.get(Project, p["id"]).offsite
+    assert stored[0]["password"] == "pw1" and stored[-1]["id"] not in ids
+
+    sent = []
+    real = backups._rclone
+
+    def fake(cfg, args, out, volumes=None):
+        if args[0] == "copyto":
+            sent.append(cfg["name"])
+            if cfg["name"] == "NAS 5":
+                return 1, "connection refused"
+        return real(cfg, args, out, volumes)
+    monkeypatch.setattr(backups, "_rclone", fake)
+    bk = c.post(f"/api/projects/{p['id']}/backups", headers=H, json={}).json()
+    res = {r["name"]: r["status"] for r in bk["offsite_results"]}
+    assert "Spento" not in res and len(res) == 8            # the disabled one is skipped
+    assert res["NAS 5"] == "failed" and res["Nuovo"] == "ok" and bk["offsite_status"] == "partial"
+    assert "NAS 5: connection refused" in bk["offsite_message"]
+    assert sent.count("NAS 7") == 1 and sent.count("Nuovo") == 1   # the .dump (no .tgz in the fake runtime)
+
+    # testing one destination being edited (stored secret, same id) and all of them at once
+    r = c.post(f"/api/projects/{p['id']}/offsite/test", headers=H, json=dict(out[1], password=None)).json()
+    assert r["ok"] is True and len(r["results"]) == 1
+    r = c.post(f"/api/projects/{p['id']}/offsite/test", headers=H).json()
+    assert len(r["results"]) == 9
+
+    # retention runs on every enabled destination
+    deletes = []
+    monkeypatch.setattr(backups, "_rclone", lambda cfg, args, out, volumes=None: (deletes.append(cfg["name"])
+                                                                                  if args[0] == "delete" else None) or (0, ""))
+    c.patch(f"/api/projects/{p['id']}", headers=H, json={"backup_frequency": "6h"})
+    asyncio.run(backups.scheduled_backups())
+    assert len(deletes) == 8 and "Spento" not in deletes
+
+
+def test_single_offsite_from_older_version():
+    """Before, a project had one destination stored as a dict: it becomes the first of the list."""
+    from app import backups
+    old = {"type": "sftp", "host": "nas", "user": "u", "password": "x", "path": "forgia-backups"}
+    [d] = backups.destinations(old)
+    assert d["id"] == "d1" and d["enabled"] is True and d["host"] == "nas"
+    [pub] = backups.offsite_public(old)
+    assert pub["has_password"] is True and "password" not in pub
+    # the console sends it back with its id and no password: the stored one stays
+    [m] = backups.merge_destinations(old, [dict(pub, password=None)])
+    assert m["password"] == "x"
+    assert backups.destinations({}) == [] and backups.destinations(None) == []
+    assert backups.merge_destinations(old, [{"type": ""}]) == []
 
 
 def test_project_from_older_version_still_loads():
@@ -277,7 +355,7 @@ def test_project_from_older_version_still_loads():
                           offsite=None, created_at=datetime(2026, 12, 1), branches=[])
     out = project_out(old)
     assert out.repo is None and out.backup_frequency == "daily" and out.backup_hour == 3
-    assert out.offsite == {"has_password": False, "has_secret_key": False}
+    assert out.offsite == []
 
 
 def test_staging_waits_for_production(c):

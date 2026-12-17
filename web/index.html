@@ -180,6 +180,7 @@ main{overflow:auto;display:flex;flex-direction:column}
 .hchart .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
 .set{display:grid;gap:14px;max-width:560px}
 .set h4{margin:10px 0 0;font-size:16px}
+.dest{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px;min-width:0}.dest.off{opacity:.65}
 label{display:grid;gap:6px;font-size:14px;color:var(--mut)}
 label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px}
 label.chk input{width:20px;height:20px;min-height:0}
@@ -453,11 +454,15 @@ function mRun(b,trigger,msg){const x=mBuild(b,trigger,msg,'running');const p=M.p
 function mBranch(p,name,stage){const b={id:++M.id,project_id:p.id,name,stage,auto_build:true,container_status:'running'};p.branches.push(b);return b}
 function seedDemo(){
   const p={id:++M.id,name:'acme-erp',repo:'acme/odoo-addons',odoo_version:'18.0',edition:'enterprise',addons_subdir:'',auto_branches:true,run_tests:true,webhook_secret:'demo-'+hex(20),created_at:iso(),branches:[]};M.projects.push(p);
+  p.offsite=[{id:'d1',name:tr('NAS ufficio','Office NAS','NAS oficina','NAS bureau'),enabled:true,type:'sftp',host:'100.64.0.5',port:22,user:'forgia',path:'forgia-backups',has_password:true,has_secret_key:false},
+    {id:'d2',name:'Backblaze B2',enabled:true,type:'s3',endpoint:'https://s3.eu-central-003.backblazeb2.com',bucket:'acme-backup',region:'',access_key:'003a1b2c3d',path:'forgia-backups',has_password:false,has_secret_key:true}];
   const m=mBranch(p,'main','prod');mBuild(m,'push',''+tr('feat: report magazzino per lotto','feat: stock report by lot','feat: informe de stock por lote','feat: rapport de stock par lot')+'','success',Date.now()-5e6);mBuild(m,'push',tr('fix: arrotondamento IVA fatture','fix: invoice VAT rounding','fix: redondeo del IVA en facturas','fix: arrondi de la TVA sur les factures'),'success',Date.now()-3e5);
   const s=mBranch(p,'staging-dicembre','staging');mBuild(s,'push',tr('chore: aggiorna dipendenze','chore: update dependencies','chore: actualizar dependencias','chore: mise à jour des dépendances'),'success',Date.now()-2e6);
   const d=mBranch(p,'feat-corriere','dev');mBuild(d,'push',tr('feat: integrazione corriere','feat: courier integration','feat: integración con mensajería','feat: intégration transporteur'),'warning',Date.now()-6e5);
   const d2=mBranch(p,'fix-traduzioni','dev');mBuild(d2,'push',tr('fix: traduzioni it_IT','fix: it_IT translations','fix: traducciones it_IT','fix: traductions it_IT'),'failed',Date.now()-9e5);d2.container_status='exited';
   M.backups.push({id:++M.id,project_id:p.id,branch_name:'main',kind:'daily',status:'done',size_bytes:1.8*2**30,created_at:iso(Date.now()-1e7)},{id:++M.id,project_id:p.id,branch_name:'main',kind:'pre-deploy',status:'done',size_bytes:1.8*2**30,created_at:iso(Date.now()-3.1e5)});
+  {const nas=p.offsite[0].name,ok=[{id:'d1',name:nas,status:'ok',message:''},{id:'d2',name:'Backblaze B2',status:'ok',message:''}],err='dial tcp 100.64.0.5:22: i/o timeout';
+    M.backups.filter(k=>k.project_id===p.id).forEach((k,i)=>Object.assign(k,i?{offsite_status:'ok',offsite_results:ok}:{offsite_status:'partial',offsite_message:nas+': '+err,offsite_results:[{...ok[0],status:'failed',message:err},ok[1]]}))}
   const q={id:++M.id,name:'bottega-shop',repo:'bottega/ecommerce',odoo_version:'17.0',edition:'community',addons_subdir:'',auto_branches:true,run_tests:true,webhook_secret:'demo-'+hex(20),created_at:iso(),branches:[]};M.projects.push(q);
   mBuild(mBranch(q,'main','prod'),'push',tr('feat: nuovo tema negozio','feat: new shop theme','feat: nuevo tema de la tienda','feat: nouveau thème de la boutique'),'success',Date.now()-8e6);
   M.users=[{id:++M.id,username:'demo',role:'admin',active:true,created_at:iso(Date.now()-9e8),last_login:iso(),github_login:'demo-gh',totp_enabled:true,projects:0},{id:++M.id,username:'giulia',role:'user',active:true,created_at:iso(Date.now()-5e8),last_login:iso(Date.now()-4e6),github_login:null,totp_enabled:false,projects:1},{id:++M.id,username:'marco',role:'user',active:true,created_at:iso(Date.now()-3e8),last_login:null,github_login:'marco-dev',totp_enabled:false,projects:1}];
@@ -494,8 +499,9 @@ async function mock(method,path,body){
     case 'GET /projects':return M.projects.map(mOut);
     case 'POST /projects':{if(M.projects.some(p=>p.name===body.name))fail('nome già in uso');const p={id:++M.id,repo:null,addons_subdir:'',auto_branches:true,run_tests:true,...body,webhook_secret:'demo-'+hex(20),created_at:iso(),branches:[]};delete p.production_branch;delete p.git_token;M.projects.push(p);mRun(mBranch(p,body.production_branch||'main','prod'),'create','creazione istanza');return mOut(p)}
     case 'PATCH /projects/:':{const p=P(n[0]);const off=body.offsite;delete body.offsite;Object.assign(p,body);delete p.git_token;
-      if(off)p.offsite=off.type?{...off,password:undefined,secret_key:undefined,has_password:!!off.password||!!(p.offsite||{}).has_password,has_secret_key:!!off.secret_key||!!(p.offsite||{}).has_secret_key}:{};return mOut(p)}
-    case 'POST /projects/:/offsite/test':return{ok:true,message:'Connessione riuscita (demo)'};
+      if(off){const old=Array.isArray(p.offsite)?p.offsite:[];p.offsite=(Array.isArray(off)?off:[off]).filter(d=>d.type).map(d=>{const o=old.find(x=>x.id&&x.id===d.id)||{};
+        return{...d,id:d.id||'d'+(++M.id),password:undefined,secret_key:undefined,has_password:!!d.password||!!o.has_password,has_secret_key:!!d.secret_key||!!o.has_secret_key}})}return mOut(p)}
+    case 'POST /projects/:/offsite/test':return{ok:true,message:'Connessione riuscita (demo)',results:[]};
     case 'DELETE /projects/:':{const p=P(n[0]);if(qs.get('confirm')!==p.name)fail('per eliminare il progetto scrivi esattamente il suo nome');
       M.projects=M.projects.filter(x=>x!==p);if(qs.get('with_backups')==='true')M.backups=M.backups.filter(k=>k.project_id!==p.id);return null}
     case 'POST /projects/:/branches':{const p=P(n[0]);if(p.branches.some(b=>b.name===body.name))fail('branch già presente');const b=mBranch(p,body.name,body.stage);mRun(b,'create','nuovo branch');return b}
@@ -669,7 +675,7 @@ function bkShow(r,starting){const g=$('#bkProg');if(!g)return;const btn=$('[data
   if(!r&&!starting){g.hidden=true;if(btn)btn.disabled=false;return}
   g.hidden=false;if(btn)btn.disabled=true;
   if(!r){$('#bkBar').style.width='2%';$('#bkTxt').textContent=tr('Avvio del backup…','Starting the backup…','Iniciando la copia de seguridad…','Démarrage de la sauvegarde…');return}
-  const ph={db:tr('copia del database','copying the database','copiando la base de datos','copie de la base de données'),files:tr('archivio dei file allegati','archiving the attachments','archivando los adjuntos','archivage des pièces jointes'),offsite:tr('copia fuori dalla VPS','copying off the VPS','copiando fuera de la VPS','copie hors du VPS')}[r.phase]||'';
+  const ph={db:tr('copia del database','copying the database','copiando la base de datos','copie de la base de données'),files:tr('archivio dei file allegati','archiving the attachments','archivando los adjuntos','archivage des pièces jointes'),offsite:tr('copia fuori dalla VPS','copying off the VPS','copiando fuera de la VPS','copie hors du VPS')+(r.dest_total>1?` ${r.dest_index}/${r.dest_total}`:'')+(r.dest_name?` (${r.dest_name})`:'')}[r.phase]||'';
   $('#bkBar').style.width=r.percent+'%';
   $('#bkTxt').textContent=tr(`Backup di ${r.branch_name} in corso: ${ph} · ${r.percent}% · ${size(r.done_bytes)} scritti · ${fmtTime(r.elapsed)}`,`Backing up ${r.branch_name}: ${ph} · ${r.percent}% · ${size(r.done_bytes)} written · ${fmtTime(r.elapsed)}`,`Copia de seguridad de ${r.branch_name} en curso: ${ph} · ${r.percent}% · ${size(r.done_bytes)} escritos · ${fmtTime(r.elapsed)}`,`Sauvegarde de ${r.branch_name} en cours : ${ph} · ${r.percent}% · ${size(r.done_bytes)} écrits · ${fmtTime(r.elapsed)}`)}
 function bkPoll(p,onEnd){clearInterval(bkTimer);const g=$('#bkProg');if(!g)return;let seen=false;
@@ -768,11 +774,14 @@ async function renderPane(){
     el.innerHTML=`<p class="note">${tr('Caricamento…','Loading…','Cargando…','Chargement…')}</p>`;
     const bk=await GET(`/projects/${p.id}/backups`).catch(e=>(toast(e.message,true),[]));if(!still())return;
     const kinds=tr({scheduled:'Pianificato',daily:'Giornaliero',manual:'Manuale','pre-deploy':'Prima del deploy','pre-rename':'Prima della rinomina',import:'Importato'},{scheduled:'Scheduled',daily:'Daily',manual:'Manual','pre-deploy':'Before deploy','pre-rename':'Before rename',import:'Imported'},{scheduled:'Programada',daily:'Diaria',manual:'Manual','pre-deploy':'Antes del deploy','pre-rename':'Antes del renombrado',import:'Importada'},{scheduled:'Planifiée',daily:'Quotidienne',manual:'Manuelle','pre-deploy':'Avant déploiement','pre-rename':'Avant renommage',import:'Importée'});
-    const offs={ok:tr(' · copiato fuori dalla VPS',' · copied off the VPS',' · copiada fuera de la VPS',' · copiée hors du VPS'),failed:tr(' · copia esterna non riuscita',' · off-site copy failed',' · copia externa fallida',' · copie externe échouée')};
+    const offs={ok:tr(' · copiato fuori dalla VPS',' · copied off the VPS',' · copiada fuera de la VPS',' · copiée hors du VPS'),partial:tr(' · copiato solo su alcune destinazioni',' · copied to some destinations only',' · copiada solo en algunos destinos',' · copiée sur certaines destinations seulement'),failed:tr(' · copia esterna non riuscita',' · off-site copy failed',' · copia externa fallida',' · copie externe échouée')};
+    const offN=n=>tr(` · copiato fuori dalla VPS (${n} destinazioni)`,` · copied off the VPS (${n} destinations)`,` · copiada fuera de la VPS (${n} destinos)`,` · copiée hors du VPS (${n} destinations)`);
+    const offT=k=>(k.offsite_results||[]).map(r=>r.name+': '+(r.status==='ok'?'OK':srvT(r.message||'')||tr('non riuscita','failed','fallida','échouée'))).join('\n')||srvT(k.offsite_message||'');
+    const offH=k=>{const n=(k.offsite_results||[]).length,tx=k.offsite_status==='ok'&&n>1?offN(n):offs[k.offsite_status]||'';return tx?`<span ${k.offsite_status!=='ok'?'class="danger"':''} title="${esc(offT(k))}">${tx}</span>`:''};
     el.innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="pri" data-a="bk">${tr('Backup della produzione ora','Back up production now','Hacer copia de producción ahora','Sauvegarder la production maintenant')}</button>${HB('7.3')}</div>
     <div id="bkProg" ${S.bkPending===p.id?'':'hidden'} style="max-width:560px;margin-bottom:10px"><div class="pbar run"><i id="bkBar"></i></div><p class="note" id="bkTxt" aria-live="polite"></p></div>
     <p class="note">${tr('I ripristini vanno sul branch selezionato','Restores go to the selected branch','Las restauraciones van al branch seleccionado','Les restaurations vont sur la branche sélectionnée')} (${esc(b.name)})${tr('; fuori dalla produzione il database viene neutralizzato.','; outside production the database is neutralized.','; fuera de producción la base de datos se neutraliza.',' ; hors production, la base de données est neutralisée.')} ${HB('7.6')}</p>
-    ${bk.length?`<ul class="hist">${bk.map(k=>`<li><div><b>${esc(kinds[k.kind]||k.kind)}</b> · ${esc(k.branch_name)}<br><small>${when(k.created_at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})} · ${size(k.size_bytes)}${k.status!=='done'?' · '+esc(k.status):''}<span ${k.offsite_status==='failed'?'class="danger" title="'+esc(srvT(k.offsite_message||''))+'"':''}>${offs[k.offsite_status]||''}</span></small></div>${k.status==='done'?`<button data-r="${k.id}">${tr('Ripristina qui','Restore here','Restaurar aquí','Restaurer ici')}</button>`:''}<button class="danger" data-dk="${k.id}">${tr('Elimina','Delete','Eliminar','Supprimer')}</button></li>`).join('')}</ul>`:`<p class="note">${tr('Nessun backup.','No backups.','Sin copias de seguridad.','Aucune sauvegarde.')}</p>`}
+    ${bk.length?`<ul class="hist">${bk.map(k=>`<li><div><b>${esc(kinds[k.kind]||k.kind)}</b> · ${esc(k.branch_name)}<br><small>${when(k.created_at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})} · ${size(k.size_bytes)}${k.status!=='done'?' · '+esc(k.status):''}${offH(k)}</small></div>${k.status==='done'?`<button data-r="${k.id}">${tr('Ripristina qui','Restore here','Restaurar aquí','Restaurer ici')}</button>`:''}<button class="danger" data-dk="${k.id}">${tr('Elimina','Delete','Eliminar','Supprimer')}</button></li>`).join('')}</ul>`:`<p class="note">${tr('Nessun backup.','No backups.','Sin copias de seguridad.','Aucune sauvegarde.')}</p>`}
     <p class="note" style="margin-top:22px">${tr('Per portare qui un backup scaricato da Odoo.sh usa','To bring a backup downloaded from Odoo.sh here, use','Para traer aquí una copia descargada de Odoo.sh, usa','Pour importer ici une sauvegarde téléchargée depuis Odoo.sh, utilisez')} <a href="#/sys" data-sysimp="1">${tr('Sistema › Importa da Odoo.sh','System › Import from Odoo.sh','Sistema › Importar desde Odoo.sh','Système › Importer depuis Odoo.sh')}</a>.</p>`;
     if(S.bkPending===p.id)bkShow(null,true);
     bkPoll(p,()=>{delete S.lastbk[p.id];renderPane()});
@@ -802,7 +811,7 @@ async function renderPane(){
     for(const s of el.querySelectorAll('[data-mrole]'))s.onchange=async()=>{try{await api('PUT',`/projects/${p.id}/members/${s.dataset.mrole}`,{role:s.value});toast(tr('Ruolo cambiato','Role changed','Rol cambiado','Rôle modifié'))}catch(e){toast(e.message,true)}renderPane()};
   }
   if(tab==='settings'){
-    const off=p.offsite||{};
+    const dests=Array.isArray(p.offsite)?p.offsite:(p.offsite?.type?[p.offsite]:[]);
     const hook=DEMO?'https://console.tuodominio.it/api/webhooks/github':location.origin+'/api/webhooks/github';
     el.innerHTML=`<form class="set" id="pSet">
       <h4>${tr('Webhook GitHub','GitHub webhook','Webhook de GitHub','Webhook GitHub')}${HB('3.5')}</h4><p class="note">${tr('Su GitHub: Settings → Webhooks → Add webhook, content type application/json, solo l’evento push.','On GitHub: Settings → Webhooks → Add webhook, content type application/json, push event only.','En GitHub: Settings → Webhooks → Add webhook, content type application/json, solo el evento push.','Sur GitHub : Settings → Webhooks → Add webhook, content type application/json, événement push uniquement.')}</p>
@@ -823,32 +832,43 @@ async function renderPane(){
       <label>${tr('Conserva i backup automatici per (giorni)','Keep automatic backups for (days)','Conservar las copias automáticas durante (días)','Conserver les sauvegardes automatiques pendant (jours)')}<input id="bKeep" type="number" min="1" max="3650" value="${p.backup_keep_days||14}"></label>
       <label class="chk"><input type="checkbox" id="bStaging" ${p.backup_staging?'checked':''}> ${tr('Fai il backup anche dei branch di staging','Back up staging branches too','Hacer copia también de los branches de staging','Sauvegarder aussi les branches de staging')}</label>
       <p class="note">${tr('I backup manuali non vengono mai cancellati in automatico. Prima di ogni aggiornamento della produzione viene sempre fatto un backup.','Manual backups are never deleted automatically. A backup is always taken before every production update.','Las copias manuales nunca se borran automáticamente. Antes de cada actualización de producción siempre se hace una copia.','Les sauvegardes manuelles ne sont jamais supprimées automatiquement. Une sauvegarde est toujours faite avant chaque mise à jour de la production.')}</p>
-      <h4>${tr('Copia fuori dalla VPS','Copy off the VPS','Copia fuera de la VPS','Copie hors du VPS')}${HB('7.5')}</h4>
-      <label>${tr('Destinazione','Destination','Destino','Destination')}<select id="oType"><option value="">${tr('Nessuna (i backup restano solo sulla VPS)','None (backups stay on the VPS only)','Ninguno (las copias se quedan solo en la VPS)','Aucune (les sauvegardes restent uniquement sur le VPS)')}</option><option value="sftp" ${off.type==='sftp'?'selected':''}>${tr('NAS o server via SFTP (es. Synology)','NAS or server via SFTP (e.g. Synology)','NAS o servidor por SFTP (p. ej. Synology)','NAS ou serveur via SFTP (ex. Synology)')}</option><option value="s3" ${off.type==='s3'?'selected':''}>${tr('Storage S3 (Aruba, Backblaze, AWS…)','S3 storage (Aruba, Backblaze, AWS…)','Almacenamiento S3 (Aruba, Backblaze, AWS…)','Stockage S3 (Aruba, Backblaze, AWS…)')}</option></select></label>
-      <div id="oSftp" ${off.type==='sftp'?'':'hidden'} class="set">
-        <div class="two"><label>${tr('Indirizzo','Address','Dirección','Adresse')}<input id="oHost" value="${esc(off.host||'')}" placeholder="${tr('es. 100.x.y.z (Tailscale) o nas.esempio.it','e.g. 100.x.y.z (Tailscale) or nas.example.com','p. ej. 100.x.y.z (Tailscale) o nas.ejemplo.com','ex. 100.x.y.z (Tailscale) ou nas.exemple.com')}"></label>
-        <label>${tr('Porta','Port','Puerto','Port')}<input id="oPort" type="number" value="${esc(off.port||22)}"></label></div>
-        <div class="two"><label>${tr('Utente','User','Usuario','Utilisateur')}<input id="oUser" value="${esc(off.user||'')}" autocomplete="off"></label>
-        <label>Password<input id="oPass" type="password" autocomplete="new-password" placeholder="${off.has_password?tr('salvata: lascia vuoto per non cambiarla','saved: leave empty to keep it','guardada: déjala vacía para conservarla','enregistré : laisser vide pour le conserver'):''}"></label></div>
-      </div>
-      <div id="oS3" ${off.type==='s3'?'':'hidden'} class="set">
-        <label>Endpoint<input id="oEnd" value="${esc(off.endpoint||'')}" placeholder="${tr('es.','e.g.','p. ej.','ex.')} https://s3.eu-central-003.backblazeb2.com"></label>
-        <div class="two"><label>Bucket<input id="oBucket" value="${esc(off.bucket||'')}"></label>
-        <label>${tr('Regione (facoltativa)','Region (optional)','Región (opcional)','Région (facultatif)')}<input id="oRegion" value="${esc(off.region||'')}"></label></div>
-        <div class="two"><label>Access key<input id="oKey" value="${esc(off.access_key||'')}" autocomplete="off"></label>
-        <label>Secret key<input id="oSecret" type="password" autocomplete="new-password" placeholder="${off.has_secret_key?tr('salvata: lascia vuoto per non cambiarla','saved: leave empty to keep it','guardada: déjala vacía para conservarla','enregistré : laisser vide pour le conserver'):''}"></label></div>
-      </div>
-      <label id="oPathL" ${off.type?'':'hidden'}>${tr('Cartella di destinazione','Destination folder','Carpeta de destino','Dossier de destination')}<input id="oPath" value="${esc(off.path||'forgia-backups')}"></label>
-      <div class="acts" id="oActs" ${off.type?'':'hidden'}><button type="button" data-a="otest">${tr('Prova connessione','Test connection','Probar conexión','Tester la connexion')}</button><span class="note" id="oRes"></span></div>
+      <h4>${tr('Copie fuori dalla VPS','Copies off the VPS','Copias fuera de la VPS','Copies hors du VPS')}${HB('7.5')}</h4>
+      <p class="note">${tr('Ogni backup viene copiato in tutte le destinazioni attive, una dopo l’altra. Puoi aggiungerne quante vuoi, anche miste (NAS via SFTP e storage S3): se una non risponde, le altre ricevono comunque la copia. Aggiunte, modifiche e rimozioni valgono dopo “Salva”.','Every backup is copied to all active destinations, one after the other. You can add as many as you like, even mixed (NAS via SFTP and S3 storage): if one does not answer, the others still get the copy. Additions, changes and removals take effect after “Save”.','Cada copia de seguridad se copia en todos los destinos activos, uno tras otro. Puedes añadir tantos como quieras, incluso mezclados (NAS por SFTP y almacenamiento S3): si uno no responde, los demás reciben igualmente la copia. Lo que añades, cambias o quitas vale después de “Guardar”.','Chaque sauvegarde est copiée vers toutes les destinations actives, l’une après l’autre. Vous pouvez en ajouter autant que vous voulez, même mélangées (NAS via SFTP et stockage S3) : si l’une ne répond pas, les autres reçoivent quand même la copie. Ajouts, modifications et suppressions s’appliquent après « Enregistrer ».')}</p>
+      <div id="oList">${dests.map(destHTML).join('')}</div>
+      <p class="note" id="oNone" ${dests.length?'hidden':''}>${tr('Nessuna destinazione: i backup restano solo sulla VPS.','No destinations: backups stay on the VPS only.','Ningún destino: las copias se quedan solo en la VPS.','Aucune destination : les sauvegardes restent uniquement sur le VPS.')}</p>
+      <div class="acts"><button type="button" data-a="oadd">${tr('+ Aggiungi destinazione','+ Add destination','+ Añadir destino','+ Ajouter une destination')}</button><button type="button" data-a="otestall" id="oAll" ${dests.length>1?'':'hidden'}>${tr('Prova tutte','Test all','Probar todos','Tout tester')}</button></div>
       <div class="acts"><button class="pri">${tr('Salva','Save','Guardar','Enregistrer')}</button></div></form>`;
-    const sync=()=>{const t=$('#oType').value;$('#oSftp').hidden=t!=='sftp';$('#oS3').hidden=t!=='s3';$('#oPathL').hidden=!t;$('#oActs').hidden=!t};
-    $('#oType').onchange=sync;
+    $('#oList').onchange=e=>{const f=e.target.closest('.dest');if(!f)return;
+      if(e.target.classList.contains('oType')){f.querySelector('.oSftp').hidden=e.target.value!=='sftp';f.querySelector('.oS3').hidden=e.target.value!=='s3'}
+      if(e.target.classList.contains('oOn'))f.classList.toggle('off',!e.target.checked)};
   }
 }
-function offsiteForm(){const t=$('#oType').value;if(!t)return{type:''};
-  return{type:t,host:$('#oHost').value.trim(),port:+$('#oPort').value||22,user:$('#oUser').value.trim(),password:$('#oPass').value||null,
-    endpoint:$('#oEnd').value.trim(),bucket:$('#oBucket').value.trim(),region:$('#oRegion').value.trim(),access_key:$('#oKey').value.trim(),
-    secret_key:$('#oSecret').value||null,path:$('#oPath').value.trim()||'forgia-backups'}}
+/* off-site destinations: as many as wanted, each one its own card (id keeps the stored secrets) */
+function destHTML(d={}){const t=d.type||'sftp',KEEP=tr('salvata: lascia vuoto per non cambiarla','saved: leave empty to keep it','guardada: déjala vacía para conservarla','enregistré : laisser vide pour le conserver');
+  return `<fieldset class="set dest${d.enabled===false?' off':''}" data-did="${esc(d.id||'')}">
+    <div class="two"><label>${tr('Nome','Name','Nombre','Nom')}<input class="oName" maxlength="60" value="${esc(d.name||'')}" placeholder="${tr('es. NAS ufficio','e.g. Office NAS','p. ej. NAS oficina','ex. NAS bureau')}"></label>
+    <label>${tr('Tipo','Type','Tipo','Type')}<select class="oType"><option value="sftp" ${t==='sftp'?'selected':''}>${tr('NAS o server via SFTP (es. Synology)','NAS or server via SFTP (e.g. Synology)','NAS o servidor por SFTP (p. ej. Synology)','NAS ou serveur via SFTP (ex. Synology)')}</option><option value="s3" ${t==='s3'?'selected':''}>${tr('Storage S3 (Aruba, Backblaze, AWS…)','S3 storage (Aruba, Backblaze, AWS…)','Almacenamiento S3 (Aruba, Backblaze, AWS…)','Stockage S3 (Aruba, Backblaze, AWS…)')}</option></select></label></div>
+    <label class="chk"><input type="checkbox" class="oOn" ${d.enabled!==false?'checked':''}> ${tr('Attiva: riceve ogni backup','Active: gets every backup','Activo: recibe cada copia','Active : reçoit chaque sauvegarde')}</label>
+    <div class="set oSftp" ${t==='sftp'?'':'hidden'}>
+      <div class="two"><label>${tr('Indirizzo','Address','Dirección','Adresse')}<input class="oHost" value="${esc(d.host||'')}" placeholder="${tr('es. 100.x.y.z (Tailscale) o nas.esempio.it','e.g. 100.x.y.z (Tailscale) or nas.example.com','p. ej. 100.x.y.z (Tailscale) o nas.ejemplo.com','ex. 100.x.y.z (Tailscale) ou nas.exemple.com')}"></label>
+      <label>${tr('Porta','Port','Puerto','Port')}<input class="oPort" type="number" value="${esc(d.port||22)}"></label></div>
+      <div class="two"><label>${tr('Utente','User','Usuario','Utilisateur')}<input class="oUser" value="${esc(d.user||'')}" autocomplete="off"></label>
+      <label>Password<input class="oPass" type="password" autocomplete="new-password" placeholder="${d.has_password?KEEP:''}"></label></div>
+    </div>
+    <div class="set oS3" ${t==='s3'?'':'hidden'}>
+      <label>Endpoint<input class="oEnd" value="${esc(d.endpoint||'')}" placeholder="${tr('es.','e.g.','p. ej.','ex.')} https://s3.eu-central-003.backblazeb2.com"></label>
+      <div class="two"><label>Bucket<input class="oBucket" value="${esc(d.bucket||'')}"></label>
+      <label>${tr('Regione (facoltativa)','Region (optional)','Región (opcional)','Région (facultatif)')}<input class="oRegion" value="${esc(d.region||'')}"></label></div>
+      <div class="two"><label>Access key<input class="oKey" value="${esc(d.access_key||'')}" autocomplete="off"></label>
+      <label>Secret key<input class="oSecret" type="password" autocomplete="new-password" placeholder="${d.has_secret_key?KEEP:''}"></label></div>
+    </div>
+    <label>${tr('Cartella di destinazione','Destination folder','Carpeta de destino','Dossier de destination')}<input class="oPath" value="${esc(d.path||'forgia-backups')}"></label>
+    <div class="acts"><button type="button" data-a="otest">${tr('Prova connessione','Test connection','Probar conexión','Tester la connexion')}</button><button type="button" class="danger" data-a="odel">${tr('Rimuovi','Remove','Quitar','Retirer')}</button><span class="note oRes"></span></div></fieldset>`}
+function destForm(f){const v=c=>f.querySelector(c).value.trim();
+  return{id:f.dataset.did||'',name:v('.oName'),enabled:f.querySelector('.oOn').checked,type:v('.oType'),host:v('.oHost'),port:+v('.oPort')||22,user:v('.oUser'),password:f.querySelector('.oPass').value||null,
+    endpoint:v('.oEnd'),bucket:v('.oBucket'),region:v('.oRegion'),access_key:v('.oKey'),secret_key:f.querySelector('.oSecret').value||null,path:v('.oPath')||'forgia-backups'}}
+function offsiteForm(){return[...document.querySelectorAll('#oList .dest')].map(destForm)}
+function destsChanged(){const n=document.querySelectorAll('#oList .dest').length;$('#oNone').hidden=n>0;$('#oAll').hidden=n<2}
 function drawMon(){for(const k in series){const g=document.getElementById('g-'+k);if(!g)continue;const a=series[k];if(a.length<2)continue;const w=g.clientWidth||300,h=70,mx=Math.max(...a)*1.2||1;
   const pts=a.map((v,i)=>[(i/(a.length-1)*w).toFixed(1),(h-v/mx*h).toFixed(1)]);g.setAttribute('viewBox',`0 0 ${w} ${h}`);
   g.innerHTML=`<path d="M0 ${h}L${pts.map(p=>p.join(' ')).join('L')}L${w} ${h}Z" fill="#ff4a1c" opacity=".14"/><path d="M${pts.map(p=>p.join(' ')).join('L')}" fill="none" stroke="#ff4a1c" stroke-width="2"/>`}}
@@ -933,7 +953,11 @@ document.addEventListener('click',async e=>{
       await busy(t,async()=>{try{await POST(`/projects/${p.id}/backups`,{})}finally{S.bkPending=false}toast(tr('Backup completato','Backup completed','Copia de seguridad completada','Sauvegarde terminée'));delete S.lastbk[p.id];renderPane()});
       S.bkPending=false;if(t.isConnected)bkPoll(p,()=>{delete S.lastbk[p.id];renderPane()});break;
     case 'srvlog':renderPane();break;
-    case 'otest':$('#oRes').textContent=tr('Prova in corso…','Testing…','Probando…','Test en cours…');await busy(t,async()=>{const r=await POST(`/projects/${p.id}/offsite/test`,offsiteForm());$('#oRes').textContent=srvT(r.message);$('#oRes').style.color=r.ok?'var(--ok)':'var(--bad)'});break;
+    case 'otest':{const f=t.closest('.dest'),o=f.querySelector('.oRes');o.style.color='';o.textContent=tr('Prova in corso…','Testing…','Probando…','Test en cours…');
+      try{await busy(t,async()=>{const r=await POST(`/projects/${p.id}/offsite/test`,destForm(f));o.textContent=srvT(r.message);o.style.color=r.ok?'var(--ok)':'var(--bad)'})}catch(err){o.textContent=err.message;o.style.color='var(--bad)'}break}
+    case 'otestall':for(const x of document.querySelectorAll('#oList .dest [data-a="otest"]'))x.click();break;
+    case 'oadd':$('#oList').insertAdjacentHTML('beforeend',destHTML({}));destsChanged();$('#oList .dest:last-child .oName').focus();break;
+    case 'odel':t.closest('.dest').remove();destsChanged();break;
     case 'resetdb':if(!await ask(tr('Ricreare il database da zero?','Recreate the database from scratch?','¿Recrear la base de datos desde cero?','Recréer la base de données de zéro ?'),tr(`Il database di “${b.name}” viene cancellato e ricreato vuoto, con i moduli del repository.`,`The database of “${b.name}” is deleted and recreated empty, with the repository's modules.`,`La base de datos de “${b.name}” se borra y se crea de nuevo vacía, con los módulos del repositorio.`,`La base de données de « ${b.name} » est supprimée et recréée vide, avec les modules du dépôt.`)+(b.stage==='prod'?tr(' Prima viene fatto un backup automatico.',' An automatic backup is taken first.',' Antes se hace una copia de seguridad automática.',' Une sauvegarde automatique est faite avant.'):''),'6.4'))return;
       await busy(t,async()=>{const x=await POST(`/branches/${b.id}/reset`);S.build=x.id;S.tab='log';toast(tr('Database in ricreazione','Recreating the database','Recreando la base de datos','Recréation de la base de données'));await refresh();renderDet()});break;
     case 'rename':{const nn=$('#rnName').value.trim();if(!nn||nn===b.name){toast(tr('Scrivi il nuovo nome','Type the new name','Escribe el nombre nuevo','Saisissez le nouveau nom'),true);return}
