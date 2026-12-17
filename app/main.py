@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import update
 
-from . import accounts, api, backups, dbadmin, mailcatcher, metrics, names, system, tls, updates, webhooks
+from . import accounts, api, backups, dbadmin, mailcatcher, metrics, names, standby, system, tls, updates, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine
 from .models import Base, Build, utcnow
@@ -20,6 +20,12 @@ log = logging.getLogger("forgia")
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    if settings.role == "standby":
+        # standby server: its copy of the console's database is replaced at every sync and nothing runs
+        # here until it is promoted. Only the status page and the Promote button (app/standby.py).
+        log.info("server di riserva: in attesa, nessuna istanza avviata")
+        yield
+        return
     Base.metadata.create_all(engine)
     for col in add_missing_columns(Base):
         log.info("database: aggiunta colonna %s", col)
@@ -43,6 +49,9 @@ async def lifespan(_app: FastAPI):
     sampler = spawn(metrics.sampler())
     upd = spawn(updates.scheduler())
     renew = spawn(tls.renewer()) if tls.enabled() else None
+    if standby.revive_pending():  # this server was a standby and has just been promoted
+        log.warning("riserva promossa: riavvio le istanze con i dati replicati")
+        spawn(standby.revive_all())
     yield
     sched.cancel()
     sampler.cancel()
@@ -72,11 +81,13 @@ app.include_router(api.ws_router)
 app.include_router(webhooks.router)
 app.include_router(dbadmin.router)
 app.include_router(mailcatcher.router)
+app.include_router(standby.router)
+app.include_router(standby.public)
 
 
 @app.get("/api/health", tags=["system"])
 def health():
-    return {"ok": True, "runtime": settings.runtime}
+    return {"ok": True, "runtime": settings.runtime, "role": settings.role}
 
 
 _web = Path(__file__).resolve().parent.parent / "web"

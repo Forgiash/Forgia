@@ -20,7 +20,7 @@ backups and your own data.
 | Documentation and in-app help | Docs and FAQ on odoo.com / odoo.sh. | ? button next to features and on every console page: opens the PDF manual at that feature's page, in Italian, English, Spanish or French. | **Forgia pro:** built-in contextual help in the console's language. |
 | Interface language | English. | Console in Italian, English, Spanish and French, chosen from the menu at the top (the browser language the first time). | **Forgia pro:** interface and manual in four languages, Italian included. |
 | Enterprise modules | Enterprise sources provided and updated by the platform; the licence is not included in the hosting price (an Odoo subscription is needed). | Downloaded from GitHub (odoo/enterprise) with the GitHub token of a project that can access the repository. | **Odoo.sh pro:** no setup. **Forgia con:** needs access to the Enterprise repository and a token. **Same:** an Odoo subscription is needed either way. |
-| High availability (HA) | Live storage replication, backups on 3 servers, 24/7 monitoring, servers managed and migrated by Odoo. Not a declared active-active cluster. | None: a single server and a single PostgreSQL shared by every instance. | **Odoo.sh pro:** data redundancy and managed intervention. **Forgia con:** a server failure stops every instance; recovery is on you. |
+| High availability (HA) | Live storage replication, backups on 3 servers, 24/7 monitoring, servers managed and migrated by Odoo. Not a declared active-active cluster. | Optional standby server on a second VPS: streaming replica of the database, files copied every few minutes, **Promote** button in the console. Without a standby: a single server and a single PostgreSQL shared by every instance. | **Same:** a copy of the data in another datacenter, if you connect a standby. **Odoo.sh pro:** managed failover and 24/7 monitoring. **Forgia con:** you do the promotion and the DNS change. |
 | Environments and deployment | Production, staging (neutralized, with mail catcher) and development (demo data and tests), updated on every GitHub push. Staging beyond those included is paid; staging databases deleted after a month, development ones after about 3 days. | Production, neutralized staging (no scheduled actions or real payments) and development (demo data, optional tests), updated on every push via a signed GitHub webhook (HMAC SHA-256). Mail catcher (Mailpit) on staging and development: emails are read in the branch's Email tab, with the role's rules. Unlimited free staging; databases are never deleted automatically. | **Same:** branch workflow, merge to production, neutralization and mail catcher. **Forgia pro:** unlimited free staging, persistent databases. |
 | Access and security | GitHub account only (with its two-step verification); SSH to builds with a personal key. | Local username and password with two-step verification (TOTP), optional GitHub sign-in, emergency token (also for scripts). | **Forgia pro:** collaborators don't need a GitHub account. |
 | Development tools | Interactive web shell (several tabs), SSH, online editor (IDE), profiler, mail catcher, live logs (odoo, install, update, slow queries, webshell, editor), Upgrade tab. | SSH to the server (VPS or NAS) with root access: from there `docker exec -it` gives an interactive shell in any container and `psql` on every database. In the console: container shell, one non-interactive command at a time (psql preconfigured), within role limits and with every command logged; build and server logs; database browser (Adminer) for Forgia Admins; backup download. | **Forgia pro:** full root access to the server, web database browser. **Odoo.sh pro:** online editor, profiler, interactive shell and SSH for each collaborator by role (in Forgia SSH is for whoever runs the server, outside roles and the activity log). |
@@ -197,6 +197,18 @@ repository. Put the modules in `/srv/forgia/enterprise/<version>` (e.g. `18.0/`)
 `FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` and create the project with
 `"edition":"enterprise"`.
 
+## Standby server
+
+A second VPS, ideally in another datacenter, keeps an up-to-date copy of everything and is ready to take over from the primary server.
+
+- **Database:** Postgres streaming replication over an SSH tunnel; the Postgres port stays closed to the Internet.
+- **Files:** every 2 to 60 minutes (set in the console) the standby copies with rsync the Forgia folder, the console database and every instance's attachments.
+- **Restricted key:** the standby's SSH key can only read those folders, open the tunnel and report its status.
+- **Pairing:** in System → Standby server create a code valid for 24 hours, then run `installa-riserva.cmd` on your PC with the new VPS's IP.
+- **Promotion:** if the primary goes down, press **Promote** in the standby's console (or run `promuovi-riserva.cmd`). Within minutes the standby isolates the old primary if it answers, promotes Postgres and restarts every instance; then you point the DNS to its IP.
+
+You need your own domain with a low TTL (60-300 seconds): with sslip.io the address contains the IP and changes for everyone after a promotion. Details in section 8.10 of the manual.
+
 ## Before going to production
 
 - **Security:** the API has access to the Docker socket, so whoever has the token controls the
@@ -226,12 +238,13 @@ app/
   backups.py   database dump + filestore, restore, daily backups
   runtime.py   real or simulated Docker
   gitops.py    clone / fetch / checkout
+  standby.py   standby server: status, pairing code, promotion
 tests/         end-to-end tests in simulated mode
 ```
 
 ## Documentation
 
-Four complete user manuals, 46 pages each, are in `docs/`:
+Four complete user manuals, 48-49 pages each, are in `docs/`:
 
 - `docs/Forgia-Manual-EN.pdf` — English
 - `docs/Forgia-Manuale-IT.pdf` — Italian

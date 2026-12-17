@@ -17,7 +17,7 @@ Forgia è un'alternativa self-hosted a Odoo.sh: gira sul tuo server o sul tuo NA
 | Documentazione e help in-app | Documentazione e FAQ sul sito odoo.com / odoo.sh. | Pulsante ? accanto alle funzioni e in ogni pagina della console: apre il manuale PDF alla pagina della funzione, in italiano, inglese, spagnolo o francese. | **Forgia in più:** help contestuale integrato nella lingua della console. |
 | Lingua dell'interfaccia | Inglese. | Console in italiano, inglese, spagnolo e francese, scelta dal menu in alto (la prima volta quella del browser). | **Forgia in più:** interfaccia e manuale in quattro lingue, italiano compreso. |
 | Moduli Enterprise | Sorgenti Enterprise forniti e aggiornati dalla piattaforma; la licenza non è inclusa nel prezzo dell'hosting (serve un abbonamento Odoo). | Scaricati da GitHub (odoo/enterprise) con il token GitHub di un progetto che ha accesso al repository. | **Odoo.sh in più:** nessuna configurazione. **Forgia in meno:** serve un accesso al repository Enterprise e un token. **Pari:** abbonamento Odoo necessario in entrambi i casi. |
-| Alta affidabilità (HA) | Storage replicato in tempo reale, backup su 3 server, monitoraggio 24/7, server gestiti e migrati da Odoo. Non è un cluster attivo-attivo dichiarato. | Non presente: un solo server e un solo PostgreSQL condiviso da tutte le istanze. | **Odoo.sh in più:** ridondanza dei dati e intervento gestito. **Forgia in meno:** un guasto al server ferma tutte le istanze; il ripristino è a tuo carico. |
+| Alta affidabilità (HA) | Storage replicato in tempo reale, backup su 3 server, monitoraggio 24/7, server gestiti e migrati da Odoo. Non è un cluster attivo-attivo dichiarato. | Server di riserva facoltativo su una seconda VPS: replica in streaming del database, copia dei file ogni pochi minuti, pulsante **Promuovi** nella console. Senza riserva: un solo server e un solo PostgreSQL condiviso da tutte le istanze. | **Pari:** copia dei dati in un altro datacenter, se colleghi una riserva. **Odoo.sh in più:** passaggio gestito e monitoraggio 24/7. **Forgia in meno:** la promozione e il cambio del DNS li fai tu. |
 | Ambienti e deploy | Produzione, staging (neutralizzato, con mail catcher) e sviluppo (dati demo e test), aggiornati a ogni push su GitHub. Staging oltre quelli inclusi a pagamento; database di staging cancellati dopo un mese, di sviluppo dopo circa 3 giorni. | Produzione, staging neutralizzato (niente azioni pianificate né pagamenti reali) e sviluppo (dati demo, test facoltativi), aggiornati a ogni push con webhook GitHub firmato (HMAC SHA-256). Mail catcher (Mailpit) su staging e sviluppo: le email si leggono nella scheda Email del branch, con le regole del ruolo. Staging illimitati e gratuiti; i database non vengono cancellati in automatico. | **Pari:** stessa logica per branch, merge in produzione, neutralizzazione e mail catcher. **Forgia in più:** staging illimitati senza costi, database persistenti. |
 | Accesso e sicurezza | Solo account GitHub (con la sua verifica in due passaggi); SSH ai build con chiave personale. | Utente e password locali con verifica in due passaggi (TOTP), accesso con GitHub facoltativo, token di emergenza (anche per gli script). | **Forgia in più:** collaboratori senza obbligo di account GitHub. |
 | Strumenti di sviluppo | Shell web interattiva (più schede), SSH, editor online (IDE), profiler, mail catcher, log in tempo reale (odoo, install, update, query lente, webshell, editor), scheda Upgrade. | SSH al server (VPS o NAS) con accesso root: da lì `docker exec -it` dà una shell interattiva in qualsiasi container e `psql` su tutti i database. Nella console: shell nel container un comando alla volta, non interattiva (psql già configurato), con i limiti del ruolo e ogni comando nel registro; log di build e server; browser del database (Adminer) per gli Admin di Forgia; download dei backup. | **Forgia in più:** accesso root completo al server, browser del database via web. **Odoo.sh in più:** editor online, profiler, shell interattiva e SSH per ogni collaboratore secondo il ruolo (in Forgia l'SSH è per chi amministra il server, fuori dai ruoli e dal registro). |
@@ -165,6 +165,18 @@ I backup di produzione sono **automatici ogni giorno** (dopo `FORGIA_BACKUP_HOUR
 
 I moduli Enterprise non sono inclusi: servono un abbonamento Odoo e l'accesso al loro repository. Metti i moduli in `/srv/forgia/enterprise/<versione>` (es. `18.0/`), imposta `FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` e crea il progetto con `"edition":"enterprise"`.
 
+## Server di riserva
+
+Una seconda VPS, meglio in un altro datacenter, tiene una copia aggiornata di tutto ed è pronta a prendere il posto del server principale.
+
+- **Database:** replica in streaming di Postgres attraverso un tunnel SSH; la porta di Postgres resta chiusa verso Internet.
+- **File:** ogni 2-60 minuti (si sceglie nella console) la riserva copia con rsync la cartella di Forgia, il database della console e gli allegati di ogni istanza.
+- **Chiave limitata:** la chiave SSH della riserva può solo leggere quelle cartelle, aprire il tunnel e mandare il proprio stato.
+- **Collegamento:** in Sistema → Server di riserva crei un codice valido 24 ore, poi dal PC lanci `installa-riserva.cmd` con l'IP della nuova VPS.
+- **Promozione:** se il principale si ferma premi **Promuovi** nella console della riserva (o lancia `promuovi-riserva.cmd`). In pochi minuti la riserva isola il vecchio principale se risponde, promuove Postgres e riavvia tutte le istanze; poi sposti il DNS sul suo IP.
+
+Serve un dominio tuo con TTL basso (60-300 secondi): con sslip.io l'indirizzo contiene l'IP e cambia per tutti dopo una promozione. Dettagli nella sezione 8.10 del manuale.
+
 ## Da sapere prima di andare in produzione
 
 - **Sicurezza:** l'API ha accesso al socket Docker, quindi chi ha il token controlla il server. Usa un token lungo, tieni l'API dietro HTTPS e, se puoi, limita gli IP che la raggiungono. La shell esegue comandi dentro i container Odoo.
@@ -187,12 +199,13 @@ app/
   backups.py   dump database + filestore, ripristino, backup giornalieri
   runtime.py   Docker reale o simulato
   gitops.py    clone / fetch / checkout
+  standby.py   server di riserva: stato, codice, promozione
 tests/         test end-to-end in modalità simulata
 ```
 
 ## Documentazione
 
-In `docs/` ci sono quattro manuali utente completi, 46 pagine ciascuno:
+In `docs/` ci sono quattro manuali utente completi, 48-49 pagine ciascuno:
 
 - `docs/Forgia-Manuale-IT.pdf` — italiano
 - `docs/Forgia-Manual-EN.pdf` — inglese

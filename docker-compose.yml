@@ -28,6 +28,8 @@ services:
       POSTGRES_USER: odoo
       POSTGRES_PASSWORD: ${FORGIA_PG_PASSWORD}
       POSTGRES_DB: postgres
+    # only on the server itself (127.0.0.1): the standby server reaches it through its SSH tunnel (app/standby.py)
+    ports: ["127.0.0.1:${FORGIA_PG_LOCAL_PORT:-55432}:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
       - /srv/forgia/backups:/backups

@@ -324,6 +324,22 @@ class DockerRuntime:
     def drop_database(self, db: str) -> None:
         self.drop_db(db)
 
+    # ---- standby server (app/standby.py) ----
+    def pg_admin(self, sql: str) -> list[list[str]]:
+        """Run SQL as the Postgres superuser on the "postgres" database (stops at the first error)."""
+        out = self._pg_ok(f"psql -X -q -U {shlex.quote(settings.pg_user)} -d postgres -v ON_ERROR_STOP=1 -tA -F '|' -c "
+                          + shlex.quote(sql))
+        return [line.split("|") for line in out.splitlines() if line.strip()]
+
+    def pg_shell(self, cmd: str) -> str:
+        """A shell command inside the Postgres container (e.g. to edit pg_hba.conf)."""
+        return self._pg_ok(cmd)
+
+    def compose_dir(self) -> str:
+        """Folder of Forgia's docker-compose files on the host (where install-vps.sh ran)."""
+        c = self._get("forgia-api")
+        return (c.labels or {}).get("com.docker.compose.project.working_dir", "") if c else ""
+
     def host_script(self, script: str, args: list[str], on_line: LineCB) -> int:
         """Run a bash script on the host itself (needed to grow the disk). The container is
         privileged and enters the host's namespaces: use only for vetted scripts."""
@@ -506,8 +522,30 @@ class FakeRuntime:
     def drop_database(self, db: str) -> None:
         self.dbs.discard(db)
 
+    # ---- standby server ----
+    pg_answers: dict = {}   # tests: first words of a query -> rows
+
+    def pg_admin(self, sql: str) -> list[list[str]]:
+        self.calls.append(("pg_admin", sql))
+        for k, rows in self.pg_answers.items():
+            if k in sql:
+                return rows
+        return []
+
+    def pg_shell(self, cmd: str) -> str:
+        self.calls.append(("pg_shell", cmd))
+        return ""
+
+    def compose_dir(self) -> str:
+        return "/root/forgia-backend"
+
     def host_script(self, script: str, args: list[str], on_line) -> int:
         self.calls.append(("host", args))
+        if "FORGIA_STANDBY" in script:
+            on_line("HOSTKEY ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeHostKeyForTests0000000000000000000000")
+            on_line("SSHPORT 22")
+            on_line("ROOTLOGIN prohibit-password")
+            return 0
         on_line("--- disco adesso ---")
         on_line("/dev/mapper/lv-root   39G   28G  9.3G  75% /")
         on_line("PIANO: 1) growpart /dev/sda 3  2) pvresize /dev/sda3  3) lvextend -r -l +100%FREE /dev/lv/root"

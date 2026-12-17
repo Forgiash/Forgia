@@ -98,7 +98,7 @@ async def _drop_database(p, b, log: BuildLog) -> None:
 
 
 async def run_build(build_id: int, restore_backup_id: int | None = None, reset_db: bool = False,
-                    import_file: str | None = None, delete_import: bool = False) -> str:
+                    import_file: str | None = None, delete_import: bool = False, revive: bool = False) -> str:
     with SessionLocal() as s:
         branch_id = s.get(Build, build_id).branch_id
     async with _locks[branch_id]:
@@ -108,7 +108,14 @@ async def run_build(build_id: int, restore_backup_id: int | None = None, reset_d
         flusher = spawn(log.flush_loop())
         status = "failed"
         try:
-            status = await _pipeline(build_id, log, restore_backup_id, reset_db, import_file)
+            if revive:
+                with SessionLocal() as s:
+                    bd = s.get(Build, build_id)
+                    b, p = snapshot(bd.branch), snapshot(bd.branch.project)
+                log.write(f"Progetto {p.name} · branch {b.name} ({b.stage}) · riavvio sul server promosso")
+                status = await _revive(p, b, log)
+            else:
+                status = await _pipeline(build_id, log, restore_backup_id, reset_db, import_file)
             if import_file and delete_import and status != "failed":
                 (imports_dir() / import_file).unlink(missing_ok=True)
                 log.write(f"File {import_file} eliminato per liberare spazio")
@@ -446,6 +453,49 @@ async def _import_odoosh(p, b, file: str, log: BuildLog) -> int:
         log.threadsafe())
 
 
+async def _modules_and_image(p, b, src, log: BuildLog) -> tuple[list[str], list[str]]:
+    """Modules of the repository that can be installed, the modules they need from Odoo, and the
+    image with the Python libraries they declare (set on p.custom_image)."""
+    modules = odoo.detect_modules(odoo.addons_dir(p, b))
+    log.write(f"Moduli nel repository: {', '.join(modules) or 'nessuno'}")
+    if modules:
+        available = await _core_modules(p, log) | odoo.enterprise_modules(p)
+        if available:
+            modules, skipped = odoo.installable(odoo.addons_dir(p, b), available)
+            if skipped:
+                log.write(f"ATTENZIONE: {len(skipped)} moduli del repository saltati per dipendenze mancanti:")
+                for m, why in sorted(skipped.items()):
+                    log.write(f"  - {m}: {why}")
+    # python libraries: requirements.txt + external_dependencies of every module that will be
+    # installed, including the Enterprise modules pulled in by the repository's ones
+    dirs = [odoo.addons_dir(p, b)] + ([odoo.enterprise_dir(p)] if odoo.enterprise_dir(p) else [])
+    closure = odoo.dependency_closure(modules, dirs)
+    repo_set = set(modules)
+    base_deps = sorted(m for m in closure if m not in repo_set and m != "base")
+    extra = sorted({d for folder in dirs for d in odoo.manifest_python_deps(folder, closure)}, key=str.lower)
+    await _python_requirements(p, src, extra, log)
+    return modules, base_deps
+
+
+async def _revive(p, b, log: BuildLog) -> str:
+    """Start a branch again from the database and files it already has, without touching them
+    (after a standby server is promoted): same code, same image recipe, no update, no backup."""
+    rt = get_runtime()
+    db = names.db_name(p.name, b.name)
+    if not await asyncio.to_thread(rt.db_exists, db):
+        log.write(f"Il database {db} non c'e' su questo server: niente da riavviare (ricostruisci il branch)")
+        return "failed"
+    src = names.src_dir(p.name, b.name)
+    await _modules_and_image(p, b, src, log)
+    try:
+        await backups.fix_filestore_owner(p.name, b.name)
+    except Exception as e:  # noqa: BLE001
+        log.write(f"ATTENZIONE: non riesco a sistemare i permessi dei file allegati: {e}")
+    if not await start_service(p, b, log):
+        return "failed"
+    return "warning" if log.errors else "success"
+
+
 async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None, reset_db: bool = False,
                     import_file: str | None = None) -> str:
     rt, T = get_runtime(), asyncio.to_thread
@@ -478,24 +528,7 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         bd.author = bd.author or author
         bd.message = bd.message or subject
         s.commit()
-    modules = odoo.detect_modules(odoo.addons_dir(p, b))
-    log.write(f"Moduli nel repository: {', '.join(modules) or 'nessuno'}")
-    if modules:
-        available = await _core_modules(p, log) | odoo.enterprise_modules(p)
-        if available:
-            modules, skipped = odoo.installable(odoo.addons_dir(p, b), available)
-            if skipped:
-                log.write(f"ATTENZIONE: {len(skipped)} moduli del repository saltati per dipendenze mancanti:")
-                for m, why in sorted(skipped.items()):
-                    log.write(f"  - {m}: {why}")
-    # python libraries: requirements.txt + external_dependencies of every module that will be
-    # installed, including the Enterprise modules pulled in by the repository's ones
-    dirs = [odoo.addons_dir(p, b)] + ([odoo.enterprise_dir(p)] if odoo.enterprise_dir(p) else [])
-    closure = odoo.dependency_closure(modules, dirs)
-    repo_set = set(modules)
-    base_deps = sorted(m for m in closure if m not in repo_set and m != "base")
-    extra = sorted({d for folder in dirs for d in odoo.manifest_python_deps(folder, closure)}, key=str.lower)
-    await _python_requirements(p, src, extra, log)
+    modules, base_deps = await _modules_and_image(p, b, src, log)
 
     await T(rt.stop, cname)
     try:  # files must belong to Odoo, whatever touched them before (copies, restores, older Forgia)

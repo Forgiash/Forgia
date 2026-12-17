@@ -1,4 +1,5 @@
 """End-to-end tests with the simulated runtime (no Docker needed)."""
+import base64
 import hashlib
 import hmac
 import json
@@ -18,6 +19,11 @@ from app import names  # noqa: E402
 from app.runtime import get_runtime  # noqa: E402
 
 H = {"Authorization": "Bearer t0k"}
+
+
+def utcnow_iso() -> str:
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 @pytest.fixture(scope="module")
@@ -1489,3 +1495,129 @@ def test_mail_catcher_admin_page(c):
     exp, sig = cookie.split(".")
     assert c.get("/api/mailcatcher/check", cookies={"forgia_mail": f"{int(exp) + 1}.{sig}"}).status_code == 401
     c.cookies.clear()
+
+
+def test_standby_primary_side(c, monkeypatch):
+    from app import standby
+    from app.config import settings
+    rt = get_runtime()
+    # not paired yet: only the hint about the domain (tests use forgia.localhost, a name of your own)
+    st = c.get("/api/system/standby", headers=H).json()
+    assert st["paired"] is False and st["problems"] == [] and st["portable_domain"] is True
+    assert standby.portable_domain("77-81-234-229.sslip.io") is False and standby.portable_domain("erp.acme.it")
+    assert c.get("/api/system/standby").status_code == 401
+
+    # a one-time code: console address + secret; Postgres gets the replication role and the pg_hba line
+    r = c.post("/api/system/standby/pair-code", headers=H)
+    assert r.status_code == 200, r.text
+    code = r.json()["code"]
+    assert code.startswith("http://console.forgia.localhost#")
+    sql = " ".join(x[1] for x in rt.calls if x[0] == "pg_admin")
+    assert "forgia_replica" in sql and "max_slot_wal_keep_size" in sql
+    assert any(x[0] == "pg_shell" and "host replication forgia_replica" in x[1] for x in rt.calls)
+    assert c.get("/api/system/standby", headers=H).json()["pair_pending"]
+
+    # pairing (public, but only with the code): wrong code, bad key, then the right one
+    key = "ssh-ed25519 " + "A" * 68
+    assert c.post("/api/standby/pair", json={"code": code + "x", "public_key": key}).status_code == 403
+    assert c.post("/api/standby/pair", json={"code": code, "public_key": "ssh-rsa AAAA"}).status_code == 400
+    r = c.post("/api/standby/pair", json={"code": code, "public_key": key + " root@riserva", "standby_ip": "5.6.7.8"})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["repl_user"] == "forgia_replica" and d["slot"] == "forgia_riserva" and d["pg_port"] == 55432
+    assert d["host_keys"] and d["ssh_port"] == 22 and len(d["repl_password"]) == 48
+    host = [x for x in rt.calls if x[0] == "host" and len(x[1]) == 3][-1][1]
+    assert host[1] == key and host[2] == "55432"
+    gate = base64.b64decode(host[0]).decode()
+    assert "rsync --server --sender" in gate and settings.data_dir in gate and "/root/forgia-backend" in gate
+    assert "pg_create_physical_replication_slot('forgia_riserva'" in " ".join(x[1] for x in rt.calls if x[0] == "pg_admin")
+    # the code works only once
+    assert c.post("/api/standby/pair", json={"code": code, "public_key": key}).status_code == 403
+
+    # status: replication as Postgres reports it, last copy as the standby reported it
+    rt.pg_answers = {"FROM pg_stat_replication": [["streaming", "1024", "0.4"]],
+                     "FROM pg_replication_slots WHERE": [["t", "2048", "reserved"]]}
+    (standby.state_dir() / "status.json").write_text(json.dumps(
+        {"at": utcnow_iso(), "ok": True, "seconds": 12, "message": "", "volumes": 3, "lag_s": 1}))
+    st = c.get("/api/system/standby", headers=H).json()
+    assert st["paired"] and st["standby_ip"] == "5.6.7.8" and st["problems"] == []
+    assert st["replication"]["connected"] and st["replication"]["lag_bytes"] == 1024 and st["sync"]["volumes"] == 3
+    # standby gone quiet: problems the console explains
+    rt.pg_answers = {}
+    (standby.state_dir() / "status.json").write_text(json.dumps({"at": "2020-01-01T00:00:00Z", "ok": False}))
+    st = c.get("/api/system/standby", headers=H).json()
+    assert {"not_connected", "sync_failed", "sync_old"} <= set(st["problems"])
+
+    # interval: only the offered values; the gate reads it from a plain file
+    assert c.put("/api/system/standby", headers=H, json={"interval_min": 7}).status_code == 400
+    assert c.put("/api/system/standby", headers=H, json={"interval_min": 10}).json()["interval_min"] == 10
+    assert (standby.state_dir() / "interval").read_text().strip() == "10"
+
+    # the standby-only endpoints refuse on a primary
+    assert c.get("/api/standby/local", headers=H).status_code == 409
+    assert c.post("/api/standby/promote", headers=H, json={"confirm": "PROMUOVI"}).status_code == 409
+
+    # disconnect: slot dropped, key line removed (empty key), settings gone
+    assert c.delete("/api/system/standby", headers=H).status_code == 204
+    assert [x for x in rt.calls if x[0] == "host"][-1][1][1] == ""
+    assert c.get("/api/system/standby", headers=H).json()["paired"] is False
+    acts = [e["target"] for e in c.get("/api/audit", headers=H).json() if e["action"] == "system.standby"]
+    assert {"collegata", "scollegata", "intervallo"} <= set(acts)
+
+
+def test_standby_side(c, monkeypatch, tmp_path):
+    from app import standby
+    from app.config import settings
+    monkeypatch.setattr(settings, "role", "standby")
+    monkeypatch.setattr(settings, "standby_dir", str(tmp_path))
+    (tmp_path / "riserva.conf").write_text("PRIMARIO=77.81.234.229\nRISERVA_IP=5.6.7.8\n")
+    (tmp_path / "stato-sync.json").write_text(json.dumps({"at": utcnow_iso(), "ok": True, "volumes": 2}))
+    rt = get_runtime()
+    rt.pg_answers = {"pg_is_in_recovery()": [["t", "streaming", "2026-12-17T10:00:00Z", "3", "0"]]}
+    assert c.get("/api/health").json()["role"] == "standby"
+    st = c.get("/api/standby/local", headers=H).json()
+    assert st["primary_ip"] == "77.81.234.229" and st["own_ip"] == "5.6.7.8"
+    assert st["replica"]["in_recovery"] is True and st["replica"]["receiver"] == "streaming"
+    assert st["sync"]["volumes"] == 2 and st["promotion"]["state"] == ""
+    # configuration of a standby happens on the primary
+    assert c.get("/api/system/standby", headers=H).status_code == 409
+    # Promote: needs the confirmation word, starts the script on the host, then refuses a second start
+    assert c.post("/api/standby/promote", headers=H, json={"confirm": "si"}).status_code == 422
+    n = len([x for x in rt.calls if x[0] == "host"])
+    assert c.post("/api/standby/promote", headers=H, json={"confirm": "PROMUOVI"}).status_code == 202
+    assert [x for x in rt.calls if x[0] == "host"][n:][0][1] == ["/root/forgia-backend"]
+    (tmp_path / "promozione").write_text("in corso\n")
+    assert c.post("/api/standby/promote", headers=H, json={"confirm": "PROMUOVI"}).status_code == 409
+    rt.pg_answers = {}
+
+
+def test_standby_revive_after_promotion(c):
+    """After a promotion every branch restarts from the data it has: a 'failover' build, no new database."""
+    from app import standby
+    p = c.post("/api/projects", headers=H, json={"name": "riserva-erp"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    rt = get_runtime()
+    cname = names.container("riserva-erp", prod["name"])
+    rt.remove(cname)
+    before = len(rt.calls)
+    (names.backups_dir().parent / standby.REVIVE_FLAG).touch()
+    assert standby.revive_pending()
+    c.portal.call(standby.revive_all)
+    assert not standby.revive_pending()
+    builds = c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()
+    fo = [b for b in builds if b["trigger"] == "failover"]
+    assert fo and fo[0]["status"] == "success", fo
+    assert rt.status(cname) == "running"
+    # nothing was initialised, updated or restored on the way: only the service was started again
+    from app.config import settings
+    assert [x[1] for x in rt.calls[before:] if x[0] == "service"].count(cname) == 1
+    # no Odoo run (init, update, neutralize) on the way: only the chown of the files
+    assert not [x for x in rt.calls[before:] if x[0] == "task" and x[1] != settings.helper_image]
+    # a branch without its database is reported, not recreated
+    db = names.db_name("riserva-erp", prod["name"])
+    rt.dbs.discard(db)
+    (names.backups_dir().parent / standby.REVIVE_FLAG).touch()
+    c.portal.call(standby.revive_all)
+    last = c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]
+    assert last["trigger"] == "failover" and last["status"] == "failed" and db not in rt.dbs

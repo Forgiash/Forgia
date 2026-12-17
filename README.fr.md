@@ -20,7 +20,7 @@ avec vos propres sauvegardes et vos propres données.
 | Documentation et aide intégrée | Documentation et FAQ sur odoo.com / odoo.sh. | Bouton ? à côté des fonctions et sur chaque page de la console : il ouvre le manuel PDF à la page de cette fonction, en italien, anglais, espagnol ou français. | **Avantage Forgia :** aide contextuelle intégrée, dans la langue de la console. |
 | Langue de l'interface | Anglais. | Console en italien, anglais, espagnol et français, choisie dans le menu en haut (la première fois, la langue du navigateur). | **Avantage Forgia :** interface et manuel en quatre langues. |
 | Modules Enterprise | Sources Enterprise fournies et mises à jour par la plateforme ; la licence n'est pas comprise dans le prix de l'hébergement (un abonnement Odoo est nécessaire). | Téléchargés depuis GitHub (odoo/enterprise) avec le jeton GitHub d'un projet qui a accès au dépôt. | **Avantage Odoo.sh :** aucune configuration. **Inconvénient Forgia :** il faut un accès au dépôt Enterprise et un jeton. **Identique :** un abonnement Odoo est nécessaire dans les deux cas. |
-| Haute disponibilité (HA) | Réplication du stockage en temps réel, sauvegardes sur 3 serveurs, surveillance 24 h/24 et 7 j/7, serveurs gérés et migrés par Odoo. Pas de cluster actif-actif annoncé. | Aucune : un seul serveur et un seul PostgreSQL partagé par toutes les instances. | **Avantage Odoo.sh :** redondance des données et intervention gérée. **Inconvénient Forgia :** une panne du serveur arrête toutes les instances ; la reprise est à votre charge. |
+| Haute disponibilité (HA) | Réplication du stockage en temps réel, sauvegardes sur 3 serveurs, surveillance 24 h/24 et 7 j/7, serveurs gérés et migrés par Odoo. Pas de cluster actif-actif annoncé. | Serveur de secours facultatif sur un second VPS : réplique en streaming de la base, copie des fichiers toutes les quelques minutes, bouton **Promouvoir** dans la console. Sans secours : un seul serveur et un seul PostgreSQL partagé par toutes les instances. | **À égalité :** une copie des données dans un autre datacenter, si vous connectez un secours. **Avantage Odoo.sh :** bascule gérée et surveillance 24 h/24 et 7 j/7. **Inconvénient Forgia :** la promotion et le changement de DNS sont à votre charge. |
 | Environnements et déploiement | Production, staging (neutralisé, avec mail catcher) et développement (données de démonstration et tests), mis à jour à chaque push sur GitHub. Le staging au-delà de celui inclus est payant ; les bases de staging sont supprimées au bout d'un mois, celles de développement au bout d'environ 3 jours. | Production, staging neutralisé (sans actions planifiées ni paiements réels) et développement (données de démonstration, tests en option), mis à jour à chaque push via un webhook GitHub signé (HMAC SHA-256). Mail catcher (Mailpit) en staging et en développement : les e-mails se lisent dans l'onglet Email de la branche, selon les règles du rôle. Staging illimité et gratuit ; les bases ne sont jamais supprimées automatiquement. | **Identique :** travail par branches, merge vers la production, neutralisation et mail catcher. **Avantage Forgia :** staging illimité et gratuit, bases de données persistantes. |
 | Accès et sécurité | Compte GitHub uniquement (avec sa vérification en deux étapes) ; SSH vers les builds avec une clé personnelle. | Identifiant et mot de passe locaux avec vérification en deux étapes (TOTP), connexion GitHub en option, jeton de secours (aussi pour les scripts). | **Avantage Forgia :** les collaborateurs n'ont pas besoin d'un compte GitHub. |
 | Outils de développement | Web shell interactif (plusieurs onglets), SSH, éditeur en ligne (IDE), profiler, mail catcher, logs en direct (odoo, install, update, requêtes lentes, webshell, éditeur), onglet Upgrade. | SSH vers le serveur (VPS ou NAS) avec accès root : de là, `docker exec -it` ouvre un shell interactif dans n'importe quel conteneur et `psql` sur toutes les bases. Dans la console : shell du conteneur, une commande non interactive à la fois (psql préconfiguré), dans les limites du rôle et avec chaque commande journalisée ; logs de build et du serveur ; explorateur de bases de données (Adminer) pour les Administrateurs Forgia ; téléchargement des sauvegardes. | **Avantage Forgia :** accès root complet au serveur, explorateur web des bases de données. **Avantage Odoo.sh :** éditeur en ligne, profiler, shell interactif et SSH pour chaque collaborateur selon son rôle (dans Forgia, le SSH est réservé à qui gère le serveur, hors des rôles et du journal d'activité). |
@@ -204,6 +204,18 @@ Les modules Enterprise ne sont pas inclus : il faut un abonnement Odoo et l'acc�
 Placez les modules dans `/srv/forgia/enterprise/<version>` (par exemple `18.0/`), définissez
 `FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` et créez le projet avec `"edition":"enterprise"`.
 
+## Serveur de secours
+
+Un second VPS, de préférence dans un autre datacenter, garde une copie à jour de tout et est prêt à remplacer le serveur principal.
+
+- **Base de données :** réplication en streaming de Postgres via un tunnel SSH ; le port de Postgres reste fermé vers Internet.
+- **Fichiers :** toutes les 2 à 60 minutes (réglable dans la console), le secours copie avec rsync le dossier de Forgia, la base de la console et les pièces jointes de chaque instance.
+- **Clé limitée :** la clé SSH du secours peut seulement lire ces dossiers, ouvrir le tunnel et envoyer son état.
+- **Connexion :** dans Système → Serveur de secours, créez un code valable 24 heures, puis lancez `installa-riserva.cmd` sur votre PC avec l'IP du nouveau VPS.
+- **Promotion :** si le principal s'arrête, cliquez sur **Promouvoir** dans la console du secours (ou lancez `promuovi-riserva.cmd`). En quelques minutes, le secours isole l'ancien principal s'il répond, promeut Postgres et redémarre toutes les instances ; il reste à pointer le DNS vers son IP.
+
+Il faut un domaine à vous avec un TTL bas (60 à 300 secondes) : avec sslip.io, l'adresse contient l'IP et change pour tout le monde après une promotion. Détails dans la section 8.10 du manuel.
+
 ## Avant la mise en production
 
 - **Sécurité :** l'API a accès au socket Docker, donc qui possède le jeton contrôle le serveur.
@@ -233,12 +245,13 @@ app/
   backups.py   dump de la base + filestore, restauration, sauvegardes quotidiennes
   runtime.py   Docker réel ou simulé
   gitops.py    clone / fetch / checkout
+  standby.py   serveur de secours : état, code, promotion
 tests/         tests de bout en bout en mode simulé
 ```
 
 ## Documentation
 
-Quatre manuels utilisateur complets, de 46 pages chacun, se trouvent dans `docs/` :
+Quatre manuels utilisateur complets, de 48 à 49 pages chacun, se trouvent dans `docs/` :
 
 - `docs/Forgia-Manuel-FR.pdf` : français
 - `docs/Forgia-Manual-EN.pdf` : anglais

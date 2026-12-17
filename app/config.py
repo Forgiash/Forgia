@@ -58,6 +58,14 @@ class Settings(BaseSettings):
 
     # Sign-in with GitHub (optional): an OAuth App on github.com with callback
     # https://console.<domain>/api/auth/github/callback
+    # Standby server (app/standby.py): "primary" is a normal Forgia; "standby" is the second VPS that
+    # keeps a streaming replica of Postgres and a copy of the files, and only shows its status and the
+    # Promote button until it is promoted.
+    role: str = "primary"
+    standby_dir: str = "/srv/forgia-riserva"   # standby only: its own key, settings and state (never synced)
+    pg_local_port: int = 55432                  # Postgres published on 127.0.0.1 of the host, for the tunnel
+    standby_wal_keep: str = "8GB"              # WAL kept for a standby that is behind, at most (then it resyncs)
+
     github_client_id: str = ""
     github_client_secret: str = ""
 

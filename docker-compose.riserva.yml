@@ -1,0 +1,23 @@
+# Server di riserva (install-riserva.sh): si aggiunge al file principale finche' la riserva non viene promossa.
+#   tunnel   collegamento SSH al Postgres del server principale, per la replica in streaming
+#   api      in modalita' riserva (FORGIA_ROLE=standby nel .env): solo stato e pulsante Promuovi,
+#            raggiungibile su https://<IP della riserva>[:porta]/ (certificato di Traefik: il browser avvisa)
+services:
+  tunnel:
+    build: ./riserva
+    image: forgia-tunnel
+    container_name: forgia-tunnel
+    restart: unless-stopped
+    command: ["sh", "/riserva/tunnel.sh"]
+    volumes:
+      - /srv/forgia-riserva:/k:ro
+      - ./riserva:/riserva:ro
+    networks: [forgia]
+
+  api:
+    volumes:
+      - /srv/forgia-riserva:/srv/forgia-riserva
+    labels:
+      traefik.http.routers.forgia-api.rule: PathPrefix(`/`)
+      traefik.http.routers.forgia-api.priority: "1"
+      traefik.http.routers.forgia-api.tls: "true"
