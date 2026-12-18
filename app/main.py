@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import update
 
-from . import accounts, api, backups, dbadmin, mailcatcher, metrics, names, standby, system, tls, updates, webhooks
+from . import accounts, api, backups, connect, dbadmin, mailcatcher, metrics, names, standby, system, tls, updates, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine
 from .models import Base, Build, utcnow
@@ -83,6 +83,8 @@ app.include_router(dbadmin.router)
 app.include_router(mailcatcher.router)
 app.include_router(standby.router)
 app.include_router(standby.public)
+app.include_router(connect.router)
+app.include_router(connect.public)
 
 
 @app.get("/api/health", tags=["system"])

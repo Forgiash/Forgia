@@ -1565,6 +1565,104 @@ def test_standby_primary_side(c, monkeypatch):
     assert {"collegata", "scollegata", "intervallo"} <= set(acts)
 
 
+def test_standby_install_from_console(c, monkeypatch):
+    """The console installs the standby: root password used once, then only its own key."""
+    import re as _re
+    from app import standby
+    log_bytes = ("\x1b[1m1/7 Controllo del sistema\x1b[0m\nRiserva pronta\n").encode()
+    calls, conns = [], []
+
+    class Cli:
+        def __init__(self, **kw):
+            self.kw = kw
+        def open_sftp(self):
+            class S:
+                def put(self, src, dst):
+                    calls.append(("put", dst))
+                def close(self):
+                    pass
+            return S()
+        def close(self):
+            pass
+
+    def connect(ip, port, password=None, pkey=None, trust_new=False):
+        conns.append((ip, port, password, type(pkey).__name__ if pkey else None, trust_new))
+        if password == "sbagliata":
+            raise standby.InstallError("auth_failed")
+        return Cli()
+
+    def run_bytes(cli, cmd, timeout=120):
+        calls.append(("cmd", cmd))
+        if cmd.startswith("id -u"):
+            return 0, b"0\n"
+        if "nohup" in cmd:
+            m = _re.search(r"--codice='([^']+)'", cmd)
+            if m:   # what install-riserva.sh does on the VPS: pair with the code
+                r = c.post("/api/standby/pair", json={"code": m.group(1), "public_key": "ssh-ed25519 " + "B" * 68,
+                                                      "standby_ip": "5.6.7.9"})
+                assert r.status_code == 200, r.text
+            return 0, b"4242\n"
+        if cmd.startswith("tail -c +"):
+            off = int(cmd.split("+")[1].split()[0]) - 1
+            return 0, log_bytes[off:]
+        if cmd.startswith("kill -0"):
+            return 0, b"finito\n"
+        return 0, b""
+
+    monkeypatch.setattr(standby, "ssh_connect", connect)
+    monkeypatch.setattr(standby, "_run_bytes", run_bytes)
+    monkeypatch.setattr(standby.time, "sleep", lambda s: None)
+
+    def wait():
+        for _ in range(200):
+            st = c.get("/api/system/standby", headers=H).json()
+            if st["install"] and st["install"]["state"] != "running":
+                return st
+            time.sleep(0.05)
+        raise AssertionError("install did not finish")
+
+    # checks before anything starts
+    url = "/api/system/standby/install"
+    assert c.post(url, headers=H, json={"ip": "5.6.7"}).status_code == 400
+    assert c.post(url, headers=H, json={"ip": "5.6.7.9"}).status_code == 400          # no password, no key
+    assert c.post(url, json={"ip": "5.6.7.9", "password": "x"}).status_code == 401
+    # wrong password: a clear error, nothing installed
+    assert c.post(url, headers=H, json={"ip": "5.6.7.9", "password": "sbagliata"}).status_code == 202
+    st = wait()
+    assert st["install"]["state"] == "failed" and st["install"]["error"] == "auth_failed" and not st["paired"]
+    # right password: key added, then only the key; package uploaded; install-riserva.sh run with a code
+    calls.clear(); conns.clear()
+    r = c.post(url, headers=H, json={"ip": "5.6.7.9", "password": "segreta", "overwrite": True})
+    assert r.status_code == 202, r.text
+    st = wait()
+    assert st["install"]["state"] == "ok", st["install"]
+    assert st["paired"] and st["can_update"] and st["install"]["log"][-1] == "== done"
+    assert "Riserva pronta" in st["install"]["log"] and "1/7 Controllo del sistema" in st["install"]["log"]
+    assert conns[0] == ("5.6.7.9", 22, "segreta", None, True)
+    assert all(x[2] is None and x[3] == "Ed25519Key" for x in conns[1:])
+    pub = (standby.state_dir() / "console_key.pub").read_text().strip()
+    assert any(x[0] == "cmd" and pub in x[1] and "authorized_keys" in x[1] for x in calls)
+    assert ("put", "/root/forgia.tar.gz") in calls
+    assert any(x[0] == "cmd" and "install-riserva.sh --codice=" in x[1] and "--sovrascrivi" in x[1] for x in calls)
+    # the password is nowhere on disk
+    for f in standby.state_dir().iterdir():
+        if f.is_file():
+            assert b"segreta" not in f.read_bytes(), f
+    # a second install while one is paired is refused; the update uses the key only
+    assert c.post(url, headers=H, json={"ip": "5.6.7.9", "password": "segreta"}).status_code == 409
+    calls.clear(); conns.clear()
+    log_bytes = b"Riserva aggiornata\n"
+    assert c.post("/api/system/standby/update", headers=H).status_code == 202
+    st = wait()
+    assert st["install"]["state"] == "ok" and st["install"]["mode"] == "update"
+    assert conns and all(x[2] is None for x in conns)
+    assert any("install-riserva.sh  >" in x[1] for x in calls if x[0] == "cmd")
+    # disconnect: the console forgets the key and the standby
+    assert c.delete("/api/system/standby", headers=H).status_code == 204
+    assert not (standby.state_dir() / "console_key").exists()
+    assert c.post("/api/system/standby/update", headers=H).status_code == 409
+
+
 def test_standby_side(c, monkeypatch, tmp_path):
     from app import standby
     from app.config import settings
@@ -1644,3 +1742,58 @@ def test_mail_catcher_options_known_to_odoo(c):
                     assert cmd[i + 1] == "forgia-mailpit" and cmd[cmd.index("--smtp-port") + 1] == "1025"
                 else:
                     assert not flags
+
+
+def test_open_signs_in_as_odoo_admin(c, monkeypatch):
+    """Open = Connect on Odoo.sh: a one-time link that sets Odoo's admin session on the instance's host."""
+    from app import connect
+    p = c.post("/api/projects", headers=H, json={"name": "connetti", "odoo_version": "18.0"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    dev = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "feat-c", "stage": "dev"}).json()
+    wait_build(c, c.get(f"/api/branches/{dev['id']}/builds", headers=H).json()[0]["id"])
+    uid = c.post("/api/users", headers=H, json={"username": "colla", "password": "colla" * 3, "role": "user"}).json()["id"]
+    c.put(f"/api/projects/{p['id']}/members/{uid}", headers=H, json={"role": "developer"})
+    D = _login(c, "colla", "colla" * 3)
+
+    rt = get_runtime()
+    seen = []
+
+    def fake_exec(name, cmd, env=None):
+        seen.append((name, cmd, env))
+        return 0, "WARNING something\nFORGIA_SID=abc123sid\nFORGIA_LOGIN=admin\n"
+    monkeypatch.setattr(rt, "exec", fake_exec)
+
+    # role rules of the branch: a developer opens development, not production
+    assert c.post(f"/api/branches/{prod['id']}/connect", headers=D).status_code == 403
+    r = c.post(f"/api/branches/{dev['id']}/connect", headers=D)
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["login"] == "admin" and out["url"].startswith(dev["url"] + "/__forgia/connect?t=")
+    name, cmd, env = seen[-1]
+    assert name == names.container("connetti", "feat-c") and cmd.startswith("odoo shell -d ")
+    assert "_compute_session_token" in cmd and env["PGHOST"]
+
+    ticket = out["url"].split("t=", 1)[1]
+    host = dev["url"].split("://", 1)[1]
+    # wrong host: refused, and the ticket is gone
+    assert c.get(f"/__forgia/connect?t={ticket}", headers={"host": "altro.forgia.localhost"},
+                 follow_redirects=False).status_code == 403
+    t2 = c.post(f"/api/branches/{dev['id']}/connect", headers=D).json()["url"].split("t=", 1)[1]
+    ok = c.get(f"/__forgia/connect?t={t2}", headers={"host": host}, follow_redirects=False)
+    assert ok.status_code == 303 and ok.headers["location"] == "/web"
+    assert "session_id=abc123sid" in ok.headers["set-cookie"] and "HttpOnly" in ok.headers["set-cookie"]
+    # once only
+    assert c.get(f"/__forgia/connect?t={t2}", headers={"host": host}, follow_redirects=False).status_code == 403
+
+    # no admin in the database, or the container is stopped: clear errors
+    monkeypatch.setattr(rt, "exec", lambda *a, **k: (0, "FORGIA_ERROR=noadmin\n"))
+    assert c.post(f"/api/branches/{dev['id']}/connect", headers=H).json()["detail"].startswith("nel database")
+    rt.containers[names.container("connetti", "feat-c")] = "exited"
+    assert c.post(f"/api/branches/{dev['id']}/connect", headers=H).status_code == 409
+
+    # the activity log records who signed in where
+    ev = c.get("/api/audit?user=colla", headers=H).json()
+    assert any(e["action"] == "branch.connect" and e["target"] == "connetti/feat-c" and e["detail"] == "Odoo: admin"
+               for e in ev)
+    assert connect.parse("x\nFORGIA_SID=s\n") == {"FORGIA_SID": "s"}

@@ -51,6 +51,13 @@ services:
       traefik.http.routers.forgia-api.entrypoints: websecure
       traefik.http.routers.forgia-api.tls.certresolver: le
       traefik.http.services.forgia-api.loadbalancer.server.port: "8000"
+      # "Open" in the console signs in to Odoo as admin (app/connect.py): /__forgia/connect on every
+      # instance host comes here, with a one-time ticket, and sets Odoo's session cookie for that host
+      traefik.http.routers.forgia-connect.rule: PathPrefix(`/__forgia/connect`)
+      traefik.http.routers.forgia-connect.priority: "10000"
+      traefik.http.routers.forgia-connect.entrypoints: websecure
+      traefik.http.routers.forgia-connect.tls: "true"
+      traefik.http.routers.forgia-connect.service: forgia-api
     networks: [forgia]
 
   # Database tool, reachable only at https://console.<domain>/db/ after Forgia's login (app/dbadmin.py).

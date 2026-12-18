@@ -291,7 +291,8 @@ def overview() -> dict:
            "paired_at": (cfg["paired_at"] + "Z") if cfg.get("paired_at") else None,
            "interval_min": int(cfg.get("interval_min") or 5), "intervals": list(INTERVALS), "pair_pending": pending,
            "isolated": (state_dir() / "isolato").exists(), "wal_keep": settings.standby_wal_keep,
-           "replication": None, "sync": None, "sync_age_s": None, "problems": []}
+           "replication": None, "sync": None, "sync_age_s": None, "problems": [], "install": install_state(),
+           "can_update": paired and bool(cfg.get("console_ssh")) and (state_dir() / "console_key").exists()}
     if not paired:
         if not res["portable_domain"]:
             res["problems"].append("domain_sslip")
@@ -341,23 +342,29 @@ async def standby_save(data: StandbyIn, actor: Actor = Depends(require_admin)):
     return await T(overview)
 
 
-@router.post("/pair-code")
-async def standby_pair_code(actor: Actor = Depends(require_admin)):
-    """A one-time code for installa-riserva.cmd: the console's address plus a secret, valid 24 hours."""
-    _not_standby()
+def _new_code() -> dict:
+    """Prepare Postgres and make a one-time pairing code (console address + secret, valid 24 hours)."""
     cfg = config()
     cfg.setdefault("repl_password", secrets.token_hex(24))
-    try:
-        await T(_prepare_postgres, cfg["repl_password"])
-    except RuntimeError as e:
-        raise HTTPException(409, f"preparazione della replica non riuscita: {e}") from None
+    _prepare_postgres(cfg["repl_password"])
     token = secrets.token_urlsafe(24)
     expires = utcnow() + timedelta(hours=PAIR_HOURS)
     cfg["pair"] = {"hash": hashlib.sha256(token.encode()).hexdigest(), "expires": expires.isoformat()}
     cfg.setdefault("interval_min", 5)
-    await T(_save, cfg)
-    audit(actor, "system.standby", "codice di collegamento")
+    _save(cfg)
     return {"code": f"{console_url()}#{token}", "expires": expires.isoformat() + "Z"}
+
+
+@router.post("/pair-code")
+async def standby_pair_code(actor: Actor = Depends(require_admin)):
+    """A one-time code for installa-riserva.cmd (installation from the PC instead of the console)."""
+    _not_standby()
+    try:
+        res = await T(_new_code)
+    except RuntimeError as e:
+        raise HTTPException(409, f"preparazione della replica non riuscita: {e}") from None
+    audit(actor, "system.standby", "codice di collegamento")
+    return res
 
 
 @router.delete("", status_code=204)
@@ -371,13 +378,285 @@ async def standby_unpair(actor: Actor = Depends(require_admin)):
         get_runtime().pg_admin(f"DO $$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname = '{REPL_USER}') THEN "
                                f"ALTER ROLE {REPL_USER} NOLOGIN; END IF; END $$")
         _host("")
-        for f in ("config.json", "status.json", "forgia.db", "isolato", "interval"):
+        for f in ("config.json", "status.json", "forgia.db", "isolato", "interval", "console_key",
+                  "console_key.pub", "known_hosts", "install.json", "install.log", "forgia-backend.tar.gz"):
             (state_dir() / f).unlink(missing_ok=True)
     try:
         await T(work)
     except Exception as e:  # noqa: BLE001
         raise HTTPException(409, f"scollegamento non riuscito: {str(e)[:200]}") from None
     audit(actor, "system.standby", "scollegata", cfg.get("standby_ip", ""))
+
+
+# ---------------------------------------------------------------- primary: install the standby from the console
+# The console logs into the new VPS as root with the password (or a private key) typed in the Standby tab,
+# adds its own key to root's authorized_keys and from then on uses only that key: the password is never
+# written anywhere. It uploads this server's forgia-backend folder (without .env), runs install-riserva.sh
+# there with a fresh pairing code and streams its output into the tab. The same key later updates the standby.
+INSTALL_STEPS = ("connect", "key", "package", "upload", "install", "done")
+INSTALL_TIMEOUT = 2 * 3600
+REMOTE_LOG = "/root/forgia-riserva-install.log"
+_install_task: asyncio.Task | None = None
+
+
+class InstallError(Exception):
+    """code: short identifier the console translates; detail: technical text (logged, shown as is)."""
+    def __init__(self, code: str, detail: str = "") -> None:
+        super().__init__(code)
+        self.code, self.detail = code, detail
+
+
+def _istate() -> dict:
+    return _read_json(state_dir() / "install.json") or {}
+
+
+def _iset(**kw) -> None:
+    st = _istate()
+    st.update(kw, updated=utcnow().isoformat(timespec="seconds") + "Z")
+    _write(state_dir() / "install.json", json.dumps(st))
+
+
+def _ilog(line: str) -> None:
+    p = state_dir() / "install.log"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("a", encoding="utf-8") as f:
+        f.write(line.rstrip("\n")[:2000] + "\n")
+
+
+def install_state() -> dict | None:
+    st = _istate()
+    if not st:
+        return None
+    if st.get("state") == "running" and (_install_task is None or _install_task.done()):
+        st["state"], st["error"] = "failed", st.get("error") or "interrupted"  # the console restarted meanwhile
+    try:
+        lines = (state_dir() / "install.log").read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        lines = []
+    st["log"] = lines[-80:]
+    return st
+
+
+def _console_key():
+    """This console's own key for the standby (ed25519, OpenSSH format, made once)."""
+    import paramiko
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    path = state_dir() / "console_key"
+    if not path.exists():
+        k = Ed25519PrivateKey.generate()
+        pem = k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.OpenSSH,
+                              serialization.NoEncryption()).decode()
+        pub = k.public_key().public_bytes(serialization.Encoding.OpenSSH, serialization.PublicFormat.OpenSSH).decode()
+        _write(path, pem)
+        _write(state_dir() / "console_key.pub", pub + " forgia-console\n", 0o644)
+    key = paramiko.Ed25519Key.from_private_key_file(str(path))
+    return key, (state_dir() / "console_key.pub").read_text().strip()
+
+
+def _user_key(text: str):
+    import io
+    import paramiko
+    err = ""
+    for cls in (paramiko.Ed25519Key, paramiko.ECDSAKey, paramiko.RSAKey):
+        try:
+            return cls.from_private_key(io.StringIO(text.strip() + "\n"))
+        except paramiko.PasswordRequiredException:
+            raise InstallError("key_passphrase") from None
+        except Exception as e:  # noqa: BLE001
+            err = err or str(e)
+    raise InstallError("bad_key", err[:200])
+
+
+def ssh_connect(ip: str, port: int, password: str | None = None, pkey=None, trust_new: bool = False):
+    """Log in as root. The standby's host key is learned at the first login (with password or the
+    user's key) and checked from then on."""
+    import socket
+    import paramiko
+    kh = state_dir() / "known_hosts"
+    cli = paramiko.SSHClient()
+    if kh.exists():
+        cli.load_host_keys(str(kh))
+    cli.set_missing_host_key_policy(paramiko.AutoAddPolicy() if trust_new else paramiko.RejectPolicy())
+    try:
+        cli.connect(ip, port=port, username="root", password=password, pkey=pkey, timeout=20, banner_timeout=30,
+                    auth_timeout=30, allow_agent=False, look_for_keys=False)
+    except paramiko.AuthenticationException:
+        raise InstallError("auth_failed") from None
+    except paramiko.BadHostKeyException:
+        raise InstallError("host_key_changed") from None
+    except paramiko.SSHException as e:
+        if "not found in known_hosts" in str(e):
+            raise InstallError("host_key_changed") from None
+        raise InstallError("unreachable", str(e)[:200]) from None
+    except (OSError, socket.timeout) as e:
+        raise InstallError("unreachable", str(e)[:200]) from None
+    if trust_new:
+        cli.save_host_keys(str(kh))
+    return cli
+
+
+def _run_bytes(cli, cmd: str, timeout: int = 120) -> tuple[int, bytes]:
+    _, out, err = cli.exec_command(cmd, timeout=timeout)
+    data = out.read() + err.read()
+    return out.channel.recv_exit_status(), data
+
+
+def _run(cli, cmd: str, timeout: int = 120) -> tuple[int, str]:
+    rc, data = _run_bytes(cli, cmd, timeout)
+    return rc, data.decode(errors="replace")
+
+
+def _package() -> Path:
+    """This server's forgia-backend folder as a tarball, .env left out (the standby builds its own)."""
+    rt = get_runtime()
+    src = rt.compose_dir() or "/root/forgia-backend"
+    out = state_dir() / "forgia-backend.tar.gz"
+    out.unlink(missing_ok=True)
+    lines: list[str] = []
+    rc = rt.run_task("forgia-riserva-pacchetto", settings.helper_image,
+                     ["sh", "-c", "tar czf /out/forgia-backend.tar.gz -C /x --exclude=forgia-backend/.env "
+                      "--exclude='forgia-backend/*.log' --exclude='forgia-backend/.pytest_cache' --exclude='*/__pycache__' forgia-backend"],
+                     {}, {src: {"bind": "/x/forgia-backend", "mode": "ro"},
+                          str(state_dir()): {"bind": "/out", "mode": "rw"}}, lines.append)
+    if rc != 0 or not out.exists():
+        raise InstallError("package_failed", " ".join(lines[-3:])[:300])
+    return out
+
+
+def _install_job(mode: str, ip: str, port: int, password: str | None, user_key: str | None, overwrite: bool) -> None:
+    def step(name: str) -> None:
+        _iset(step=name)
+        _ilog(f"== {name}")
+
+    try:
+        step("connect")
+        if mode == "install":
+            pkey = _user_key(user_key) if user_key else None
+            (state_dir() / "known_hosts").unlink(missing_ok=True)   # a new VPS, or one reinstalled: learn it again
+            cli = ssh_connect(ip, port, password=password, pkey=pkey, trust_new=True)
+            password = None
+            step("key")
+            ck, pub = _console_key()
+            rc, out = _run(cli, f"id -u && umask 077 && mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && "
+                                f"(grep -qxF '{pub}' ~/.ssh/authorized_keys || echo '{pub}' >> ~/.ssh/authorized_keys)")
+            cli.close()
+            if rc != 0 or out.split()[:1] != ["0"]:
+                raise InstallError("not_root", out[-200:])
+            cli = ssh_connect(ip, port, pkey=ck)   # from now on only this console's key
+            cfg = config()
+            cfg["console_ssh"] = {"ip": ip, "port": port}
+            _save(cfg)
+        else:
+            ck, _ = _console_key()
+            cli = ssh_connect(ip, port, pkey=ck)
+        _ilog(f"ssh root@{ip}:{port} ok")
+        step("package")
+        tar = _package()
+        step("upload")
+        sftp = cli.open_sftp()
+        try:
+            sftp.put(str(tar), "/root/forgia.tar.gz")
+        finally:
+            sftp.close()
+        tar.unlink(missing_ok=True)
+        step("install")
+        args = ""
+        if mode == "install":
+            args = "--codice='" + _new_code()["code"] + "'" + (" --sovrascrivi" if overwrite else "")
+        rc, out = _run(cli, f"cd /root && tar xzf forgia.tar.gz && cd forgia-backend && "
+                            f"(nohup sh install-riserva.sh {args} > {REMOTE_LOG} 2>&1 & echo $!)")
+        pid = out.strip().splitlines()[-1] if out.strip() else ""
+        if rc != 0 or not pid.isdigit():
+            raise InstallError("install_failed", out[-300:])
+        sent, start, ok_text = 0, time.time(), "Riserva pronta" if mode == "install" else "Riserva aggiornata"
+        seen = False
+        while True:
+            time.sleep(3)
+            try:
+                _, alive = _run(cli, f"kill -0 {pid} 2>/dev/null && echo vivo || echo finito", 30)
+                _, raw = _run_bytes(cli, f"tail -c +{sent + 1} {REMOTE_LOG}", 60)   # after: nothing missed
+            except Exception:  # noqa: BLE001  connection dropped: the install goes on there, reconnect
+                cli.close()
+                time.sleep(10)
+                cli = ssh_connect(ip, port, pkey=ck)
+                continue
+            if raw:
+                cut = raw.rfind(b"\n") + 1 if "finito" not in alive else len(raw)  # whole lines only
+                sent += cut
+                for line in re.sub(r"\x1b\[[0-9;]*m", "", raw[:cut].decode(errors="replace")).splitlines():
+                    _ilog(line)
+                    seen = seen or ok_text in line
+            if "finito" in alive:
+                break
+            if time.time() - start > INSTALL_TIMEOUT:
+                raise InstallError("timeout")
+        cli.close()
+        if not seen:
+            raise InstallError("install_failed")
+        _ilog("== done")
+        _iset(state="ok", step="done")
+    except InstallError as e:
+        if e.detail:
+            _ilog(e.detail)
+        _ilog(f"== errore: {e.code}")
+        _iset(state="failed", error=e.code)
+    except Exception as e:  # noqa: BLE001
+        log.exception("standby install")
+        _ilog(str(e)[:300])
+        _iset(state="failed", error="unexpected")
+
+
+def _start_install(mode: str, ip: str, port: int, password=None, user_key=None, overwrite=False) -> None:
+    global _install_task
+    if _install_task is not None and not _install_task.done():
+        raise HTTPException(409, "installazione della riserva gia' in corso")
+    state_dir().mkdir(parents=True, exist_ok=True)
+    (state_dir() / "install.log").write_text("")
+    _write(state_dir() / "install.json", json.dumps({
+        "state": "running", "mode": mode, "ip": ip, "port": port, "step": "connect", "error": None,
+        "started": utcnow().isoformat(timespec="seconds") + "Z"}))
+    _install_task = asyncio.get_running_loop().create_task(
+        T(_install_job, mode, ip, port, password, user_key, overwrite))
+
+
+class InstallIn(BaseModel):
+    ip: str = Field(max_length=45)
+    ssh_port: int = Field(22, ge=1, le=65535)
+    password: str | None = Field(None, max_length=200)
+    private_key: str | None = Field(None, max_length=20000)
+    overwrite: bool = False
+
+
+@router.post("/install", status_code=202)
+async def standby_install(data: InstallIn, actor: Actor = Depends(require_admin)):
+    """Install the standby on a second VPS: root password (or a private key) used once, never stored."""
+    _not_standby()
+    ip = data.ip.strip()
+    if not IP_RE.match(ip) or any(int(x) > 255 for x in ip.split(".")):
+        raise HTTPException(400, "indirizzo IP non valido")
+    if re.search(r"(^|[^0-9])" + re.escape(ip) + r"([^0-9]|$)", settings.base_domain.replace("-", ".")):
+        raise HTTPException(400, "questo e' l'IP del server principale: la riserva va su un'altra VPS")
+    if not (data.password or "").strip() and not (data.private_key or "").strip():
+        raise HTTPException(400, "serve la password di root o una chiave SSH")
+    if config().get("standby_ip"):
+        raise HTTPException(409, "c'e' gia' una riserva collegata: scollegala prima di installarne un'altra")
+    _start_install("install", ip, data.ssh_port, (data.password or None), (data.private_key or None), data.overwrite)
+    audit(actor, "system.standby", "installazione", ip)
+    return await T(overview)
+
+
+@router.post("/update", status_code=202)
+async def standby_update(actor: Actor = Depends(require_admin)):
+    """Bring the standby's program up to date with this server's, with the console's key."""
+    _not_standby()
+    cfg = config()
+    ssh = cfg.get("console_ssh") or {}
+    if not cfg.get("standby_ip") or not ssh.get("ip") or not (state_dir() / "console_key").exists():
+        raise HTTPException(409, "la riserva non e' stata installata dalla console: aggiornala da installa-riserva.cmd")
+    _start_install("update", ssh["ip"], int(ssh.get("port") or 22))
+    audit(actor, "system.standby", "aggiornamento", cfg["standby_ip"])
+    return await T(overview)
 
 
 # ---- the standby calls this once, from install-riserva.sh, with the code shown in the console ----

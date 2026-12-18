@@ -39,6 +39,15 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${FORGIA_DATA_DIR}:${FORGIA_DATA_DIR}
+    labels:
+      traefik.enable: "true"
+      # "Open" in the console signs in to Odoo as admin (app/connect.py): /__forgia/connect on every
+      # instance host comes here, with a one-time ticket, and sets Odoo's session cookie for that host
+      traefik.http.routers.forgia-connect.rule: PathPrefix(`/__forgia/connect`)
+      traefik.http.routers.forgia-connect.priority: "10000"
+      traefik.http.routers.forgia-connect.entrypoints: web
+      traefik.http.routers.forgia-connect.service: forgia-api
+      traefik.http.services.forgia-api.loadbalancer.server.port: "8000"
     networks: [forgia]
 
   # Mail catcher for staging and development (app/mailcatcher.py): read from the console, tab "Email"

@@ -388,6 +388,10 @@ class FakeRuntime:
             on_line("Database caricato: 3 utenti")
             on_line("Importazione completata")
             return 0
+        if command[:2] == ["sh", "-c"] and "/out/forgia-backend.tar.gz" in command[2]:  # standby package
+            out = next(h for h, v in volumes.items() if v["bind"] == "/out")
+            Path(out, "forgia-backend.tar.gz").write_bytes(b"fake tarball")
+            return 0
         if command[:2] == ["sh", "-c"] and command[2].startswith("ls "):
             for m in ("base", "web", "sale", "stock", "account", "mrp", "point_of_sale"):
                 on_line(m)

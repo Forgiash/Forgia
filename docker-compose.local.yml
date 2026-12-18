@@ -13,4 +13,8 @@ services:
   api:
     ports: ["8000:8000"]
     labels:
-      traefik.enable: "false"
+      # Traefik only for /__forgia/connect (the Open button, app/connect.py); the console stays on :8000.
+      # The console router of docker-compose.yml wants websecure, which does not exist here: Traefik skips it.
+      traefik.enable: "true"
+      traefik.http.routers.forgia-connect.entrypoints: web
+      traefik.http.routers.forgia-connect.tls: "false"
