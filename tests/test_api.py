@@ -1982,3 +1982,23 @@ def test_killed_test_run_is_not_blamed_on_a_module(tmp_path):
     rc, lines = asyncio.run(go())
     assert rc == 137 and len(runs) == 1
     assert not any("salto mod_a" in l for l in lines)
+
+
+def test_delete_branch_stops_its_build(c):
+    """Deleting a development branch while it builds: the build must not recreate its database."""
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "via-il-branch", "odoo_version": "18.0"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    br = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "wip", "stage": "dev"})
+    assert br.status_code < 300, br.text
+    bid = br.json()["id"]
+    old, rt.delay = rt.delay, 0.5
+    try:
+        time.sleep(0.1)
+        assert c.delete(f"/api/branches/{bid}", headers=H).status_code == 204
+    finally:
+        rt.delay = old
+    time.sleep(2)
+    assert not [n for n in rt.containers if n.startswith(names.container("via-il-branch", "wip"))]
+    assert not [d for d in rt.dbs if d == names.db_name("via-il-branch", "wip")]

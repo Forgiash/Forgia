@@ -304,6 +304,8 @@ async def delete_branch(bid: int, actor: Actor = Depends(current_actor), s: Sess
     if b.stage == "prod":
         raise HTTPException(400, "il branch di produzione non si elimina")
     pname, bname = b.project.name, b.name
+    # a build still running would recreate the database or the container after the deletion
+    await builder.stop_builds([b.id])
     s.delete(b)
     s.commit()
     audit(actor, "branch.delete", f"{pname}/{bname}")
