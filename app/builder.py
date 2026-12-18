@@ -134,8 +134,11 @@ async def _odoo(p, b, cmd: list[str], log: BuildLog) -> tuple[int, int]:
     """Run a one-shot Odoo command; returns (exit code, error lines)."""
     before = log.errors
     log.write("$ " + " ".join(cmd))
+    # a test that never ends (e.g. waiting for a page) must not block the branch's queue forever
+    limit = settings.test_timeout_minutes * 60 if "--test-enable" in cmd else 0
+    extra = {"timeout": limit} if limit > 0 else {}
     rc = await asyncio.to_thread(get_runtime().run_task, names.container(p.name, b.name) + "-task",
-                                 odoo.image(p), cmd, odoo.env(), odoo.volumes(p, b), log.threadsafe())
+                                 odoo.image(p), cmd, odoo.env(), odoo.volumes(p, b), log.threadsafe(), **extra)
     await asyncio.sleep(0)  # let queued log lines land before counting
     return rc, log.errors - before
 

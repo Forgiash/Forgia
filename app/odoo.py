@@ -135,12 +135,15 @@ def mail_args(p: Project, b: Branch) -> list[str]:
 
 
 def init_cmd(p: Project, b: Branch, modules: list[str], with_demo: bool, tests: bool) -> list[str]:
+    with_tests = tests and bool(modules)
+    # with tests the web server stays on, as on Odoo.sh: browser tests need it, and so do PDF reports
+    # (wkhtmltopdf downloads styles and images from Odoo and waits forever when nobody answers)
     cmd = ["odoo", *base_args(p, b), "-i", ",".join(["base", *modules]),
-           *demo_args(p, with_demo), *mail_args(p, b), "--stop-after-init", "--no-http"]
+           *demo_args(p, with_demo), *mail_args(p, b), "--stop-after-init", *([] if with_tests else ["--no-http"])]
     langs = ",".join(x.strip() for x in settings.languages.split(",") if x.strip())
     if langs:
         cmd += [f"--load-language={langs}"]
-    if tests and modules:
+    if with_tests:
         cmd += ["--test-enable", "--test-tags", ",".join(f"/{m}" for m in modules)]
     return cmd
 

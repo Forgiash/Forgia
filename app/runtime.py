@@ -76,12 +76,26 @@ class DockerRuntime:
             c.stop(timeout=20)
 
     def run_task(self, name: str, image: str, command: list[str], env: dict, volumes: dict,
-                 on_line: LineCB, user: str | None = None) -> int:
-        """Run a one-shot container, stream its output line by line, return exit code."""
+                 on_line: LineCB, user: str | None = None, timeout: int | None = None) -> int:
+        """Run a one-shot container, stream its output line by line, return exit code.
+        With a timeout (seconds) the container is killed when it runs longer (exit code 137)."""
+        import threading
+
         self.remove(name)
         self._pull(image)
         c = self.client.containers.run(image, command, name=name, environment=env, volumes=volumes,
                                        network=settings.network, detach=True, user=user)
+        timer = None
+        if timeout:
+            def kill() -> None:
+                on_line(f"ERRORE: tempo massimo superato ({timeout // 60} minuti): fermo il processo")
+                try:
+                    c.kill()
+                except Exception:  # noqa: BLE001 - already gone
+                    pass
+            timer = threading.Timer(timeout, kill)
+            timer.daemon = True
+            timer.start()
         try:
             buf = b""
             for chunk in c.logs(stream=True, follow=True):
@@ -93,6 +107,8 @@ class DockerRuntime:
                 on_line(buf.decode(errors="replace"))
             return int(c.wait().get("StatusCode", 1))
         finally:
+            if timer:
+                timer.cancel()
             c.remove(force=True)
 
     _uids: dict = {}
@@ -365,6 +381,7 @@ class FakeRuntime:
         self.containers: dict[str, str] = {}
         self.dbs: set[str] = set()
         self.calls: list[tuple] = []
+        self.timeouts: list[int] = []
         self.commands: dict[str, list[str]] = {}
         self.delay = 0.01
         self.image_ids: dict[str, str] = {}
@@ -381,8 +398,10 @@ class FakeRuntime:
         if name in self.containers:
             self.containers[name] = "exited"
 
-    def run_task(self, name, image, command, env, volumes, on_line, user=None) -> int:
+    def run_task(self, name, image, command, env, volumes, on_line, user=None, timeout=None) -> int:
         self.calls.append(("task", image, command))
+        if timeout:
+            self.timeouts.append(timeout)
         if command[:2] == ["python3", "-c"] and len(command) == 5:  # Odoo.sh import
             self.dbs.add(command[4])
             on_line("Database caricato: 3 utenti")

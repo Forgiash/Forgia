@@ -1900,3 +1900,32 @@ def test_push_updates_only_changed_modules(c, monkeypatch):
     assert r.status_code < 300, r.text
     wait_build(c, r.json()["id"])
     assert updates()[before:] == ["mod_a,mod_b"]
+
+
+def test_tests_run_with_web_server_and_time_limit():
+    """Builds with tests keep Odoo's web server on (PDF reports and browser tests need it, as on
+    Odoo.sh) and are stopped after a time limit, so that a hung test cannot block the queue."""
+    import asyncio
+    from types import SimpleNamespace as N
+    from app import builder, odoo
+    from app.config import settings
+    p = N(name="t", odoo_version="19.0", edition="community", addons_subdir="", custom_image=None)
+    b = N(name="dev1", stage="dev")
+    with_tests = odoo.init_cmd(p, b, ["mod_a"], with_demo=True, tests=True)
+    assert "--test-enable" in with_tests and "--no-http" not in with_tests
+    assert "--no-http" in odoo.init_cmd(p, b, ["mod_a"], with_demo=True, tests=False)
+    assert "--no-http" in odoo.update_cmd(p, b, ["mod_a"])
+
+    rt = get_runtime()
+    rt.timeouts.clear()
+
+    async def go(cmd):
+        log = builder.BuildLog.__new__(builder.BuildLog)
+        log.lines, log.errors = [], 0
+        log.write = log.lines.append
+        log.threadsafe = lambda: log.lines.append
+        return await builder._odoo(p, b, cmd, log)
+    asyncio.run(go(with_tests))
+    assert rt.timeouts == [settings.test_timeout_minutes * 60]
+    asyncio.run(go(odoo.update_cmd(p, b, ["mod_a"])))          # no tests: no limit
+    assert rt.timeouts == [settings.test_timeout_minutes * 60]

@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     backup_hour: int = 3               # daily automatic backup, local hour
     backup_retention_days: int = 14
     healthcheck_timeout: int = 180     # seconds
+    test_timeout_minutes: int = 60     # longest run of a build with tests (0 = no limit)
 
     # Mail catcher (Mailpit) for staging and development: their Odoo sends mail to it instead of the
     # real recipients, and the console shows it per branch. Empty host = no catcher (Odoo's own setup).
