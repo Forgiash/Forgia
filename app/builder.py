@@ -89,9 +89,16 @@ async def stop_builds(branch_ids: list[int], timeout: float = 30) -> None:
 DROPPED = "Database e file dell'istanza rimossi"
 
 
+def _instance_containers(p, b) -> list[str]:
+    """The branch's service and the one-shot containers that use its files volume."""
+    cname = names.container(p.name, b.name)
+    return [cname, cname + "-task", cname + "-import", cname + "-fs"]
+
+
 async def _drop_database(p, b, log: BuildLog) -> None:
     rt = get_runtime()
-    await asyncio.to_thread(rt.remove, names.container(p.name, b.name))
+    for n in _instance_containers(p, b):  # a leftover one-shot task would keep the volume in use
+        await asyncio.to_thread(rt.remove, n)
     await asyncio.to_thread(rt.drop_db, names.db_name(p.name, b.name))
     await asyncio.to_thread(rt.remove_volume, names.volume(p.name, b.name))
     log.write(DROPPED)
@@ -251,6 +258,10 @@ async def _init_db(p, b, modules: list[str], base_deps: list[str], with_demo: bo
             start = len(log.lines)
             rc, _ = await _odoo(p, b, odoo.init_cmd(p, b, todo, with_demo=with_demo, tests=tests), log)
             if rc == 0 or not have_snapshot:
+                break
+            if rc == 137:  # killed (time limit, out of memory, stopped by hand): not a module's fault
+                log.write("Odoo e' stato fermato (tempo massimo, memoria esaurita o arresto manuale): "
+                          "non riprovo saltando moduli")
                 break
             if failures >= max_failures:
                 log.write(f"Troppi moduli con errori ({failures}): mi fermo qui")
@@ -592,7 +603,8 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
 
     elif b.stage == "dev":
         log.write("Sviluppo: nuovo database con dati dimostrativi")
-        await T(rt.remove, cname)
+        for n in _instance_containers(p, b):
+            await T(rt.remove, n)
         await T(rt.drop_db, db)
         await T(rt.remove_volume, names.volume(p.name, b.name))
         rc = await _init_db(p, b, modules, base_deps, with_demo=True, tests=p.run_tests, log=log,

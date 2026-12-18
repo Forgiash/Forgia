@@ -1929,3 +1929,56 @@ def test_tests_run_with_web_server_and_time_limit():
     assert rt.timeouts == [settings.test_timeout_minutes * 60]
     asyncio.run(go(odoo.update_cmd(p, b, ["mod_a"])))          # no tests: no limit
     assert rt.timeouts == [settings.test_timeout_minutes * 60]
+
+
+def test_dev_build_removes_leftover_task_before_its_volume():
+    """A one-shot task left running (e.g. a hung test) keeps the files volume in use: a new
+    development build must remove it before removing the volume."""
+    import asyncio
+    from types import SimpleNamespace as N
+    from app import builder
+    rt = get_runtime()
+    p = N(name="avanzi", odoo_version="19.0", edition="community")
+    b = N(name="wip")
+    task = names.container("avanzi", "wip") + "-task"
+    rt.containers[task] = "running"
+    log = builder.BuildLog.__new__(builder.BuildLog)
+    log.lines = []
+    log.write = log.lines.append
+    asyncio.run(builder._drop_database(p, b, log))
+    assert task not in rt.containers
+
+
+def test_killed_test_run_is_not_blamed_on_a_module(tmp_path):
+    """A run stopped from outside (time limit, out of memory, docker kill) ends the build:
+    it must not start skipping repository modules and trying again."""
+    import asyncio
+    from types import SimpleNamespace as N
+    from app import builder
+    (tmp_path / "mod_a").mkdir()
+    (tmp_path / "mod_a" / "__manifest__.py").write_text(repr({"name": "a", "depends": ["base"]}))
+    rt = get_runtime()
+    runs = []
+
+    def task(name, image, command, env, volumes, on_line, user=None, timeout=None):
+        rt.dbs.add(command[command.index("-d") + 1])
+        mods = command[command.index("-i") + 1].split(",")
+        if "mod_a" not in mods:
+            return 0
+        runs.append(mods)
+        on_line("INFO x odoo.modules.loading: Loading module mod_a (3/9)")
+        return 137
+
+    async def go():
+        log = N(lines=[], errors=0, write=lambda l: log.lines.append(l), threadsafe=lambda: log.write)
+        orig, rt.run_task = rt.run_task, task
+        try:
+            p = N(name="ucciso", odoo_version="19.0", edition="community", addons_subdir="", custom_image=None)
+            rc = await builder._init_db(p, N(name="dev", stage="dev"), ["mod_a"], ["account"], with_demo=True,
+                                        tests=True, log=log, repo_dir=tmp_path)
+            return rc, log.lines
+        finally:
+            rt.run_task = orig
+    rc, lines = asyncio.run(go())
+    assert rc == 137 and len(runs) == 1
+    assert not any("salto mod_a" in l for l in lines)
