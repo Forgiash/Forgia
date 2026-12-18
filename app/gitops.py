@@ -65,3 +65,30 @@ async def branch_exists(p: Project, branch: str) -> bool:
         return True
     out = await _git(["ls-remote", "--heads", repo_url(p), branch], lambda _: None, p.git_token)
     return any(line.split("\t")[-1].strip() == f"refs/heads/{branch}" for line in out.splitlines())
+
+
+async def changed_paths(p: Project, dest: Path, old: str | None, new: str | None,
+                        log: Callable[[str], None]) -> list[str] | None:
+    """Files changed between two commits of the checkout (paths relative to the repository root).
+    None when the difference cannot be computed (no previous commit, history rewritten by a
+    force push, commit no longer on GitHub...): the caller then updates every module."""
+    if not p.repo or settings.runtime == "fake" or not old or not new:
+        return None
+    if old == new:
+        return []
+    tok = p.git_token
+    quiet = lambda _: None  # noqa: E731
+    try:
+        await _git(["cat-file", "-e", f"{old}^{{commit}}"], quiet, tok, dest)
+    except RuntimeError:
+        try:  # older than the shallow history: fetch it
+            await _git(["fetch", "--depth", "50", "origin", old], quiet, tok, dest)
+        except RuntimeError:
+            log(f"Commit precedente {old[:7]} non trovato su GitHub")
+            return None
+    try:
+        out = await _git(["-c", "core.quotepath=off", "diff", "--name-only", "--no-renames", old, new],
+                         quiet, tok, dest)
+    except RuntimeError:
+        return None
+    return [line.strip() for line in out.splitlines() if line.strip()]

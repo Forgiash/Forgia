@@ -477,6 +477,29 @@ async def _modules_and_image(p, b, src, log: BuildLog) -> tuple[list[str], list[
     return modules, base_deps
 
 
+FAST_TRIGGERS = ("push", "merge")  # builds that update only the modules changed since the last good build
+
+
+async def _changed_modules(p, b, src, modules: list[str], prev_commit: str | None, sha: str | None,
+                           log: BuildLog) -> list[str]:
+    """Like Odoo.sh after a push: only the repository modules whose files changed since the last
+    successful build (Odoo also updates the installed modules that depend on them). When the
+    difference cannot be computed, all of them, as before."""
+    paths = await gitops.changed_paths(p, src, prev_commit, sha, log.write)
+    if paths is None:
+        log.write("Aggiorno tutti i moduli: non riesco a confrontare il codice con l'ultima build riuscita")
+        return modules
+    since = (prev_commit or "")[:7]
+    touched = odoo.modules_touched(src, odoo.addons_dir(p, b), paths, modules)
+    if touched:
+        log.write(f"Modifiche dal commit {since}: aggiorno solo {len(touched)} moduli su {len(modules)} "
+                  f"({', '.join(touched)}); Odoo aggiorna anche i moduli installati che ne dipendono")
+    else:
+        log.write(f"Nessun modulo modificato dal commit {since} ({len(paths)} file cambiati fuori dai moduli): "
+                  "niente aggiornamento, solo riavvio")
+    return touched
+
+
 async def _revive(p, b, log: BuildLog) -> str:
     """Start a branch again from the database and files it already has, without touching them
     (after a standby server is promoted): same code, same image recipe, no update, no backup."""
@@ -502,7 +525,7 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
     with SessionLocal() as s:
         bd = s.get(Build, build_id)
         b, p = snapshot(bd.branch), snapshot(bd.branch.project)
-        commit = bd.commit
+        commit, trigger = bd.commit, bd.trigger
         prev_commit = s.scalar(select(Build.commit).where(
             Build.branch_id == b.id, Build.status.in_(("success", "warning")), Build.id < build_id
         ).order_by(Build.id.desc()))
@@ -573,7 +596,9 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
                             repo_dir=odoo.addons_dir(p, b))
 
     elif b.stage == "staging":
+        copied = False
         if b.refresh_from_prod or not await T(rt.db_exists, db):
+            copied = True
             if prod and not await _prod_ready(prod, log):
                 return "failed"
             if prod and await T(_ever_worked, prod.id) and not await T(rt.db_exists, names.db_name(p.name, prod.name)):
@@ -596,7 +621,10 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
                     s.get(Branch, b.id).refresh_from_prod = False
                     s.commit()
         if rc == 0 and modules:
-            rc = await _update(p, b, modules, log)
+            if not copied and trigger in FAST_TRIGGERS:
+                modules = await _changed_modules(p, b, src, modules, prev_commit, sha, log)
+            if modules:
+                rc = await _update(p, b, modules, log)
 
     else:  # prod
         if not ever_worked and await T(rt.db_exists, db):
@@ -620,6 +648,8 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
                             repo_dir=odoo.addons_dir(p, b))
         else:
             pre_backup = await backups.backup(p.id, p.name, b.name, "pre-deploy", log.write)
+            if modules and trigger in FAST_TRIGGERS:
+                modules = await _changed_modules(p, b, src, modules, prev_commit, sha, log)
             if modules:
                 rc = await _update(p, b, modules, log)
 

@@ -275,6 +275,20 @@ def module_paths(path: Path) -> dict[str, Path]:
     return found
 
 
+def modules_touched(repo_root: Path, addons: Path, paths: list[str], modules: list[str]) -> list[str]:
+    """Which of `modules` contain one of the changed files (paths relative to repo_root).
+    A changed folder that holds modules (e.g. a submodule moved to another commit) touches all
+    of them; files outside any module (README, CI...) touch none."""
+    where = {m: d.resolve() for m, d in module_paths(addons).items() if m in set(modules)}
+    out: set[str] = set()
+    for rel in paths:
+        f = (repo_root / rel).resolve()
+        for m, d in where.items():
+            if f == d or d in f.parents or f in d.parents:
+                out.add(m)
+    return sorted(out)
+
+
 def detect_modules(path: Path) -> list[str]:
     return sorted(module_paths(path))
 

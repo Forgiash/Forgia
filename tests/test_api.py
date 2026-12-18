@@ -1797,3 +1797,106 @@ def test_open_signs_in_as_odoo_admin(c, monkeypatch):
     assert any(e["action"] == "branch.connect" and e["target"] == "connetti/feat-c" and e["detail"] == "Odoo: admin"
                for e in ev)
     assert connect.parse("x\nFORGIA_SID=s\n") == {"FORGIA_SID": "s"}
+
+
+def test_changed_paths_and_modules_touched(tmp_path, monkeypatch):
+    """After a push only the modules whose files changed are updated; a folder of modules
+    (e.g. a submodule) counts for all of its modules; files outside modules for none."""
+    import asyncio
+    import subprocess
+    from types import SimpleNamespace as N
+    from app import gitops, odoo
+    from app.config import settings
+
+    def git(*a):
+        return subprocess.run(["git", "-C", str(tmp_path), *a], check=True, capture_output=True, text=True).stdout.strip()
+
+    def mod(path):
+        (tmp_path / path).mkdir(parents=True)
+        (tmp_path / path / "__manifest__.py").write_text(repr({"name": path, "depends": ["base"]}))
+    for m in ("mod_a", "mod_b", "pack/mod_c", "pack/mod_d"):
+        mod(m)
+    (tmp_path / "README.md").write_text("x")
+    git("init", "-q"); git("-c", "user.name=t", "-c", "user.email=t@t", "add", "-A")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "uno")
+    old = git("rev-parse", "HEAD")
+    (tmp_path / "mod_a" / "models.py").write_text("# nuovo")
+    (tmp_path / "pack" / "mod_c" / "__manifest__.py").write_text(repr({"name": "c", "depends": ["base"], "version": "2"}))
+    (tmp_path / "README.md").write_text("y")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "due")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "add", "-A")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "tre")
+    new = git("rev-parse", "HEAD")
+
+    monkeypatch.setattr(settings, "runtime", "docker")
+    p = N(repo="acme/x", git_token=None)
+    logged = []
+    paths = asyncio.run(gitops.changed_paths(p, tmp_path, old, new, logged.append))
+    assert sorted(paths) == ["README.md", "mod_a/models.py", "pack/mod_c/__manifest__.py"]
+    every = odoo.detect_modules(tmp_path)
+    assert every == ["mod_a", "mod_b", "mod_c", "mod_d"]
+    assert odoo.modules_touched(tmp_path, tmp_path, paths, every) == ["mod_a", "mod_c"]
+    assert odoo.modules_touched(tmp_path, tmp_path, ["pack"], every) == ["mod_c", "mod_d"]   # submodule moved
+    assert odoo.modules_touched(tmp_path, tmp_path, ["README.md"], every) == []
+    assert asyncio.run(gitops.changed_paths(p, tmp_path, new, new, logged.append)) == []
+    assert asyncio.run(gitops.changed_paths(p, tmp_path, None, new, logged.append)) is None
+    # a commit that is not there any more (history rewritten): unknown difference
+    assert asyncio.run(gitops.changed_paths(p, tmp_path, "f" * 40, new, logged.append)) is None
+
+
+def test_push_updates_only_changed_modules(c, monkeypatch):
+    from app import builder, gitops
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "veloce", "repo": "acme/veloce"}).json()
+    prod = p["branches"][0]
+    assert wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])["status"] == "success"
+    src = names.src_dir("veloce", prod["name"])
+    for m in ("mod_a", "mod_b"):
+        (src / m).mkdir(parents=True, exist_ok=True)
+        (src / m / "__manifest__.py").write_text(repr({"name": m, "depends": ["base"]}))
+
+    def updates():
+        return [x[2][x[2].index("-u") + 1] for x in rt.calls if x[0] == "task" and "-u" in x[2]
+                and "veloce" in x[2][x[2].index("-d") + 1]]
+
+    def push(sha):
+        body = json.dumps({"ref": f"refs/heads/{prod['name']}", "after": sha,
+                           "repository": {"full_name": "acme/veloce"}, "head_commit": {"message": "fix"}}).encode()
+        sig = "sha256=" + hmac.new(p["webhook_secret"].encode(), body, hashlib.sha256).hexdigest()
+        r = c.post("/api/webhooks/github", content=body, headers={"X-Hub-Signature-256": sig, "X-GitHub-Event": "push"})
+        return wait_build(c, r.json()["builds"][0]["build_id"])
+
+    seen = []
+
+    async def diff(p_, dest, old, new, log):
+        seen.append((old, new))
+        return answer
+    monkeypatch.setattr(gitops, "changed_paths", diff)
+
+    answer = ["mod_a/views/x.xml", "README.md"]
+    before = len(updates())
+    b = push("1" * 40)
+    assert b["status"] == "success", b["log"]
+    assert updates()[before:] == ["mod_a"]
+    assert "aggiorno solo 1 moduli su 2 (mod_a)" in b["log"]
+    assert seen[-1][1] == "1" * 40 and seen[-1][0]            # compared with the last good build
+
+    answer = ["README.md"]                                     # nothing inside a module: just a restart
+    before = len(updates())
+    b = push("2" * 40)
+    assert b["status"] == "success" and updates()[before:] == []
+    assert "niente aggiornamento, solo riavvio" in b["log"] and "Servizio avviato" in b["log"]
+    assert seen[-1][0] == "1" * 40
+
+    answer = None                                              # difference unknown: everything, as before
+    before = len(updates())
+    b = push("3" * 40)
+    assert updates()[before:] == ["mod_a,mod_b"]
+    assert "Aggiorno tutti i moduli" in b["log"]
+
+    answer = ["mod_b/x.py"]                                     # manual rebuild: always everything
+    before = len(updates())
+    r = c.post(f"/api/branches/{prod['id']}/builds", headers=H)
+    assert r.status_code < 300, r.text
+    wait_build(c, r.json()["id"])
+    assert updates()[before:] == ["mod_a,mod_b"]
