@@ -227,13 +227,14 @@ def dependency_closure(start: list[str], dirs: list[Path]) -> set[str]:
     """All modules reachable from `start` through `depends`, among those found in dirs."""
     seen: set[str] = set()
     todo = list(start)
+    found_in = [module_paths(d) for d in dirs]  # read each folder once, not once per module
     while todo:
         m = todo.pop()
         if m in seen:
             continue
         seen.add(m)
-        for d in dirs:
-            found = module_paths(d).get(m)
+        for paths in found_in:
+            found = paths.get(m)
             if found:
                 todo.extend(read_depends(found) or [])
                 break

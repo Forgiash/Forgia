@@ -375,7 +375,7 @@ async def start_service(p, b, log: BuildLog) -> bool:
                     return True
             except httpx.HTTPError:
                 pass
-            await asyncio.sleep(3)
+            await asyncio.sleep(1)
     log.write("ERRORE: Odoo non risponde entro il tempo limite")
     return False
 
