@@ -327,12 +327,24 @@ async def update_branch(bid: int, data: BranchUpdate, actor: Actor = Depends(cur
     elif data.pin_odoo and not odoo.pin_active(b):
         b.pin_image, b.pin_enterprise = await asyncio.to_thread(_pin, b.project, b)
         b.pinned_at = utcnow()
+    slow_changed = data.slow_ms is not None and data.slow_ms != (b.slow_ms or 0)
+    if slow_changed:
+        if 0 < data.slow_ms < 50:
+            raise HTTPException(400, "soglia delle query lente troppo bassa: almeno 50 ms")
+        b.slow_ms = data.slow_ms
     relabel = False
     if data.domains is not None and data.domains != names.domain_list(b.domains):
         need(actor, b.project, admin=True)
         _check_domains(s, b, data.domains)
         b.domains, relabel = ",".join(data.domains), True
     s.commit()
+    if slow_changed:
+        from . import slowlog
+        try:
+            await asyncio.to_thread(slowlog.apply, names.db_name(b.project.name, b.name), b.slow_ms)
+        except Exception as e:  # saved anyway: the next build applies it
+            log.warning("soglia delle query lente di %s/%s salvata ma non applicata: %s",
+                        b.project.name, b.name, e)
     if relabel:
         # Traefik reads the routing from the container's labels: recreate it with the new ones
         try:
@@ -455,6 +467,51 @@ async def rename_branch(bid: int, data: BranchRename, actor: Actor = Depends(cur
     audit(actor, "branch.rename", f"{b.project.name}/{b.name}", new)
     builder.track(b.id, spawn(builder.run_rename(bd.id, new)))
     return BuildOut.model_validate(bd)
+
+
+# ---------- GitHub webhook check (like Odoo.sh's "Webhook" check in the project settings) ----------
+@router.get("/projects/{pid}/webhook")
+async def webhook_check(pid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    from . import github
+    p = _get(s, Project, pid)
+    need(actor, p, admin=True)
+    return await github.check(p)
+
+
+class HookIn(BaseModel):
+    hook_id: int | None = None
+
+
+@router.post("/projects/{pid}/webhook/ping")
+async def webhook_ping(pid: int, data: HookIn, actor: Actor = Depends(current_actor),
+                       s: Session = Depends(get_session)):
+    from . import github
+    p = _get(s, Project, pid)
+    need(actor, p, admin=True)
+    if not p.repo or not p.git_token or not data.hook_id:
+        raise HTTPException(400, "serve il webhook di Forgia su GitHub e un token del progetto")
+    code = await github.ping(p, data.hook_id)
+    if code != 204 and not (settings.runtime == "fake" and code < 300):
+        raise HTTPException(502, f"GitHub non ha mandato il ping (risposta {code})")
+    audit(actor, "project.webhook_ping", p.name)
+    return {"ok": True}
+
+
+@router.post("/projects/{pid}/webhook/fix")
+async def webhook_fix(pid: int, data: HookIn, actor: Actor = Depends(current_actor),
+                      s: Session = Depends(get_session)):
+    """Point the repository's webhook at this Forgia, with the project's secret (created if missing)."""
+    from . import github
+    p = _get(s, Project, pid)
+    need(actor, p, admin=True)
+    if not p.repo or not p.git_token:
+        raise HTTPException(400, "serve il webhook di Forgia su GitHub e un token del progetto")
+    code, _ = await github.fix(p, data.hook_id)
+    if code not in (200, 201):
+        raise HTTPException(502, f"GitHub ha rifiutato la modifica (risposta {code}): il token deve avere "
+                                 "il permesso 'Webhooks: read and write'")
+    audit(actor, "project.webhook_fix", p.name, f"hook {data.hook_id or 'nuovo'}")
+    return await github.check(p)
 
 
 @router.post("/branches/{bid}/merge", response_model=BuildOut, status_code=202)
@@ -705,6 +762,21 @@ def runtime_logs(bid: int, tail: int = 200, actor: Actor = Depends(current_actor
     b = _get(s, Branch, bid)
     need(actor, b.project, b.stage)
     return {"logs": get_runtime().logs(names.container(b.project.name, b.name), min(tail, 5000))}
+
+
+@router.get("/branches/{bid}/slow-queries")
+async def slow_queries(bid: int, hours: int = 24, actor: Actor = Depends(current_actor),
+                       s: Session = Depends(get_session)):
+    """Queries of the branch's database slower than its threshold, from Postgres's log, with a summary
+    of the same queries grouped (like pg_slow_queries.log on Odoo.sh)."""
+    from . import slowlog
+    b = _get(s, Branch, bid)
+    need(actor, b.project, b.stage)
+    hours = max(1, min(hours, 168))
+    out = {"threshold_ms": b.slow_ms or 0, "hours": hours, "entries": [], "summary": []}
+    if b.slow_ms:
+        out.update(await asyncio.to_thread(slowlog.read, names.db_name(b.project.name, b.name), b.slow_ms, hours))
+    return out
 
 
 @router.get("/branches/{bid}/metrics")

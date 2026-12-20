@@ -14,6 +14,18 @@ def repo_url(p: Project) -> str:
     return f"https://github.com/{p.repo}.git"
 
 
+def submodule_auth(p: Project) -> list[str]:
+    """git -c options that let private GitHub submodules use the project's token, like the deploy key
+    of Odoo.sh: https://github.com/..., git@github.com:... and ssh://git@github.com/... are rewritten to
+    HTTPS with the token, for that command only (git passes -c on to the submodule clones; nothing is
+    saved in the checkout). The token must reach those repositories too."""
+    if not p.git_token:
+        return []
+    base = f"url.https://x-access-token:{p.git_token}@github.com/.insteadOf="
+    return [x for src in ("https://github.com/", "git@github.com:", "ssh://git@github.com/")
+            for x in ("-c", base + src)]
+
+
 async def _git(args: list[str], log: Callable[[str], None], secret: str | None, cwd: Path | None = None) -> str:
     proc = await asyncio.create_subprocess_exec(
         "git", *args, cwd=cwd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
@@ -24,7 +36,8 @@ async def _git(args: list[str], log: Callable[[str], None], secret: str | None, 
     for line in out.splitlines():
         log("git: " + line)
     if proc.returncode != 0:
-        raise RuntimeError(f"git {args[0]} fallito")
+        cmd = next((x for i, x in enumerate(args) if not x.startswith("-") and (i == 0 or args[i - 1] != "-c")), "")
+        raise RuntimeError(f"git {cmd} fallito")
     return out
 
 
@@ -53,7 +66,15 @@ async def checkout(p: Project, branch: str, dest: Path, commit: str | None,
     if commit:
         await _git(["fetch", "--depth", "50", "origin", commit], log, tok, dest)
         await _git(["checkout", "-f", commit], log, tok, dest)
-    await _git(["submodule", "update", "--init", "--depth", "1"], log, tok, dest)
+    if (dest / ".gitmodules").is_file():
+        auth = submodule_auth(p)
+        log("Sottomoduli: " + ("li scarico con il token del progetto" if auth else "li scarico senza token (solo pubblici)"))
+        await _git(auth + ["submodule", "sync", "--recursive"], log, tok, dest)
+        try:
+            await _git(auth + ["submodule", "update", "--init", "--recursive", "--depth", "1"], log, tok, dest)
+        except RuntimeError as e:
+            raise RuntimeError("sottomoduli non scaricati: per uno privato il token del progetto deve avere "
+                               "accesso anche al suo repository (Contents: read)") from e
     info = (await _git(["log", "-1", "--format=%H%x1f%an%x1f%s"], lambda _: None, tok, dest)).strip()
     sha, author, subject = (info.split("\x1f") + ["", "", ""])[:3]
     return sha, author, subject

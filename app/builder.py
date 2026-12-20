@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 from sqlalchemy import func, select
 
-from . import backups, bus, gitops, names, notify, odoo, upgrade
+from . import backups, bus, github, gitops, names, notify, odoo, upgrade
 from .config import settings
 from .db import SessionLocal
 from .models import Backup, Branch, Build, utcnow
@@ -36,6 +36,7 @@ class BuildLog:
         self.build_id = build_id
         self.lines: list[str] = []
         self.errors = 0
+        self.gh = None   # (project, branch, sha) when the commit status was written on GitHub
         self.loop = asyncio.get_running_loop()
         self.channel = f"build:{build_id}"
 
@@ -146,6 +147,10 @@ async def run_build(build_id: int, restore_backup_id: int | None = None, reset_d
             bus.publish(log.channel, END)
             if status == "failed" and not cancelled:
                 spawn(_notify_failed(build_id, log.lines[-500:]))
+            if getattr(log, "gh", None):
+                gp, gb, gsha = log.gh
+                spawn(github.commit_status(gp, gb, gsha, build_id, "cancelled" if cancelled else status,
+                                           lambda line: None))
     return status
 
 
@@ -412,6 +417,13 @@ async def start_service(p, b, log: BuildLog) -> bool:
     await asyncio.to_thread(rt.start_service, cname, odoo.image(p), odoo.service_cmd(p, b),
                             odoo.env(), odoo.volumes(p, b), odoo.labels(p, b))
     log.write(f"Servizio avviato: {names.url(p.name, b.name, b.stage)}")
+    if getattr(b, "slow_ms", 0):
+        from . import slowlog
+        try:  # a database created or restored by this build does not have its threshold yet
+            await asyncio.to_thread(slowlog.apply, names.db_name(p.name, b.name), b.slow_ms)
+            log.write(f"Query lente registrate da {b.slow_ms} ms: scheda Query lente")
+        except Exception as e:  # noqa: BLE001 - not fatal
+            log.write(f"ATTENZIONE: soglia delle query lente non applicata: {e}")
     if odoo.mail_args(p, b):
         log.write("Email in uscita catturate dal mail catcher (nessuna arriva ai destinatari): scheda Email")
     if settings.runtime == "fake":
@@ -639,6 +651,8 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         bd.author = bd.author or author
         bd.message = bd.message or subject
         s.commit()
+    if sha and github.wants_status(p) and await github.commit_status(p, b, sha, build_id, "running", log.write):
+        log.gh = (p, b, sha)  # run_build writes the final result
     modules, base_deps = await _modules_and_image(p, b, src, log)
 
     await T(rt.stop, cname)

@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 
 from . import builder
 from .db import SessionLocal
-from .models import Branch, Build, Project
+from .models import Branch, Build, Project, utcnow
 
 router = APIRouter(prefix="/api/webhooks")
 
@@ -36,6 +36,9 @@ async def github(request: Request, x_hub_signature_256: str | None = Header(None
         projects = [p for p in projects if _signed(p.webhook_secret, body, x_hub_signature_256)]
         if not projects:
             raise HTTPException(403, "firma non valida o repository sconosciuto")
+        for p in projects:  # for the webhook check in the project settings
+            p.webhook_last_at, p.webhook_last_event = utcnow(), x_github_event[:40]
+        s.commit()
         if x_github_event == "ping":
             return {"ok": True, "projects": [p.name for p in projects]}
         if x_github_event != "push" or not payload.get("ref", "").startswith("refs/heads/"):

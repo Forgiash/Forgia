@@ -87,6 +87,7 @@ class ProjectUpdate(BaseModel):
     addons_subdir: str | None = None
     auto_branches: bool | None = None
     run_tests: bool | None = None
+    commit_status: bool | None = None
 
     @field_validator("repo")
     @classmethod
@@ -135,6 +136,7 @@ class BranchOut(ORM):
     pinned_until: datetime | None = None   # pinned Odoo revision, while it lasts
     pin_label: str = ""
     upgraded_db: bool = False          # its database came from Odoo's upgrade service
+    slow_ms: int = 0                   # slow queries logged from this many ms (0 = off)
     upgrade_report: int | None = None  # build whose upgrade report can be downloaded
     url: str = ""
     container_status: str = ""
@@ -175,6 +177,7 @@ class BranchUpdate(BaseModel):
     domains: list[str] | None = Field(None, max_length=10)   # custom domains, replaces the list
     odoo_version: Version | Literal[""] | None = None   # development branches: "" = the project's
     pin_odoo: bool | None = None                        # pin the current Odoo revision (90 days)
+    slow_ms: int | None = Field(None, ge=0, le=600000)  # slow queries threshold in ms, 0 = off
 
     @field_validator("domains")
     @classmethod
@@ -230,6 +233,7 @@ class ProjectOut(ORM):
     addons_subdir: str
     auto_branches: bool
     run_tests: bool
+    commit_status: bool = True
     webhook_secret: str
     my_role: str = ""          # the caller's role in this project: admin | tester | developer
     backup_frequency: str = "daily"

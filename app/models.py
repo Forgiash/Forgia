@@ -37,6 +37,11 @@ class Project(Base):
     # off-site copies: [{"id", "name", "enabled", "type": "sftp"|"s3", ...}, ...], as many as wanted;
     # older versions stored one dict (backups.destinations() reads both). Secrets never leave the API
     offsite: Mapped[list | dict] = mapped_column(JSON, default=list)
+    # like Odoo.sh: the result of every build written on its GitHub commit (app/github.py)
+    commit_status: Mapped[bool] = mapped_column(default=True)
+    # last event received from the GitHub webhook (any branch), for the webhook check
+    webhook_last_at: Mapped[datetime | None]
+    webhook_last_event: Mapped[str] = mapped_column(String(40), default="")
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     branches: Mapped[list["Branch"]] = relationship(
@@ -74,6 +79,9 @@ class Branch(Base):
     # the database came from Odoo's upgrade service (like Odoo.sh's Upgrade tab): the next builds of
     # this development branch keep it and update the modules instead of starting from demo data
     upgraded_db: Mapped[bool] = mapped_column(default=False)
+    # slow queries (like pg_slow_queries.log on Odoo.sh): statements at or above this many ms are
+    # logged by Postgres and shown in the console; 0 = off
+    slow_ms: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     project: Mapped[Project] = relationship(back_populates="branches")

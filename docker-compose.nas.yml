@@ -19,6 +19,10 @@ services:
   postgres:
     image: pgvector/pgvector:pg16-trixie   # PostgreSQL 16 + pgvector on Debian 13 like postgres:16 (same collation), for the AI module of Odoo 19
     container_name: forgia-postgres
+    # its output also holds the slow queries (app/slowlog.py): rotated, so it cannot fill the disk
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
     restart: unless-stopped
     environment:
       POSTGRES_USER: odoo

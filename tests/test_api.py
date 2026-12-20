@@ -2351,3 +2351,140 @@ def test_upgrade_database(c):
     done = wait_build(c, c.post(f"/api/branches/{br['id']}/reset", headers=H).json()["id"])
     assert "dati dimostrativi" in done["log"]
     assert not c.get(f"/api/projects/{p['id']}", headers=H).json()["branches"][1]["upgraded_db"]
+
+
+def test_slow_queries(c):
+    """Like pg_slow_queries.log on Odoo.sh: a threshold per branch, the lines of its database from
+    Postgres's log, and the same queries grouped."""
+    from app import slowlog
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "slow", "repo": "acme/slow"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    db = names.db_name("slow", prod["name"])
+    r = c.get(f"/api/branches/{prod['id']}/slow-queries", headers=H).json()
+    assert r["threshold_ms"] == 0 and r["entries"] == []
+    assert c.patch(f"/api/branches/{prod['id']}", headers=H, json={"slow_ms": 10}).status_code == 400
+    n = len(rt.calls)
+    r = c.patch(f"/api/branches/{prod['id']}", headers=H, json={"slow_ms": 500})
+    assert r.status_code == 200 and r.json()["slow_ms"] == 500
+    sqls = [x[1] for x in rt.calls[n:] if x[0] == "pg_admin"]
+    assert any("log_line_prefix" in x and "db=%d" in x for x in sqls)
+    assert any("ALTER SYSTEM SET log_min_duration_statement = 500" in x for x in sqls)
+    assert any(f'ALTER DATABASE "{db}" SET log_min_duration_statement = 500' in x for x in sqls)
+    rt.pg_log_text = "\n".join([
+        f"2026-12-20 10:00:00.100 UTC [41] db={db} LOG:  duration: 812.500 ms  statement: SELECT * FROM res_partner",
+        "\tWHERE name ilike '%rossi%' AND id IN (1, 2, 3)",
+        f"2026-12-20 10:01:00.100 UTC [41] db={db} LOG:  duration: 1200.000 ms  statement: SELECT * FROM res_partner",
+        "\tWHERE name ilike '%bianchi%' AND id IN (4, 5)",
+        f"2026-12-20 10:02:00.100 UTC [42] db={db} LOG:  duration: 300.000 ms  statement: SELECT 1",
+        "2026-12-20 10:03:00.100 UTC [43] db=altro LOG:  duration: 9000.000 ms  statement: SELECT 2",
+        f"2026-12-20 10:04:00.100 UTC [44] db={db} LOG:  checkpoint starting: time",
+    ])
+    r = c.get(f"/api/branches/{prod['id']}/slow-queries?hours=2", headers=H).json()
+    assert r["threshold_ms"] == 500 and r["hours"] == 2
+    assert [e["ms"] for e in r["entries"]] == [812.5, 1200.0]
+    assert "bianchi" in r["entries"][1]["query"] and "\n" in r["entries"][1]["query"]
+    assert len(r["summary"]) == 1
+    sm = r["summary"][0]
+    assert sm["count"] == 2 and sm["max_ms"] == 1200.0 and sm["avg_ms"] == 1006.2
+    assert "?" in sm["query"] and "rossi" not in sm["query"] and "(?, ...)" in sm["query"]
+    # builds give a new database its threshold
+    done = wait_build(c, c.post(f"/api/branches/{prod['id']}/builds", headers=H).json()["id"])
+    assert "Query lente registrate da 500 ms" in done["log"]
+    # off: the server-wide value goes back to -1 when no branch uses it
+    n = len(rt.calls)
+    c.patch(f"/api/branches/{prod['id']}", headers=H, json={"slow_ms": 0})
+    sqls = [x[1] for x in rt.calls[n:] if x[0] == "pg_admin"]
+    assert any("log_min_duration_statement = -1" in x for x in sqls) or slowlog._thresholds()
+    assert any(f'ALTER DATABASE "{db}" RESET' in x for x in sqls)
+    rt.pg_log_text = ""
+
+
+def test_github_commit_status_and_webhook_check(c):
+    """Like Odoo.sh: the build result on its commit, and a check (and fix) of the GitHub webhook."""
+    from app import github
+    github.CALLS.clear()
+    github.FAKE.clear()
+    p = c.post("/api/projects", headers=H, json={"name": "ghs", "repo": "acme/ghs", "git_token": "tok"}).json()
+    prod = p["branches"][0]
+    done = wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    import time
+    time.sleep(0.3)
+    st = [x for x in github.CALLS if x[0] == "POST" and "/statuses/" in x[1]]
+    assert [x[2]["state"] for x in st] == ["pending", "success"], github.CALLS
+    assert st[0][1] == f"/repos/acme/ghs/statuses/{done['commit']}"
+    assert st[1][2]["context"] == f"forgia/{prod['name']}"
+    assert st[1][2]["target_url"].endswith(f"/#/p/{p['id']}/b/{prod['id']}/build/{done['id']}")
+    assert st[1][2]["description"] == "Build riuscita"
+    # token without the permission: the build goes on and says so
+    github.CALLS.clear()
+    github.FAKE["POST /repos/acme/ghs/statuses/" + "x"] = (403, {})
+    real_call = github.call
+
+    async def refuse(token, method, path, json=None):
+        github.CALLS.append((method, path, json))
+        return (403, {}) if "/statuses/" in path else (200, {})
+    github.call = refuse
+    try:
+        done = wait_build(c, c.post(f"/api/branches/{prod['id']}/builds", headers=H).json()["id"])
+    finally:
+        github.call = real_call
+    assert done["status"] == "success" and "Commit statuses: write" in done["log"]
+    assert len([x for x in github.CALLS if "/statuses/" in x[1]]) == 1   # no final status after a refusal
+    # switched off in the project
+    c.patch(f"/api/projects/{p['id']}", headers=H, json={"commit_status": False})
+    github.CALLS.clear()
+    wait_build(c, c.post(f"/api/branches/{prod['id']}/builds", headers=H).json()["id"])
+    assert not [x for x in github.CALLS if "/statuses/" in x[1]]
+    assert c.get(f"/api/projects/{p['id']}", headers=H).json()["commit_status"] is False
+
+    # webhook check: wrong address and no secret, then fixed
+    url = github.webhook_url()
+    github.FAKE["GET /repos/acme/ghs/hooks?per_page=100"] = (200, [
+        {"id": 7, "active": True, "events": ["push"], "config": {"url": "https://x.example:8444/api/webhooks/github",
+                                                              "content_type": "json", "insecure_ssl": "0"},
+         "last_response": {"code": 200, "status": "active"}},
+        {"id": 8, "active": True, "events": ["push"], "config": {"url": "https://ci.example/hook"}}])
+    r = c.get(f"/api/projects/{p['id']}/webhook", headers=H).json()
+    assert r["expected_url"] == url and r["verdict"] == "problems" and len(r["hooks"]) == 1
+    assert set(r["hooks"][0]["problems"]) == {"url", "secret"}
+    github.CALLS.clear()
+    assert c.post(f"/api/projects/{p['id']}/webhook/ping", headers=H, json={"hook_id": 7}).status_code == 200
+    assert github.CALLS[0][:2] == ("POST", "/repos/acme/ghs/hooks/7/pings")
+    github.CALLS.clear()
+    c.post(f"/api/projects/{p['id']}/webhook/fix", headers=H, json={"hook_id": 7})
+    m, path, body = github.CALLS[0]
+    assert (m, path) == ("PATCH", "/repos/acme/ghs/hooks/7")
+    assert body["config"]["url"] == url and body["config"]["secret"] == p["webhook_secret"] and body["events"] == ["push"]
+    # no hook at all: created
+    github.FAKE["GET /repos/acme/ghs/hooks?per_page=100"] = (200, [])
+    assert c.get(f"/api/projects/{p['id']}/webhook", headers=H).json()["verdict"] == "missing"
+    github.CALLS.clear()
+    c.post(f"/api/projects/{p['id']}/webhook/fix", headers=H, json={})
+    assert github.CALLS[0][:2] == ("POST", "/repos/acme/ghs/hooks")
+    # token without access
+    github.FAKE["GET /repos/acme/ghs/hooks?per_page=100"] = (404, {})
+    r = c.get(f"/api/projects/{p['id']}/webhook", headers=H).json()
+    assert r["verdict"] == "denied" and r["status"] == 404
+    # the last event received is remembered
+    import hashlib, hmac, json as _j
+    body = _j.dumps({"repository": {"full_name": "acme/ghs"}, "zen": "hi"}).encode()
+    sig = "sha256=" + hmac.new(p["webhook_secret"].encode(), body, hashlib.sha256).hexdigest()
+    assert c.post("/api/webhooks/github", content=body, headers={"X-Hub-Signature-256": sig,
+                                                                 "X-GitHub-Event": "ping"}).status_code == 200
+    r = c.get(f"/api/projects/{p['id']}/webhook", headers=H).json()
+    assert r["last_event"] == "ping" and r["last_event_at"]
+    github.FAKE.clear()
+
+
+def test_private_submodules_use_the_project_token():
+    """Like Odoo.sh's deploy key: GitHub submodules (https, git@ or ssh://) are fetched with the
+    project's token, for that git command only."""
+    import types
+    from app import gitops
+    assert gitops.submodule_auth(types.SimpleNamespace(git_token=None)) == []
+    a = gitops.submodule_auth(types.SimpleNamespace(git_token="tok"))
+    assert a[::2] == ["-c"] * 3
+    assert {x.split("=", 1)[1] for x in a[1::2]} == {"https://github.com/", "git@github.com:", "ssh://git@github.com/"}
+    assert all(x.startswith("url.https://x-access-token:tok@github.com/.insteadOf=") for x in a[1::2])

@@ -376,6 +376,11 @@ class DockerRuntime:
         """A shell command inside the Postgres container (e.g. to edit pg_hba.conf)."""
         return self._pg_ok(cmd)
 
+    def pg_logs(self, since) -> str:
+        """What Postgres wrote in its log (the container's output) since that moment."""
+        c = self._get(settings.pg_container)
+        return c.logs(stdout=True, stderr=True, since=since).decode(errors="replace") if c else ""
+
     def compose_dir(self) -> str:
         """Folder of Forgia's docker-compose files on the host (where install-vps.sh ran)."""
         c = self._get("forgia-api")
@@ -591,6 +596,11 @@ class FakeRuntime:
     def pg_shell(self, cmd: str) -> str:
         self.calls.append(("pg_shell", cmd))
         return ""
+
+    pg_log_text = ""   # tests: what the Postgres log contains
+
+    def pg_logs(self, since) -> str:
+        return self.pg_log_text
 
     def compose_dir(self) -> str:
         return "/root/forgia-backend"
