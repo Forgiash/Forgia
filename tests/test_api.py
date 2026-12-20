@@ -2535,3 +2535,95 @@ def test_dev_database_modes(c):
     r = c.patch(f"/api/branches/{br['id']}", headers=H, json={"stage": "staging"})
     if r.status_code == 200:
         assert r.json()["dev_db"] == "new"
+
+
+def test_manual_assistant(c):
+    """Questions answered only from the manual: settings in System, sections found per language,
+    citations turned into sources with pages; the call to OpenRouter is replaced by assistant.FAKE."""
+    from app import assistant
+    assistant.FAKE.clear()
+    assistant._calls.clear()
+    assistant.FAKE["answer"] = "x"
+    s = c.get("/api/system/assistant", headers=H).json()
+    assert s["enabled"] is False and s["model"] == assistant.DEFAULT_MODEL and s["manual"] is True
+    assert c.get("/api/assistant", headers=H).json()["enabled"] is False
+    r = c.post("/api/assistant/ask", headers=H, json={"question": "come faccio un backup?", "lang": "it"})
+    assert r.status_code == 400 and "OpenRouter" in r.json()["detail"]
+    assert c.post("/api/system/assistant/test", headers=H).status_code == 400
+    assert c.put("/api/system/assistant", headers=H, json={"api_key": "bad key!", "model": "x"}).status_code == 400
+    assert c.put("/api/system/assistant", headers=H, json={"model": "bad model name"}).status_code == 422
+    key = "sk-or-v1-" + "a1" * 32
+    out = c.put("/api/system/assistant", headers=H, json={"api_key": key, "model": "~anthropic/claude-haiku-latest"}).json()
+    assert out["enabled"] and out["key_hint"] == "…" + key[-4:] and "api_key" not in out
+    assert key not in json.dumps(c.get("/api/system/assistant", headers=H).json())
+    # empty key keeps the stored one
+    assert c.put("/api/system/assistant", headers=H, json={"model": "~anthropic/claude-sonnet-latest"}).json()["has_key"]
+    st = c.get("/api/assistant", headers=H).json()
+    assert st == {"enabled": True, "model": "~anthropic/claude-sonnet-latest"}
+    t = c.post("/api/system/assistant/test", headers=H).json()
+    assert t["ok"] is True
+
+    # Italian question: the notifications section is found and sent to the model; [8.11] becomes a source
+    assistant.FAKE["calls"] = []
+    assistant.FAKE["answer"] = "Vai in **Sistema → Notifiche** e scrivi il server SMTP [8.11]. Vedi anche [9.9]."
+    r = c.post("/api/assistant/ask", headers=H, json={"question": "Come imposto le notifiche email con il server SMTP?", "lang": "it"})
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["found"] and [x["s"] for x in j["sources"]] == ["8.11"]  # 9.9 does not exist: dropped
+    src = j["sources"][0]
+    assert src["title"].startswith("8.11") and src["from"] and src["to"] >= src["from"]
+    call = assistant.FAKE["calls"][-1]
+    assert call["model"] == "~anthropic/claude-sonnet-latest"
+    system = call["messages"][0]["content"]
+    assert "[8.11]" in system and "Answer in Italian" in system and call["messages"][-1]["content"].startswith("Come imposto")
+
+    # same question in French: French manual, answer asked in French; follow-up keeps the history
+    r = c.post("/api/assistant/ask", headers=H, json={
+        "question": "Et pour le mot de passe ?", "lang": "fr",
+        "history": [{"role": "user", "content": "Comment configurer les notifications par e-mail SMTP ?"},
+                    {"role": "assistant", "content": "Dans Système → Notifications [8.11]."}]})
+    assert r.status_code == 200
+    call = assistant.FAKE["calls"][-1]
+    assert "Answer in French" in call["messages"][0]["content"] and "Notifications par e-mail" in call["messages"][0]["content"]
+    assert [m["role"] for m in call["messages"]] == ["system", "user", "assistant", "user"]
+
+    # no citation in the answer: the best sections found are shown
+    assistant.FAKE["answer"] = "Il manuale non tratta questo argomento."
+    j = c.post("/api/assistant/ask", headers=H, json={"question": "backup fuori sede", "lang": "it"}).json()
+    assert 1 <= len(j["sources"]) <= 3
+    # nothing in the manual: no call to the model
+    n = len(assistant.FAKE["calls"])
+    j = c.post("/api/assistant/ask", headers=H, json={"question": "zzqx wwkk", "lang": "es"}).json()
+    assert j == {"answer": "", "found": False, "sources": [], "model": "~anthropic/claude-sonnet-latest"}
+    assert len(assistant.FAKE["calls"]) == n
+    # OpenRouter errors reach the console as they are
+    assistant.FAKE["error"] = "OpenRouter ha risposto 401: User not found."
+    r = c.post("/api/assistant/ask", headers=H, json={"question": "backup", "lang": "en"})
+    assert r.status_code == 502 and r.json()["detail"].startswith("OpenRouter ha risposto 401")
+    assert c.post("/api/system/assistant/test", headers=H).json()["ok"] is False
+    del assistant.FAKE["error"]
+
+    # every signed-in user can ask, only Admins change the settings; questions are rate limited
+    c.post("/api/users", headers=H, json={"username": "chiede", "password": "Password-123", "role": "user"})
+    tok = c.post("/api/auth/login", json={"username": "chiede", "password": "Password-123"}).json()["token"]
+    U = {"Authorization": f"Bearer {tok}"}
+    assert c.get("/api/system/assistant", headers=U).status_code == 403
+    assert c.get("/api/assistant", headers=U).json()["enabled"] is True
+    assert c.post("/api/assistant/ask", headers=U, json={"question": "build", "lang": "en"}).status_code == 200
+    assert c.get("/api/assistant").status_code == 401
+    assistant._calls["chiede"] = [time.time()] * assistant.RATE[0]
+    assert c.post("/api/assistant/ask", headers=U, json={"question": "build", "lang": "en"}).status_code == 429
+
+    # removing the key turns the assistant off
+    assert c.put("/api/system/assistant", headers=H, json={"clear_key": True, "model": "~anthropic/claude-sonnet-latest"}).json()["enabled"] is False
+    assert c.get("/api/assistant", headers=H).json()["enabled"] is False
+    assistant.FAKE.clear()
+
+
+def test_manual_text_covers_every_section():
+    """web/manual/text.json (written by docs/manual_forgia.py) has the same sections as pages.json."""
+    base = os.path.join(os.path.dirname(__file__), "..", "web", "manual")
+    text = json.load(open(os.path.join(base, "text.json"), encoding="utf-8"))
+    pages = json.load(open(os.path.join(base, "pages.json"), encoding="utf-8"))
+    for lang in ("it", "en", "es", "fr"):
+        assert {c["s"] for c in text[lang]} == set(pages[lang]["sections"]), lang

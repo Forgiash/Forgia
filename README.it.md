@@ -23,6 +23,7 @@ Forgia è un'alternativa self-hosted a Odoo.sh: gira sul tuo server o sul tuo NA
 | Strumenti di sviluppo | Shell web interattiva (più schede), SSH, editor online (IDE), profiler, mail catcher, log in tempo reale (odoo, install, update, query lente, webshell, editor), scheda Upgrade. | SSH al server (VPS o NAS) con accesso root: da lì `docker exec -it` dà una shell interattiva in qualsiasi container e `psql` su tutti i database. Nella console: shell nel container un comando alla volta, non interattiva (psql già configurato), con i limiti del ruolo e ogni comando nel registro; log di build e server, da copiare negli appunti con un clic; browser del database per gli Admin di Forgia (Adminer o pgAdmin, scelto all'installazione); download dei backup; log delle query lente per branch con soglia, ricerca e riepilogo; prova della migrazione a una nuova versione con il servizio di Odoo (upgrade.odoo.com) su un branch di sviluppo, con rapporto scaricabile. | **Forgia in più:** accesso root completo al server, browser del database via web. **Odoo.sh in più:** editor online, profiler, shell interattiva e SSH per ogni collaboratore secondo il ruolo (in Forgia l'SSH è per chi amministra il server, fuori dai ruoli e dal registro). |
 | Audit, monitoraggio e API | Registro di audit per gli Admin del progetto e log della webshell; Monitor con memoria, CPU, storage, richieste HTTP, tempi di risposta e email (dati vecchi aggregati). API: solo XML-RPC di Odoo, nessuna API della piattaforma; PostgreSQL esterno in sola lettura solo su hosting dedicato. | Registro attività (accessi e tentativi falliti, ogni comando della shell, build, backup, utenti, sistema) conservato 1 anno. CPU e memoria per branch e server: al minuto per 35 giorni, orari per 400 giorni. API REST completa della piattaforma più WebSocket (log delle build e shell). | **Forgia in più:** API della piattaforma per script e automazioni, storico delle metriche più lungo, registro con ogni comando. **Forgia in meno:** metriche limitate a CPU e memoria (niente HTTP, tempi di risposta, email). |
 | Avvisi | Email agli Admin del progetto (per esempio revisione in scadenza o cambio di IP). | Email da un tuo server SMTP quando falliscono una build, un backup, una copia fuori sede o un aggiornamento di Odoo; eventi, destinatari e lingua a scelta (Sistema › Notifiche). | **Forgia in più:** avvisi su backup e build. |
+| Aiuto sulla piattaforma | Documentazione online su odoo.com da consultare. | **Assistente del manuale** nella console: domande in linguaggio naturale, risposte prese solo dal manuale di Forgia nella lingua della console, con le sezioni citate che aprono il PDF alla pagina giusta. Modello a scelta via OpenRouter (Sistema › Assistente). | **Forgia in più:** risposte immediate sul funzionamento della piattaforma. **Forgia in meno:** serve una chiave OpenRouter, a pagamento a consumo. |
 | Ruoli e permessi | Admin, Tester, Developer per progetto; solo gli Admin vedono impostazioni e audit. | Stessi ruoli con gli stessi limiti per stage, più l'Admin di Forgia che gestisce il server, tutti i progetti e gli utenti. | **Forgia in più:** livello amministrativo globale e gestione centralizzata degli utenti. |
 | Ciclo di vita delle versioni Odoo | Dopo 3 anni e mezzo +25% sull'abbonamento; a 6 anni la versione è dismessa e i database bloccati. | Nessun blocco: tieni la versione che vuoi, a tuo rischio. | **Forgia in più:** nessun obbligo di aggiornamento imposto dalla piattaforma. |
 
@@ -170,6 +171,8 @@ Tutte richiedono `Authorization: Bearer <FORGIA_API_TOKEN>`.
 | WS | `/api/ws/builds/{id}?token=` | log della build in tempo reale |
 | GET/PUT | `/api/system/notify` | notifiche email (Admin di Forgia) |
 | POST | `/api/system/notify/test` | manda un'email di prova |
+| POST | `/api/assistant/ask` | domanda all'assistente del manuale: risposta e sezioni citate |
+| GET/PUT | `/api/system/assistant` | chiave OpenRouter e modello dell'assistente (Admin di Forgia) |
 | WS | `/api/ws/branches/{id}/shell?token=` | comandi nel container del branch |
 
 I backup di produzione sono **automatici ogni giorno** (dopo `FORGIA_BACKUP_HOUR`), più uno prima di ogni deploy. Restano per `FORGIA_BACKUP_RETENTION_DAYS` giorni; quelli manuali non vengono cancellati.
@@ -177,6 +180,12 @@ I backup di produzione sono **automatici ogni giorno** (dopo `FORGIA_BACKUP_HOUR
 ## Odoo Enterprise
 
 I moduli Enterprise non sono inclusi: servono un abbonamento Odoo e l'accesso al loro repository. Metti i moduli in `/srv/forgia/enterprise/<versione>` (es. `18.0/`), imposta `FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` e crea il progetto con `"edition":"enterprise"`.
+
+## Assistente del manuale
+
+Il pulsante con il fumetto in alto nella console apre un assistente che risponde alle domande su Forgia usando **solo il manuale**, nella lingua della console, e cita le sezioni da cui prende la risposta (un clic apre il PDF alla pagina giusta). Forgia cerca le sezioni più vicine alla domanda e manda al modello solo quelle, la domanda e gli ultimi scambi: mai dati di progetti, branch, log o database.
+
+Il modello gira su [OpenRouter](https://openrouter.ai): in Sistema › Assistente un Admin di Forgia incolla la chiave OpenRouter e sceglie il modello (predefinito `~anthropic/claude-sonnet-latest`, sempre l'ultimo Claude Sonnet; per spendere meno, per esempio, `~anthropic/claude-haiku-latest`). Chiave e modello si cambiano quando vuoi, senza toccare il codice; senza chiave l'assistente è spento. Dettagli nella sezione 8.12 del manuale.
 
 ## Server di riserva
 
@@ -216,12 +225,13 @@ app/
   gitops.py    clone / fetch / checkout
   standby.py   server di riserva: installazione, stato, codice, promozione
   notify.py    notifiche email (build, backup, copie fuori sede, aggiornamenti non riusciti)
+  assistant.py assistente del manuale (ricerca nelle sezioni, modello via OpenRouter)
 tests/         test end-to-end in modalità simulata
 ```
 
 ## Documentazione
 
-In `docs/` ci sono quattro manuali utente completi, 48-49 pagine ciascuno:
+In `docs/` ci sono quattro manuali utente completi, 57-61 pagine ciascuno:
 
 - `docs/Forgia-Manuale-IT.pdf` — italiano
 - `docs/Forgia-Manual-EN.pdf` — inglese
