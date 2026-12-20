@@ -736,11 +736,11 @@ async function renderPane(){
   if(tab==='build'){
     el.innerHTML=`<p class="note">${tr('Caricamento…','Loading…','Cargando…','Chargement…')}</p>`;
     const bs=await GET(`/branches/${b.id}/builds`).catch(e=>(toast(e.message,true),[]));if(!still())return;
-    el.innerHTML=bs.length?`<ul class="hist">${bs.map(y=>`<li><span class="dot ${y.status}"></span><div><button class="lnk" data-log="${y.id}">${esc(srvT(y.message)||'build '+y.id)}</button><br><small><span class="mono">${esc((y.commit||'').slice(0,7))}</span> · ${esc(y.author||y.trigger)} · ${ago(y.created_at)}</small></div><small>${STATUS[y.status]||esc(y.status)}</small></li>`).join('')}</ul>`:`<p class="note">${tr('Ancora nessuna build.','No builds yet.','Todavía no hay builds.','Pas encore de build.')}</p>`;
+    el.innerHTML=bs.length?`<ul class="hist">${bs.map(y=>`<li><span class="dot ${y.status}"></span><div><button class="lnk" data-log="${y.id}">${esc(srvT(y.message)||'build '+y.id)}</button><br><small><span class="mono">${esc((y.commit||'').slice(0,7))}</span> · ${esc(y.author||y.trigger)} · ${ago(y.created_at)}</small></div><small>${STATUS[y.status]||esc(y.status)}</small><button data-cplog="${y.id}" title="${tr('Copia tutto il log','Copy the whole log','Copiar todo el log','Copier tout le log')}">${tr('Copia log','Copy log','Copiar log','Copier le log')}</button></li>`).join('')}</ul>`:`<p class="note">${tr('Ancora nessuna build.','No builds yet.','Todavía no hay builds.','Pas encore de build.')}</p>`;
   }
   if(tab==='log'){
     const id=S.build||b.last_build?.id;if(!id){el.innerHTML=`<p class="note">${tr('Nessuna build.','No builds.','Sin builds.','Aucun build.')}</p>`;return}
-    el.innerHTML=`<p class="note" id="logH">Build ${id}</p><div class="term" id="logT"></div>`;
+    el.innerHTML=`<div class="acts" style="margin-bottom:8px;align-items:center"><p class="note" id="logH" style="flex:1;margin:0">Build ${id}</p><button data-cplog="${id}">${tr('Copia tutto il log','Copy the whole log','Copiar todo el log','Copier tout le log')}</button></div><div class="term" id="logT"></div>`;
     let seen=0;
     const poll=async()=>{let x;try{x=await GET('/builds/'+id+'?after='+seen)}catch(e){if(still())logTimer=setTimeout(poll,3000);return}if(!still())return;
       const t=$('#logT'),bottom=t.scrollHeight-t.scrollTop-t.clientHeight<40;
@@ -754,7 +754,7 @@ async function renderPane(){
     poll();
   }
   if(tab==='server'){
-    el.innerHTML=`<div class="acts" style="margin-bottom:8px"><button data-a="srvlog">${tr('Aggiorna','Refresh','Actualizar','Actualiser')}</button></div><div class="term" id="srvT">${tr('Caricamento…','Loading…','Cargando…','Chargement…')}</div>`;
+    el.innerHTML=`<div class="acts" style="margin-bottom:8px"><button data-a="srvlog">${tr('Aggiorna','Refresh','Actualizar','Actualiser')}</button><button data-cpt="srvT">${tr('Copia tutto il log','Copy the whole log','Copiar todo el log','Copier tout le log')}</button></div><div class="term" id="srvT">${tr('Caricamento…','Loading…','Cargando…','Chargement…')}</div>`;
     const r=await GET(`/branches/${b.id}/logs?tail=400`).catch(e=>({logs:e.message}));if(!still())return;
     const t=$('#srvT');t.innerHTML=colorLog(r.logs||tr('Nessun log: il container non è attivo.','No logs: the container is not running.','Sin logs: el contenedor no está en marcha.','Aucun log : le conteneur n\'est pas en marche.'));t.scrollTop=t.scrollHeight;
   }
@@ -947,6 +947,14 @@ document.addEventListener('click',async e=>{const t=e.target.closest('a[data-con
   try{const r=await POST(`/branches/${t.dataset.connect}/connect`);if(w)w.location.href=r.url;else location.href=r.url}
   catch(err){if(w)w.close();toast(err.message,true)}},true);
 
+/* copy a whole log; without a secure context (http on the LAN) the clipboard API is missing, so fall back to a hidden textarea */
+async function copyLog(txt){
+  txt=txt.replace(/\s+$/,'');if(!txt){toast(tr('Il log è vuoto','The log is empty','El log está vacío','Le log est vide'),true);return}
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){const a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}
+  const n=txt.split('\n').length;
+  if(ok)toast(n===1?tr('Log copiato (1 riga)','Log copied (1 line)','Log copiado (1 línea)','Log copié (1 ligne)'):tr(`Log copiato (${n} righe)`,`Log copied (${n} lines)`,`Log copiado (${n} líneas)`,`Log copié (${n} lignes)`));
+  else toast(tr('Copia non riuscita: seleziona il log a mano','Copy failed: select the log by hand','No se pudo copiar: selecciona el log a mano','Échec de la copie : sélectionnez le log à la main'),true)}
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,a');
@@ -964,6 +972,8 @@ document.addEventListener('click',async e=>{
   if(t.dataset.log){S.build=+t.dataset.log;S.tab='log';renderDet();return}
   if(t.dataset.mail){S.mail=t.dataset.mail;document.querySelectorAll('.mails [data-mail]').forEach(x=>x.setAttribute('aria-current',String(x===t)));mailShow(br(),S.mail);return}
   if(t.dataset.mpart){await busy(t,()=>mailPart(br(),t.dataset.mpart,t.dataset.mname));return}
+  if(t.dataset.cplog){await busy(t,async()=>{const x=await GET('/builds/'+t.dataset.cplog);await copyLog(x.log||'')});return}
+  if(t.dataset.cpt){await copyLog($('#'+t.dataset.cpt)?.textContent||'');return}
   if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);toast(tr('Copiato','Copied','Copiado','Copié'))}catch(err){toast(tr('Copia non riuscita: selezionalo a mano','Copy failed: select it by hand','No se pudo copiar: selecciónalo a mano','Échec de la copie : sélectionnez-le à la main'),true)}return}
   const p=proj(),b=br();
   if(t.dataset.r){if(!await ask(tr('Ripristinare il backup?','Restore the backup?','¿Restaurar la copia de seguridad?','Restaurer la sauvegarde ?'),tr(`Il database e i file di “${b.name}” verranno sostituiti con quelli del backup.`,`The database and files of “${b.name}” will be replaced with those of the backup.`,`La base de datos y los archivos de “${b.name}” se sustituirán por los de la copia.`,`La base de données et les fichiers de « ${b.name} » seront remplacés par ceux de la sauvegarde.`),'7.6'))return;
@@ -1487,7 +1497,7 @@ async function sysPane(){
   }
   if(tab==='log'){
     const cs=(S.sysinfo?.containers||[]).map(c=>c.name),cur=S.syslog&&cs.includes(S.syslog)?S.syslog:cs.find(n=>n==='forgia-api')||cs[0];
-    el.innerHTML=`<div class="acts" style="margin-bottom:8px"><select id="slogSel">${cs.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}</select><select id="slogN"><option>200</option><option selected>500</option><option>2000</option></select><button data-a="slog">${tr('Aggiorna','Refresh','Actualizar','Actualiser')}</button></div><div class="term" id="slogT">${tr('Caricamento…','Loading…','Cargando…','Chargement…')}</div>`;
+    el.innerHTML=`<div class="acts" style="margin-bottom:8px"><select id="slogSel">${cs.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}</select><select id="slogN"><option>200</option><option selected>500</option><option>2000</option></select><button data-a="slog">${tr('Aggiorna','Refresh','Actualizar','Actualiser')}</button><button data-cpt="slogT">${tr('Copia tutto il log','Copy the whole log','Copiar todo el log','Copier tout le log')}</button></div><div class="term" id="slogT">${tr('Caricamento…','Loading…','Cargando…','Chargement…')}</div>`;
     $('#slogSel').onchange=$('#slogN').onchange=()=>sysLog();sysLog();
   }
 }
