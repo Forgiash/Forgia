@@ -80,6 +80,14 @@ class DockerRuntime:
         if c and c.status == "running":
             c.stop(timeout=20)
 
+    def restart(self, name: str) -> bool:
+        """Restart a container as it is (same image, command, files); False when there is none."""
+        c = self._get(name)
+        if not c:
+            return False
+        c.restart(timeout=20)
+        return True
+
     def run_task(self, name: str, image: str, command: list[str], env: dict, volumes: dict,
                  on_line: LineCB, user: str | None = None, timeout: int | None = None) -> int:
         """Run a one-shot container, stream its output line by line, return exit code.
@@ -155,12 +163,19 @@ class DockerRuntime:
                 raise RuntimeError("build immagine fallita: " + chunk["error"].strip())
 
     def start_service(self, name: str, image: str, command: list[str], env: dict,
-                      volumes: dict, labels: dict) -> None:
+                      volumes: dict, labels: dict, user: str | None = None, mem_limit: str | None = None,
+                      restart: str = "unless-stopped") -> None:
         self.remove(name)
         self._pull(image)
+        extra = {k: v for k, v in (("user", user), ("mem_limit", mem_limit)) if v}
         self.client.containers.run(image, command, name=name, environment=env, volumes=volumes,
                                    labels=labels, network=settings.network, detach=True,
-                                   restart_policy={"Name": "unless-stopped"})
+                                   restart_policy={"Name": restart}, **extra)
+
+    def image_of(self, name: str) -> str | None:
+        """The image a container was created from (its name, e.g. odoo:19.0), None when there is no such container."""
+        c = self._get(name)
+        return (c.attrs.get("Config") or {}).get("Image") if c else None
 
     def status(self, name: str) -> str:
         c = self._get(name)
@@ -428,6 +443,13 @@ class FakeRuntime:
         if name in self.containers:
             self.containers[name] = "exited"
 
+    def restart(self, name: str) -> bool:
+        self.calls.append(("restart", name))
+        if name not in self.containers:
+            return False
+        self.containers[name] = "running"
+        return True
+
     def run_task(self, name, image, command, env, volumes, on_line, user=None, timeout=None) -> int:
         self.calls.append(("task", image, command))
         if timeout:
@@ -486,13 +508,20 @@ class FakeRuntime:
         self.calls.append(("relabel", name, labels))
         return name in self.containers
 
-    def start_service(self, name, image, command, env, volumes, labels) -> None:
+    def start_service(self, name, image, command, env, volumes, labels, user=None, mem_limit=None,
+                      restart="unless-stopped") -> None:
         self.calls.append(("service", name, labels))
+        self.service_args = getattr(self, "service_args", {})
+        self.service_args[name] = {"image": image, "env": dict(env), "volumes": volumes, "user": user,
+                                   "mem_limit": mem_limit, "restart": restart}
         self.containers[name] = "running"
         self.commands[name] = list(command)
 
     def command(self, name: str) -> list[str] | None:
         return self.commands.get(name) if name in self.containers else None
+
+    def image_of(self, name: str) -> str | None:
+        return (getattr(self, "service_args", {}).get(name) or {}).get("image") if name in self.containers else None
 
     def status(self, name: str) -> str:
         return self.containers.get(name, "absent")

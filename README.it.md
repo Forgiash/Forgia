@@ -20,10 +20,9 @@ Forgia è un'alternativa self-hosted a Odoo.sh: gira sul tuo server o sul tuo NA
 | Alta affidabilità (HA) | Storage replicato in tempo reale, backup su 3 server, monitoraggio 24/7, server gestiti e migrati da Odoo. Non è un cluster attivo-attivo dichiarato. | Server di riserva facoltativo su una seconda VPS: replica in streaming del database, copia dei file ogni pochi minuti, pulsante **Promuovi** nella console. Senza riserva: un solo server e un solo PostgreSQL condiviso da tutte le istanze. | **Pari:** copia dei dati in un altro datacenter, se colleghi una riserva. **Odoo.sh in più:** passaggio gestito e monitoraggio 24/7. **Forgia in meno:** la promozione e il cambio del DNS li fai tu. |
 | Ambienti e deploy | Produzione, staging (neutralizzato, con mail catcher) e sviluppo (dati demo e test), aggiornati a ogni push su GitHub. Staging oltre quelli inclusi a pagamento; database di staging cancellati dopo un mese, di sviluppo dopo circa 3 giorni. | Produzione, staging neutralizzato (niente azioni pianificate né pagamenti reali) e sviluppo (dati demo, test facoltativi), aggiornati a ogni push con webhook GitHub firmato (HMAC SHA-256). Mail catcher (Mailpit) su staging e sviluppo: le email si leggono nella scheda Email del branch, con le regole del ruolo. Staging illimitati e gratuiti; i database non vengono cancellati in automatico. Ogni branch di sviluppo sceglie quali moduli installare (tutti quelli del repository o un elenco), se eseguire i test e con quali test tag. Un branch di sviluppo può usare un'altra versione di Odoo (per preparare una migrazione) e bloccare la revisione di Odoo per 3 mesi. Ogni branch può rispondere anche su domini tuoi, con certificato Let's Encrypt automatico (serve Forgia sulle porte 80 e 443). | **Pari:** stessa logica per branch, merge in produzione, neutralizzazione e mail catcher. **Forgia in più:** staging illimitati senza costi, database persistenti. |
 | Accesso e sicurezza | Solo account GitHub (con la sua verifica in due passaggi); SSH ai build con chiave personale. | Utente e password locali con verifica in due passaggi (TOTP), accesso con GitHub facoltativo, token di emergenza (anche per gli script). Il pulsante Apri entra in Odoo come amministratore del database, come Connect su Odoo.sh, secondo il ruolo e nel registro; Apri come… entra come un qualsiasi altro utente del database (Connect as). | **Forgia in più:** collaboratori senza obbligo di account GitHub. |
-| Strumenti di sviluppo | Shell web interattiva (più schede), SSH, editor online (IDE), profiler, mail catcher, log in tempo reale (odoo, install, update, query lente, webshell, editor), scheda Upgrade. | SSH al server (VPS o NAS) con accesso root: da lì `docker exec -it` dà una shell interattiva in qualsiasi container e `psql` su tutti i database. Nella console: shell nel container un comando alla volta, non interattiva (psql già configurato), con i limiti del ruolo e ogni comando nel registro; log di build e server, da copiare negli appunti con un clic; browser del database per gli Admin di Forgia (Adminer o pgAdmin, scelto all'installazione); download dei backup; log delle query lente per branch con soglia, ricerca e riepilogo; prova della migrazione a una nuova versione con il servizio di Odoo (upgrade.odoo.com) su un branch di sviluppo, con rapporto scaricabile. | **Forgia in più:** accesso root completo al server, browser del database via web. **Odoo.sh in più:** editor online, profiler, shell interattiva e SSH per ogni collaboratore secondo il ruolo (in Forgia l'SSH è per chi amministra il server, fuori dai ruoli e dal registro). |
+| Strumenti di sviluppo | Shell web interattiva (più schede), SSH, editor online (IDE), profiler, mail catcher, log in tempo reale (odoo, install, update, query lente, webshell, editor), scheda Upgrade. | SSH al server (VPS o NAS) con accesso root: da lì `docker exec -it` dà una shell interattiva in qualsiasi container e `psql` su tutti i database. Nella console: shell nel container un comando alla volta, non interattiva (psql già configurato), con i limiti del ruolo e ogni comando nel registro; log di build e server, da copiare negli appunti con un clic; browser del database per gli Admin di Forgia (Adminer o pgAdmin, scelto all'installazione); download dei backup; log delle query lente per branch con soglia, ricerca e riepilogo; editor online JupyterLab sui branch di sviluppo e di staging (codice modificabile, terminale interattivo con git, notebook con la shell di Odoo) e pulsante Riavvia Odoo; prova della migrazione a una nuova versione con il servizio di Odoo (upgrade.odoo.com) su un branch di sviluppo, con rapporto scaricabile. | **Forgia in più:** accesso root completo al server, browser del database via web. **Odoo.sh in più:** editor online anche in produzione, profiler, SSH per ogni collaboratore secondo il ruolo (in Forgia l'SSH è per chi amministra il server, fuori dai ruoli e dal registro). |
 | Audit, monitoraggio e API | Registro di audit per gli Admin del progetto e log della webshell; Monitor con memoria, CPU, storage, richieste HTTP, tempi di risposta e email (dati vecchi aggregati). API: solo XML-RPC di Odoo, nessuna API della piattaforma; PostgreSQL esterno in sola lettura solo su hosting dedicato. | Registro attività (accessi e tentativi falliti, ogni comando della shell, build, backup, utenti, sistema) conservato 1 anno. CPU e memoria per branch e server: al minuto per 35 giorni, orari per 400 giorni. API REST completa della piattaforma più WebSocket (log delle build e shell). | **Forgia in più:** API della piattaforma per script e automazioni, storico delle metriche più lungo, registro con ogni comando. **Forgia in meno:** metriche limitate a CPU e memoria (niente HTTP, tempi di risposta, email). |
 | Avvisi | Email agli Admin del progetto (per esempio revisione in scadenza o cambio di IP). | Email da un tuo server SMTP quando falliscono una build, un backup, una copia fuori sede o un aggiornamento di Odoo; eventi, destinatari e lingua a scelta (Sistema › Notifiche). | **Forgia in più:** avvisi su backup e build. |
-| Aiuto sulla piattaforma | Documentazione online su odoo.com da consultare. | **Assistente del manuale** nella console: domande in linguaggio naturale, risposte prese solo dal manuale di Forgia nella lingua della console, con le sezioni citate che aprono il PDF alla pagina giusta. Qualsiasi modello di OpenRouter, non solo Claude: OpenAI, Gemini, Mistral, Llama, DeepSeek e altri (Sistema › Assistente). | **Forgia in più:** risposte immediate sul funzionamento della piattaforma. **Forgia in meno:** serve una chiave OpenRouter, a pagamento a consumo. |
 | Ruoli e permessi | Admin, Tester, Developer per progetto; solo gli Admin vedono impostazioni e audit. | Stessi ruoli con gli stessi limiti per stage, più l'Admin di Forgia che gestisce il server, tutti i progetti e gli utenti. | **Forgia in più:** livello amministrativo globale e gestione centralizzata degli utenti. |
 | Ciclo di vita delle versioni Odoo | Dopo 3 anni e mezzo +25% sull'abbonamento; a 6 anni la versione è dismessa e i database bloccati. | Nessun blocco: tieni la versione che vuoi, a tuo rischio. | **Forgia in più:** nessun obbligo di aggiornamento imposto dalla piattaforma. |
 
@@ -165,14 +164,14 @@ Tutte richiedono `Authorization: Bearer <FORGIA_API_TOKEN>`.
 | GET | `/api/branches/{id}/odoo-users` | utenti attivi del database, per Apri come… |
 | GET | `/api/branches/{id}/builds` · `/api/builds/{id}` | storico e log delle build |
 | GET | `/api/branches/{id}/logs` · `/metrics` | log del server Odoo, CPU e memoria |
+| POST | `/api/branches/{id}/ide` | avvia l'editor online di un branch di sviluppo o di staging (la prima volta prepara l'immagine: rispondi di nuovo finché `state` è `preparing`); quando gira restituisce il link di un minuto che apre JupyterLab. `GET` dà lo stato, `DELETE` lo chiude |
+| POST | `/api/branches/{id}/restart` | riavvia Odoo del branch così com'è, per rileggere il codice Python modificato nell'editor |
 | GET | `/api/branches/{id}/slow-queries` | query lente del database del branch e riepilogo (`hours` da 1 a 168); soglia con `PATCH /api/branches/{id}` e `slow_ms` (0 = spento) |
 | GET/POST | `/api/projects/{id}/backups` | elenco e backup manuale |
 | POST | `/api/backups/{id}/restore` | ripristino (anche su un altro branch, es. staging) |
 | WS | `/api/ws/builds/{id}?token=` | log della build in tempo reale |
 | GET/PUT | `/api/system/notify` | notifiche email (Admin di Forgia) |
 | POST | `/api/system/notify/test` | manda un'email di prova |
-| POST | `/api/assistant/ask` | domanda all'assistente del manuale: risposta e sezioni citate |
-| GET/PUT | `/api/system/assistant` | chiave OpenRouter e modello dell'assistente (Admin di Forgia) |
 | WS | `/api/ws/branches/{id}/shell?token=` | comandi nel container del branch |
 
 I backup di produzione sono **automatici ogni giorno** (dopo `FORGIA_BACKUP_HOUR`), più uno prima di ogni deploy. Restano per `FORGIA_BACKUP_RETENTION_DAYS` giorni; quelli manuali non vengono cancellati.
@@ -180,12 +179,6 @@ I backup di produzione sono **automatici ogni giorno** (dopo `FORGIA_BACKUP_HOUR
 ## Odoo Enterprise
 
 I moduli Enterprise non sono inclusi: servono un abbonamento Odoo e l'accesso al loro repository. Metti i moduli in `/srv/forgia/enterprise/<versione>` (es. `18.0/`), imposta `FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` e crea il progetto con `"edition":"enterprise"`.
-
-## Assistente del manuale
-
-Il pulsante con il fumetto in alto nella console apre un assistente che risponde alle domande su Forgia usando **solo il manuale**, nella lingua della console, e cita le sezioni da cui prende la risposta (un clic apre il PDF alla pagina giusta). Forgia cerca le sezioni più vicine alla domanda e manda al modello solo quelle, la domanda e gli ultimi scambi: mai dati di progetti, branch, log o database.
-
-Il modello gira su [OpenRouter](https://openrouter.ai): in Sistema › Assistente un Admin di Forgia incolla la chiave OpenRouter e sceglie il modello: va bene qualsiasi modello di OpenRouter, non solo Claude (OpenAI, Google Gemini, Mistral, Meta Llama, DeepSeek, Qwen...), scritto come compare su openrouter.ai/models; la console li elenca tutti in un catalogo con filtro e prezzi. Il predefinito è `~anthropic/claude-sonnet-latest`, sempre l'ultimo Claude Sonnet. Chiave e modello si cambiano quando vuoi, senza toccare il codice; senza chiave l'assistente è spento. Dettagli nella sezione 8.12 del manuale.
 
 ## Server di riserva
 
@@ -225,13 +218,12 @@ app/
   gitops.py    clone / fetch / checkout
   standby.py   server di riserva: installazione, stato, codice, promozione
   notify.py    notifiche email (build, backup, copie fuori sede, aggiornamenti non riusciti)
-  assistant.py assistente del manuale (ricerca nelle sezioni, modello via OpenRouter)
 tests/         test end-to-end in modalità simulata
 ```
 
 ## Documentazione
 
-In `docs/` ci sono quattro manuali utente completi, 57-61 pagine ciascuno:
+In `docs/` ci sono quattro manuali utente completi, 48-49 pagine ciascuno:
 
 - `docs/Forgia-Manuale-IT.pdf` — italiano
 - `docs/Forgia-Manual-EN.pdf` — inglese

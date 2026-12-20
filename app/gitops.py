@@ -11,6 +11,12 @@ from .models import Project
 def repo_url(p: Project) -> str:
     if p.git_token:
         return f"https://x-access-token:{p.git_token}@github.com/{p.repo}.git"
+    return plain_url(p)
+
+
+def plain_url(p: Project) -> str:
+    """The repository's address without the token: the one saved in the checkout, which the branch's
+    Odoo, its Shell and its online editor can read. The token only travels on the git command line."""
     return f"https://github.com/{p.repo}.git"
 
 
@@ -26,10 +32,15 @@ def submodule_auth(p: Project) -> list[str]:
             for x in ("-c", base + src)]
 
 
+# The online editor hands the checkout to the odoo user: git (root here) must accept it anyway.
+GIT_ENV = {"GIT_TERMINAL_PROMPT": "0", "PATH": "/usr/bin:/bin:/usr/local/bin",
+           "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": "*"}
+
+
 async def _git(args: list[str], log: Callable[[str], None], secret: str | None, cwd: Path | None = None) -> str:
     proc = await asyncio.create_subprocess_exec(
         "git", *args, cwd=cwd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
-        env={"GIT_TERMINAL_PROMPT": "0", "PATH": "/usr/bin:/bin:/usr/local/bin"})
+        env=GIT_ENV)
     out = (await proc.communicate())[0].decode(errors="replace")
     if secret:
         out = out.replace(secret, "***")
@@ -59,12 +70,13 @@ async def checkout(p: Project, branch: str, dest: Path, commit: str | None,
         dest.parent.mkdir(parents=True, exist_ok=True)
         log(f"Clonazione {p.repo} ({branch})")
         await _git(["clone", "--depth", "50", "--branch", branch, url, str(dest)], log, tok)
+        await _git(["remote", "set-url", "origin", plain_url(p)], log, tok, dest)
     else:
-        await _git(["remote", "set-url", "origin", url], log, tok, dest)
-        await _git(["fetch", "--depth", "50", "origin", branch], log, tok, dest)
+        await _git(["remote", "set-url", "origin", plain_url(p)], log, tok, dest)
+        await _git(["fetch", "--depth", "50", url, branch], log, tok, dest)
         await _git(["checkout", "-f", "FETCH_HEAD"], log, tok, dest)
     if commit:
-        await _git(["fetch", "--depth", "50", "origin", commit], log, tok, dest)
+        await _git(["fetch", "--depth", "50", url, commit], log, tok, dest)
         await _git(["checkout", "-f", commit], log, tok, dest)
     if (dest / ".gitmodules").is_file():
         auth = submodule_auth(p)
@@ -103,7 +115,7 @@ async def changed_paths(p: Project, dest: Path, old: str | None, new: str | None
         await _git(["cat-file", "-e", f"{old}^{{commit}}"], quiet, tok, dest)
     except RuntimeError:
         try:  # older than the shallow history: fetch it
-            await _git(["fetch", "--depth", "50", "origin", old], quiet, tok, dest)
+            await _git(["fetch", "--depth", "50", repo_url(p), old], quiet, tok, dest)
         except RuntimeError:
             log(f"Commit precedente {old[:7]} non trovato su GitHub")
             return None

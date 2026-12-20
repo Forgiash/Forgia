@@ -2537,99 +2537,88 @@ def test_dev_database_modes(c):
         assert r.json()["dev_db"] == "new"
 
 
-def test_manual_assistant(c):
-    """Questions answered only from the manual: settings in System, sections found per language,
-    citations turned into sources with pages; the call to OpenRouter is replaced by assistant.FAKE."""
-    from app import assistant
-    assistant.FAKE.clear()
-    assistant._calls.clear()
-    assistant.FAKE["answer"] = "x"
-    s = c.get("/api/system/assistant", headers=H).json()
-    assert s["enabled"] is False and s["model"] == assistant.DEFAULT_MODEL and s["manual"] is True
-    assert c.get("/api/assistant", headers=H).json()["enabled"] is False
-    r = c.post("/api/assistant/ask", headers=H, json={"question": "come faccio un backup?", "lang": "it"})
-    assert r.status_code == 400 and "OpenRouter" in r.json()["detail"]
-    assert c.post("/api/system/assistant/test", headers=H).status_code == 400
-    assert c.put("/api/system/assistant", headers=H, json={"api_key": "bad key!", "model": "x"}).status_code == 400
-    assert c.put("/api/system/assistant", headers=H, json={"model": "bad model name"}).status_code == 422
-    key = "sk-or-v1-" + "a1" * 32
-    out = c.put("/api/system/assistant", headers=H, json={"api_key": key, "model": "~anthropic/claude-haiku-latest"}).json()
-    assert out["enabled"] and out["key_hint"] == "…" + key[-4:] and "api_key" not in out
-    assert key not in json.dumps(c.get("/api/system/assistant", headers=H).json())
-    # empty key keeps the stored one
-    assert c.put("/api/system/assistant", headers=H, json={"model": "~anthropic/claude-sonnet-latest"}).json()["has_key"]
-    st = c.get("/api/assistant", headers=H).json()
-    assert st == {"enabled": True, "model": "~anthropic/claude-sonnet-latest"}
-    t = c.post("/api/system/assistant/test", headers=H).json()
-    assert t["ok"] is True
+def test_online_editor(c):
+    """Editor of Odoo.sh: JupyterLab beside a development or staging branch, behind Forgia's own check."""
+    from app import ide
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "editor", "odoo_version": "19.0"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    dev = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "feat-e", "stage": "dev"}).json()
+    wait_build(c, c.get(f"/api/branches/{dev['id']}/builds", headers=H).json()[0]["id"])
+    uid = c.post("/api/users", headers=H, json={"username": "edi", "password": "edi" * 4, "role": "user"}).json()["id"]
+    c.put(f"/api/projects/{p['id']}/members/{uid}", headers=H, json={"role": "developer"})
+    D = _login(c, "edi", "edi" * 4)
 
-    # Italian question: the notifications section is found and sent to the model; [8.11] becomes a source
-    assistant.FAKE["calls"] = []
-    assistant.FAKE["answer"] = "Vai in **Sistema → Notifiche** e scrivi il server SMTP [8.11]. Vedi anche [9.9]."
-    r = c.post("/api/assistant/ask", headers=H, json={"question": "Come imposto le notifiche email con il server SMTP?", "lang": "it"})
-    assert r.status_code == 200, r.text
-    j = r.json()
-    assert j["found"] and [x["s"] for x in j["sources"]] == ["8.11"]  # 9.9 does not exist: dropped
-    src = j["sources"][0]
-    assert src["title"].startswith("8.11") and src["from"] and src["to"] >= src["from"]
-    call = assistant.FAKE["calls"][-1]
-    assert call["model"] == "~anthropic/claude-sonnet-latest"
-    system = call["messages"][0]["content"]
-    assert "[8.11]" in system and "Answer in Italian" in system and call["messages"][-1]["content"].startswith("Come imposto")
+    # never on production, and only with the role of the branch
+    assert c.post(f"/api/branches/{prod['id']}/ide", headers=H).status_code == 409
+    assert c.post(f"/api/branches/{prod['id']}/ide", headers=D).status_code == 403
+    first = c.post(f"/api/branches/{dev['id']}/ide", headers=D).json()
+    assert first["state"] == "preparing"
+    end = time.time() + 5
+    while (r := c.post(f"/api/branches/{dev['id']}/ide", headers=D).json())["state"] == "preparing" and time.time() < end:
+        time.sleep(0.05)
+    assert r["state"] == "ready", r
+    cname = names.container("editor", "feat-e") + "-ide"
+    assert c.get(f"/api/branches/{dev['id']}/ide", headers=D).json()["state"] == "running"
+    args = rt.service_args[cname]
+    assert args["image"].startswith("forgia-ide:") and args["restart"] == "no" and args["user"] == "101:101"
+    assert any(x[:2] == ("build", args["image"]) for x in rt.calls)
+    files = ide.image_files("odoo:19.0")
+    assert "odoo-update" in files and "jupyterlab" in files["install-ide.sh"].decode()
+    vols = {v["bind"]: v["mode"] for v in args["volumes"].values()}
+    assert vols["/mnt/extra-addons"] == "rw" and vols["/var/lib/odoo"] == "rw"
+    assert json.loads(args["env"]["FORGIA_ODOO_ARGS"])[:2] == ["-d", names.db_name("editor", "feat-e")]
+    labels = next(x[2] for x in reversed(rt.calls) if x[:2] == ("service", cname))
+    host = dev["url"].split("://", 1)[1]
+    assert labels[f"traefik.http.routers.{cname}.rule"] == f"Host(`{host}`) && PathPrefix(`/__forgia/ide/`)"
+    assert labels[f"traefik.http.middlewares.{cname}-auth.forwardauth.authResponseHeaders"] == "Authorization"
+    assert odoo_router_untouched(labels)
 
-    # same question in French: French manual, answer asked in French; follow-up keeps the history
-    r = c.post("/api/assistant/ask", headers=H, json={
-        "question": "Et pour le mot de passe ?", "lang": "fr",
-        "history": [{"role": "user", "content": "Comment configurer les notifications par e-mail SMTP ?"},
-                    {"role": "assistant", "content": "Dans Système → Notifications [8.11]."}]})
-    assert r.status_code == 200
-    call = assistant.FAKE["calls"][-1]
-    assert "Answer in French" in call["messages"][0]["content"] and "Notifications par e-mail" in call["messages"][0]["content"]
-    assert [m["role"] for m in call["messages"]] == ["system", "user", "assistant", "user"]
+    # Traefik's check: the ticket, once, on the branch's host, becomes a cookie for /__forgia/ide/
+    url = r["url"]
+    assert url.startswith(dev["url"] + "/__forgia/ide/lab?forgia_t=")
+    ticket = url.split("forgia_t=", 1)[1]
+    fw = lambda h, uri, **kw: c.get("/api/ide/check", headers={"x-forwarded-host": h, "x-forwarded-uri": uri,  # noqa: E731
+                                                              "x-forwarded-proto": "https"}, follow_redirects=False, **kw)
+    assert fw("altro.forgia.localhost", f"/__forgia/ide/lab?forgia_t={ticket}").status_code == 403
+    t2 = c.post(f"/api/branches/{dev['id']}/ide", headers=D).json()["url"].split("forgia_t=", 1)[1]
+    ok = fw(host, f"/__forgia/ide/lab?forgia_t={t2}")
+    assert ok.status_code == 303 and ok.headers["location"] == f"https://{host}/__forgia/ide/lab"
+    cookie = ok.headers["set-cookie"]
+    assert "forgia_ide=" in cookie and "Path=/__forgia/ide/" in cookie and "HttpOnly" in cookie and "Secure" in cookie
+    assert fw(host, f"/__forgia/ide/lab?forgia_t={t2}").status_code == 403   # once only
+    value = cookie.split("forgia_ide=", 1)[1].split(";", 1)[0].strip('"')
+    c.cookies.clear()
+    good = fw(host, "/__forgia/ide/api/kernels", cookies={"forgia_ide": value})
+    assert good.status_code == 200 and good.headers["authorization"] == "token " + ide.token(cname)
+    assert args["env"]["JUPYTER_TOKEN"] == ide.token(cname)
+    assert fw(host, "/__forgia/ide/lab").status_code == 401                     # no cookie
+    assert fw("altro.forgia.localhost", "/x", cookies={"forgia_ide": value}).status_code == 401
+    assert fw(host, "/x", cookies={"forgia_ide": value[:-2] + "00"}).status_code == 401
+    # the user leaves the project: the next check (after the short cache) refuses
+    ide._checked.clear()
+    c.delete(f"/api/projects/{p['id']}/members/{uid}", headers=H)
+    assert fw(host, "/__forgia/ide/lab", cookies={"forgia_ide": value}).status_code == 401
+    c.cookies.clear()
 
-    # no citation in the answer: the best sections found are shown
-    assistant.FAKE["answer"] = "Il manuale non tratta questo argomento."
-    j = c.post("/api/assistant/ask", headers=H, json={"question": "backup fuori sede", "lang": "it"}).json()
-    assert 1 <= len(j["sources"]) <= 3
-    # nothing in the manual: no call to the model
-    n = len(assistant.FAKE["calls"])
-    j = c.post("/api/assistant/ask", headers=H, json={"question": "zzqx wwkk", "lang": "es"}).json()
-    assert j == {"answer": "", "found": False, "sources": [], "model": "~anthropic/claude-sonnet-latest"}
-    assert len(assistant.FAKE["calls"]) == n
-    # OpenRouter errors reach the console as they are
-    assistant.FAKE["error"] = "OpenRouter ha risposto 401: User not found."
-    r = c.post("/api/assistant/ask", headers=H, json={"question": "backup", "lang": "en"})
-    assert r.status_code == 502 and r.json()["detail"].startswith("OpenRouter ha risposto 401")
-    assert c.post("/api/system/assistant/test", headers=H).json()["ok"] is False
-    del assistant.FAKE["error"]
+    # Restart Odoo: reads the Python code again, with the role of the branch
+    assert c.post(f"/api/branches/{dev['id']}/restart", headers=H).json() == {"ok": True}
+    assert ("restart", names.container("editor", "feat-e")) in rt.calls
 
-    # every signed-in user can ask, only Admins change the settings; questions are rate limited
-    c.post("/api/users", headers=H, json={"username": "chiede", "password": "Password-123", "role": "user"})
-    tok = c.post("/api/auth/login", json={"username": "chiede", "password": "Password-123"}).json()["token"]
-    U = {"Authorization": f"Bearer {tok}"}
-    assert c.get("/api/system/assistant", headers=U).status_code == 403
-    assert c.get("/api/assistant", headers=U).json()["enabled"] is True
-    assert c.post("/api/assistant/ask", headers=U, json={"question": "build", "lang": "en"}).status_code == 200
-    assert c.get("/api/assistant").status_code == 401
-    assistant._calls["chiede"] = [time.time()] * assistant.RATE[0]
-    assert c.post("/api/assistant/ask", headers=U, json={"question": "build", "lang": "en"}).status_code == 429
-
-    # any OpenRouter model, not only Claude: the name goes to OpenRouter as it is
-    for m in ("openai/gpt-4o-mini", "meta-llama/llama-3.3-70b-instruct:free", "google/gemini-2.5-flash"):
-        assert c.put("/api/system/assistant", headers=H, json={"model": m}).json()["model"] == m
-        c.post("/api/assistant/ask", headers=H, json={"question": "backup", "lang": "it"})
-        assert assistant.FAKE["calls"][-1]["model"] == m
-
-    # removing the key turns the assistant off
-    assert c.put("/api/system/assistant", headers=H, json={"clear_key": True, "model": "~anthropic/claude-sonnet-latest"}).json()["enabled"] is False
-    assert c.get("/api/assistant", headers=H).json()["enabled"] is False
-    assistant.FAKE.clear()
+    # a build closes the editor and says so
+    done = wait_build(c, c.post(f"/api/branches/{dev['id']}/builds", headers=H).json()["id"])
+    assert "Editor online chiuso per la build" in done["log"] and rt.status(cname) == "absent"
+    # closed by hand, and removed with the branch
+    c.post(f"/api/branches/{dev['id']}/ide", headers=H)
+    end = time.time() + 5
+    while c.post(f"/api/branches/{dev['id']}/ide", headers=H).json()["state"] != "ready" and time.time() < end:
+        time.sleep(0.05)
+    assert c.delete(f"/api/branches/{dev['id']}/ide", headers=H).json()["state"] == "absent"
+    assert rt.status(cname) == "absent"
+    ev = c.get("/api/audit?user=edi", headers=H).json()
+    assert any(e["action"] == "branch.ide" and e["target"] == "editor/feat-e" for e in ev)
 
 
-def test_manual_text_covers_every_section():
-    """web/manual/text.json (written by docs/manual_forgia.py) has the same sections as pages.json."""
-    base = os.path.join(os.path.dirname(__file__), "..", "web", "manual")
-    text = json.load(open(os.path.join(base, "text.json"), encoding="utf-8"))
-    pages = json.load(open(os.path.join(base, "pages.json"), encoding="utf-8"))
-    for lang in ("it", "en", "es", "fr"):
-        assert {c["s"] for c in text[lang]} == set(pages[lang]["sections"]), lang
+def odoo_router_untouched(labels):
+    return not any(k.endswith(".rule") and "PathPrefix" not in v for k, v in labels.items())

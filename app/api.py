@@ -72,7 +72,7 @@ async def destroy_branch(project: str, branch: str) -> list[str]:
     an earlier one fails, so nothing is left behind by a single error. Returns the errors."""
     rt = get_runtime()
     cname = names.container(project, branch)
-    steps = [(f"container {n}", rt.remove, n) for n in (cname, cname + "-task", cname + "-fs")]
+    steps = [(f"container {n}", rt.remove, n) for n in (cname, cname + "-task", cname + "-fs", cname + "-ide", cname + "-ide-own")]
     steps += [(f"database {names.db_name(project, branch)}", rt.drop_db, names.db_name(project, branch)),
               (f"file {names.volume(project, branch)}", rt.remove_volume, names.volume(project, branch)),
               ("sorgenti", shutil.rmtree, names.src_dir(project, branch))]
@@ -295,6 +295,8 @@ async def update_branch(bid: int, data: BranchUpdate, actor: Actor = Depends(cur
         raise HTTPException(400, "la produzione non si sposta: unisci il branch con /merge")
     if data.stage and data.stage != b.stage:
         b.stage = data.stage
+        # the editor's address follows the stage: it is opened again from the console
+        await asyncio.to_thread(get_runtime().remove, names.container(b.project.name, b.name) + "-ide")
         b.refresh_from_prod = data.stage == "staging"
         if b.stage != "dev":  # staging follows production's Odoo
             b.odoo_version, b.pin_image, b.pin_enterprise, b.pinned_at = "", "", "", None

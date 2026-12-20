@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 from sqlalchemy import func, select
 
-from . import backups, bus, github, gitops, names, notify, odoo, upgrade
+from . import backups, bus, github, gitops, ide, names, notify, odoo, upgrade
 from .config import settings
 from .db import SessionLocal
 from .models import Backup, Branch, Build, utcnow
@@ -97,7 +97,7 @@ DROPPED = "Database e file dell'istanza rimossi"
 def _instance_containers(p, b) -> list[str]:
     """The branch's service and the one-shot containers that use its files volume."""
     cname = names.container(p.name, b.name)
-    return [cname, cname + "-task", cname + "-import", cname + "-fs"]
+    return [cname, cname + "-task", cname + "-import", cname + "-fs", cname + "-ide", cname + "-ide-own"]
 
 
 async def _drop_database(p, b, log: BuildLog) -> None:
@@ -644,6 +644,7 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
     await T(rt.ensure_network)
 
     src = names.src_dir(p.name, b.name)
+    await ide.close_for_build(p, b, log.write)
     sha, author, subject = await gitops.checkout(p, b.name, src, commit, log.write)
     with SessionLocal() as s:
         bd = s.get(Build, build_id)
@@ -903,7 +904,7 @@ async def _rename(build_id: int, new: str, log: BuildLog) -> bool:
     cname = names.container(p.name, old)
     log.write("Fermo l'istanza")
     try:
-        for n in (cname, cname + "-task", cname + "-fs"):
+        for n in (cname, cname + "-task", cname + "-fs", cname + "-ide"):
             await T(rt.remove, n)
         if had_db:
             log.write(f"Database: {old_db} -> {new_db}")
