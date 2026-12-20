@@ -319,6 +319,19 @@ def allowed(username: str, bid: int, host: str) -> str | None:
         return container(p, b)
 
 
+async def listening(cname: str) -> bool:
+    """Whether JupyterLab answers inside the container (its /api needs no token)."""
+    if settings.runtime == "fake":
+        return True
+    import httpx
+    try:
+        async with httpx.AsyncClient(timeout=3) as client:
+            r = await client.get(f"http://{cname}:{PORT}{PREFIX}api")
+        return r.status_code == 200
+    except httpx.HTTPError:
+        return False
+
+
 @router.post("/branches/{bid}/ide")
 async def open_ide(bid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
     """Starts the branch's editor (building its image the first time) and, once it runs, gives a link that
@@ -349,6 +362,9 @@ async def open_ide(bid: int, actor: Actor = Depends(current_actor), s: Session =
         asyncio.get_running_loop().create_task(_prepare(ps, bs))
         audit(actor, "branch.ide.start", f"{p.name}/{b.name}")
         return {"state": "preparing", "step": "image"}
+    if not await listening(container(p, b)):
+        # the container runs but JupyterLab is still starting: Traefik would answer Bad Gateway
+        return {"state": "preparing", "step": "start"}
     base = names.url(p.name, b.name, b.stage)
     host = urlsplit(base).hostname or ""
     ticket = issue_ticket(actor.username, bid, host)
