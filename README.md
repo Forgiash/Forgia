@@ -217,7 +217,7 @@ repository. Put the modules in `/srv/forgia/enterprise/<version>` (e.g. `18.0/`)
 
 The speech bubble button at the top of the console opens an assistant that answers questions about Forgia using **only the manual**, in the console's language, and cites the sections the answer comes from (one click opens the PDF at the right page). Forgia looks for the sections closest to the question and sends the model only those, the question and the last turns: never project, branch, log or database data.
 
-The model runs on [OpenRouter](https://openrouter.ai): in System › Assistant a Forgia Admin pastes the OpenRouter key and picks the model: any OpenRouter model works, not only Claude (OpenAI, Google Gemini, Mistral, Meta Llama, DeepSeek, Qwen...), written as shown on openrouter.ai/models; the console suggests them all with their price. The default is `~anthropic/claude-sonnet-latest`, always the latest Claude Sonnet. The key and the model can be changed at any time without touching the code; without a key the assistant is off. Details in section 8.12 of the manual.
+The model runs on [OpenRouter](https://openrouter.ai): in System › Assistant a Forgia Admin pastes the OpenRouter key and picks the model: any OpenRouter model works, not only Claude (OpenAI, Google Gemini, Mistral, Meta Llama, DeepSeek, Qwen...), written as shown on openrouter.ai/models; the console lists them all in a catalogue with a filter and prices. The default is `~anthropic/claude-sonnet-latest`, always the latest Claude Sonnet. The key and the model can be changed at any time without touching the code; without a key the assistant is off. Details in section 8.12 of the manual.
 
 ## Standby server
 

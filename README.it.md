@@ -185,7 +185,7 @@ I moduli Enterprise non sono inclusi: servono un abbonamento Odoo e l'accesso al
 
 Il pulsante con il fumetto in alto nella console apre un assistente che risponde alle domande su Forgia usando **solo il manuale**, nella lingua della console, e cita le sezioni da cui prende la risposta (un clic apre il PDF alla pagina giusta). Forgia cerca le sezioni più vicine alla domanda e manda al modello solo quelle, la domanda e gli ultimi scambi: mai dati di progetti, branch, log o database.
 
-Il modello gira su [OpenRouter](https://openrouter.ai): in Sistema › Assistente un Admin di Forgia incolla la chiave OpenRouter e sceglie il modello: va bene qualsiasi modello di OpenRouter, non solo Claude (OpenAI, Google Gemini, Mistral, Meta Llama, DeepSeek, Qwen...), scritto come compare su openrouter.ai/models; la console li suggerisce tutti con il prezzo. Il predefinito è `~anthropic/claude-sonnet-latest`, sempre l'ultimo Claude Sonnet. Chiave e modello si cambiano quando vuoi, senza toccare il codice; senza chiave l'assistente è spento. Dettagli nella sezione 8.12 del manuale.
+Il modello gira su [OpenRouter](https://openrouter.ai): in Sistema › Assistente un Admin di Forgia incolla la chiave OpenRouter e sceglie il modello: va bene qualsiasi modello di OpenRouter, non solo Claude (OpenAI, Google Gemini, Mistral, Meta Llama, DeepSeek, Qwen...), scritto come compare su openrouter.ai/models; la console li elenca tutti in un catalogo con filtro e prezzi. Il predefinito è `~anthropic/claude-sonnet-latest`, sempre l'ultimo Claude Sonnet. Chiave e modello si cambiano quando vuoi, senza toccare il codice; senza chiave l'assistente è spento. Dettagli nella sezione 8.12 del manuale.
 
 ## Server di riserva
 

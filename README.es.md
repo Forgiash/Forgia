@@ -219,7 +219,7 @@ repositorio. Pon los módulos en `/srv/forgia/enterprise/<versión>` (por ejempl
 
 El botón con el bocadillo arriba en la consola abre un asistente que responde a las preguntas sobre Forgia usando **solo el manual**, en el idioma de la consola, y cita las secciones de las que saca la respuesta (un clic abre el PDF en la página correcta). Forgia busca las secciones más cercanas a la pregunta y envía al modelo solo esas, la pregunta y los últimos intercambios: nunca datos de proyectos, branches, logs o bases de datos.
 
-El modelo se ejecuta en [OpenRouter](https://openrouter.ai): en Sistema › Asistente un Admin de Forgia pega la clave de OpenRouter y elige el modelo: vale cualquier modelo de OpenRouter, no solo Claude (OpenAI, Google Gemini, Mistral, Meta Llama, DeepSeek, Qwen...), escrito como aparece en openrouter.ai/models; la consola los sugiere todos con su precio. El predeterminado es `~anthropic/claude-sonnet-latest`, siempre el último Claude Sonnet. La clave y el modelo se cambian cuando quieras sin tocar el código; sin clave el asistente está apagado. Detalles en la sección 8.12 del manual.
+El modelo se ejecuta en [OpenRouter](https://openrouter.ai): en Sistema › Asistente un Admin de Forgia pega la clave de OpenRouter y elige el modelo: vale cualquier modelo de OpenRouter, no solo Claude (OpenAI, Google Gemini, Mistral, Meta Llama, DeepSeek, Qwen...), escrito como aparece en openrouter.ai/models; la consola los lista todos en un catálogo con filtro y precios. El predeterminado es `~anthropic/claude-sonnet-latest`, siempre el último Claude Sonnet. La clave y el modelo se cambian cuando quieras sin tocar el código; sin clave el asistente está apagado. Detalles en la sección 8.12 del manual.
 
 ## Servidor de reserva
 
