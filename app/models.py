@@ -257,3 +257,13 @@ class NotifySettings(Base):
     on_offsite: Mapped[bool] = mapped_column(default=True)
     on_update: Mapped[bool] = mapped_column(default=True)
     updated_at: Mapped[datetime | None]
+
+
+class AssistantSettings(Base):
+    """Manual assistant (one row): the OpenRouter key and the model that answers. No key: off."""
+    __tablename__ = "assistant_settings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    api_key: Mapped[str] = mapped_column(String(300), default="")
+    model: Mapped[str] = mapped_column(String(120), default="~anthropic/claude-sonnet-latest")
+    updated_at: Mapped[datetime | None]
