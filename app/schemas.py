@@ -137,6 +137,7 @@ class BranchOut(ORM):
     pin_label: str = ""
     upgraded_db: bool = False          # its database came from Odoo's upgrade service
     slow_ms: int = 0                   # slow queries logged from this many ms (0 = off)
+    dev_db: str = "new"                # development: new | keep | prod
     upgrade_report: int | None = None  # build whose upgrade report can be downloaded
     url: str = ""
     container_status: str = ""
@@ -178,6 +179,7 @@ class BranchUpdate(BaseModel):
     odoo_version: Version | Literal[""] | None = None   # development branches: "" = the project's
     pin_odoo: bool | None = None                        # pin the current Odoo revision (90 days)
     slow_ms: int | None = Field(None, ge=0, le=600000)  # slow queries threshold in ms, 0 = off
+    dev_db: Literal["new", "keep", "prod"] | None = None   # development branches: database between builds
 
     @field_validator("domains")
     @classmethod

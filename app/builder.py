@@ -670,6 +670,12 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         b.upgraded_db = False
         await T(_set_upgraded, b.id, False)
 
+    dev_mode = (getattr(b, "dev_db", "") or "new") if b.stage == "dev" else ""
+    if dev_mode == "prod" and getattr(b, "odoo_version", ""):
+        log.write("ATTENZIONE: la copia della produzione non gira su un'altra versione di Odoo: database nuovo "
+                  "(per portarci i dati usa la migrazione, 5.13)")
+        dev_mode = "new"
+
     if upgrade_contract is not None:
         if not prod:
             raise RuntimeError("il progetto non ha una produzione da migrare")
@@ -721,7 +727,18 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
                 log.write(f"ATTENZIONE: i moduli del repository non si aggiornano su Odoo {p.odoo_version}: "
                           "l'istanza parte con il database migrato cosi' com'e'")
 
-    elif b.stage == "dev":
+    elif b.stage == "dev" and dev_mode in ("keep", "prod") and not (dev_mode == "prod" and b.refresh_from_prod) \
+            and await T(rt.db_exists, db):
+        log.write("Sviluppo: database mantenuto tra le build, aggiorno i moduli"
+                  + (" (copia della produzione)" if dev_mode == "prod" else ""))
+        if {"on": True, "off": False}.get(b.test_mode or "project", p.run_tests):
+            log.write("Test non eseguiti: girano solo su un database nuovo (Ricrea database da zero)")
+        if modules and trigger in FAST_TRIGGERS:
+            modules = await _changed_modules(p, b, src, modules, prev_commit, sha, log)
+        if modules:
+            rc = await _update(p, b, modules, log)
+
+    elif b.stage == "dev" and dev_mode != "prod":
         log.write("Sviluppo: nuovo database con dati dimostrativi")
         for n in _instance_containers(p, b):
             await T(rt.remove, n)
@@ -736,26 +753,27 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         rc = await _init_db(p, b, modules, base_deps, with_demo=True, tests=tests, log=log,
                             repo_dir=odoo.addons_dir(p, b), test_tags=b.test_tags or "")
 
-    elif b.stage == "staging":
+    elif b.stage in ("staging", "dev"):  # staging, or development starting from a copy of production
         copied = False
+        label = "Staging" if b.stage == "staging" else "Sviluppo"
         if b.refresh_from_prod or not await T(rt.db_exists, db):
             copied = True
             if prod and not await _prod_ready(prod, log):
                 return "failed"
             if prod and await T(_ever_worked, prod.id) and not await T(rt.db_exists, names.db_name(p.name, prod.name)):
                 log.write(f"ERRORE: il database della produzione ({prod.name}) non si trova anche se la produzione "
-                          "ha gia' funzionato: non creo uno staging vuoto. Controlla Sistema > Spazio.")
+                          "ha gia' funzionato: non creo una copia vuota. Controlla Sistema > Spazio.")
                 return "failed"
             if prod and await T(rt.db_exists, names.db_name(p.name, prod.name)):
-                log.write(f"Staging: copia del database di produzione ({prod.name})")
+                log.write(f"{label}: copia del database di produzione ({prod.name})")
                 await T(rt.copy_db, names.db_name(p.name, prod.name), db)
                 if settings.runtime != "fake":
                     await backups.copy_filestore(p.name, prod.name, p.name, b.name, log.write)
                 rc, _ = await _odoo(p, b, odoo.neutralize_cmd(p, b), log)
             else:
-                log.write("Staging: nessuna produzione da copiare, database nuovo")
+                log.write(f"{label}: nessuna produzione da copiare, database nuovo")
                 fresh = True
-                rc = await _init_db(p, b, modules, base_deps, with_demo=False, tests=False, log=log,
+                rc = await _init_db(p, b, modules, base_deps, with_demo=b.stage == "dev", tests=False, log=log,
                             repo_dir=odoo.addons_dir(p, b))
             if rc == 0:  # keep the request for a fresh copy until a copy actually worked
                 with SessionLocal() as s:

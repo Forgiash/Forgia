@@ -2488,3 +2488,50 @@ def test_private_submodules_use_the_project_token():
     assert a[::2] == ["-c"] * 3
     assert {x.split("=", 1)[1] for x in a[1::2]} == {"https://github.com/", "git@github.com:", "ssh://git@github.com/"}
     assert all(x.startswith("url.https://x-access-token:tok@github.com/.insteadOf=") for x in a[1::2])
+
+
+def test_dev_database_modes(c):
+    """Development branches can keep their database between builds, or start from a neutralized copy
+    of production (Odoo.sh always starts again from demo data)."""
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "ddb", "repo": "acme/ddb"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    br = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "feat"}).json()
+    wait_build(c, c.get(f"/api/branches/{br['id']}/builds", headers=H).json()[0]["id"])
+    assert br["dev_db"] == "new"
+    assert c.patch(f"/api/branches/{prod['id']}", headers=H, json={"dev_db": "keep"}).status_code == 400
+    rebuild = lambda: wait_build(c, c.post(f"/api/branches/{br['id']}/builds", headers=H).json()["id"])  # noqa: E731
+    assert "dati dimostrativi" in rebuild()["log"]
+
+    # keep: the database stays, the modules are updated
+    assert c.patch(f"/api/branches/{br['id']}", headers=H, json={"dev_db": "keep"}).json()["dev_db"] == "keep"
+    done = rebuild()
+    assert done["status"] == "success" and "database mantenuto tra le build" in done["log"], done["log"]
+    assert "dati dimostrativi" not in done["log"] and "Test non eseguiti" in done["log"]
+    # recreate from scratch: a new database once, then kept again
+    done = wait_build(c, c.post(f"/api/branches/{br['id']}/reset", headers=H).json()["id"])
+    assert "dati dimostrativi" in done["log"]
+    assert "database mantenuto" in rebuild()["log"]
+
+    # prod: a neutralized copy at the next build, then kept; asked again with refresh_from_prod
+    n = len(rt.calls)
+    assert c.patch(f"/api/branches/{br['id']}", headers=H, json={"dev_db": "prod"}).json()["refresh_from_prod"]
+    done = rebuild()
+    assert done["status"] == "success", done["log"]
+    assert f"Sviluppo: copia del database di produzione ({prod['name']})" in done["log"]
+    assert any(x[0] == "run_task" or "neutral" in str(x) for x in rt.calls[n:]) or "neutral" in done["log"].lower()
+    done = rebuild()
+    assert "database mantenuto tra le build, aggiorno i moduli (copia della produzione)" in done["log"]
+    c.patch(f"/api/branches/{br['id']}", headers=H, json={"refresh_from_prod": True})
+    assert "copia del database di produzione" in rebuild()["log"]
+    # another Odoo version: no copy of production possible
+    out = c.patch(f"/api/branches/{br['id']}", headers=H, json={"odoo_version": "19.0"}).json()
+    done = wait_build(c, out["last_build"]["id"])
+    assert "non gira su un'altra versione" in done["log"] and "dati dimostrativi" in done["log"]
+    # staging resets the choice
+    c.patch(f"/api/branches/{br['id']}", headers=H, json={"odoo_version": ""})
+    wait_build(c, c.get(f"/api/branches/{br['id']}/builds", headers=H).json()[0]["id"])
+    r = c.patch(f"/api/branches/{br['id']}", headers=H, json={"stage": "staging"})
+    if r.status_code == 200:
+        assert r.json()["dev_db"] == "new"

@@ -298,11 +298,18 @@ async def update_branch(bid: int, data: BranchUpdate, actor: Actor = Depends(cur
         b.refresh_from_prod = data.stage == "staging"
         if b.stage != "dev":  # staging follows production's Odoo
             b.odoo_version, b.pin_image, b.pin_enterprise, b.pinned_at = "", "", "", None
-            b.upgraded_db = False
+            b.upgraded_db, b.dev_db = False, "new"
     if data.refresh_from_prod is not None:
         b.refresh_from_prod = data.refresh_from_prod
     if data.auto_build is not None:
         b.auto_build = data.auto_build
+    if data.dev_db is not None and data.dev_db != (b.dev_db or "new"):
+        if b.stage != "dev":
+            raise HTTPException(400, "la scelta del database vale solo per i branch di sviluppo")
+        if data.dev_db == "prod":
+            need(actor, b.project, "prod")  # the copy carries production's data
+            b.refresh_from_prod = True      # the next build makes the copy
+        b.dev_db = data.dev_db
     for k in ("install_mode", "install_modules", "test_mode", "test_tags"):
         if getattr(data, k) is not None:
             setattr(b, k, getattr(data, k))
