@@ -18,7 +18,8 @@ from .db import SessionLocal, get_session
 from .models import Backup, Branch, Build, Project, ProjectMember, User, utcnow
 from .runtime import get_runtime
 from .schemas import (BackupCreate, BackupOut, BranchCreate, BranchOut, BranchRename, BranchUpdate, BuildDetail,
-                      BuildOut, OffsiteIn, ProjectCreate, ProjectOut, ProjectUpdate, RestoreIn)
+                      BuildOut, OffsiteIn, ProjectCreate, ProjectOut, ProjectUpdate, RestoreIn,
+                      UpgradeIn)
 from .tasks import spawn
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
@@ -44,6 +45,9 @@ def branch_out(b: Branch) -> BranchOut:
     if odoo.pin_active(b):
         out.pinned_until = odoo.pin_until(b)
         out.pin_label = b.pin_image + (f" · Enterprise {b.pin_enterprise}" if b.pin_enterprise else "")
+    from . import upgrade
+    out.upgrade_report = next((x.id for x in b.builds if x.trigger == "upgrade"
+                               and upgrade.report_path(b.project.name, x.id)), None)
     return out
 
 
@@ -294,6 +298,7 @@ async def update_branch(bid: int, data: BranchUpdate, actor: Actor = Depends(cur
         b.refresh_from_prod = data.stage == "staging"
         if b.stage != "dev":  # staging follows production's Odoo
             b.odoo_version, b.pin_image, b.pin_enterprise, b.pinned_at = "", "", "", None
+            b.upgraded_db = False
     if data.refresh_from_prod is not None:
         b.refresh_from_prod = data.refresh_from_prod
     if data.auto_build is not None:
@@ -510,6 +515,49 @@ async def reset_database(bid: int, actor: Actor = Depends(current_actor), s: Ses
     bd = builder.queue_build(s, b, "reset", message="database ricreato da zero", reset_db=True)
     audit(actor, "branch.reset", f"{b.project.name}/{b.name}")
     return BuildOut.model_validate(bd)
+
+
+def _version_key(v: str) -> tuple:
+    return tuple(int(x) for x in re.findall(r"\d+", v or ""))
+
+
+@router.post("/branches/{bid}/upgrade", response_model=BuildOut, status_code=202)
+async def upgrade_database(bid: int, data: UpgradeIn, actor: Actor = Depends(current_actor),
+                           s: Session = Depends(get_session)):
+    """Like the Upgrade tab of Odoo.sh: a copy of production goes to Odoo's upgrade service (test
+    mode) and comes back, upgraded to the branch's Odoo version, as this development branch's database."""
+    from . import odoo
+    b = _get(s, Branch, bid)
+    need(actor, b.project, b.stage)
+    need(actor, b.project, "prod")  # the copy carries production's data
+    if b.stage != "dev":
+        raise HTTPException(400, "la migrazione si prova su un branch di sviluppo")
+    target = odoo.branch_version(b.project, b)
+    if _version_key(target) <= _version_key(b.project.odoo_version):
+        raise HTTPException(400, "scegli prima per questo branch una versione di Odoo piu' recente "
+                                 "di quella della produzione")
+    prod = next((x for x in b.project.branches if x.stage == "prod"), None)
+    if not prod or not await asyncio.to_thread(get_runtime().db_exists, names.db_name(b.project.name, prod.name)):
+        raise HTTPException(400, "il database di produzione non c'e': niente da migrare")
+    if builder.busy(b.id):
+        raise HTTPException(409, "c'e' una build in corso su questo branch: aspetta che finisca")
+    bd = builder.queue_build(s, b, "upgrade", message=f"migrazione di {prod.name} a Odoo {target}",
+                             upgrade_contract=data.contract.strip())
+    audit(actor, "branch.upgrade", f"{b.project.name}/{b.name}", f"Odoo {target}")
+    return BuildOut.model_validate(bd)
+
+
+@router.get("/builds/{build_id}/upgrade-report")
+def upgrade_report(build_id: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    from fastapi.responses import FileResponse
+
+    from . import upgrade
+    bd = _get(s, Build, build_id)
+    need(actor, bd.branch.project, bd.branch.stage)
+    path = upgrade.report_path(bd.branch.project.name, bd.id) if bd.trigger == "upgrade" else None
+    if not path:
+        raise HTTPException(404, "rapporto della migrazione non trovato")
+    return FileResponse(path, filename=f"{bd.branch.project.name}-upgrade-{bd.id}.html", media_type="text/html")
 
 
 IMPORT_NAME = re.compile(r"^[\w.-]+\.zip$")

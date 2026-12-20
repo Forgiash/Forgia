@@ -2301,3 +2301,53 @@ def test_branch_odoo_version_and_pin(c):
     c.patch(f"/api/branches/{br['id']}", headers=H, json={"odoo_version": "19.0"})
     r = c.patch(f"/api/branches/{br['id']}", headers=H, json={"stage": "staging"})
     assert r.status_code in (200, 409)
+
+
+def test_upgrade_database(c):
+    """Like Odoo.sh's Upgrade tab: production goes to Odoo's upgrade service and comes back on a
+    development branch set to the new version; its next builds keep the upgraded database."""
+    from app import upgrade
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "upg", "repo": "acme/upg", "odoo_version": "18.0"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    br = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "to19"}).json()
+    wait_build(c, c.get(f"/api/branches/{br['id']}/builds", headers=H).json()[0]["id"])
+    # refused: same version as production, staging/prod branches
+    r = c.post(f"/api/branches/{br['id']}/upgrade", headers=H, json={})
+    assert r.status_code == 400 and "versione" in r.json()["detail"]
+    assert c.post(f"/api/branches/{prod['id']}/upgrade", headers=H, json={}).status_code == 400
+    out = c.patch(f"/api/branches/{br['id']}", headers=H, json={"odoo_version": "19.0"}).json()
+    wait_build(c, out["last_build"]["id"])
+
+    # no subscription code in production and none given: the build fails and leaves nothing behind
+    rt.query_result = []
+    bd = c.post(f"/api/branches/{br['id']}/upgrade", headers=H, json={}).json()
+    assert bd["trigger"] == "upgrade" and "19.0" in bd["message"]
+    done = wait_build(c, bd["id"])
+    assert done["status"] == "failed" and "codice di abbonamento" in done["log"]
+
+    # the code registered in production is used
+    rt.query_result = ["M1234567890"]
+    done = wait_build(c, c.post(f"/api/branches/{br['id']}/upgrade", headers=H, json={}).json()["id"])
+    assert done["status"] == "success", done["log"]
+    assert "Migrazione a Odoo 19.0" in done["log"] and "Neutralizzazione" in done["log"]
+    assert "M1234567890" not in done["log"]
+    assert any(x[0] == "query" and "database.enterprise_code" in x[2] for x in rt.calls)
+    wd = upgrade.work_dir("upg", done["id"])
+    assert (wd / upgrade.REPORT).is_file() and not (wd / upgrade.ORIGIN).exists()
+    assert not (wd / "upgraded.dump").exists()
+    b = c.get(f"/api/projects/{p['id']}", headers=H).json()["branches"][1]
+    assert b["upgraded_db"] and b["upgrade_report"] == done["id"]
+    r = c.get(f"/api/builds/{done['id']}/upgrade-report", headers=H)
+    assert r.status_code == 200 and "Upgrade report" in r.text
+    assert c.get(f"/api/builds/{bd['id']}/upgrade-report", headers=H).status_code == 404
+
+    # a push keeps the upgraded database
+    done = wait_build(c, c.post(f"/api/branches/{br['id']}/builds", headers=H).json()["id"])
+    assert "database migrato dal servizio di Odoo" in done["log"], done["log"]
+    assert "dati dimostrativi" not in done["log"]
+    # "recreate from scratch" goes back to demo data
+    done = wait_build(c, c.post(f"/api/branches/{br['id']}/reset", headers=H).json()["id"])
+    assert "dati dimostrativi" in done["log"]
+    assert not c.get(f"/api/projects/{p['id']}", headers=H).json()["branches"][1]["upgraded_db"]

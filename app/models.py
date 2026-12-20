@@ -71,6 +71,9 @@ class Branch(Base):
     pin_image: Mapped[str] = mapped_column(String(200), default="")
     pin_enterprise: Mapped[str] = mapped_column(String(200), default="")
     pinned_at: Mapped[datetime | None]
+    # the database came from Odoo's upgrade service (like Odoo.sh's Upgrade tab): the next builds of
+    # this development branch keep it and update the modules instead of starting from demo data
+    upgraded_db: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     project: Mapped[Project] = relationship(back_populates="branches")

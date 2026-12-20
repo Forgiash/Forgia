@@ -134,6 +134,8 @@ class BranchOut(ORM):
     effective_version: str = ""       # the one it runs
     pinned_until: datetime | None = None   # pinned Odoo revision, while it lasts
     pin_label: str = ""
+    upgraded_db: bool = False          # its database came from Odoo's upgrade service
+    upgrade_report: int | None = None  # build whose upgrade report can be downloaded
     url: str = ""
     container_status: str = ""
     last_build: BuildOut | None = None
@@ -273,6 +275,10 @@ class BackupOut(ORM):
 
 class BackupCreate(BaseModel):
     branch_id: int | None = None  # default: production
+
+
+class UpgradeIn(BaseModel):
+    contract: str = Field(default="", max_length=100)   # empty: the code registered in production
 
 
 class RestoreIn(BaseModel):

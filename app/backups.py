@@ -63,6 +63,23 @@ async def restore_filestore(project: str, branch: str, rel: str, out: Callable[[
     await asyncio.to_thread(_helper, names.container(project, branch) + "-fs", script, vols, out)
 
 
+async def merge_filestore(project: str, branch: str, new_dir, out: Callable[[str], None] = _quiet) -> None:
+    """Add to the branch's files those that an upgrade created (new_dir, under the backups folder)."""
+    from pathlib import Path
+    new_dir = Path(new_dir)
+    if not new_dir.is_dir() or not any(new_dir.iterdir()):
+        return
+    db = names.db_name(project, branch)
+    own = await asyncio.to_thread(_owner, project)
+    rel = new_dir.relative_to(names.backups_dir())
+    script = (f"mkdir -p /fs/filestore/{db} && cp -a /backups/{rel}/. /fs/filestore/{db}/ && "
+              f"chown {own} /fs && chown -R {own} /fs/filestore")
+    vols = {names.volume(project, branch): {"bind": "/fs", "mode": "rw"},
+            str(names.backups_dir()): {"bind": "/backups", "mode": "ro"}}
+    await asyncio.to_thread(_helper, names.container(project, branch) + "-fs", script, vols, out)
+    out("File allegati creati dalla migrazione aggiunti a quelli della produzione")
+
+
 async def _tar_filestore(project: str, branch: str, rel: str, out: Callable[[str], None]) -> None:
     db = names.db_name(project, branch)
     # the first line says how big the files are, so the console can show how far the archive is

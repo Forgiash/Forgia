@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 from sqlalchemy import func, select
 
-from . import backups, bus, gitops, names, notify, odoo
+from . import backups, bus, gitops, names, notify, odoo, upgrade
 from .config import settings
 from .db import SessionLocal
 from .models import Backup, Branch, Build, utcnow
@@ -68,11 +68,15 @@ class BuildLog:
 
 def queue_build(s, branch: Branch, trigger: str, commit: str | None = None, message: str = "",
                 author: str = "", restore_backup_id: int | None = None, reset_db: bool = False,
-                import_file: str | None = None, delete_import: bool = False) -> Build:
+                import_file: str | None = None, delete_import: bool = False,
+                upgrade_contract: str | None = None) -> Build:
+    """upgrade_contract: not None = migrate a copy of production with Odoo's upgrade service
+    ("" = use the subscription code registered in the production database)."""
     bd = Build(branch_id=branch.id, commit=commit, message=message[:300], author=author[:120], trigger=trigger)
     s.add(bd)
     s.commit()
-    track(branch.id, spawn(run_build(bd.id, restore_backup_id, reset_db, import_file, delete_import)))
+    track(branch.id, spawn(run_build(bd.id, restore_backup_id, reset_db, import_file, delete_import,
+                                     upgrade_contract=upgrade_contract)))
     return bd
 
 
@@ -105,7 +109,8 @@ async def _drop_database(p, b, log: BuildLog) -> None:
 
 
 async def run_build(build_id: int, restore_backup_id: int | None = None, reset_db: bool = False,
-                    import_file: str | None = None, delete_import: bool = False, revive: bool = False) -> str:
+                    import_file: str | None = None, delete_import: bool = False, revive: bool = False,
+                    upgrade_contract: str | None = None) -> str:
     with SessionLocal() as s:
         branch_id = s.get(Build, build_id).branch_id
     async with _locks[branch_id]:
@@ -124,7 +129,7 @@ async def run_build(build_id: int, restore_backup_id: int | None = None, reset_d
                 log.write(f"Progetto {p.name} · branch {b.name} ({b.stage}) · riavvio sul server promosso")
                 status = await _revive(p, b, log)
             else:
-                status = await _pipeline(build_id, log, restore_backup_id, reset_db, import_file)
+                status = await _pipeline(build_id, log, restore_backup_id, reset_db, import_file, upgrade_contract)
             if import_file and delete_import and status != "failed":
                 (imports_dir() / import_file).unlink(missing_ok=True)
                 log.write(f"File {import_file} eliminato per liberare spazio")
@@ -353,6 +358,14 @@ async def _update(p, b, modules: list[str], log: BuildLog) -> int:
         log.errors += 1
         log.write("ATTENZIONE: aggiornamento di " + ", ".join(owners) + " non riuscito: le tabelle restano da creare")
     return rc
+
+
+def _set_upgraded(branch_id: int, value: bool) -> None:
+    with SessionLocal() as s:
+        br = s.get(Branch, branch_id)
+        if br:
+            br.upgraded_db = value
+            s.commit()
 
 
 def _ever_worked(branch_id: int) -> bool:
@@ -585,7 +598,7 @@ async def _revive(p, b, log: BuildLog) -> str:
 
 
 async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None, reset_db: bool = False,
-                    import_file: str | None = None) -> str:
+                    import_file: str | None = None, upgrade_contract: str | None = None) -> str:
     rt, T = get_runtime(), asyncio.to_thread
     with SessionLocal() as s:
         bd = s.get(Build, build_id)
@@ -639,8 +652,31 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         if b.stage == "prod" and await T(rt.db_exists, db):
             await backups.backup(p.id, p.name, b.name, "pre-deploy", log.write)
         await _drop_database(p, b, log)
+    if (reset_db or upgrade_contract is not None) and getattr(b, "upgraded_db", False):
+        b.upgraded_db = False
+        await T(_set_upgraded, b.id, False)
 
-    if import_file:
+    if upgrade_contract is not None:
+        if not prod:
+            raise RuntimeError("il progetto non ha una produzione da migrare")
+        await _drop_database(p, b, log)
+        fresh = True  # until the upgraded database is in place and neutralized
+        rc = await upgrade.migrate(p, b, prod, build_id, upgrade_contract, log.write)
+        if rc == 0:
+            log.write("Neutralizzazione: questa copia migrata non deve mandare email ne' eseguire azioni "
+                      "pianificate o pagamenti")
+            rc, _ = await _odoo(p, b, odoo.neutralize_cmd(p, b), log)
+        if rc == 0:
+            fresh = False
+            await T(_set_upgraded, b.id, True)
+            if modules:
+                urc = await _update(p, b, modules, log)
+                if urc != 0:
+                    log.errors += 1
+                    log.write(f"ATTENZIONE: i moduli del repository non si aggiornano su Odoo {p.odoo_version}: "
+                              "correggili e fai push, le prossime build li riprovano su questo database migrato")
+
+    elif import_file:
         fresh = True  # a half-imported database is useless: dropped if the import fails
         rc = await _import_odoosh(p, b, import_file, log)
         if rc == 0:
@@ -661,6 +697,15 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
             rc, _ = await _odoo(p, b, odoo.neutralize_cmd(p, b), log)
         if rc == 0 and modules:
             rc = await _update(p, b, modules, log)
+
+    elif b.stage == "dev" and getattr(b, "upgraded_db", False) and await T(rt.db_exists, db):
+        log.write("Sviluppo: database migrato dal servizio di Odoo, lo tengo e aggiorno i moduli")
+        if modules:
+            urc = await _update(p, b, modules, log)
+            if urc != 0:
+                log.errors += 1
+                log.write(f"ATTENZIONE: i moduli del repository non si aggiornano su Odoo {p.odoo_version}: "
+                          "l'istanza parte con il database migrato cosi' com'e'")
 
     elif b.stage == "dev":
         log.write("Sviluppo: nuovo database con dati dimostrativi")
