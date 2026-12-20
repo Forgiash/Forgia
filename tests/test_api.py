@@ -2614,6 +2614,12 @@ def test_manual_assistant(c):
     assistant._calls["chiede"] = [time.time()] * assistant.RATE[0]
     assert c.post("/api/assistant/ask", headers=U, json={"question": "build", "lang": "en"}).status_code == 429
 
+    # any OpenRouter model, not only Claude: the name goes to OpenRouter as it is
+    for m in ("openai/gpt-4o-mini", "meta-llama/llama-3.3-70b-instruct:free", "google/gemini-2.5-flash"):
+        assert c.put("/api/system/assistant", headers=H, json={"model": m}).json()["model"] == m
+        c.post("/api/assistant/ask", headers=H, json={"question": "backup", "lang": "it"})
+        assert assistant.FAKE["calls"][-1]["model"] == m
+
     # removing the key turns the assistant off
     assert c.put("/api/system/assistant", headers=H, json={"clear_key": True, "model": "~anthropic/claude-sonnet-latest"}).json()["enabled"] is False
     assert c.get("/api/assistant", headers=H).json()["enabled"] is False
