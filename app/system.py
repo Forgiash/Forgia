@@ -15,7 +15,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from . import builder, dbadmin, enterprise, metrics, names, tls, updates
+from . import builder, dbadmin, enterprise, metrics, names, odoo, tls, updates
 from .auth import Actor, audit, require_admin
 from .config import settings
 from .db import SessionLocal
@@ -110,7 +110,12 @@ async def _plan() -> list[dict]:
     rt = get_runtime()
     known_db, known_vol = _known()
     with SessionLocal() as s:
-        versions = {p.odoo_version for p in s.scalars(select(Project)).all()}
+        projects = s.scalars(select(Project)).all()
+        versions = {p.odoo_version for p in projects}
+        versions |= {odoo.branch_version(p, b) for p in projects for b in p.branches}
+        pinned = [b for p in projects for b in p.branches if odoo.pin_active(b)]
+        pin_tags = {b.pin_image for b in pinned}
+        pin_rels = {b.pin_enterprise for b in pinned if b.pin_enterprise}
     items = []
     usage = await T(rt.docker_usage)
     for im in usage["images"]:
@@ -119,6 +124,8 @@ async def _plan() -> list[dict]:
                           "size": im["size"], "why": "immagine di Odoo sostituita da un aggiornamento, non piu' usata"})
             continue
         if im["in_use"] or not im["tag"]:
+            continue
+        if im["tag"] in pin_tags:   # a development branch keeps this Odoo revision (pinned)
             continue
         if im["tag"].startswith("forgia-"):
             items.append({"id": "image:" + im["tag"], "kind": "immagine", "name": im["tag"], "size": im["size"],
@@ -137,7 +144,10 @@ async def _plan() -> list[dict]:
         items.append({"id": "db:" + n, "kind": "database", "name": n, "size": size,
                       "why": "copia temporanea rimasta da una build interrotta" if n.endswith("_pass1")
                       else "database di un'istanza che non esiste piu'"})
-    for rel in await T(enterprise.unused_releases, await T(rt.mounted_sources)):
+    mounted = set(await T(rt.mounted_sources))
+    if enterprise.root():
+        mounted |= {str(enterprise.root() / r) for r in pin_rels}
+    for rel in await T(enterprise.unused_releases, mounted):
         items.append({"id": "enterprise:" + rel.name, "kind": "Enterprise", "name": rel.name,
                       "size": await T(enterprise.dir_size, rel),
                       "why": "moduli Enterprise di un aggiornamento precedente, non piu' usati da nessuna istanza"})

@@ -14,6 +14,10 @@ button therefore does not just link to the Odoo login page:
    compose files). The ticket is spent, the host must be the branch's own, and Forgia answers with
    the session_id cookie for that host and a redirect to /web: the browser is in Odoo as admin.
 
+"Open as" (Connect as on Odoo.sh): GET /api/branches/{id}/odoo-users lists the active users of the
+database (internal first, then portal), and POST .../connect with {"login": ...} writes the session for
+that user instead of the administrator. The login reaches `odoo shell` as an environment variable.
+
 Nothing is installed in Odoo and no password is read or changed: the session is the same kind Odoo
 writes after a normal login, and it ends with Odoo's own logout."""
 import asyncio
@@ -24,6 +28,7 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import PlainTextResponse, RedirectResponse
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from . import names, odoo
@@ -42,14 +47,21 @@ COOKIE_MAX_AGE = 7 * 24 * 3600   # Odoo's own session lifetime
 _tickets: dict[str, tuple[str, str, float]] = {}   # ticket -> (Odoo session id, host, expiry)
 
 # Runs in `odoo shell` (stdin): `env` is a superuser environment on the branch database.
+# FORGIA_AS (environment, never pasted into the script) asks for one user by login, like
+# "Connect as" on Odoo.sh; empty means the administrator.
 SESSION_SCRIPT = r'''
+import os
 from odoo import http
 U = env['res.users'].sudo()
-user = env.ref('base.user_admin', raise_if_not_found=False)
-if not user or not user.active:
-    user = next((u for u in U.search([('share', '=', False)], order='id', limit=200) if u._is_system()), None)
+wanted = os.environ.get('FORGIA_AS', '')
+if wanted:
+    user = U.search([('login', '=', wanted), ('active', '=', True)], limit=1)
+else:
+    user = env.ref('base.user_admin', raise_if_not_found=False)
+    if not user or not user.active:
+        user = next((u for u in U.search([('share', '=', False)], order='id', limit=200) if u._is_system()), None)
 if not user:
-    print('FORGIA_ERROR=noadmin')
+    print('FORGIA_ERROR=' + ('nouser' if wanted else 'noadmin'))
 else:
     store = http.root.session_store
     sess = store.new()
@@ -63,9 +75,36 @@ else:
 '''
 
 
-def shell_cmd(p, b) -> str:
+# Active users of the database for the "Open as" list: internal users first, then portal ones.
+USERS_SCRIPT = r'''
+import json
+U = env['res.users'].sudo().with_context(active_test=True)
+for u in U.search([], order='share, name', limit=LIMIT):
+    print('FORGIA_USER=' + json.dumps({'login': u.login, 'name': u.name or u.login, 'portal': bool(u.share),
+                                        'admin': bool(not u.share and u._is_system())}))
+'''
+USERS_LIMIT = 300
+
+
+def shell_cmd(p, b, script: str = SESSION_SCRIPT) -> str:
     args = ["odoo", "shell", *odoo.base_args(p, b), "--no-http", "--log-level=error"]
-    return " ".join(shlex.quote(a) for a in args) + " <<'FORGIA_EOF'\n" + SESSION_SCRIPT + "\nFORGIA_EOF\n"
+    return " ".join(shlex.quote(a) for a in args) + " <<'FORGIA_EOF'\n" + script + "\nFORGIA_EOF\n"
+
+
+def parse_users(out: str) -> list[dict]:
+    import json
+    users = []
+    for line in out.splitlines():
+        key, sep, val = line.strip().partition("=")
+        if sep and key == "FORGIA_USER":
+            try:
+                u = json.loads(val)
+            except ValueError:
+                continue
+            if isinstance(u, dict) and isinstance(u.get("login"), str):
+                users.append({"login": u["login"][:200], "name": str(u.get("name") or u["login"])[:200],
+                              "portal": bool(u.get("portal")), "admin": bool(u.get("admin"))})
+    return users
 
 
 def parse(out: str) -> dict[str, str]:
@@ -101,8 +140,38 @@ def spend_ticket(t: str, host: str) -> str | None:
     return sid
 
 
+class ConnectIn(BaseModel):
+    login: str = Field("", max_length=200)   # empty: the database administrator
+
+
+def _branch(s: Session, bid: int, actor: Actor) -> Branch:
+    b = s.get(Branch, bid)
+    if b is None:
+        raise HTTPException(404, "branch non trovato")
+    need(actor, b.project, b.stage)
+    if get_runtime().status(names.container(b.project.name, b.name)) != "running":
+        raise HTTPException(409, "l'istanza Odoo non è in esecuzione")
+    return b
+
+
+@router.get("/branches/{bid}/odoo-users")
+async def odoo_users(bid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    """Active users of the branch's database, to open Odoo as one of them (Connect as on Odoo.sh)."""
+    b = _branch(s, bid, actor)
+    p = b.project
+    env = {"PGHOST": settings.pg_container, "PGUSER": settings.pg_user, "PGPASSWORD": settings.pg_password}
+    script = USERS_SCRIPT.replace("LIMIT", str(USERS_LIMIT))
+    code, out = await asyncio.to_thread(get_runtime().exec, names.container(p.name, b.name), shell_cmd(p, b, script), env)
+    users = parse_users(out)
+    if code != 0 and not users:
+        raise HTTPException(502, "elenco degli utenti di Odoo non disponibile: " + (out.strip().splitlines() or ["?"])[-1][:200])
+    return {"users": users, "truncated": len(users) >= USERS_LIMIT}
+
+
 @router.post("/branches/{bid}/connect")
-async def connect(bid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+async def connect(bid: int, data: ConnectIn | None = None, actor: Actor = Depends(current_actor),
+                  s: Session = Depends(get_session)):
+    want = (data.login if data else "").strip()
     b = s.get(Branch, bid)
     if b is None:
         raise HTTPException(404, "branch non trovato")
@@ -113,12 +182,16 @@ async def connect(bid: int, actor: Actor = Depends(current_actor), s: Session = 
     if rt.status(cname) != "running":
         raise HTTPException(409, "l'istanza Odoo non è in esecuzione")
     env = {"PGHOST": settings.pg_container, "PGUSER": settings.pg_user, "PGPASSWORD": settings.pg_password}
+    if want:
+        env["FORGIA_AS"] = want
     code, out = await asyncio.to_thread(rt.exec, cname, shell_cmd(p, b), env)
     got = parse(out)
     if got.get("FORGIA_ERROR") == "noadmin":
         raise HTTPException(409, "nel database non c'è un utente amministratore attivo")
+    if got.get("FORGIA_ERROR") == "nouser":
+        raise HTTPException(404, "nel database non c'è un utente attivo con questo login")
     if not got.get("FORGIA_SID"):
-        raise HTTPException(502, "accesso come amministratore non riuscito: " + (out.strip().splitlines() or ["?"])[-1][:200])
+        raise HTTPException(502, ("accesso come utente non riuscito: " if want else "accesso come amministratore non riuscito: ") + (out.strip().splitlines() or ["?"])[-1][:200])
     base = names.url(p.name, b.name, b.stage)
     host = urlsplit(base).hostname or ""
     ticket = issue_ticket(got["FORGIA_SID"], host)

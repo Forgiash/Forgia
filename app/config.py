@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     cert_resolver: str = "le"
     # Port shown in instance URLs when Traefik is not on 80/443 (e.g. "8080" on a NAS)
     public_port: str = ""
+    # host port of Traefik's HTTP entrypoint ("" = none): Let's Encrypt always calls the public port 80
+    http_port: str = "80"
 
     # Host directory shared by the API, Postgres and the Odoo containers.
     # It MUST be mounted at the same path inside the API container.

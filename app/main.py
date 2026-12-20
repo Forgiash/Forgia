@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import update
 
-from . import accounts, api, backups, connect, dbadmin, mailcatcher, metrics, names, standby, system, tls, updates, webhooks
+from . import accounts, api, backups, connect, dbadmin, mailcatcher, metrics, names, notify, standby, system, tls, updates, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine
 from .models import Base, Build, utcnow
@@ -77,6 +77,7 @@ def forgia_ca():
 app.include_router(accounts.router)
 app.include_router(api.router)
 app.include_router(system.router)
+app.include_router(notify.router)
 app.include_router(api.ws_router)
 app.include_router(webhooks.router)
 app.include_router(dbadmin.router)

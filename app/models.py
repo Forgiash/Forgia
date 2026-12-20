@@ -57,6 +57,20 @@ class Branch(Base):
     refresh_from_prod: Mapped[bool] = mapped_column(default=True)
     # a GitHub push builds this branch; off = the webhook is received and ignored here
     auto_build: Mapped[bool] = mapped_column(default=True)
+    # development builds (like Odoo.sh branch settings): which modules, which tests
+    install_mode: Mapped[str] = mapped_column(String(10), default="repo")   # repo | list
+    install_modules: Mapped[str] = mapped_column(String(1000), default="")  # list mode: a,b,c
+    test_mode: Mapped[str] = mapped_column(String(10), default="project")   # project | on | off
+    test_tags: Mapped[str] = mapped_column(String(500), default="")        # empty: /module of each one
+    # custom domains (like Odoo.sh "Custom domains"), comma separated: served besides the Forgia address,
+    # with their own Let's Encrypt certificate when the installation has one
+    domains: Mapped[str] = mapped_column(String(1000), default="")
+    # development branches (like Odoo.sh): another Odoo version, e.g. to prepare a migration ("" = the
+    # project's), and the Odoo revision pinned for a while (image tagged locally + Enterprise release)
+    odoo_version: Mapped[str] = mapped_column(String(10), default="")
+    pin_image: Mapped[str] = mapped_column(String(200), default="")
+    pin_enterprise: Mapped[str] = mapped_column(String(200), default="")
+    pinned_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     project: Mapped[Project] = relationship(back_populates="branches")
@@ -206,3 +220,25 @@ class UpdatePlan(Base):
     last_message: Mapped[str] = mapped_column(String(300), default="")
     last_log: Mapped[str] = mapped_column(Text, default="")
     last_changes: Mapped[dict] = mapped_column(JSON, default=dict)      # {"enterprise": report, "community": report}
+
+
+class NotifySettings(Base):
+    """Email alerts to the people who run Forgia (one row): failed builds, backups, off-site copies
+    and Odoo updates. Forgia sends them through an SMTP server of your choice."""
+    __tablename__ = "notify_settings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    enabled: Mapped[bool] = mapped_column(default=False)
+    host: Mapped[str] = mapped_column(String(200), default="")
+    port: Mapped[int] = mapped_column(default=587)
+    security: Mapped[str] = mapped_column(String(10), default="starttls")  # starttls | ssl | none
+    username: Mapped[str] = mapped_column(String(200), default="")
+    password: Mapped[str] = mapped_column(String(300), default="")
+    sender: Mapped[str] = mapped_column(String(200), default="")
+    recipients: Mapped[str] = mapped_column(String(1000), default="")      # comma separated
+    lang: Mapped[str] = mapped_column(String(2), default="it")             # it | en | es | fr
+    on_build: Mapped[str] = mapped_column(String(12), default="prod")      # off | prod | prod_staging | all
+    on_backup: Mapped[bool] = mapped_column(default=True)
+    on_offsite: Mapped[bool] = mapped_column(default=True)
+    on_update: Mapped[bool] = mapped_column(default=True)
+    updated_at: Mapped[datetime | None]

@@ -2,11 +2,18 @@
 # Installa Forgia su una VPS Linux con IP pubblico (es. Aruba Cloud, Ubuntu 24.04 + Docker).
 #
 # Uso:  sh install-vps.sh tua@email.it [--dominio=odoo.tuodominio.it] [--porta=8443] [--db=adminer|pgadmin]
+#                         [--porta-http=80] [--porta-https=443] [--certificato=auto|le|self]
 #
 #  senza --porta  usa le porte 80/443 con certificati Let's Encrypt validi;
 #                 se 80/443 sono occupate da apache/nginx o da un container, li ferma.
 #  con --porta=N  lascia stare 80/443 e pubblica tutto su https://...:N
 #                 con un certificato self-signed (il browser chiede conferma la prima volta).
+#  --porta-http=N --porta-https=M  porte scelte da te (default 80 e 443), ricordate per le installazioni
+#                 successive. Let's Encrypt chiama sempre la porta 80 pubblica: con --certificato=auto
+#                 (default) il certificato e' Let's Encrypt se la porta HTTP e' 80, altrimenti quello privato.
+#                 --certificato=le con una porta HTTP diversa da 80 vale solo se la porta 80 pubblica e'
+#                 inoltrata a quella (router, firewall o un altro proxy). --porta-http=no: nessuna porta HTTP.
+#                 --porte-auto torna alla scelta automatica di prima; --porta=N anche, con una sola porta.
 #  senza --dominio usa <ip-con-trattini>.sslip.io (nessun DNS da configurare).
 #  --db=adminer|pgadmin  strumento per il database su https://console.../db/ (senza: quello di prima,
 #                 la prima volta Adminer). La password per entrarci arriva nella variabile
@@ -16,10 +23,14 @@ cd "$(dirname "$0")"
 say()  { printf '\n\033[1m%s\033[0m\n' "$1"; }
 fail() { printf '\n\033[31mERRORE: %s\033[0m\n' "$1"; exit 1; }
 
-EMAIL=""; DOMAIN_ARG=""; PORT=""; DBTOOL=""
+EMAIL=""; DOMAIN_ARG=""; PORT=""; DBTOOL=""; RESETP=""; HTTPP=""; HTTPSP=""; CERTM=""
 for a in "$@"; do
   case "$a" in
+    --porta-http=*)  HTTPP="${a#--porta-http=}" ;;
+    --porta-https=*) HTTPSP="${a#--porta-https=}" ;;
+    --certificato=*) CERTM="${a#--certificato=}" ;;
     --porta=*)   PORT="${a#--porta=}" ;;
+    --porte-auto) PORT="auto"; RESETP=1 ;;
     --db=*)      DBTOOL="${a#--db=}" ;;
     --dominio=*) DOMAIN_ARG="${a#--dominio=}" ;;
     -*)          fail "opzione sconosciuta: $a" ;;
@@ -27,6 +38,13 @@ for a in "$@"; do
   esac
 done
 case "$DBTOOL" in ""|adminer|pgadmin) ;; *) fail "--db vuole adminer oppure pgadmin" ;; esac
+case "$CERTM" in ""|auto|le|self) ;; *) fail "--certificato vuole auto, le oppure self" ;; esac
+isport() { echo "$1" | grep -Eq '^[0-9]{1,5}$' && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
+[ -z "$HTTPP" ] || [ "$HTTPP" = no ] || isport "$HTTPP" || fail "--porta-http vuole un numero da 1 a 65535 oppure no"
+[ -z "$HTTPSP" ] || isport "$HTTPSP" || fail "--porta-https vuole un numero da 1 a 65535"
+if [ -n "$HTTPP$HTTPSP$CERTM" ] && { [ -n "$RESETP" ] || { [ -n "$PORT" ] && [ "$PORT" != auto ]; }; }; then
+  fail "--porta=N e --porte-auto non si usano insieme a --porta-http, --porta-https o --certificato"
+fi
 NEWPW="${FORGIA_NEW_DB_PASSWORD:-}"; unset FORGIA_NEW_DB_PASSWORD
 # stesse regole dell'installatore per Windows: niente caratteri che .env, Docker o pgpass leggerebbero male
 if [ -n "$NEWPW" ] && ! printf '%s' "$NEWPW" | grep -Eq '^[A-Za-z0-9._+!?@*%,=~^-]{8,64}$'; then
@@ -35,6 +53,20 @@ fi
 [ "$(id -u)" = "0" ] || fail "serve root: lancia  sudo sh install-vps.sh tua@email.it"
 
 free() { ! ss -tlnH "sport = :$1" | grep -q .; }
+envget() { sed -n "s/^$1=//p" .env 2>/dev/null | tail -1; }
+# Porte scelte da te: dalla riga di comando o ricordate da un'installazione precedente. --porta=N le dimentica.
+CUSTOM=""
+if [ -n "$HTTPP$HTTPSP$CERTM" ] || { [ "$PORT" = auto ] && [ -z "$RESETP" ] && [ "$(envget FORGIA_PORTS_CUSTOM)" = 1 ]; }; then
+  CUSTOM=1
+  [ -n "$HTTPP" ]  || HTTPP=$(envget FORGIA_HTTP_PORT_CHOICE);  [ -n "$HTTPP" ]  || HTTPP=80
+  [ -n "$HTTPSP" ] || HTTPSP=$(envget FORGIA_HTTPS_PORT);       [ -n "$HTTPSP" ] || HTTPSP=443
+  [ -n "$CERTM" ]  || CERTM=$(envget FORGIA_CERT_MODE);         [ -n "$CERTM" ]  || CERTM=auto
+  [ "$HTTPP" != "$HTTPSP" ] || fail "la porta HTTP e quella HTTPS devono essere diverse"
+  RESOLVER=$CERTM
+  if [ "$RESOLVER" = auto ]; then [ "$HTTPP" = 80 ] && RESOLVER=le || RESOLVER=self; fi
+  [ "$RESOLVER" = le ] && [ "$HTTPP" = no ] && fail "Let's Encrypt ha bisogno di una porta HTTP: togli --porta-http=no oppure usa --certificato=self"
+  PORT=""
+fi
 if [ "$PORT" = "auto" ] && { free 80 && free 443 || docker ps --format '{{.Names}}' | grep -q 'traefik'; } \
    && ! grep -q '^FORGIA_PUBLIC_PORT=[0-9]' .env 2>/dev/null; then
   PORT=""   # 80/443 libere: certificati Let's Encrypt validi
@@ -49,10 +81,18 @@ if [ "$PORT" = "auto" ]; then
     [ "$PORT" != "auto" ] || fail "non trovo una porta libera: indicane una con --porta="
   fi
 fi
-if [ -n "$PORT" ]; then
-  COMPOSE="docker-compose.vps-porta.yml"; RESOLVER="self"; SUFFIX=":$PORT"
+if [ -n "$CUSTOM" ]; then
+  if [ "$RESOLVER" = le ]; then COMPOSE="docker-compose.yml"; else COMPOSE="docker-compose.vps-porta.yml"; fi
+  if [ "$HTTPSP" = 443 ]; then SUFFIX=""; PUBPORT=""; else SUFFIX=":$HTTPSP"; PUBPORT="$HTTPSP"; fi
+  # con il certificato privato Traefik ascolta solo in HTTPS
+  [ "$RESOLVER" = le ] && HTTPEFF="$HTTPP" || HTTPEFF=""
+  LISTEN="$HTTPSP"; [ -n "$HTTPEFF" ] && LISTEN="$HTTPEFF $HTTPSP"
+elif [ -n "$PORT" ]; then
+  COMPOSE="docker-compose.vps-porta.yml"; RESOLVER="self"; SUFFIX=":$PORT"; PUBPORT="$PORT"
+  HTTPSP="$PORT"; HTTPEFF=""; LISTEN="$PORT"
 else
-  COMPOSE="docker-compose.yml"; RESOLVER="le"; SUFFIX=""
+  COMPOSE="docker-compose.yml"; RESOLVER="le"; SUFFIX=""; PUBPORT=""
+  HTTPSP=443; HTTPEFF=80; LISTEN="80 443"
 fi
 
 say "1/5 Controllo del sistema"
@@ -67,7 +107,16 @@ echo "RAM: ${MEM} MB"
 IP=$(curl -fs4 https://api.ipify.org || true)
 [ -n "$IP" ] || IP=$(ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')
 DOMAIN="${DOMAIN_ARG:-$(echo "$IP" | tr . -).sslip.io}"
-echo "IP pubblico: $IP   Dominio: $DOMAIN   Porta: ${PORT:-80/443}"
+echo "IP pubblico: $IP   Dominio: $DOMAIN   Porta: ${PUBPORT:-443}"
+[ "$RESOLVER" = le ] && CERTNAME="Let's Encrypt" || CERTNAME="autorita' privata di Forgia"
+echo "Porte: HTTP ${HTTPEFF:-nessuna}, HTTPS $HTTPSP, certificato $CERTNAME$([ -n "$CUSTOM" ] && echo ' (scelte da te)')"
+if [ "$RESOLVER" = le ] && [ "$HTTPEFF" != 80 ]; then
+  echo "ATTENZIONE: Let's Encrypt chiama sempre la porta 80 pubblica. I certificati arrivano solo se la"
+  echo "porta 80 del tuo IP pubblico e' inoltrata alla porta $HTTPEFF di questo server."
+fi
+if [ -n "$CUSTOM" ] && [ "$RESOLVER" = self ] && [ -n "$HTTPP" ] && [ "$HTTPP" != no ]; then
+  echo "Con il certificato privato Forgia usa solo la porta HTTPS: la porta HTTP $HTTPP resta libera."
+fi
 OTHERS=$(docker ps --format '{{.Names}}|{{.Image}}|{{.Ports}}' | grep -v '^forgia-' || true)
 if [ -n "$OTHERS" ]; then
   echo "Container gia' presenti sulla VPS (non vengono toccati):"
@@ -76,7 +125,16 @@ fi
 
 forgia_running() { docker ps --format '{{.Names}}' | grep -q '^forgia-'; }
 
-if [ -n "$PORT" ]; then
+ours() { docker ps --filter "publish=$1" --format '{{.Names}}' | grep -q 'traefik'; }
+if [ -n "$CUSTOM" ]; then
+  for P in $LISTEN; do
+    LINE=$(ss -tlnpH "sport = :$P" 2>/dev/null | head -1)
+    [ -n "$LINE" ] || continue
+    ours "$P" && continue
+    PROC=$(echo "$LINE" | sed -n 's/.*users:(("\([^"]*\)".*/\1/p')
+    fail "la porta $P e' usata da '${PROC:-un altro programma}'. Liberala o scegline un'altra con --porta-http= / --porta-https="
+  done
+elif [ -n "$PORT" ]; then
   if ss -tlnH "sport = :$PORT" | grep -q . && ! forgia_running; then
     fail "anche la porta $PORT e' occupata: $(ss -tlnpH "sport = :$PORT" | head -1). Scegline un'altra con --porta="
   fi
@@ -124,7 +182,14 @@ if [ ! -f .env ]; then
 fi
 setenv FORGIA_BASE_DOMAIN "$DOMAIN"
 setenv FORGIA_CERT_RESOLVER "$RESOLVER"
-setenv FORGIA_PUBLIC_PORT "$PORT"
+setenv FORGIA_PUBLIC_PORT "$PUBPORT"
+setenv FORGIA_HTTP_PORT "$HTTPEFF"      # letto da docker-compose.yml e dalla console (avvisi su Let's Encrypt)
+setenv FORGIA_HTTPS_PORT "$HTTPSP"
+if [ -n "$CUSTOM" ]; then
+  setenv FORGIA_PORTS_CUSTOM 1; setenv FORGIA_HTTP_PORT_CHOICE "$HTTPP"; setenv FORGIA_CERT_MODE "$CERTM"
+else
+  setenv FORGIA_PORTS_CUSTOM 0
+fi
 setenv ACME_EMAIL "$EMAIL"
 # strumento per il database e la sua password: si ricordano tra un'installazione e l'altra
 [ -n "$DBTOOL" ] || DBTOOL=$(sed -n 's/^FORGIA_DB_TOOL=//p' .env)
@@ -169,7 +234,7 @@ echo "Rete interna Docker: $(sed -n 's/^FORGIA_SUBNET=//p' .env)"
 chmod 600 .env
 
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
-  for P in ${PORT:-80 443}; do ufw allow "$P/tcp" >/dev/null; done; echo "Firewall ufw: porte aperte"
+  for P in $LISTEN; do ufw allow "$P/tcp" >/dev/null; done; echo "Firewall ufw: porte aperte"
 fi
 
 mkdir -p /srv/forgia/tls/traefik
@@ -201,7 +266,7 @@ SQL
 
 say "4/5 Attendo che la console risponda"
 URL="https://console.$DOMAIN$SUFFIX"
-LPORT=${PORT:-443}
+LPORT=$HTTPSP
 # controllo dall'interno: su molti cloud la VPS non raggiunge il proprio IP pubblico
 i=0
 until curl -fsk --resolve "console.$DOMAIN:$LPORT:127.0.0.1" "https://console.$DOMAIN:$LPORT/api/health" >/dev/null 2>&1; do
@@ -213,7 +278,7 @@ until curl -fsk --resolve "console.$DOMAIN:$LPORT:127.0.0.1" "https://console.$D
   sleep 3
 done
 echo "Console attiva"
-[ -z "$PORT" ] && echo "Il certificato HTTPS viene ottenuto alla prima visita: se il browser lo segnala, riprova dopo un minuto."
+[ "$RESOLVER" = le ] && echo "Il certificato HTTPS viene ottenuto alla prima visita: se il browser lo segnala, riprova dopo un minuto."
 
 say "5/5 Spazio su disco"
 df -h / | tail -1
@@ -225,7 +290,7 @@ echo "Istanze Odoo:   https://<nome-progetto>.$DOMAIN$SUFFIX"
 echo "Webhook GitHub: $URL/api/webhooks/github"
 [ "$DBTOOL" = pgadmin ] && DBNAME=pgAdmin || DBNAME=Adminer
 echo "Database:       $URL/db/  ($DBNAME, utente $DBUSER: Sistema > Apri database nella console)"
-if [ -n "$PORT" ]; then
+if [ "$RESOLVER" = self ]; then
   echo
   echo "Il certificato e' firmato dall'autorita' privata di Forgia: per togliere l'avviso del browser"
   echo "installala sul PC con fidati-forgia.cmd (o da Sistema > Certificato nella console)."

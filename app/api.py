@@ -15,7 +15,7 @@ from .auth import (Actor, audit, current_actor, need, project_role, require_admi
                    visible_projects, ws_authorized)
 from .config import settings
 from .db import SessionLocal, get_session
-from .models import Backup, Branch, Build, Project, ProjectMember, User
+from .models import Backup, Branch, Build, Project, ProjectMember, User, utcnow
 from .runtime import get_runtime
 from .schemas import (BackupCreate, BackupOut, BranchCreate, BranchOut, BranchRename, BranchUpdate, BuildDetail,
                       BuildOut, OffsiteIn, ProjectCreate, ProjectOut, ProjectUpdate, RestoreIn)
@@ -39,6 +39,11 @@ def branch_out(b: Branch) -> BranchOut:
     out.url = names.url(b.project.name, b.name, b.stage)
     out.container_status = get_runtime().status(names.container(b.project.name, b.name))
     out.last_build = BuildOut.model_validate(b.builds[0]) if b.builds else None
+    from . import odoo
+    out.effective_version = odoo.branch_version(b.project, b)
+    if odoo.pin_active(b):
+        out.pinned_until = odoo.pin_until(b)
+        out.pin_label = b.pin_image + (f" · Enterprise {b.pin_enterprise}" if b.pin_enterprise else "")
     return out
 
 
@@ -276,8 +281,8 @@ async def create_branch(pid: int, data: BranchCreate, actor: Actor = Depends(cur
 
 
 @router.patch("/branches/{bid}", response_model=BranchOut)
-def update_branch(bid: int, data: BranchUpdate, actor: Actor = Depends(current_actor),
-                  s: Session = Depends(get_session)):
+async def update_branch(bid: int, data: BranchUpdate, actor: Actor = Depends(current_actor),
+                        s: Session = Depends(get_session)):
     b = _get(s, Branch, bid)
     need(actor, b.project, b.stage)
     if data.stage:
@@ -287,14 +292,116 @@ def update_branch(bid: int, data: BranchUpdate, actor: Actor = Depends(current_a
     if data.stage and data.stage != b.stage:
         b.stage = data.stage
         b.refresh_from_prod = data.stage == "staging"
+        if b.stage != "dev":  # staging follows production's Odoo
+            b.odoo_version, b.pin_image, b.pin_enterprise, b.pinned_at = "", "", "", None
     if data.refresh_from_prod is not None:
         b.refresh_from_prod = data.refresh_from_prod
     if data.auto_build is not None:
         b.auto_build = data.auto_build
+    for k in ("install_mode", "install_modules", "test_mode", "test_tags"):
+        if getattr(data, k) is not None:
+            setattr(b, k, getattr(data, k))
+    if b.install_mode == "list" and not (b.install_modules or "").strip():
+        raise HTTPException(400, "scrivi almeno un modulo da installare")
+    from . import odoo
+    version_changed = None
+    if data.odoo_version is not None or data.pin_odoo is not None:
+        if b.stage != "dev":
+            raise HTTPException(400, "versione e revisione di Odoo si scelgono solo sui branch di sviluppo")
+    if data.odoo_version is not None:
+        before = odoo.branch_version(b.project, b)
+        b.odoo_version = "" if data.odoo_version == b.project.odoo_version else data.odoo_version
+        after = odoo.branch_version(b.project, b)
+        if after != before:
+            if builder.busy(b.id):
+                raise HTTPException(409, "c'e' una build in corso su questo branch: aspetta che finisca")
+            version_changed = after
+            b.pin_image, b.pin_enterprise, b.pinned_at = "", "", None
+    if data.pin_odoo is False:
+        b.pin_image, b.pin_enterprise, b.pinned_at = "", "", None
+    elif data.pin_odoo and not odoo.pin_active(b):
+        b.pin_image, b.pin_enterprise = await asyncio.to_thread(_pin, b.project, b)
+        b.pinned_at = utcnow()
+    relabel = False
+    if data.domains is not None and data.domains != names.domain_list(b.domains):
+        need(actor, b.project, admin=True)
+        _check_domains(s, b, data.domains)
+        b.domains, relabel = ",".join(data.domains), True
     s.commit()
+    if relabel:
+        # Traefik reads the routing from the container's labels: recreate it with the new ones
+        try:
+            await asyncio.to_thread(get_runtime().relabel, names.container(b.project.name, b.name),
+                                    odoo.labels(b.project, b))
+        except Exception as e:  # the domains are saved anyway: the next build applies them
+            log.warning("domini di %s/%s salvati, ma il container non e' stato aggiornato: %s",
+                        b.project.name, b.name, e)
     audit(actor, "branch.update", f"{b.project.name}/{b.name}",
           ", ".join(f"{k}={v}" for k, v in data.model_dump(exclude_unset=True).items()))
+    if version_changed:
+        # a database cannot run on another Odoo version: the branch starts again from an empty one
+        builder.queue_build(s, b, "reset", message=f"Odoo {version_changed}: database ricreato da zero",
+                            reset_db=True)
+        s.refresh(b)
     return branch_out(b)
+
+
+def _pin(p: Project, b: Branch) -> tuple[str, str]:
+    """Keep the Odoo revision the branch would use now: the image gets a local tag (an update of
+    odoo:<version> does not replace it) and the Enterprise release in use is remembered."""
+    from pathlib import Path
+    from . import odoo
+    version = odoo.branch_version(p, b)
+    ref = f"{settings.odoo_image}:{version}"
+    rt = get_runtime()
+    try:
+        iid = rt.image_id(ref)
+        tag = f"forgia-odoo-pin:{version}-{iid.split(':')[-1][:12]}"
+        rt.tag_image(ref, tag)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"immagine di Odoo {version} non disponibile: {e}")
+    ent = ""
+    if p.edition == "enterprise" and settings.enterprise_dir:
+        cur = Path(settings.enterprise_dir) / version
+        if cur.is_symlink() and "@" in cur.resolve().name:
+            ent = cur.resolve().name
+    return tag, ent
+
+
+def _resolve(host: str) -> set[str]:
+    import socket
+    try:
+        return {a[4][0] for a in socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)}
+    except OSError:
+        return set()
+
+
+@router.get("/branches/{bid}/domains/check")
+async def check_domains(bid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    """Where the custom domains of a branch point: to this server (ok), elsewhere, or nowhere yet.
+    Also says how the certificate is made, so the console can warn when it cannot be public."""
+    b = _get(s, Branch, bid)
+    need(actor, b.project, b.stage)
+    target = names.hostname(b.project.name, b.name, b.stage)
+    mine = await asyncio.to_thread(_resolve, target)
+    out = []
+    for d in names.domain_list(b.domains):
+        ips = await asyncio.to_thread(_resolve, d)
+        state = "missing" if not ips else ("ok" if mine and ips <= mine else "other")
+        out.append({"domain": d, "ips": sorted(ips), "state": state})
+    return {"target": target, "target_ips": sorted(mine), "cert": settings.cert_resolver or "",
+            "port": settings.public_port or "", "http_port": settings.http_port or "", "domains": out}
+
+
+def _check_domains(s: Session, b: Branch, domains: list[str]) -> None:
+    base = settings.base_domain.lower()
+    for d in domains:
+        if d == base or d.endswith("." + base):
+            raise HTTPException(400, f"{d} e' un indirizzo di Forgia: usa un dominio tuo")
+    for other in s.scalars(select(Branch).where(Branch.id != b.id, Branch.domains != "")):
+        taken = set(names.domain_list(other.domains)) & set(domains)
+        if taken:
+            raise HTTPException(409, f"il dominio {sorted(taken)[0]} e' gia' usato da un altro branch")
 
 
 @router.delete("/branches/{bid}", status_code=204)

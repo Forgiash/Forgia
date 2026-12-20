@@ -14,7 +14,7 @@ services:
       # certificate signed by Forgia's private authority (app/tls.py), written by the api
       - --providers.file.directory=/tls/traefik
       - --providers.file.watch=true
-    ports: ["${FORGIA_PUBLIC_PORT:-8443}:443"]
+    ports: ["${FORGIA_HTTPS_PORT:-${FORGIA_PUBLIC_PORT:-8443}}:443"]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /srv/forgia/tls/traefik:/tls/traefik:ro

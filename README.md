@@ -21,14 +21,15 @@ backups and your own data.
 | Interface language | English. | Console in Italian, English, Spanish and French, chosen from the menu at the top (the browser language the first time). | **Forgia pro:** interface and manual in four languages, Italian included. |
 | Enterprise modules | Enterprise sources provided and updated by the platform; the licence is not included in the hosting price (an Odoo subscription is needed). | Downloaded from GitHub (odoo/enterprise) with the GitHub token of a project that can access the repository. | **Odoo.sh pro:** no setup. **Forgia con:** needs access to the Enterprise repository and a token. **Same:** an Odoo subscription is needed either way. |
 | High availability (HA) | Live storage replication, backups on 3 servers, 24/7 monitoring, servers managed and migrated by Odoo. Not a declared active-active cluster. | Optional standby server on a second VPS: streaming replica of the database, files copied every few minutes, **Promote** button in the console. Without a standby: a single server and a single PostgreSQL shared by every instance. | **Same:** a copy of the data in another datacenter, if you connect a standby. **Odoo.sh pro:** managed failover and 24/7 monitoring. **Forgia con:** you do the promotion and the DNS change. |
-| Environments and deployment | Production, staging (neutralized, with mail catcher) and development (demo data and tests), updated on every GitHub push. Staging beyond those included is paid; staging databases deleted after a month, development ones after about 3 days. | Production, neutralized staging (no scheduled actions or real payments) and development (demo data, optional tests), updated on every push via a signed GitHub webhook (HMAC SHA-256). Mail catcher (Mailpit) on staging and development: emails are read in the branch's Email tab, with the role's rules. Unlimited free staging; databases are never deleted automatically. | **Same:** branch workflow, merge to production, neutralization and mail catcher. **Forgia pro:** unlimited free staging, persistent databases. |
-| Access and security | GitHub account only (with its two-step verification); SSH to builds with a personal key. | Local username and password with two-step verification (TOTP), optional GitHub sign-in, emergency token (also for scripts). The Open button signs in to Odoo as the database administrator, like Connect on Odoo.sh, by role and in the audit log. | **Forgia pro:** collaborators don't need a GitHub account. |
+| Environments and deployment | Production, staging (neutralized, with mail catcher) and development (demo data and tests), updated on every GitHub push. Staging beyond those included is paid; staging databases deleted after a month, development ones after about 3 days. | Production, neutralized staging (no scheduled actions or real payments) and development (demo data, optional tests), updated on every push via a signed GitHub webhook (HMAC SHA-256). Mail catcher (Mailpit) on staging and development: emails are read in the branch's Email tab, with the role's rules. Unlimited free staging; databases are never deleted automatically. Each development branch chooses which modules to install (all of the repository's or a list), whether to run tests and with which test tags. A development branch can use another Odoo version (to prepare a migration) and pin the Odoo revision for 3 months. Every branch can also answer on domains of your own, with an automatic Let's Encrypt certificate (Forgia needs ports 80 and 443). | **Same:** branch workflow, merge to production, neutralization and mail catcher. **Forgia pro:** unlimited free staging, persistent databases. |
+| Access and security | GitHub account only (with its two-step verification); SSH to builds with a personal key. | Local username and password with two-step verification (TOTP), optional GitHub sign-in, emergency token (also for scripts). The Open button signs in to Odoo as the database administrator, like Connect on Odoo.sh, by role and in the audit log; Open as… signs in as any other user of the database (Connect as). | **Forgia pro:** collaborators don't need a GitHub account. |
 | Development tools | Interactive web shell (several tabs), SSH, online editor (IDE), profiler, mail catcher, live logs (odoo, install, update, slow queries, webshell, editor), Upgrade tab. | SSH to the server (VPS or NAS) with root access: from there `docker exec -it` gives an interactive shell in any container and `psql` on every database. In the console: container shell, one non-interactive command at a time (psql preconfigured), within role limits and with every command logged; build and server logs, copied to the clipboard in one click; database browser for Forgia Admins (Adminer or pgAdmin, chosen at install); backup download. | **Forgia pro:** full root access to the server, web database browser. **Odoo.sh pro:** online editor, profiler, interactive shell and SSH for each collaborator by role (in Forgia SSH is for whoever runs the server, outside roles and the activity log). |
 | Audit, monitoring and API | Audit log for project Admins and webshell log; Monitor with memory, CPU, storage, HTTP requests, response times and email (older data aggregated). API: Odoo's XML-RPC only, no platform API; read-only external PostgreSQL only on dedicated hosting. | Activity log (sign-ins and failed attempts, every shell command, builds, backups, users, system) kept 1 year. CPU and memory per branch and server: per minute for 35 days, hourly for 400 days. Full REST platform API plus WebSocket (build logs and shell). | **Forgia pro:** platform API for scripts and automation, longer metrics history, log of every command. **Forgia con:** metrics limited to CPU and memory (no HTTP, response times, email). |
+| Alerts | Emails to project Admins (for example an expiring revision or an IP change). | Emails through your own SMTP server when a build, a backup, an off-site copy or an Odoo update fails; events, recipients and language of your choice (System › Notifications). | **Forgia pro:** alerts on backups and builds. |
 | Roles and permissions | Admin, Tester, Developer per project; only Admins see settings and audit. | Same roles with the same per-stage limits, plus the Forgia Admin who manages the server, every project and the users. | **Forgia pro:** global admin level and central user management. |
 | Odoo version lifecycle | After 3.5 years +25% on the subscription; at 6 years the version is retired and databases are blocked. | No block: keep whatever version you like, at your own risk. | **Forgia pro:** no upgrade forced by the platform. |
 
-Odoo.sh sources: official documentation ([Branches](https://www.odoo.com/documentation/19.0/administration/odoo_sh/getting_started/branches.html), [Settings](https://www.odoo.com/documentation/19.0/administration/odoo_sh/getting_started/settings.html)), [pricing](https://www.odoo.sh/pricing) and [FAQ](https://www.odoo.sh/faq), checked in December 2026.
+Odoo.sh sources: official documentation ([Branches](https://www.odoo.com/documentation/20.0/administration/odoo_sh/getting_started/branches.html), [Settings](https://www.odoo.com/documentation/20.0/administration/odoo_sh/getting_started/settings.html)), [pricing](https://www.odoo.sh/pricing) and [FAQ](https://www.odoo.sh/faq), checked in December 2026.
 
 ## How it works
 
@@ -82,6 +83,8 @@ sh install-vps.sh you@email.com
 Without a domain of your own, the script uses `<dashed-ip>.sslip.io`, with a valid HTTPS
 certificate. To use your own domain, pass it as the second argument and create the wildcard DNS
 record first (see below). At the end the script prints the console address and the token.
+
+The ports are 80 and 443 by default; choose others with `--porta-http=` and `--porta-https=` (the script remembers them). Let's Encrypt always calls the public port 80: with another HTTP port the certificate is Forgia's private one, unless port 80 is forwarded to it (`--certificato=le`). See the manual, 2.6.
 
 ## Manual installation on a server
 
@@ -176,15 +179,19 @@ All calls require `Authorization: Bearer <FORGIA_API_TOKEN>`.
 | GET/POST | `/api/projects` | list and create projects |
 | GET/PATCH/DELETE | `/api/projects/{id}` | detail, change (version, repository...), delete |
 | POST | `/api/projects/{id}/branches` | new branch (`dev` or `staging`) |
-| PATCH/DELETE | `/api/branches/{id}` | change type, `refresh_from_prod`, delete |
+| PATCH/DELETE | `/api/branches/{id}` | change type, `refresh_from_prod`, development modules and tests (`install_mode`, `install_modules`, `test_mode`, `test_tags`), custom domains (`domains`), development Odoo version and revision (`odoo_version`, `pin_odoo`), delete |
 | POST | `/api/branches/{id}/builds` | rebuild |
 | POST | `/api/branches/{id}/merge` | promote the branch to production |
-| POST | `/api/branches/{id}/connect` | open Odoo already signed in as administrator (one-minute link, like Connect on Odoo.sh) |
+| POST | `/api/branches/{id}/connect` | open Odoo already signed in as administrator, or as the user in `{"login": ...}` (one-minute link, like Connect / Connect as on Odoo.sh) |
+| GET | `/api/branches/{id}/domains/check` | where the branch's custom domains point in the DNS |
+| GET | `/api/branches/{id}/odoo-users` | active users of the database, for Open as… |
 | GET | `/api/branches/{id}/builds` · `/api/builds/{id}` | build history and log |
 | GET | `/api/branches/{id}/logs` · `/metrics` | Odoo server log, CPU and memory |
 | GET/POST | `/api/projects/{id}/backups` | list and take a manual backup |
 | POST | `/api/backups/{id}/restore` | restore (also into another branch, e.g. staging) |
 | WS | `/api/ws/builds/{id}?token=` | build log in real time |
+| GET/PUT | `/api/system/notify` | email notifications (Forgia Admins) |
+| POST | `/api/system/notify/test` | send a test email |
 | WS | `/api/ws/branches/{id}/shell?token=` | commands inside the branch container |
 
 Production backups are **automatic every day** (after `FORGIA_BACKUP_HOUR`), plus one before
@@ -221,6 +228,8 @@ You need your own domain with a low TTL (60-300 seconds): with sslip.io the addr
   (NAS via SFTP, S3 storage), with no limit on their number: every backup is copied to all of them. A backup on the same machine does not protect you from a disk failure.
 - **Platform data:** by default it lives in SQLite (`/srv/forgia/forgia.db`). For more safety use
   Postgres: `FORGIA_DATABASE_URL=postgresql+psycopg://...`.
+- **Notifications:** in System › Notifications set an SMTP server and the recipients, so that a
+  failed build, backup or off-site copy does not go unnoticed.
 - **Users:** there is a single administrator token. Multiple accounts, roles and billing are the
   next step.
 
@@ -240,6 +249,7 @@ app/
   runtime.py   real or simulated Docker
   gitops.py    clone / fetch / checkout
   standby.py   standby server: install, status, pairing code, promotion
+  notify.py    email notifications (failed builds, backups, off-site copies, updates)
 tests/         end-to-end tests in simulated mode
 ```
 

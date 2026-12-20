@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 from sqlalchemy import func, select
 
-from . import backups, bus, gitops, names, odoo
+from . import backups, bus, gitops, names, notify, odoo
 from .config import settings
 from .db import SessionLocal
 from .models import Backup, Branch, Build, utcnow
@@ -114,11 +114,13 @@ async def run_build(build_id: int, restore_backup_id: int | None = None, reset_d
         log.save(status="running", started_at=utcnow())
         flusher = spawn(log.flush_loop())
         status = "failed"
+        cancelled = False
         try:
             if revive:
                 with SessionLocal() as s:
                     bd = s.get(Build, build_id)
                     b, p = snapshot(bd.branch), snapshot(bd.branch.project)
+                    odoo.apply_branch(p, b)
                 log.write(f"Progetto {p.name} · branch {b.name} ({b.stage}) · riavvio sul server promosso")
                 status = await _revive(p, b, log)
             else:
@@ -126,6 +128,9 @@ async def run_build(build_id: int, restore_backup_id: int | None = None, reset_d
             if import_file and delete_import and status != "failed":
                 (imports_dir() / import_file).unlink(missing_ok=True)
                 log.write(f"File {import_file} eliminato per liberare spazio")
+        except asyncio.CancelledError:  # stopped on purpose (branch or project being deleted)
+            cancelled = True
+            raise
         except Exception as e:  # noqa: BLE001 - every failure ends up in the build log
             log.write(f"ERRORE: {e}")
         finally:
@@ -134,7 +139,26 @@ async def run_build(build_id: int, restore_backup_id: int | None = None, reset_d
             log.save(status=status, finished_at=utcnow())
             ACTIVE.pop(build_id, None)
             bus.publish(log.channel, END)
+            if status == "failed" and not cancelled:
+                spawn(_notify_failed(build_id, log.lines[-500:]))
     return status
+
+
+async def _notify_failed(build_id: int, lines: list[str]) -> None:
+    """Email the people who run Forgia about a failed build (System > Notifications)."""
+    def info():
+        with SessionLocal() as s:
+            bd = s.get(Build, build_id)
+            if bd is None:
+                return None
+            b, p = bd.branch, bd.branch.project
+            return {"project": p.name, "branch": b.name, "stage": b.stage, "pid": p.id,
+                    "commit": " ".join(x for x in ((bd.commit or "")[:7], bd.message or "") if x)[:200]}
+    d = await asyncio.to_thread(info)
+    if d:
+        await notify.send("build", project=d["project"], branch=d["branch"], stage=d["stage"],
+                          commit=d["commit"], reason=notify.last_error(lines),
+                          link=f"{notify.console_url()}/#/p/{d['pid']}")
 
 
 async def _odoo(p, b, cmd: list[str], log: BuildLog) -> tuple[int, int]:
@@ -229,7 +253,7 @@ def _dependents(module: str, modules: list[str], repo_dir) -> set[str]:
 
 
 async def _init_db(p, b, modules: list[str], base_deps: list[str], with_demo: bool, tests: bool,
-                   log: BuildLog, repo_dir=None, max_failures: int = 25) -> int:
+                   log: BuildLog, repo_dir=None, max_failures: int = 25, test_tags: str = "") -> int:
     """New database in two passes, like a production that grew over time:
     first the Odoo/Enterprise modules the repository needs, then the repository's modules.
     Repository modules that cannot be installed on a fresh database are skipped (with the ones
@@ -241,8 +265,9 @@ async def _init_db(p, b, modules: list[str], base_deps: list[str], with_demo: bo
         rc, _ = await _odoo(p, b, odoo.init_cmd(p, b, base_deps, with_demo=with_demo, tests=False), log)
         if rc != 0:
             return rc
-    if not modules:
-        rc, _ = await _odoo(p, b, odoo.init_cmd(p, b, [], with_demo=with_demo, tests=False), log)
+    if not modules:  # only Odoo/Enterprise modules (a development list without repository modules)
+        rc, _ = await _odoo(p, b, odoo.init_cmd(p, b, base_deps, with_demo=with_demo,
+                                                tests=tests and bool(test_tags), test_tags=test_tags), log)
         return rc
     snapshot = db[:55] + "_pass1"
     have_snapshot = False
@@ -256,7 +281,8 @@ async def _init_db(p, b, modules: list[str], base_deps: list[str], with_demo: bo
         while True:
             log.write(f"Passo 2: {len(todo)} moduli del repository")
             start = len(log.lines)
-            rc, _ = await _odoo(p, b, odoo.init_cmd(p, b, todo, with_demo=with_demo, tests=tests), log)
+            rc, _ = await _odoo(p, b, odoo.init_cmd(p, b, todo, with_demo=with_demo, tests=tests,
+                                                    test_tags=test_tags), log)
             if rc == 0 or not have_snapshot:
                 break
             if rc == 137:  # killed (time limit, out of memory, stopped by hand): not a module's fault
@@ -421,7 +447,7 @@ async def _python_requirements(p, src, extra: list[str], log: BuildLog) -> None:
     if not data.strip() and not extra:
         return
     extra_txt = ("\n".join(extra) + "\n").encode() if extra else b""
-    base = f"{settings.odoo_image}:{p.odoo_version}"
+    base = odoo.base_image(p)
     rt = get_runtime()
     # the base image id is part of the recipe: after an update of odoo:<version> the image is redone
     base_id = await asyncio.to_thread(rt.image_id, base)
@@ -491,6 +517,31 @@ async def _modules_and_image(p, b, src, log: BuildLog) -> tuple[list[str], list[
     return modules, base_deps
 
 
+def _dev_selection(p, b, modules: list[str], base_deps: list[str], log: BuildLog) -> tuple[list[str], list[str]]:
+    """Development branch set to "only these modules" (like Odoo.sh "Install a list of modules"):
+    the listed modules and what they depend on. Repository modules go in the second pass (with their
+    tests), Odoo/Enterprise ones in the first."""
+    if (getattr(b, "install_mode", "") or "repo") != "list":
+        return modules, base_deps
+    wanted = [m.strip() for m in (b.install_modules or "").split(",") if m.strip()]
+    if not wanted:
+        log.write("Elenco dei moduli vuoto: installo tutti i moduli del repository")
+        return modules, base_deps
+    addons = odoo.addons_dir(p, b)
+    dirs = [addons] + ([odoo.enterprise_dir(p)] if odoo.enterprise_dir(p) else [])
+    closure = odoo.dependency_closure(wanted, dirs)
+    in_repo = set(odoo.detect_modules(addons))
+    chosen = [m for m in modules if m in closure]
+    left_out = sorted(m for m in closure & in_repo if m not in set(modules))
+    deps = sorted(m for m in closure if m not in in_repo and m != "base")
+    log.write(f"Moduli scelti per questo branch: {', '.join(wanted)}")
+    log.write(f"Installo {len(chosen)} moduli del repository ({', '.join(chosen) or 'nessuno'}) "
+              f"e {len(deps)} moduli di Odoo/Enterprise ({', '.join(deps) or 'nessuno'})")
+    if left_out:
+        log.write(f"ATTENZIONE: non installabili per dipendenze mancanti: {', '.join(left_out)}")
+    return chosen, deps
+
+
 FAST_TRIGGERS = ("push", "merge")  # builds that update only the modules changed since the last good build
 
 
@@ -539,6 +590,7 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
     with SessionLocal() as s:
         bd = s.get(Build, build_id)
         b, p = snapshot(bd.branch), snapshot(bd.branch.project)
+        odoo.apply_branch(p, b)
         commit, trigger = bd.commit, bd.trigger
         prev_commit = s.scalar(select(Build.commit).where(
             Build.branch_id == b.id, Build.status.in_(("success", "warning")), Build.id < build_id
@@ -555,6 +607,15 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
 
     db, cname = names.db_name(p.name, b.name), names.container(p.name, b.name)
     log.write(f"Progetto {p.name} · branch {b.name} ({b.stage}) · Odoo {p.odoo_version} {p.edition}")
+    if b.stage == "dev" and getattr(b, "odoo_version", ""):
+        log.write(f"Versione di Odoo scelta per questo branch: {p.odoo_version}")
+    if odoo.pin_active(b):
+        until = odoo.pin_until(b).strftime("%d/%m/%Y")
+        log.write(f"Revisione di Odoo bloccata fino al {until}: {b.pin_image}"
+                  + (f", Enterprise {b.pin_enterprise}" if b.pin_enterprise else ""))
+    if p.edition == "enterprise" and settings.enterprise_dir and b.stage == "dev" \
+            and not (odoo.enterprise_dir(p) / "web_enterprise").is_dir():
+        raise RuntimeError(f"mancano i moduli Enterprise {p.odoo_version}: scaricali in Sistema > Aggiornamenti Odoo")
     await T(rt.ensure_network)
 
     src = names.src_dir(p.name, b.name)
@@ -607,8 +668,14 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
             await T(rt.remove, n)
         await T(rt.drop_db, db)
         await T(rt.remove_volume, names.volume(p.name, b.name))
-        rc = await _init_db(p, b, modules, base_deps, with_demo=True, tests=p.run_tests, log=log,
-                            repo_dir=odoo.addons_dir(p, b))
+        modules, base_deps = _dev_selection(p, b, modules, base_deps, log)
+        tests = {"on": True, "off": False}.get(b.test_mode or "project", p.run_tests)
+        if not tests:
+            log.write("Test disattivati per questo branch" if b.test_mode == "off" else "Test disattivati nel progetto")
+        elif b.test_tags:
+            log.write(f"Test con i test tag del branch: {b.test_tags}")
+        rc = await _init_db(p, b, modules, base_deps, with_demo=True, tests=tests, log=log,
+                            repo_dir=odoo.addons_dir(p, b), test_tags=b.test_tags or "")
 
     elif b.stage == "staging":
         copied = False
@@ -739,6 +806,7 @@ async def _rename(build_id: int, new: str, log: BuildLog) -> bool:
     with SessionLocal() as s:
         bd = s.get(Build, build_id)
         b, p = snapshot(bd.branch), snapshot(bd.branch.project)
+        odoo.apply_branch(p, b)
         # same commit as the last good build: a later failed deploy rolls back to it as before
         bd.commit = s.scalar(select(Build.commit).where(
             Build.branch_id == b.id, Build.status.in_(("success", "warning")), Build.id < build_id

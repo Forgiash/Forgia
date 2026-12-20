@@ -1,4 +1,5 @@
 """How Odoo containers are described: image, env, volumes, command lines, Traefik labels."""
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import names
@@ -12,9 +13,46 @@ def major(version: str) -> int:
     return int(version.split(".")[0])
 
 
+PIN_DAYS = 90   # like Odoo.sh: a pinned revision lasts three months, then the branch follows updates again
+
+
+def branch_version(p, b) -> str:
+    """The Odoo version a branch runs: its own on a development branch that chose one, else the project's."""
+    v = getattr(b, "odoo_version", "") or ""
+    return v if v and b.stage == "dev" else p.odoo_version
+
+
+def pin_until(b) -> datetime | None:
+    at = getattr(b, "pinned_at", None)
+    return at + timedelta(days=PIN_DAYS) if at and getattr(b, "pin_image", "") else None
+
+
+def pin_active(b, now: datetime | None = None) -> bool:
+    until = pin_until(b)
+    now = now or datetime.now(timezone.utc).replace(tzinfo=None)
+    return bool(until and b.stage == "dev" and now < until)
+
+
+def apply_branch(p, b):
+    """On a build's snapshot of the project: the version and pinned revision of this branch."""
+    p.odoo_version = branch_version(p, b)
+    if pin_active(b):
+        p.base_image = b.pin_image
+        p.enterprise_release = b.pin_enterprise or None
+    return p
+
+
+def base_image(p) -> str:
+    return getattr(p, "base_image", None) or f"{settings.odoo_image}:{p.odoo_version}"
+
+
 def image(p: Project) -> str:
     # set by the builder when the repository has a requirements.txt
-    return getattr(p, "custom_image", None) or f"{settings.odoo_image}:{p.odoo_version}"
+    return getattr(p, "custom_image", None) or base_image(p)
+
+
+def _ent(p) -> Path:
+    return Path(settings.enterprise_dir) / (getattr(p, "enterprise_release", None) or p.odoo_version)
 
 
 REQUIREMENTS_SCRIPT = r"""#!/bin/sh
@@ -96,7 +134,7 @@ def volumes(p: Project, b: Branch) -> dict:
     if p.edition == "enterprise" and settings.enterprise_dir:
         # the concrete release, not the "19.0" link: a running instance keeps its release when
         # Enterprise is updated, and cleanup can tell which releases are still mounted
-        v[str((Path(settings.enterprise_dir) / p.odoo_version).resolve())] = {"bind": "/mnt/enterprise", "mode": "ro"}
+        v[str(_ent(p).resolve())] = {"bind": "/mnt/enterprise", "mode": "ro"}
     return v
 
 
@@ -134,8 +172,11 @@ def mail_args(p: Project, b: Branch) -> list[str]:
             "--smtp-user", mail_tag(p, b), "--smtp-password", "forgia"]
 
 
-def init_cmd(p: Project, b: Branch, modules: list[str], with_demo: bool, tests: bool) -> list[str]:
-    with_tests = tests and bool(modules)
+def init_cmd(p: Project, b: Branch, modules: list[str], with_demo: bool, tests: bool,
+             test_tags: str = "") -> list[str]:
+    """Odoo command that installs `modules` in a new database. With tests: the tests of those modules
+    (--test-tags /module,...) or, when given, the branch's own test tags (as on Odoo.sh)."""
+    with_tests = tests and (bool(modules) or bool(test_tags))
     # with tests the web server stays on, as on Odoo.sh: browser tests need it, and so do PDF reports
     # (wkhtmltopdf downloads styles and images from Odoo and waits forever when nobody answers)
     cmd = ["odoo", *base_args(p, b), "-i", ",".join(["base", *modules]),
@@ -144,7 +185,7 @@ def init_cmd(p: Project, b: Branch, modules: list[str], with_demo: bool, tests: 
     if langs:
         cmd += [f"--load-language={langs}"]
     if with_tests:
-        cmd += ["--test-enable", "--test-tags", ",".join(f"/{m}" for m in modules)]
+        cmd += ["--test-enable", "--test-tags", test_tags or ",".join(f"/{m}" for m in modules)]
     return cmd
 
 
@@ -166,8 +207,11 @@ def service_cmd(p: Project, b: Branch) -> list[str]:
 
 
 def labels(p: Project, b: Branch) -> dict:
+    """Traefik routing of a branch: its Forgia address and its custom domains (each one gets its own
+    certificate from the resolver, e.g. Let's Encrypt, when the installation has one)."""
     n = names.container(p.name, b.name)
-    host = names.hostname(p.name, b.name, b.stage)
+    hosts = [names.hostname(p.name, b.name, b.stage), *names.domain_list(getattr(b, "domains", ""))]
+    host_rule = " || ".join(f"Host(`{h}`)" for h in hosts)
     ep = "websecure" if settings.cert_resolver else "web"
     lab = {"traefik.enable": "true", "traefik.docker.network": settings.network,
            "forgia.project": p.name, "forgia.branch": b.name, "forgia.stage": b.stage}
@@ -182,10 +226,10 @@ def labels(p: Project, b: Branch) -> dict:
         elif settings.cert_resolver:
             lab[f"traefik.http.routers.{rid}.tls.certresolver"] = settings.cert_resolver
 
-    router(n, f"Host(`{host}`)", 8069)
+    router(n, host_rule if len(hosts) == 1 else f"({host_rule})", 8069)
     if b.stage == "prod" and settings.prod_workers > 0:
         # With workers, the websocket / bus runs on the gevent port
-        router(f"{n}-ws", f"Host(`{host}`) && PathPrefix(`/websocket`)", 8072)
+        router(f"{n}-ws", f"({host_rule}) && PathPrefix(`/websocket`)", 8072)
     return lab
 
 
@@ -247,13 +291,13 @@ def dependency_closure(start: list[str], dirs: list[Path]) -> set[str]:
 def enterprise_dir(p: Project) -> Path | None:
     if p.edition != "enterprise" or not settings.enterprise_dir:
         return None
-    return Path(settings.enterprise_dir) / p.odoo_version
+    return _ent(p)
 
 
 def enterprise_modules(p: Project) -> set[str]:
     if p.edition != "enterprise" or not settings.enterprise_dir:
         return set()
-    return set(detect_modules(Path(settings.enterprise_dir) / p.odoo_version))
+    return set(detect_modules(_ent(p)))
 
 
 def nested_roots(path: Path) -> list[Path]:

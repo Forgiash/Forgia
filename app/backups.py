@@ -6,11 +6,12 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import select
 
-from . import names
+from . import names, notify
 from .config import settings
 from .db import SessionLocal
 from .models import Backup, Project, utcnow
 from .runtime import get_runtime
+from .tasks import spawn
 
 log = logging.getLogger("forgia")
 _quiet: Callable[[str], None] = lambda _l: None
@@ -168,6 +169,11 @@ async def backup(project_id: int, project: str, branch: str, kind: str,
             await _tar_filestore(project, branch, rel, tar_out)
         status = "done"
         out("Backup completato")
+    except Exception as e:
+        if kind != "pre-deploy":  # a failed pre-deploy backup fails its build, which sends its own alert
+            spawn(notify.send("backup", key=f"{project}/{branch}", project=project, branch=branch, kind=kind,
+                              reason=str(e)[:300]))
+        raise
     finally:
         size = sum(p.stat().st_size for ext in (".dump", ".tgz")
                    if (p := names.backups_dir() / (rel + ext)).exists())
@@ -347,7 +353,10 @@ async def send_offsite(project_id: int, backup_id: int, out: Callable[[str], Non
     with SessionLocal() as s:
         bk = s.get(Backup, backup_id)
         bk.offsite_status, bk.offsite_message, bk.offsite_results = overall, summary, results
+        branch = bk.branch_name
         s.commit()
+    if failed:
+        await notify.send("offsite", key=f"{pname}/{branch}", project=pname, branch=branch, reason=summary)
 
 
 # ---------- retention and schedule ----------

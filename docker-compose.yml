@@ -10,11 +10,15 @@ services:
       - --providers.docker.network=forgia
       - --entrypoints.web.address=:80
       - --entrypoints.websecure.address=:443
-      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      # the redirect goes to the public HTTPS port (443 unless FORGIA_HTTPS_PORT says otherwise)
+      - --entrypoints.web.http.redirections.entrypoint.to=:${FORGIA_HTTPS_PORT:-443}
       - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
       - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
       - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
-    ports: ["80:80", "443:443"]
+    # host ports, chosen with install-vps.sh --porta-http / --porta-https (default 80 and 443).
+    # Let's Encrypt (HTTP-01) always calls the public port 80: with another HTTP port the certificates
+    # come only if the public port 80 is forwarded to it.
+    ports: ["${FORGIA_HTTP_PORT:-80}:80", "${FORGIA_HTTPS_PORT:-443}:443"]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - letsencrypt:/letsencrypt

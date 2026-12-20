@@ -65,6 +65,11 @@ class DockerRuntime:
         self._pull(ref)
         return self.client.images.get(ref).id
 
+    def tag_image(self, ref: str, tag: str) -> None:
+        """Give an image a second local name (a pinned Odoo revision): it survives updates of `ref`."""
+        repo, _, t = tag.rpartition(":")
+        self.client.images.get(ref).tag(repo, t)
+
     def remove(self, name: str) -> None:
         c = self._get(name)
         if c:
@@ -160,6 +165,26 @@ class DockerRuntime:
     def status(self, name: str) -> str:
         c = self._get(name)
         return c.status if c else "absent"
+
+    def relabel(self, name: str, labels: dict) -> bool:
+        """Recreate a running service with new labels (Traefik routing), everything else unchanged:
+        same image, command, environment and volumes. Docker cannot change labels in place.
+        Returns False when there is no such container."""
+        c = self._get(name)
+        if not c:
+            return False
+        cfg, hc = c.attrs.get("Config", {}), c.attrs.get("HostConfig", {})
+        image, cmd, env = cfg.get("Image"), cfg.get("Cmd"), cfg.get("Env") or []
+        binds = hc.get("Binds") or []
+        policy = hc.get("RestartPolicy") or {"Name": "unless-stopped"}
+        was_running = c.status == "running"
+        c.remove(force=True)
+        new = self.client.containers.create(image, cmd, name=name, environment=env, volumes=binds,
+                                            labels=labels, network=settings.network,
+                                            restart_policy={"Name": policy.get("Name") or "unless-stopped"})
+        if was_running:
+            new.start()
+        return True
 
     def command(self, name: str) -> list[str] | None:
         """The command line the container was started with (None if it does not exist)."""
@@ -444,9 +469,17 @@ class FakeRuntime:
     def image_id(self, ref: str) -> str:
         return self.image_ids.setdefault(ref, "sha256:fake-" + ref)
 
+    def tag_image(self, ref: str, tag: str) -> None:
+        self.calls.append(("tag", ref, tag))
+        self.image_ids[tag] = self.image_id(ref)
+
     def build_image(self, tag: str, files: dict, on_line) -> None:
         self.calls.append(("build", tag))
         on_line(f"(simulato) build {tag}")
+
+    def relabel(self, name: str, labels: dict) -> bool:
+        self.calls.append(("relabel", name, labels))
+        return name in self.containers
 
     def start_service(self, name, image, command, env, volumes, labels) -> None:
         self.calls.append(("service", name, labels))

@@ -2002,3 +2002,302 @@ def test_delete_branch_stops_its_build(c):
     time.sleep(2)
     assert not [n for n in rt.containers if n.startswith(names.container("via-il-branch", "wip"))]
     assert not [d for d in rt.dbs if d == names.db_name("via-il-branch", "wip")]
+
+
+def test_dev_build_options(c):
+    """Like Odoo.sh branch settings: a development branch installs only a list of modules and runs
+    the tests chosen with test tags; bad values are refused."""
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "opz-dev", "repo": "acme/opz"}).json()
+    wait_build(c, c.get(f"/api/branches/{p['branches'][0]['id']}/builds", headers=H).json()[0]["id"])
+    br = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "feat-opz"}).json()
+    wait_build(c, c.get(f"/api/branches/{br['id']}/builds", headers=H).json()[0]["id"])
+    assert br["install_mode"] == "repo" and br["test_mode"] == "project" and br["test_tags"] == ""
+
+    bad = c.patch(f"/api/branches/{br['id']}", headers=H, json={"install_mode": "list", "install_modules": "Sale!"})
+    assert bad.status_code == 422
+    assert c.patch(f"/api/branches/{br['id']}", headers=H, json={"install_mode": "list", "install_modules": ""}).status_code == 422
+    assert c.patch(f"/api/branches/{br['id']}", headers=H, json={"install_mode": "list"}).status_code == 400
+    assert c.patch(f"/api/branches/{br['id']}", headers=H, json={"test_tags": "a b;rm"}).status_code == 422
+
+    r = c.patch(f"/api/branches/{br['id']}", headers=H, json={
+        "install_mode": "list", "install_modules": "sale_management, website", "test_mode": "on",
+        "test_tags": "custom_tags, -at_install"})
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["install_modules"] == "sale_management,website" and out["test_tags"] == "custom_tags,-at_install"
+
+    n = len(rt.calls)
+    bd = c.post(f"/api/branches/{br['id']}/builds", headers=H).json()
+    done = wait_build(c, bd["id"])
+    assert done["status"] == "success", done["log"]
+    odoo_cmds = [x[2] for x in rt.calls[n:] if x[0] == "task" and x[2] and x[2][0] == "odoo"]
+    init = next(cmd for cmd in odoo_cmds if "-i" in cmd)
+    assert init[init.index("-i") + 1] == "base,sale_management,website"
+    assert init[init.index("--test-tags") + 1] == "custom_tags,-at_install"
+    assert "Moduli scelti per questo branch: sale_management, website" in done["log"]
+
+    # tests off for this branch, whatever the project says
+    c.patch(f"/api/branches/{br['id']}", headers=H, json={"test_mode": "off"})
+    n = len(rt.calls)
+    done = wait_build(c, c.post(f"/api/branches/{br['id']}/builds", headers=H).json()["id"])
+    cmds = [x[2] for x in rt.calls[n:] if x[0] == "task" and x[2] and x[2][0] == "odoo"]
+    assert done["status"] == "success" and not any("--test-enable" in x for x in cmds)
+    assert "Test disattivati per questo branch" in done["log"]
+
+
+def test_dev_selection_follows_dependencies(tmp_path):
+    from types import SimpleNamespace
+    from app import builder, odoo
+
+    for m, deps in (("a", ["b", "sale"]), ("b", ["base"]), ("c", ["base"])):
+        (tmp_path / m).mkdir()
+        (tmp_path / m / "__manifest__.py").write_text(repr({"name": m, "depends": deps}))
+    p = SimpleNamespace(name="x", edition="community", addons_subdir="", odoo_version="18.0")
+    b = SimpleNamespace(name="dev", install_mode="list", install_modules="a")
+    lines = []
+    log = SimpleNamespace(write=lines.append)
+    orig = odoo.addons_dir
+    odoo.addons_dir = lambda *_: tmp_path
+    try:
+        mods, deps = builder._dev_selection(p, b, ["a", "b", "c"], ["sale"], log)
+        assert mods == ["a", "b"] and deps == ["sale"]
+        b.install_mode = "repo"
+        assert builder._dev_selection(p, b, ["a", "b", "c"], ["sale"], log) == (["a", "b", "c"], ["sale"])
+    finally:
+        odoo.addons_dir = orig
+
+
+def test_notifications(c):
+    """System > Notifications: only Forgia Admins, password never returned, test email, and an email
+    when a build or a backup fails."""
+    from app import notify
+    notify.SENT.clear()
+    notify._last.clear()
+    s = c.get("/api/system/notify", headers=H).json()
+    assert s["enabled"] is False and s["has_password"] is False and s["on_build"] == "prod"
+    assert c.post("/api/system/notify/test", headers=H).status_code == 400
+
+    assert c.put("/api/system/notify", headers=H, json={"enabled": True, "host": "smtp.example.com",
+                                                         "recipients": "nope"}).status_code == 422
+    assert c.put("/api/system/notify", headers=H, json={"enabled": True, "host": "",
+                                                         "recipients": "ops@example.com"}).status_code == 400
+    r = c.put("/api/system/notify", headers=H, json={
+        "enabled": True, "host": "smtp.example.com", "port": 465, "security": "ssl", "username": "u",
+        "password": "segreta", "sender": "Forgia <forgia@example.com>", "recipients": "ops@example.com; it@example.com",
+        "lang": "en", "on_build": "all"})
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["has_password"] is True and "password" not in out and out["recipients"] == "ops@example.com, it@example.com"
+    # saving again without a password keeps it
+    again = c.put("/api/system/notify", headers=H, json={**{k: out[k] for k in (
+        "enabled", "host", "port", "security", "username", "sender", "recipients", "lang", "on_build")}}).json()
+    assert again["has_password"] is True
+
+    t = c.post("/api/system/notify/test", headers=H).json()
+    assert t["ok"] is True and notify.SENT[-1]["subject"] == "[Forgia] Test email"
+    assert notify.SENT[-1]["to"] == ["ops@example.com", "it@example.com"]
+
+    # a failed build sends an alert with the reason
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "avvisi"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    notify.SENT.clear()
+    orig = rt.run_task
+    rt.run_task = lambda *a, **k: 1
+    try:
+        done = wait_build(c, c.post(f"/api/branches/{prod['id']}/reset", headers=H).json()["id"])
+    finally:
+        rt.run_task = orig
+    assert done["status"] == "failed"
+    end = time.time() + 5
+    while not notify.SENT and time.time() < end:
+        time.sleep(0.05)
+    mail = notify.SENT[-1]
+    assert mail["subject"] == "[Forgia] Build failed: avvisi / main (production)"
+    assert "Reason:" in mail["body"] and f"/#/p/{p['id']}" in mail["body"]
+
+    # only production: a development build that fails says nothing
+    assert notify.wanted({**out, "enabled": True, "on_build": "prod"}, "build", "dev") is False
+    assert notify.wanted({**out, "enabled": True, "on_build": "prod_staging"}, "build", "staging") is True
+    assert notify.wanted({**out, "enabled": False}, "backup") is False
+
+    # a backup that fails: one email, not one every retry
+    notify.SENT.clear()
+    from app.models import NotifySettings  # noqa: F401
+    import asyncio
+    from app import backups
+
+    async def two():
+        for _ in range(2):
+            try:
+                await backups.backup(p["id"], "avvisi", "manca", "scheduled")
+            except Exception:
+                pass
+        await asyncio.sleep(0.2)
+    asyncio.run(two())
+    assert len(notify.SENT) == 1 and notify.SENT[0]["subject"] == "[Forgia] Backup failed: avvisi / manca"
+    assert "scheduled backup" in notify.SENT[0]["body"]
+    c.put("/api/system/notify", headers=H, json={"enabled": False})
+
+
+def test_notifications_admin_only(c):
+    r = c.post("/api/users", headers=H, json={"username": "solodev", "password": "Password-123", "role": "user"})
+    assert r.status_code == 201, r.text
+    tok = c.post("/api/auth/login", json={"username": "solodev", "password": "Password-123"}).json()
+    assert c.get("/api/system/notify", headers={"Authorization": f"Bearer {tok['token']}"}).status_code == 403
+
+
+def test_open_as_another_odoo_user(c, monkeypatch):
+    """Connect as on Odoo.sh: list the database's users and open Odoo as one of them."""
+    p = c.post("/api/projects", headers=H, json={"name": "connetti-come"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    dev = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "feat-as"}).json()
+    wait_build(c, c.get(f"/api/branches/{dev['id']}/builds", headers=H).json()[0]["id"])
+    uid = c.post("/api/users", headers=H, json={"username": "colla2", "password": "colla2" * 3, "role": "user"}).json()["id"]
+    c.put(f"/api/projects/{p['id']}/members/{uid}", headers=H, json={"role": "developer"})
+    D = _login(c, "colla2", "colla2" * 3)
+    rt = get_runtime()
+    seen = []
+
+    def fake_exec(name, cmd, env=None):
+        seen.append((cmd, dict(env or {})))
+        if "FORGIA_USER=" in cmd:
+            return 0, ('noise\nFORGIA_USER={"login": "admin", "name": "Mitchell Admin", "portal": false, "admin": true}\n'
+                       'FORGIA_USER={"login": "marc@ex.com", "name": "Marc", "portal": false, "admin": false}\n'
+                       'FORGIA_USER=not json\nFORGIA_USER={"login": "joel@portal", "name": "Joel", "portal": true}\n')
+        if env.get("FORGIA_AS") == "nobody":
+            return 0, "FORGIA_ERROR=nouser\n"
+        return 0, f"FORGIA_SID=sid-{env.get('FORGIA_AS', 'admin')}\nFORGIA_LOGIN={env.get('FORGIA_AS') or 'admin'}\n"
+    monkeypatch.setattr(rt, "exec", fake_exec)
+
+    assert c.get(f"/api/branches/{prod['id']}/odoo-users", headers=D).status_code == 403
+    r = c.get(f"/api/branches/{dev['id']}/odoo-users", headers=D)
+    assert r.status_code == 200, r.text
+    users = r.json()["users"]
+    assert [u["login"] for u in users] == ["admin", "marc@ex.com", "joel@portal"]
+    assert users[2]["portal"] and users[0]["admin"] and not users[1]["admin"]
+
+    r = c.post(f"/api/branches/{dev['id']}/connect", headers=D, json={"login": "marc@ex.com"})
+    assert r.status_code == 200, r.text
+    assert r.json()["login"] == "marc@ex.com"
+    cmd, env = seen[-1]
+    assert env["FORGIA_AS"] == "marc@ex.com" and "marc@ex.com" not in cmd   # never pasted into the script
+    ticket = r.json()["url"].split("t=", 1)[1]
+    ok = c.get(f"/__forgia/connect?t={ticket}", headers={"host": dev["url"].split("://", 1)[1]}, follow_redirects=False)
+    assert "session_id=sid-marc@ex.com" in ok.headers["set-cookie"] or "sid-marc" in ok.headers["set-cookie"]
+
+    # without a login: the administrator, as before
+    assert c.post(f"/api/branches/{dev['id']}/connect", headers=D).json()["login"] == "admin"
+    assert "FORGIA_AS" not in seen[-1][1]
+    r = c.post(f"/api/branches/{dev['id']}/connect", headers=D, json={"login": "nobody"})
+    assert r.status_code == 404 and r.json()["detail"].startswith("nel database non c'è un utente attivo")
+    ev = c.get("/api/audit?user=colla2", headers=H).json()
+    assert any(e["action"] == "branch.connect" and e["detail"] == "Odoo: marc@ex.com" for e in ev)
+
+    rt.containers[names.container("connetti-come", "feat-as")] = "exited"
+    assert c.get(f"/api/branches/{dev['id']}/odoo-users", headers=H).status_code == 409
+
+
+def test_custom_domains(c, monkeypatch):
+    """Like Odoo.sh: a branch answers also on the customer's own domains, each with its own
+    certificate; the container is recreated with the new routing, the DNS can be checked."""
+    from app import api
+    from app.config import settings
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "dom", "repo": "acme/dom"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    assert prod["domains"] == []
+    url = f"/api/branches/{prod['id']}"
+    assert c.patch(url, headers=H, json={"domains": ["https://www.acme.it/shop"]}).status_code == 422
+    assert c.patch(url, headers=H, json={"domains": ["not a domain"]}).status_code == 422
+    assert c.patch(url, headers=H, json={"domains": [f"x.{settings.base_domain}"]}).status_code == 400
+
+    n = len(rt.calls)
+    r = c.patch(url, headers=H, json={"domains": ["WWW.Acme.it.", "acme.it", "www.acme.it"]})
+    assert r.status_code == 200, r.text
+    assert r.json()["domains"] == ["www.acme.it", "acme.it"]
+    rel = [x for x in rt.calls[n:] if x[0] == "relabel"]
+    assert len(rel) == 1
+    rule = rel[0][2][f"traefik.http.routers.{rel[0][1]}.rule"]
+    assert "Host(`www.acme.it`)" in rule and "Host(`acme.it`)" in rule and rule.startswith("(")
+    # unchanged list: no new restart
+    n = len(rt.calls)
+    c.patch(url, headers=H, json={"domains": ["www.acme.it", "acme.it"]})
+    assert not [x for x in rt.calls[n:] if x[0] == "relabel"]
+
+    # a domain belongs to one branch only
+    br = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "feat-dom"}).json()
+    assert c.patch(f"/api/branches/{br['id']}", headers=H, json={"domains": ["acme.it"]}).status_code == 409
+
+    ips = {"www.acme.it": {"1.2.3.4"}, "acme.it": set()}
+    monkeypatch.setattr(api, "_resolve", lambda h: ips.get(h, {"1.2.3.4"}))
+    chk = c.get(f"{url}/domains/check", headers=H).json()
+    assert [d["state"] for d in chk["domains"]] == ["ok", "missing"]
+    assert chk["http_port"] == "80" and "cert" in chk
+    ips["acme.it"] = {"9.9.9.9"}
+    assert c.get(f"{url}/domains/check", headers=H).json()["domains"][1]["state"] == "other"
+
+    # the next build keeps the domains
+    n = len(rt.calls)
+    wait_build(c, c.post(f"/api/branches/{prod['id']}/builds", headers=H).json()["id"])
+    svc = [x for x in rt.calls[n:] if x[0] == "service" and x[2].get("forgia.branch") == "main"]
+    assert svc and any("Host(`acme.it`)" in v for v in svc[-1][2].values())
+    assert c.patch(url, headers=H, json={"domains": []}).json()["domains"] == []
+
+
+def test_branch_odoo_version_and_pin(c):
+    """Like Odoo.sh: a development branch can run another Odoo version (the database starts again)
+    and pin the current Odoo revision, which updates then leave alone for three months."""
+    from datetime import timedelta
+    from app import odoo, updates
+    from app.db import SessionLocal
+    from app.models import Branch
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "ver", "repo": "acme/ver", "odoo_version": "18.0"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    br = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "mig19"}).json()
+    wait_build(c, c.get(f"/api/branches/{br['id']}/builds", headers=H).json()[0]["id"])
+    assert br["effective_version"] == "18.0" and br["odoo_version"] == ""
+    assert c.patch(f"/api/branches/{prod['id']}", headers=H, json={"odoo_version": "19.0"}).status_code == 400
+    assert c.patch(f"/api/branches/{br['id']}", headers=H, json={"odoo_version": "21.0"}).status_code == 422
+
+    n = len(rt.calls)
+    r = c.patch(f"/api/branches/{br['id']}", headers=H, json={"odoo_version": "19.0"})
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["odoo_version"] == "19.0" and out["effective_version"] == "19.0"
+    bd = out["last_build"]
+    assert bd["trigger"] == "reset" and "19.0" in bd["message"]
+    done = wait_build(c, bd["id"])
+    assert done["status"] == "success", done["log"]
+    assert "Versione di Odoo scelta per questo branch: 19.0" in done["log"]
+
+    # pin the revision: a local tag of today's image, kept by builds and skipped by updates
+    r = c.patch(f"/api/branches/{br['id']}", headers=H, json={"pin_odoo": True}).json()
+    assert r["pinned_until"] and r["pin_label"].startswith("forgia-odoo-pin:19.0-")
+    assert any(x[0] == "tag" and x[1].endswith(":19.0") for x in rt.calls)
+    said = []
+    assert updates._rebuild("19.0", ("dev", "staging"), False, said.append) == 0
+    assert any("bloccata" in x for x in said)
+    done = wait_build(c, c.post(f"/api/branches/{br['id']}/builds", headers=H).json()["id"])
+    assert "Revisione di Odoo bloccata fino al" in done["log"]
+    # after three months the pin no longer counts
+    with SessionLocal() as s:
+        b = s.get(Branch, br["id"])
+        b.pinned_at -= timedelta(days=odoo.PIN_DAYS + 1)
+        s.commit()
+    assert c.get(f"/api/projects/{p['id']}", headers=H).json()["branches"][1]["pinned_until"] is None
+
+    # back to the project's version: the pin goes, the database starts again
+    r = c.patch(f"/api/branches/{br['id']}", headers=H, json={"odoo_version": ""}).json()
+    assert r["effective_version"] == "18.0" and r["pinned_until"] is None and r["last_build"]["trigger"] == "reset"
+    wait_build(c, r["last_build"]["id"])
+    # staging follows production
+    c.patch(f"/api/branches/{br['id']}", headers=H, json={"odoo_version": "19.0"})
+    r = c.patch(f"/api/branches/{br['id']}", headers=H, json={"stage": "staging"})
+    assert r.status_code in (200, 409)

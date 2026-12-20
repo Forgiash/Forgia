@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from typing import Literal
 
@@ -124,9 +125,26 @@ class BranchOut(ORM):
     stage: Stage
     refresh_from_prod: bool = False
     auto_build: bool = True
+    install_mode: str = "repo"
+    install_modules: str = ""
+    test_mode: str = "project"
+    test_tags: str = ""
+    domains: list[str] = []
+    odoo_version: str = ""            # the branch's own version ("" = the project's)
+    effective_version: str = ""       # the one it runs
+    pinned_until: datetime | None = None   # pinned Odoo revision, while it lasts
+    pin_label: str = ""
     url: str = ""
     container_status: str = ""
     last_build: BuildOut | None = None
+
+    @field_validator("domains", mode="before")
+    @classmethod
+    def _split_domains(cls, v):
+        if isinstance(v, str) or v is None:
+            from .names import domain_list
+            return domain_list(v)
+        return v
 
 
 class BranchCreate(BaseModel):
@@ -139,10 +157,66 @@ class BranchRename(BaseModel):
     replace: bool = False  # a non-production branch that already has the new name is deleted first
 
 
+MODULES_RE = re.compile(r"^[a-z0-9_]+(,[a-z0-9_]+)*$")
+TEST_TAGS_RE = re.compile(r"^[A-Za-z0-9_,./:*\[\]+-]*$")
+
+
 class BranchUpdate(BaseModel):
     stage: Stage | None = None
     refresh_from_prod: bool | None = None
     auto_build: bool | None = None
+    # development builds: all the repository's modules or only a list (and what they need); which tests
+    install_mode: Literal["repo", "list"] | None = None
+    install_modules: str | None = Field(None, max_length=1000)
+    test_mode: Literal["project", "on", "off"] | None = None
+    test_tags: str | None = Field(None, max_length=500)
+    domains: list[str] | None = Field(None, max_length=10)   # custom domains, replaces the list
+    odoo_version: Version | Literal[""] | None = None   # development branches: "" = the project's
+    pin_odoo: bool | None = None                        # pin the current Odoo revision (90 days)
+
+    @field_validator("domains")
+    @classmethod
+    def _domains(cls, v: list[str] | None) -> list[str] | None:
+        if v is None:
+            return v
+        from .names import DOMAIN_RE, domain_list
+        out: list[str] = []
+        for d in domain_list(",".join(v)):
+            if d.startswith(("http://", "https://")) or "/" in d or ":" in d:
+                raise ValueError("scrivi solo il nome del dominio, senza https:// e senza percorso")
+            if not DOMAIN_RE.match(d):
+                raise ValueError("dominio non valido: " + d[:80])
+            if d not in out:
+                out.append(d)
+        if len(out) > 10:
+            raise ValueError("al massimo 10 domini per branch")
+        return out
+
+    @field_validator("install_modules")
+    @classmethod
+    def _modules(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        v = ",".join(x.strip() for x in v.replace("\n", ",").replace(" ", ",").split(",") if x.strip())
+        if v and not MODULES_RE.match(v):
+            raise ValueError("nomi tecnici dei moduli separati da virgole, per esempio sale_management,website")
+        return v
+
+    @field_validator("test_tags")
+    @classmethod
+    def _tags(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        v = ",".join(x.strip() for x in v.split(",") if x.strip())
+        if not TEST_TAGS_RE.match(v):
+            raise ValueError("test tag non validi: per esempio /mio_modulo,-at_install oppure custom_tags")
+        return v
+
+    @model_validator(mode="after")
+    def _list_needs_modules(self):
+        if self.install_mode == "list" and self.install_modules is not None and not self.install_modules:
+            raise ValueError("scrivi almeno un modulo da installare")
+        return self
 
 
 class ProjectOut(ORM):

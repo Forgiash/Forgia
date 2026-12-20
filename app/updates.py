@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import select
 
-from . import builder, changelog, enterprise
+from . import builder, changelog, enterprise, notify, odoo
 from .config import settings
 from .db import SessionLocal
 from .models import Project, UpdatePlan, utcnow
@@ -62,6 +62,13 @@ def _versions(s) -> dict[str, dict]:
         v["projects"].append(p.name)
         if p.edition == "enterprise":
             v["enterprise_projects"].append(p.name)
+        for b in p.branches:  # development branches on another version (like Odoo.sh)
+            bv = odoo.branch_version(p, b)
+            if bv != p.odoo_version:
+                v = out.setdefault(bv, {"projects": [], "enterprise_projects": []})
+                v["projects"].append(f"{p.name}/{b.name}")
+                if p.edition == "enterprise":
+                    v["enterprise_projects"].append(f"{p.name}/{b.name}")
     for plan in s.scalars(select(UpdatePlan)).all():
         out.setdefault(plan.version, {"projects": [], "enterprise_projects": []})
     return out
@@ -143,11 +150,14 @@ def changes(version: str) -> dict:
 def _rebuild(version: str, stages: tuple, enterprise_only: bool, say) -> int:
     n = 0
     with SessionLocal() as s:
-        for p in s.scalars(select(Project).where(Project.odoo_version == version)).all():
+        for p in s.scalars(select(Project)).all():
             if enterprise_only and p.edition != "enterprise":
                 continue
             for b in p.branches:
-                if b.stage not in stages:
+                if b.stage not in stages or odoo.branch_version(p, b) != version:
+                    continue
+                if odoo.pin_active(b):
+                    say(f"{p.name}/{b.name}: revisione di Odoo bloccata, non lo ricostruisco")
                     continue
                 if not b.auto_build:
                     say(f"{p.name}/{b.name}: build automatica disattivata, non lo ricostruisco")
@@ -236,6 +246,9 @@ async def _run(version: str, trigger: str, say) -> None:
             plan.last_changes = {k: {**v, "at": at} for k, v in changes.items()}
         s.commit()
     enterprise.JOB["rc"] = 1 if status == "failed" else 0
+    if status == "failed":
+        await notify.send("update", key=version, version=version,
+                          reason=message or notify.last_error(enterprise.JOB.get("lines", [])))
 
 
 async def start(version: str, trigger: str = "manual") -> dict:
@@ -256,6 +269,7 @@ async def start(version: str, trigger: str = "manual") -> dict:
             log.exception("aggiornamento di Odoo %s", version)
             say(f"ERRORE: {e}")
             job["rc"] = 1
+            await notify.send("update", key=version, version=version, reason=str(e)[:300])
         finally:
             job["running"] = False
     global _task

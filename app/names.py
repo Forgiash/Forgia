@@ -35,6 +35,13 @@ def hostname(project: str, branch: str, stage: str) -> str:
     return f"{project}-{slug(branch)[:30]}.{settings.base_domain}"
 
 
+DOMAIN_RE = re.compile(r"^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+
+
+def domain_list(raw: str | None) -> list[str]:
+    return [d for d in (x.strip().lower().rstrip(".") for x in re.split(r"[,\s;]+", raw or "")) if d]
+
+
 def url(project: str, branch: str, stage: str) -> str:
     scheme = "https" if settings.cert_resolver else "http"
     port = f":{settings.public_port}" if settings.public_port else ""

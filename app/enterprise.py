@@ -44,6 +44,10 @@ def _projects() -> dict[str, list[str]]:
     with SessionLocal() as s:
         for p in s.scalars(select(Project).where(Project.edition == "enterprise")).all():
             out.setdefault(p.odoo_version, []).append(p.name)
+            for b in p.branches:  # a development branch on another version needs that one too
+                bv = odoo.branch_version(p, b)
+                if bv != p.odoo_version:
+                    out.setdefault(bv, []).append(f"{p.name}/{b.name}")
     return out
 
 
