@@ -37,6 +37,8 @@ import html
 import logging
 import re
 import secrets
+import socket
+import ssl
 from datetime import timedelta
 import shlex
 import time
@@ -429,6 +431,31 @@ async def odoo_users(bid: int, actor: Actor = Depends(current_actor), s: Session
     return {"users": users, "truncated": len(users) >= USERS_LIMIT}
 
 
+TRAEFIK = "traefik"      # Traefik's service in docker-compose: it answers on 443 for every instance host
+CERT_WAIT = "certificato HTTPS del dominio in preparazione: riprova tra qualche minuto"
+
+
+def _served_cert(host: str) -> bytes | None:
+    """The certificate Traefik serves for this host (DER), None if Traefik cannot be reached."""
+    ctx = ssl.create_default_context()
+    ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE   # only looked at, nothing is sent
+    try:
+        with socket.create_connection((TRAEFIK, 443), timeout=4) as sk, ctx.wrap_socket(sk, server_hostname=host) as t:
+            return t.getpeercert(binary_form=True)
+    except Exception:  # noqa: BLE001 - no answer says nothing about the certificate
+        return None
+
+
+async def cert_ready(host: str) -> bool:
+    """False only while Traefik still serves its own default certificate for the host: Let's Encrypt has
+    not issued the domain's one yet (a new branch or domain), and the browser would show a certificate
+    error. With Traefik's own certificates (cert resolver "self"), plain HTTP or no answer: True."""
+    if settings.cert_resolver in ("", "self") or not host:
+        return True
+    der = await asyncio.to_thread(_served_cert, host)
+    return not (der and b"TRAEFIK DEFAULT CERT" in der)
+
+
 @router.post("/branches/{bid}/connect")
 async def connect(bid: int, tasks: BackgroundTasks, data: ConnectIn | None = None,
                   actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
@@ -442,6 +469,10 @@ async def connect(bid: int, tasks: BackgroundTasks, data: ConnectIn | None = Non
     cname = names.container(p.name, b.name)
     if rt.status(cname) != "running":
         raise HTTPException(409, "l'istanza Odoo non è in esecuzione")
+    base = names.url(p.name, b.name, b.stage)
+    host = urlsplit(base).hostname or ""
+    if not await cert_ready(host):
+        raise HTTPException(409, CERT_WAIT)
     spare = await take_spare(b, want)
     if spare:
         sid, login = spare
@@ -455,8 +486,6 @@ async def connect(bid: int, tasks: BackgroundTasks, data: ConnectIn | None = Non
             raise HTTPException(502, ("accesso come utente non riuscito: " if want else "accesso come amministratore non riuscito: ") + (out.strip().splitlines() or ["?"])[-1][:200])
         sid, login = got["FORGIA_SID"], got.get("FORGIA_LOGIN", "")
     tasks.add_task(warm, b.id, want)   # the next Open is immediate
-    base = names.url(p.name, b.name, b.stage)
-    host = urlsplit(base).hostname or ""
     ticket = issue_ticket(sid, host)
     audit(actor, "branch.connect", f"{p.name}/{b.name}", f"Odoo: {login}")
     return {"url": f"{base}{PATH}?t={ticket}", "login": login, "expires_in": TICKET_TTL}

@@ -3227,3 +3227,28 @@ def test_open_makes_the_session_without_odoo_shell(c, monkeypatch):
     assert seen[-1][0] == "fast" and seen[-1][1]["FORGIA_ASSETS"] == "1"
     assert (prod["id"], "") not in connect._spares
     connect._spares.clear()
+
+
+def test_open_waits_for_the_domain_certificate(c, monkeypatch):
+    """A new domain: until Let's Encrypt issues its certificate Traefik serves its own, and Open says so."""
+    from app import connect
+    p = c.post("/api/projects", headers=H, json={"name": "apri-cert"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    rt = get_runtime()
+    calls = []
+    monkeypatch.setattr(rt, "exec", lambda name, cmd, env=None: calls.append(cmd) or
+                        (0, "FORGIA_SID=certsid0123456789abcdefgh\nFORGIA_LOGIN=admin\nFORGIA_FORM=n\n"))
+    monkeypatch.setattr(connect.settings, "cert_resolver", "le")
+    asked = []
+    served = {"der": b"0\x82...TRAEFIK DEFAULT CERT..."}
+    monkeypatch.setattr(connect, "_served_cert", lambda host: asked.append(host) or served["der"])
+    connect._spares.clear()
+    r = c.post(f"/api/branches/{prod['id']}/connect", headers=H)
+    assert r.status_code == 409 and r.json()["detail"] == connect.CERT_WAIT
+    assert asked == [prod["url"].split("://", 1)[1].split("/")[0].split(":")[0]] and not calls   # no session made for nothing
+    served["der"] = b"0\x82...apri-cert.example..."      # the real certificate
+    assert c.post(f"/api/branches/{prod['id']}/connect", headers=H).status_code == 200
+    served["der"] = None                                    # Traefik not reachable: no judgement, Open goes on
+    assert c.post(f"/api/branches/{prod['id']}/connect", headers=H).status_code == 200
+    connect._spares.clear()
