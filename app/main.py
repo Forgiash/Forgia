@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, api, assistant, backups, builder, connect, dbadmin, ide, mailcatcher, metrics, names, notify, sshgate, standby, system, tls, updates, webhooks
+from . import accounts, api, assistant, backups, builder, connect, dbadmin, ide, mailcatcher, metrics, names, notify, register, sshgate, standby, system, tls, updates, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine
 from .models import Base
@@ -84,6 +84,7 @@ app.include_router(accounts.router)
 app.include_router(api.router)
 app.include_router(system.router)
 app.include_router(notify.router)
+app.include_router(register.router)
 app.include_router(assistant.router)
 app.include_router(assistant.admin)
 app.include_router(api.ws_router)

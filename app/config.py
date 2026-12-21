@@ -82,6 +82,11 @@ class Settings(BaseSettings):
     ssh_port: int = 2222
     standby_wal_keep: str = "8GB"              # WAL kept for a standby that is behind, at most (then it resyncs)
 
+    # Optional registration for news about Forgia (app/register.py): the Formspree form (or any address
+    # that takes a JSON POST) where the console sends email, name and company, only after the Admin's
+    # explicit consent. Empty (FORGIA_REGISTER_URL=) = the console never asks.
+    register_url: str = "https://formspree.io/f/xaejpand"
+
     github_client_id: str = ""
     github_client_secret: str = ""
 

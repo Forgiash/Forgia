@@ -292,3 +292,20 @@ class AssistantSettings(Base):
     bases: Mapped[dict] = mapped_column(JSON, default=dict)    # provider -> base URL, when not the default one
     models: Mapped[dict] = mapped_column(JSON, default=dict)   # provider -> last model chosen
     updated_at: Mapped[datetime | None]
+
+
+class Registration(Base):
+    """Optional sign-up for news about Forgia (one row), asked to an Admin once per installation.
+    Nothing leaves the server unless the Admin fills the form, ticks the consent and presses Register."""
+    __tablename__ = "registration"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    status: Mapped[str] = mapped_column(String(12), default="")   # "" ask | later | never | done | withdrawn
+    ask_after: Mapped[datetime | None]                           # "later": not before this time
+    email: Mapped[str] = mapped_column(String(200), default="")
+    name: Mapped[str] = mapped_column(String(120), default="")
+    company: Mapped[str] = mapped_column(String(120), default="")
+    lang: Mapped[str] = mapped_column(String(2), default="it")
+    consent_at: Mapped[datetime | None]
+    sent_at: Mapped[datetime | None]
+    username: Mapped[str] = mapped_column(String(80), default="")  # who answered, for the activity log

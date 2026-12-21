@@ -211,6 +211,8 @@ Todas las llamadas requieren `Authorization: Bearer <FORGIA_API_TOKEN>`.
 | POST | `/api/assistant/ask` | pregunta al asistente del manual: respuesta y secciones citadas |
 | GET/PUT | `/api/system/assistant` | proveedor, claves, direcciones y modelos del asistente (Admin de Forgia) |
 | GET | `/api/system/assistant/models?provider=…` | catálogo de modelos de un proveedor (Admin de Forgia) |
+| GET/POST/DELETE | `/api/system/register` | registro opcional para las actualizaciones: estado, envío con consentimiento, retirada (Admin de Forgia) |
+| POST | `/api/system/register/skip` | `later` (otra vez a los 30 días) o `never` |
 | GET | `/api/ssh` | SSH para colaboradores: activo o no, puerto, huella del servidor |
 | GET/POST/DELETE | `/api/auth/ssh-keys` · `/api/auth/ssh-keys/{id}` | claves SSH de la propia cuenta |
 | POST | `/api/auth/ssh-keys/github` | importa las claves públicas de la cuenta de GitHub vinculada |
@@ -250,6 +252,10 @@ Arriba, junto al idioma, se elige el tema de colores: **automático** (claro u o
 El botón con el bocadillo arriba en la consola abre un asistente que responde a las preguntas sobre Forgia usando **solo el manual**, en el idioma de la consola, y cita las secciones de las que saca la respuesta (un clic abre el PDF en la página correcta). Forgia busca las secciones más cercanas a la pregunta y envía al modelo solo esas, la pregunta y los últimos intercambios: nunca datos de proyectos, branches, logs o bases de datos.
 
 El modelo lo proporciona un servicio a elegir, que un Admin de Forgia configura en Sistema › Asistente: [OpenRouter](https://openrouter.ai) (una clave para cientos de modelos, también gratuitos con `:free` en el nombre), las API nativas de Anthropic (Claude), OpenAI (ChatGPT), Google Gemini (con nivel gratuito) y DeepSeek, los agregadores OpenCode Zen y OpenCode Go, o cualquier servicio compatible con OpenAI en la dirección que elijas (Groq, Mistral, Together, un Ollama o LM Studio en tu red). Cada proveedor guarda su clave, su modelo y su dirección, así que se pasa de uno a otro sin volver a escribirlos; el modelo se elige de un catálogo con filtro y, donde el proveedor los publica, los precios. Predeterminados: `~anthropic/claude-sonnet-latest` en OpenRouter, `claude-opus-5-5` en Anthropic. Todo se cambia cuando quieras, sin tocar el código; sin clave el asistente está apagado. Detalles en la sección 8.12 del manual.
+
+## Registro para recibir actualizaciones
+
+En el primer acceso de un Admin la consola propone, una sola vez, **Regístrate para recibir actualizaciones**: correo (obligatorio), nombre y empresa (opcionales) y un consentimiento de privacidad explícito. Se puede responder **Más tarde** (vuelve a preguntar a los 30 días) o **No volver a preguntar**. Sin el consentimiento no se envía nada: Forgia envía una sola solicitud, al pulsar Registrarse, con exactamente los datos del formulario y el idioma de la consola, nunca información sobre el servidor, los proyectos o los usuarios. Los datos llegan al autor de Forgia a través de [Formspree](https://formspree.io) y solo sirven para los correos sobre nuevas versiones y novedades. En Sistema › Registro se ve el estado y se puede retirar el consentimiento: Forgia envía la solicitud de eliminación y quita los datos del servidor. La dirección es `FORGIA_REGISTER_URL` en el archivo `.env`; vacía, el registro está desactivado. Detalles en la sección 8.13 del manual.
 
 ## Servidor de reserva
 
@@ -298,6 +304,7 @@ app/
   standby.py   servidor de reserva: instalación, estado, código, promoción
   notify.py    notificaciones por correo (builds, copias, copias externas, actualizaciones fallidas)
   assistant.py asistente del manual (busqueda en las secciones, modelos de varios proveedores)
+  register.py  registro opcional para las actualizaciones (solo con consentimiento)
   sshgate.py   SSH para colaboradores (claves, roles, comandos de Odoo listos)
 tests/         tests de extremo a extremo en modo simulado
 ```

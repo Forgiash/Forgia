@@ -3310,3 +3310,48 @@ def test_restart_queues_interrupted_builds_again(c, monkeypatch):
         assert builder.recover_interrupted(s) == [] and len(queued) == 1
         s.refresh(d)
         assert d.status == "failed"
+
+
+def test_registration(c):
+    """Optional registration: off without FORGIA_REGISTER_URL, nothing sent without consent,
+    later / never, sent payload limited to the form, withdrawal sends a deletion request."""
+    from app import register
+    from app.config import settings
+    register.SENT.clear()
+    orig = settings.register_url
+    try:
+        settings.register_url = ""
+        r = c.get("/api/system/register", headers=H).json()
+        assert r["available"] is False and r["ask"] is False
+        assert c.post("/api/system/register", headers=H, json={"email": "a@b.it", "consent": True}).status_code == 400
+
+        settings.register_url = "https://formspree.io/f/test"
+        r = c.get("/api/system/register", headers=H).json()
+        assert r["available"] is True and r["ask"] is True and r["status"] == ""
+        # no consent, bad email: nothing leaves
+        assert c.post("/api/system/register", headers=H, json={"email": "a@b.it"}).status_code == 400
+        assert c.post("/api/system/register", headers=H, json={"email": "nope", "consent": True}).status_code == 422
+        assert register.SENT == []
+
+        r = c.post("/api/system/register/skip", headers=H, json={"answer": "later"}).json()
+        assert r["status"] == "later" and r["ask"] is False and r["ask_after"]
+        r = c.post("/api/system/register/skip", headers=H, json={"answer": "never"}).json()
+        assert r["status"] == "never" and r["ask"] is False
+        assert register.SENT == []
+
+        r = c.post("/api/system/register", headers=H, json={
+            "email": " ops@example.com ", "name": "Mario  Rossi", "company": "ACME", "lang": "en", "consent": True})
+        assert r.status_code == 200, r.text
+        out = r.json()
+        assert out["status"] == "done" and out["email"] == "ops@example.com" and out["name"] == "Mario Rossi"
+        sent = register.SENT[-1]
+        assert set(sent) == {"email", "name", "company", "language", "consent", "consent_at", "request", "source", "_subject"}
+        assert sent["request"] == "register" and sent["language"] == "en"
+        assert c.post("/api/system/register/skip", headers=H, json={"answer": "later"}).status_code == 400
+
+        r = c.delete("/api/system/register", headers=H).json()
+        assert r["status"] == "withdrawn" and r["email"] == "" and r["ask"] is False
+        assert register.SENT[-1]["request"] == "delete" and register.SENT[-1]["email"] == "ops@example.com"
+        assert c.delete("/api/system/register", headers=H).status_code == 400
+    finally:
+        settings.register_url = orig
