@@ -1,0 +1,63 @@
+1
+00:00:00,350 --> 00:00:03,446
+En este episodio: copias de seguridad y restauración en Forgia.
+
+2
+00:00:03,726 --> 00:00:08,478
+Copias programadas, copias fuera del sitio en tu propio almacenamiento y una restauración en un clic.
+
+3
+00:00:09,628 --> 00:00:16,060
+Cada rama tiene sus propias copias de seguridad.
+Abre la pestaña Backup de la rama de producción: aquí están las copias ya realizadas.
+
+4
+00:00:16,340 --> 00:00:22,556
+Haz clic en Back up production now: Forgia hace una copia manual de la base de datos y los archivos y la añade a la lista.
+
+5
+00:00:22,836 --> 00:00:29,785
+Las copias manuales nunca se borran automáticamente y antes de cada build de producción se hace siempre una copia previa al despliegue.
+
+6
+00:00:29,785 --> 00:00:34,884
+Las copias automáticas están en la pestaña Proyecto: frecuencia, hora y cuántos días conservarlas.
+
+7
+00:00:35,164 --> 00:00:41,716
+Aquí también puedes añadir copias fuera del sitio: tantos destinos SFTP o S3 como quieras, incluso mezclados.
+
+8
+00:00:41,996 --> 00:00:50,732
+Para un destino SFTP escribe un nombre, la dirección de tu NAS o servidor, el usuario y la contraseña: cada copia se copia también allí.
+
+9
+00:00:51,012 --> 00:00:57,924
+Pulsa Guardar: a partir de ahora cada copia se copia a todos los destinos activos; si uno no responde, los demás la reciben igualmente.
+
+10
+00:00:58,204 --> 00:01:07,012
+Ahora la restauración.
+Vuelve a la pestaña Backup y pulsa Restore here en una copia: Forgia sustituye la base de datos y los archivos de la rama por los de la copia.
+
+11
+00:01:07,292 --> 00:01:14,540
+La restauración va a la rama seleccionada: fuera de producción la base de datos se neutraliza.
+Pulsa Confirmar para iniciar la restauración.
+
+12
+00:01:14,820 --> 00:01:21,204
+La restauración es un build como cualquier otro: lo sigues en la pestaña Build y lees el registro, y la lista de copias sigue ahí.
+
+13
+00:01:21,484 --> 00:01:28,948
+Las copias descargadas de Odoo.sh se pueden importar desde Sistema, Importar desde Odoo.sh, para traer aquí tus datos.
+
+14
+00:01:30,098 --> 00:01:33,578
+En el próximo episodio: actualizaciones de Odoo y migración de versión.
+
+15
+00:01:33,858 --> 00:01:39,714
+Forgia es open source y gratuito: el código está en GitHub y la guía está en forgiash.com.
+

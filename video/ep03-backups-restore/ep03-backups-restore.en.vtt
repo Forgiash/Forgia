@@ -1,0 +1,65 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:03.446
+In this episode: backups and restore on Forgia.
+
+2
+00:00:03.726 --> 00:00:08.478
+Scheduled backups, off-site copies to your own storage, and a restore in a click.
+
+3
+00:00:09.628 --> 00:00:16.060
+Every branch has its own backups.
+Open the Backup tab of the production branch: here are the backups already taken.
+
+4
+00:00:16.340 --> 00:00:22.556
+Click Back up production now: Forgia takes a manual backup of the database and files and adds it to the list.
+
+5
+00:00:22.836 --> 00:00:29.617
+Manual backups are never deleted automatically, and a pre-deploy backup is always taken before each production build.
+
+6
+00:00:29.617 --> 00:00:34.884
+Automatic backups live in the Project tab: frequency, time and how many days to keep them.
+
+7
+00:00:35.164 --> 00:00:41.716
+Here you can also add off-site copies: as many SFTP or S3 destinations as you like, even mixed.
+
+8
+00:00:41.996 --> 00:00:50.732
+For an SFTP destination, enter a name, the address of your NAS or server, the user and the password: every backup is then copied there too.
+
+9
+00:00:51.012 --> 00:00:57.924
+Press Save: from now on every backup is copied to all the active destinations; if one does not answer, the others still receive it.
+
+10
+00:00:58.204 --> 00:01:07.012
+Now the restore.
+Go back to the Backup tab and press Restore here on a backup: Forgia replaces the database and files of the branch with those of the backup.
+
+11
+00:01:07.292 --> 00:01:14.540
+Restores go to the branch you selected: outside production the database is neutralized.
+Press Confirm to start the restore.
+
+12
+00:01:14.820 --> 00:01:21.204
+The restore is a build like any other: you can follow it in the Build tab and read the log, and the backup list is still there.
+
+13
+00:01:21.484 --> 00:01:28.948
+Backups downloaded from Odoo.sh can be imported from System, Import from Odoo.sh, to bring your data here.
+
+14
+00:01:30.098 --> 00:01:33.578
+In the next episode: Odoo updates and version migration.
+
+15
+00:01:33.858 --> 00:01:39.714
+Forgia is open source and free: the code is on GitHub, and the guide is at forgiash.com.
+
