@@ -237,6 +237,7 @@ Serve un dominio tuo con TTL basso (60-300 secondi): con sslip.io l'indirizzo co
 - **Dati della piattaforma:** di default sono in SQLite (`/srv/forgia/forgia.db`). Per più sicurezza usa Postgres: `FORGIA_DATABASE_URL=postgresql+psycopg://...`.
 - **Notifiche:** in Sistema › Notifiche imposta un server SMTP e i destinatari, così una build,
   un backup o una copia fuori sede non riusciti non passano inosservati.
+- **Aggiornamenti di Forgia:** installare un aggiornamento riavvia Forgia. Le build in corso o in coda risultano interrotte, ma la più recente di ogni branch (un push o Ricostruisci) riparte da sola, una volta. Ripristini, importazioni e migrazioni vanno rilanciati a mano.
 - **Utenti:** c'è un solo token amministratore. Account multipli, ruoli e fatturazione sono il passo successivo.
 
 ## Struttura

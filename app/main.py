@@ -5,12 +5,11 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import update
 
-from . import accounts, api, assistant, backups, connect, dbadmin, ide, mailcatcher, metrics, names, notify, sshgate, standby, system, tls, updates, webhooks
+from . import accounts, api, assistant, backups, builder, connect, dbadmin, ide, mailcatcher, metrics, names, notify, sshgate, standby, system, tls, updates, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine
-from .models import Base, Build, utcnow
+from .models import Base
 from .runtime import get_runtime
 from .tasks import spawn
 
@@ -37,10 +36,9 @@ async def lifespan(_app: FastAPI):
         os.chmod(bdir, 0o777)
     except PermissionError:
         log.warning("impossibile rendere scrivibile %s", bdir)
-    with SessionLocal() as s:  # builds cut short by a restart
-        s.execute(update(Build).where(Build.status.in_(("queued", "running")))
-                  .values(status="failed", finished_at=utcnow(), log=Build.log + "\nInterrotta da un riavvio."))
-        s.commit()
+    with SessionLocal() as s:  # builds cut short by a restart: failed, the newest of each branch queued again
+        for bid in builder.recover_interrupted(s):
+            log.info("build %s: rimessa in coda dopo il riavvio", bid)
     try:
         get_runtime().ensure_network()
     except Exception:

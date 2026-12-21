@@ -276,6 +276,7 @@ Necesitas un dominio propio con TTL bajo (60-300 segundos): con sslip.io la dire
   seguridad usa Postgres: `FORGIA_DATABASE_URL=postgresql+psycopg://...`.
 - **Notificaciones:** en Sistema › Notificaciones configura un servidor SMTP y los destinatarios,
   para que una build, una copia de seguridad o una copia externa fallida no pase desapercibida.
+- **Actualizaciones de Forgia:** instalar una actualización reinicia Forgia. Las builds en curso o en cola quedan interrumpidas, pero la más reciente de cada branch (un push o Reconstruir) vuelve a empezar sola, una vez. Restauraciones, importaciones y migraciones hay que relanzarlas a mano.
 - **Usuarios:** hay un único token de administrador. Varias cuentas, roles y facturación son el
   siguiente paso.
 

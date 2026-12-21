@@ -274,6 +274,7 @@ You need your own domain with a low TTL (60-300 seconds): with sslip.io the addr
   Postgres: `FORGIA_DATABASE_URL=postgresql+psycopg://...`.
 - **Notifications:** in System › Notifications set an SMTP server and the recipients, so that a
   failed build, backup or off-site copy does not go unnoticed.
+- **Forgia updates:** installing an update restarts Forgia. Running or queued builds are cut short, but the newest one of each branch (a push or Rebuild) starts again by itself, once. Restores, imports and upgrades must be started again by hand.
 - **Users:** there is a single administrator token. Multiple accounts, roles and billing are the
   next step.
 

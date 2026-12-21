@@ -281,6 +281,7 @@ Il faut un domaine à vous avec un TTL bas (60 à 300 secondes) : avec sslip.io,
   plus de sûreté, utilisez Postgres : `FORGIA_DATABASE_URL=postgresql+psycopg://...`.
 - **Notifications :** dans Système › Notifications, configurez un serveur SMTP et les destinataires,
   pour qu'un build, une sauvegarde ou une copie externe échoué ne passe pas inaperçu.
+- **Mises à jour de Forgia :** installer une mise à jour redémarre Forgia. Les builds en cours ou en file sont interrompus, mais le plus récent de chaque branche (un push ou Reconstruire) repart de lui-même, une fois. Les restaurations, importations et migrations doivent être relancées à la main.
 - **Utilisateurs :** il y a un seul jeton administrateur. Plusieurs comptes, des rôles et la
   facturation sont la prochaine étape.
 

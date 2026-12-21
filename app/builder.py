@@ -83,6 +83,37 @@ def queue_build(s, branch: Branch, trigger: str, commit: str | None = None, mess
     return bd
 
 
+REQUEUE_TRIGGERS = ("push", "manual")   # plain builds of the code: safe to run again from the start
+RESTART_NOTE = "Interrotta da un riavvio."
+
+
+def recover_interrupted(s) -> list[int]:
+    """At start-up: the builds that a restart of Forgia cut short (installing an update, for instance)
+    are marked failed; the newest plain build of each branch (a push or a manual rebuild) is queued
+    again, once: if the build before it was already cut short by a restart with the same code, no."""
+    cut = s.execute(select(Build).where(Build.status.in_(("queued", "running"))).order_by(Build.id)).scalars().all()
+    for bd in cut:
+        bd.status, bd.finished_at, bd.log = "failed", utcnow(), (bd.log or "") + "\n" + RESTART_NOTE
+    s.commit()
+    newest: dict[int, Build] = {}
+    for bd in cut:
+        newest[bd.branch_id] = bd
+    queued = []
+    for bd in newest.values():
+        if bd.trigger not in REQUEUE_TRIGGERS:
+            continue
+        prev = s.execute(select(Build).where(Build.branch_id == bd.branch_id, Build.id < bd.id)
+                         .order_by(Build.id.desc()).limit(1)).scalar_one_or_none()
+        if prev and prev.status == "failed" and RESTART_NOTE in (prev.log or "") \
+                and prev.commit == bd.commit and prev.message == bd.message and prev.id not in [c.id for c in cut]:
+            continue    # already cut short once with this code: the next push or rebuild will do it
+        new = queue_build(s, bd.branch, bd.trigger, commit=bd.commit, message=bd.message, author=bd.author)
+        bd.log += f" Rimessa in coda come build {new.id}."
+        s.commit()
+        queued.append(new.id)
+    return queued
+
+
 async def stop_builds(branch_ids: list[int], timeout: float = 30) -> None:
     """Stop the running and queued builds of these branches (before deleting them), so that an
     interrupted build cannot recreate a database or a container after the deletion."""

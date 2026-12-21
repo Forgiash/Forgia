@@ -3271,3 +3271,40 @@ def test_open_waits_for_the_domain_certificate(c, monkeypatch):
     served["der"] = None                                    # Traefik not reachable: no judgement, Open goes on
     assert c.post(f"/api/branches/{prod['id']}/connect", headers=H).status_code == 200
     connect._spares.clear()
+
+
+def test_restart_queues_interrupted_builds_again(c, monkeypatch):
+    """Forgia restarted (an update): builds cut short are failed, the newest plain one of each branch runs again, once."""
+    from types import SimpleNamespace
+
+    from app import builder
+    from app.db import SessionLocal
+    from app.models import Build
+    p = c.post("/api/projects", headers=H, json={"name": "riavvio"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    queued = []
+    monkeypatch.setattr(builder, "queue_build", lambda s, br, trigger, **kw: queued.append((br.id, trigger, kw)) or
+                        SimpleNamespace(id=9000 + len(queued)))
+    with SessionLocal() as s:
+        a = Build(branch_id=prod["id"], trigger="push", commit="a" * 40, message="feat: uno", status="running", log="x")
+        b = Build(branch_id=prod["id"], trigger="push", commit="b" * 40, message="feat: due", status="queued")
+        s.add_all([a, b])
+        s.commit()
+        assert builder.recover_interrupted(s) and len(queued) == 1      # only the newest of the branch
+        s.refresh(a); s.refresh(b)
+        assert a.status == b.status == "failed" and a.log.endswith(builder.RESTART_NOTE)  # noqa: E702
+        assert queued[0][0] == prod["id"] and queued[0][1] == "push" and queued[0][2]["commit"] == "b" * 40
+        assert "Rimessa in coda come build 9001" in b.log
+        # cut short again with the same code: not queued a second time
+        c2 = Build(branch_id=prod["id"], trigger="push", commit="b" * 40, message="feat: due", status="running")
+        s.add(c2)
+        s.commit()
+        assert builder.recover_interrupted(s) == [] and len(queued) == 1
+        # special builds (restore, import, upgrade, reset) are not repeated by themselves
+        d = Build(branch_id=prod["id"], trigger="restore", message="ripristino", status="running")
+        s.add(d)
+        s.commit()
+        assert builder.recover_interrupted(s) == [] and len(queued) == 1
+        s.refresh(d)
+        assert d.status == "failed"
