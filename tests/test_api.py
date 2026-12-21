@@ -1771,7 +1771,7 @@ def test_open_signs_in_as_odoo_admin(c, monkeypatch):
     assert r.status_code == 200, r.text
     out = r.json()
     assert out["login"] == "admin" and out["url"].startswith(dev["url"] + "/__forgia/connect?t=")
-    name, cmd, env = seen[-1]
+    name, cmd, env = [x for x in seen if x[1].startswith("odoo shell")][-1]
     assert name == names.container("connetti", "feat-c") and cmd.startswith("odoo shell -d ")
     assert "_compute_session_token" in cmd and env["PGHOST"]
 
@@ -3215,13 +3215,15 @@ def test_open_makes_the_session_without_odoo_shell(c, monkeypatch):
     # the spare made afterwards also loads the interface files, and the form found is tried first next time
     assert seen[-1][0] == "fast" and seen[-1][1]["FORGIA_ASSETS"] == "1" and seen[-1][1]["FORGIA_FORM"] == "st"
 
-    # refused by the instance: odoo shell, then the interface files are loaded with that session
+    # refused by the instance: odoo shell for this opening only; the spare made in the background
+    # never loads the whole registry with odoo shell (it would slow the instance down for nothing)
     connect._spares.clear()
     seen.clear()
     mode["fast"] = "refused"
     r = c.post(f"/api/branches/{prod['id']}/connect", headers=H).json()
     assert connect._tickets[r["url"].split("t=", 1)[1]][0] == "shellsid0123456789abcdefg"
     kinds = [k for k, _ in seen]
-    assert kinds[:2] == ["fast", "shell"]
-    assert any(e.get("FORGIA_WARM_SID") == "shellsid0123456789abcdefg" for _, e in seen)
+    assert kinds[:2] == ["fast", "shell"] and kinds.count("shell") == 1
+    assert seen[-1][0] == "fast" and seen[-1][1]["FORGIA_ASSETS"] == "1"
+    assert (prod["id"], "") not in connect._spares
     connect._spares.clear()

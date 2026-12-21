@@ -167,10 +167,13 @@ cr.execute("SELECT p.lang, p.tz FROM res_users u JOIN res_partner p ON p.id = u.
 lang, tz = cr.fetchone() or (None, None)
 cr.execute("SELECT to_regclass('auth_passkey_key') IS NOT NULL")
 passkey = cr.fetchone()[0]
-pk = None
+# auth_passkey (auto-installed from Odoo 19) adds the user's passkey ids to the signed values:
+# ARRAY_AGG(id ORDER BY id DESC), NULL when the user has none; older forms tried after it
+pks = []
 if passkey:
-    cr.execute("SELECT id FROM auth_passkey_key WHERE create_uid = %s ORDER BY id", (uid,))
-    pk = [r[0] for r in cr.fetchall()] or [None]
+    cr.execute("SELECT id FROM auth_passkey_key WHERE create_uid = %s ORDER BY id DESC", (uid,))
+    ids = [r[0] for r in cr.fetchall()]
+    pks = [("p", ids or None), ("q", sorted(ids) or [None])]
 def values(fields):
     cr.execute("SELECT " + ", ".join('"%s"' % f for f in fields) + " FROM res_users WHERE id = %s", (uid,))
     return tuple(cr.fetchone())
@@ -183,10 +186,19 @@ for fields in sets:
     if major < 17:
         first.reverse()
     for order, tup in first:
-        name = order + ("t" if "totp_secret" in fields else "") 
-        if pk is not None and order == "s":
-            forms.append((name + "p", tup + (pk,)))
+        name = order + ("t" if "totp_secret" in fields else "")
+        if order == "s":
+            for tag, extra in pks:
+                forms.append((name + tag, tup + (extra,)))
         forms.append((name, tup))
+# Odoo 19 signs ((column name, value), ...) with NULL values left out: database.secret first, then the
+# res_users columns of the signed fields in name order, then the passkey ids. A column of a module that
+# is not installed is NULL or absent, so it changes nothing (security.py and res_users.py of 19.0).
+signed = [c for c in sorted(["active", "id", "login", "password", "totp_secret", "oauth_access_token"]) if c in cols]
+named = (("database_secret", secret),) + tuple(zip(signed, values(signed)))
+if passkey:
+    named += (("auth_passkey_key_ids", pks[0][1]),)
+forms.insert(0 if major >= 19 else len(forms), ("n", tuple(kv for kv in named if kv[1] is not None)))
 pref = os.environ.get("FORGIA_FORM", "")
 forms.sort(key=lambda f: f[0] != pref)
 store = http.root.session_store
@@ -312,7 +324,7 @@ def fast_cmd() -> str:
     return "python3 - <<'FORGIA_EOF'\n" + FAST_SCRIPT + "\nFORGIA_EOF\n"
 
 
-async def make_session(p, b, want: str, assets: bool = False) -> tuple[int, str, dict]:
+async def make_session(p, b, want: str, assets: bool = False, shell: bool = True) -> tuple[int, str, dict]:
     """A new Odoo session in the branch's database: the quick way first, `odoo shell` if it is not
     accepted. The time it took goes in Forgia's log (docker logs forgia-api)."""
     rt, cname, t0 = get_runtime(), names.container(p.name, b.name), time.monotonic()
@@ -326,6 +338,9 @@ async def make_session(p, b, want: str, assets: bool = False) -> tuple[int, str,
                  got.get("FORGIA_LOGIN"), time.monotonic() - t0, got.get("FORGIA_FORM"), ", file dell'interfaccia caricati" if assets else "")
         return code, out, got
     why = got.get("FORGIA_FALLBACK") or (out.strip().splitlines() or ["?"])[-1][:120]
+    if not shell:   # a head start in the background: never load the whole registry with odoo shell for it
+        log.warning("Odoo %s/%s: metodo veloce non riuscito (%s), sessione anticipata non preparata", p.name, b.name, why)
+        return code, out, {}
     t1 = time.monotonic()
     code, out = await asyncio.to_thread(rt.exec, cname, shell_cmd(p, b), _env(want))
     got = parse(out)
@@ -377,7 +392,7 @@ async def warm(bid: int, want: str = "") -> None:
                 old = _spares.get(k)
                 if old and old[2] == _build_key(b) and time.time() - old[3] < SPARE_TTL:
                     return
-                _code, _out, got = await make_session(b.project, b, want, assets=True)
+                _code, _out, got = await make_session(b.project, b, want, assets=True, shell=False)
                 if got.get("FORGIA_SID"):
                     _spares[k] = (got["FORGIA_SID"], got.get("FORGIA_LOGIN", ""), _build_key(b), time.time())
     except Exception:  # noqa: BLE001 - only a head start: Open makes the session itself if needed
