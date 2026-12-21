@@ -245,6 +245,10 @@ Les modules Enterprise ne sont pas inclus : il faut un abonnement Odoo et l'acc�
 Placez les modules dans `/srv/forgia/enterprise/<version>` (par exemple `18.0/`), définissez
 `FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` et créez le projet avec `"edition":"enterprise"`.
 
+## Thèmes de la console
+
+En haut, à côté de la langue, on choisit le thème de couleurs : **automatique** (clair ou sombre comme le système), **sombre**, **clair**, **bleu nuit** ou **bleu ciel**. Le choix reste dans le navigateur et s'applique tout de suite ; sur téléphone, le sélecteur est dans **Votre compte**. Détails dans la section 1.8 du manuel.
+
 ## Assistant du manuel
 
 Le bouton en forme de bulle en haut de la console ouvre un assistant qui répond aux questions sur Forgia en utilisant **uniquement le manuel**, dans la langue de la console, et cite les sections d'où vient la réponse (un clic ouvre le PDF à la bonne page). Forgia cherche les sections les plus proches de la question et n'envoie au modèle que celles-ci, la question et les derniers échanges : jamais de données de projets, branches, logs ou bases de données.

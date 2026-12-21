@@ -206,6 +206,10 @@ Per far provare una demo a un cliente senza dargli un account: nella scheda **Br
 
 I moduli Enterprise non sono inclusi: servono un abbonamento Odoo e l'accesso al loro repository. Metti i moduli in `/srv/forgia/enterprise/<versione>` (es. `18.0/`), imposta `FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` e crea il progetto con `"edition":"enterprise"`.
 
+## Temi della console
+
+In alto, accanto alla lingua, si sceglie il tema dei colori: **automatico** (chiaro o scuro come il sistema), **scuro**, **chiaro**, **blu notte** o **azzurro**. La scelta resta nel browser e si applica subito; sul telefono il selettore è in **Il tuo account**. Dettagli nella sezione 1.8 del manuale.
+
 ## Assistente del manuale
 
 Il pulsante con il fumetto in alto nella console apre un assistente che risponde alle domande su Forgia usando **solo il manuale**, nella lingua della console, e cita le sezioni da cui prende la risposta (un clic apre il PDF alla pagina giusta). Forgia cerca le sezioni più vicine alla domanda e manda al modello solo quelle, la domanda e gli ultimi scambi: mai dati di progetti, branch, log o database.

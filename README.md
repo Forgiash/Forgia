@@ -238,6 +238,10 @@ repository. Put the modules in `/srv/forgia/enterprise/<version>` (e.g. `18.0/`)
 `FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise` and create the project with
 `"edition":"enterprise"`.
 
+## Console themes
+
+At the top, next to the language, you choose the colour theme: **automatic** (light or dark like the system), **dark**, **light**, **midnight blue** or **sky blue**. The choice stays in the browser and applies at once; on a phone the selector is in **Your account**. Details in section 1.8 of the manual.
+
 ## Manual assistant
 
 The speech bubble button at the top of the console opens an assistant that answers questions about Forgia using **only the manual**, in the console's language, and cites the sections the answer comes from (one click opens the PDF at the right page). Forgia looks for the sections closest to the question and sends the model only those, the question and the last turns: never project, branch, log or database data.
