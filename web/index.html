@@ -719,6 +719,8 @@ const OPENI='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
 const CHEV='<svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const STAGEL=Object.fromEntries(STAGES);
 const live=b=>b.container_status==='running'&&b.url;
+/* Open is immediate when Forgia already has an Odoo session ready (app/connect.py): ask for one when a branch is shown, at most every 10 minutes */
+const WARM={};const warmOpen=b=>{if(DEMO||!live(b)||!canSt(b.stage))return;const n=Date.now();if(WARM[b.id]>n-6e5)return;WARM[b.id]=n;POST(`/branches/${b.id}/connect/warm`).catch(()=>{})};
 const cx=(b,p)=>canSt(b.stage,p)?` data-connect="${b.id}"`:'';
 function renderSide(){
   $('#conn').textContent=DEMO?tr('Demo locale','Local demo','Demo local','Démo locale'):tr('Connesso a ','Connected to ','Conectado a ','Connecté à ')+location.host;
@@ -788,6 +790,7 @@ function renderDet(){
   const p=proj(),b=br(),el=$('#det');if(!el)return;if(!b){el.innerHTML='';el.dataset.k='';return}
   if(!tabOk(S.tab,b))S.tab='build';
   el.dataset.k=bKey(b);
+  warmOpen(b);
   el.innerHTML=`<header class="bhd"><div style="min-width:0"><div class="pm"><b>${esc(p.name)}</b><span>Odoo ${esc(b.effective_version||p.odoo_version)}${b.pinned_until?` · ${tr('revisione bloccata','pinned revision','revisión fijada','révision bloquée')}`:''} · ${p.edition==='enterprise'?'Enterprise':'Community'}</span><span class="mono">${esc(p.repo||tr('nessun repository','no repository','sin repositorio','aucun dépôt'))}</span></div>
     <h1><span class="dot ${bStatus(b)}" id="bdot"></span>${esc(b.name)}<span class="stg ${b.stage}">${esc(STAGEL[b.stage]||b.stage)}</span></h1>
     <div class="meta">${b.url?`<a class="mono" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url.replace(/^https?:\/\//,''))}</a>`:''}<span id="cstat">${tr('Container','Container','Contenedor','Conteneur')}: ${esc(b.container_status)}</span></div></div>

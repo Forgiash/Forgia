@@ -1788,6 +1788,7 @@ def test_open_signs_in_as_odoo_admin(c, monkeypatch):
     assert c.get(f"/__forgia/connect?t={t2}", headers={"host": host}, follow_redirects=False).status_code == 403
 
     # no admin in the database, or the container is stopped: clear errors
+    connect._spares.clear()   # a session made ahead would answer instead
     monkeypatch.setattr(rt, "exec", lambda *a, **k: (0, "FORGIA_ERROR=noadmin\n"))
     assert c.post(f"/api/branches/{dev['id']}/connect", headers=H).json()["detail"].startswith("nel database")
     rt.containers[names.container("connetti", "feat-c")] = "exited"
@@ -3132,3 +3133,49 @@ def test_project_creates_its_github_repository(c):
         assert all(x["name"] != "doppio" for x in c.get("/api/projects", headers=H).json())
     finally:
         github.FAKE.clear()
+
+
+def test_open_uses_a_session_made_ahead(c, monkeypatch):
+    """Open is immediate: the Odoo session is made in the background before the click (odoo shell is slow)."""
+    from app import connect
+    p = c.post("/api/projects", headers=H, json={"name": "apri-veloce"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    rt = get_runtime()
+    shells, checks = [], []
+    n = iter(range(1, 1000))
+
+    def fake_exec(name, cmd, env=None):
+        if cmd.startswith("test -s /var/lib/odoo/sessions/"):
+            checks.append(cmd)
+            return (0 if "gone" not in cmd else 1), ""
+        shells.append(cmd)
+        return 0, f"FORGIA_SID=sid{next(n):04d}abcdefghijklmnop\nFORGIA_LOGIN=admin\n"
+    monkeypatch.setattr(rt, "exec", fake_exec)
+    connect._spares.clear()
+
+    assert c.post(f"/api/branches/{prod['id']}/connect/warm", headers=H).json() == {"ready": False}
+    assert len(shells) == 1 and (prod["id"], "") in connect._spares
+    assert c.post(f"/api/branches/{prod['id']}/connect/warm", headers=H).json() == {"ready": True}
+    assert len(shells) == 1                      # nothing made twice
+
+    # Open hands out the ready session (one check of its file, no odoo shell) and makes the next one
+    r = c.post(f"/api/branches/{prod['id']}/connect", headers=H).json()
+    t = r["url"].split("t=", 1)[1]
+    assert connect._tickets[t][0] == "sid0001abcdefghijklmnop" and len(checks) == 1
+    assert len(shells) == 2 and connect._spares[(prod["id"], "")][0] == "sid0002abcdefghijklmnop"
+
+    # a spare whose file Odoo removed (logout, renewal) is not used
+    sid, login, key, made = connect._spares[(prod["id"], "")]
+    connect._spares[(prod["id"], "")] = ("gone" + sid, login, key, made)
+    r = c.post(f"/api/branches/{prod['id']}/connect", headers=H).json()
+    assert connect._tickets[r["url"].split("t=", 1)[1]][0] == "sid0003abcdefghijklmnop"
+    # nor one made before the last build, nor a stale one
+    connect._spares[(prod["id"], "")] = ("sid9999abcdefghijklmnop", "admin", "old-build", time.time())
+    r = c.post(f"/api/branches/{prod['id']}/connect", headers=H).json()
+    assert connect._tickets[r["url"].split("t=", 1)[1]][0] != "sid9999abcdefghijklmnop"
+    connect._spares[(prod["id"], "")] = ("sid8888abcdefghijklmnop", "admin", connect._spares[(prod["id"], "")][2],
+                                          time.time() - connect.SPARE_TTL - 1)
+    r = c.post(f"/api/branches/{prod['id']}/connect", headers=H).json()
+    assert connect._tickets[r["url"].split("t=", 1)[1]][0] != "sid8888abcdefghijklmnop"
+    connect._spares.clear()

@@ -191,6 +191,7 @@ All calls require `Authorization: Bearer <FORGIA_API_TOKEN>`.
 | GET | `/api/builds/{id}/upgrade-report` | upgrade report |
 | POST | `/api/branches/{id}/upgrade-production` | moves production to the tested development branch's version and code (`{"confirm": "<project name>", "contract": ...}`), with automatic rollback |
 | POST | `/api/branches/{id}/connect` | open Odoo already signed in as administrator, or as the user in `{"login": ...}` (one-minute link, like Connect / Connect as on Odoo.sh) |
+| POST | `/api/branches/{id}/connect/warm` | prepares the Odoo session in the background, so Open is immediate |
 | GET | `/api/branches/{id}/domains/check` | where the branch's custom domains point in the DNS |
 | GET | `/api/branches/{id}/odoo-users` | active users of the database, for Open as… |
 | GET / PUT | `/api/branches/{id}/public` | public link for clients: status, turning on (`enabled`, `login`, `days`, `new_link`) |

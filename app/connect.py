@@ -18,6 +18,12 @@ button therefore does not just link to the Odoo login page:
 database (internal first, then portal), and POST .../connect with {"login": ...} writes the session for
 that user instead of the administrator. The login reaches `odoo shell` as an environment variable.
 
+Speed: `odoo shell` loads the whole registry, which takes from a few seconds to half a minute on a
+database with many modules (a staging copy of production). So Forgia keeps one session ready ("spare")
+for each branch and user: it is made in the background when the branch is shown in the console and
+after every Open, and Open hands it out at once when it is still good (same build, made less than
+SPARE_TTL ago, its file still in Odoo's session store). Each spare goes to one browser only.
+
 Public demo link (development and staging only): a project Admin turns it on in the branch tab
 (GET/PUT /api/branches/{id}/public) and chooses the Odoo user visitors become and an expiry. The link
 https://<instance>/__forgia/connect/demo/<token> needs no Forgia account: every visit writes a new Odoo
@@ -28,13 +34,14 @@ Nothing is installed in Odoo and no password is read or changed: the session is 
 writes after a normal login, and it ends with Odoo's own logout."""
 import asyncio
 import html
+import re
 import secrets
 from datetime import timedelta
 import shlex
 import time
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -43,7 +50,7 @@ from sqlalchemy.orm import Session
 from . import names, odoo
 from .auth import Actor, audit, current_actor, need
 from .config import settings
-from .db import get_session
+from .db import SessionLocal, get_session
 from .models import Branch, utcnow
 from .runtime import get_runtime
 
@@ -149,6 +156,80 @@ def spend_ticket(t: str, host: str) -> str | None:
     return sid
 
 
+# ---------- sessions made ahead of time ----------
+SPARE_TTL = 6 * 3600             # an unused Odoo session lives 7 days; a spare older than this is made again
+SID_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
+_spares: dict[tuple[int, str], tuple[str, str, str, float]] = {}   # (branch, wanted login) -> (sid, login, build key, made)
+_warming: set[tuple[int, str]] = set()
+_warm_slots = None               # asyncio.Semaphore: at most two `odoo shell` at a time for spares
+
+
+def _build_key(b: Branch) -> str:
+    """Changes at every build: a new build can recreate the database (staging refresh, development)."""
+    return str(b.builds[0].id) if b.builds else "0"
+
+
+def _env(want: str) -> dict:
+    env = {"PGHOST": settings.pg_container, "PGUSER": settings.pg_user, "PGPASSWORD": settings.pg_password}
+    if want:
+        env["FORGIA_AS"] = want
+    return env
+
+
+async def make_session(p, b, want: str) -> tuple[int, str, dict]:
+    """A new Odoo session in the branch's database (the slow part: `odoo shell`)."""
+    code, out = await asyncio.to_thread(get_runtime().exec, names.container(p.name, b.name), shell_cmd(p, b), _env(want))
+    return code, out, parse(out)
+
+
+def _session_file_ok(cname: str, sid: str) -> bool:
+    """Odoo (16+) keeps each session in <data dir>/sessions/<first two characters>/<sid>; Odoo deletes it
+    at logout and replaces it when it renews the session."""
+    if not SID_RE.match(sid):
+        return False
+    code, _ = get_runtime().exec(cname, f"test -s /var/lib/odoo/sessions/{sid[:2]}/{sid}")
+    return code == 0
+
+
+async def take_spare(b: Branch, want: str) -> tuple[str, str] | None:
+    """The ready session for this branch and login, once only, if it is still good."""
+    got = _spares.pop((b.id, want), None)
+    if got is None:
+        return None
+    sid, login, key, made = got
+    if key != _build_key(b) or time.time() - made > SPARE_TTL:
+        return None
+    ok = await asyncio.to_thread(_session_file_ok, names.container(b.project.name, b.name), sid)
+    return (sid, login) if ok else None
+
+
+async def warm(bid: int, want: str = "") -> None:
+    """Make the spare session of a branch for a login, unless there is one or it is being made."""
+    global _warm_slots
+    k = (bid, want)
+    if k in _warming:
+        return
+    _warming.add(k)
+    try:
+        if _warm_slots is None:
+            _warm_slots = asyncio.Semaphore(2)
+        async with _warm_slots:
+            with SessionLocal() as s:
+                b = s.get(Branch, bid)
+                if b is None or get_runtime().status(names.container(b.project.name, b.name)) != "running":
+                    return
+                old = _spares.get(k)
+                if old and old[2] == _build_key(b) and time.time() - old[3] < SPARE_TTL:
+                    return
+                _code, _out, got = await make_session(b.project, b, want)
+                if got.get("FORGIA_SID"):
+                    _spares[k] = (got["FORGIA_SID"], got.get("FORGIA_LOGIN", ""), _build_key(b), time.time())
+    except Exception:  # noqa: BLE001 - only a head start: Open makes the session itself if needed
+        pass
+    finally:
+        _warming.discard(k)
+
+
 class ConnectIn(BaseModel):
     login: str = Field("", max_length=200)   # empty: the database administrator
 
@@ -178,8 +259,8 @@ async def odoo_users(bid: int, actor: Actor = Depends(current_actor), s: Session
 
 
 @router.post("/branches/{bid}/connect")
-async def connect(bid: int, data: ConnectIn | None = None, actor: Actor = Depends(current_actor),
-                  s: Session = Depends(get_session)):
+async def connect(bid: int, tasks: BackgroundTasks, data: ConnectIn | None = None,
+                  actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
     want = (data.login if data else "").strip()
     b = s.get(Branch, bid)
     if b is None:
@@ -190,22 +271,38 @@ async def connect(bid: int, data: ConnectIn | None = None, actor: Actor = Depend
     cname = names.container(p.name, b.name)
     if rt.status(cname) != "running":
         raise HTTPException(409, "l'istanza Odoo non è in esecuzione")
-    env = {"PGHOST": settings.pg_container, "PGUSER": settings.pg_user, "PGPASSWORD": settings.pg_password}
-    if want:
-        env["FORGIA_AS"] = want
-    code, out = await asyncio.to_thread(rt.exec, cname, shell_cmd(p, b), env)
-    got = parse(out)
-    if got.get("FORGIA_ERROR") == "noadmin":
-        raise HTTPException(409, "nel database non c'è un utente amministratore attivo")
-    if got.get("FORGIA_ERROR") == "nouser":
-        raise HTTPException(404, "nel database non c'è un utente attivo con questo login")
-    if not got.get("FORGIA_SID"):
-        raise HTTPException(502, ("accesso come utente non riuscito: " if want else "accesso come amministratore non riuscito: ") + (out.strip().splitlines() or ["?"])[-1][:200])
+    spare = await take_spare(b, want)
+    if spare:
+        sid, login = spare
+    else:
+        code, out, got = await make_session(p, b, want)
+        if got.get("FORGIA_ERROR") == "noadmin":
+            raise HTTPException(409, "nel database non c'è un utente amministratore attivo")
+        if got.get("FORGIA_ERROR") == "nouser":
+            raise HTTPException(404, "nel database non c'è un utente attivo con questo login")
+        if not got.get("FORGIA_SID"):
+            raise HTTPException(502, ("accesso come utente non riuscito: " if want else "accesso come amministratore non riuscito: ") + (out.strip().splitlines() or ["?"])[-1][:200])
+        sid, login = got["FORGIA_SID"], got.get("FORGIA_LOGIN", "")
+    tasks.add_task(warm, b.id, want)   # the next Open is immediate
     base = names.url(p.name, b.name, b.stage)
     host = urlsplit(base).hostname or ""
-    ticket = issue_ticket(got["FORGIA_SID"], host)
-    audit(actor, "branch.connect", f"{p.name}/{b.name}", f"Odoo: {got.get('FORGIA_LOGIN', '')}")
-    return {"url": f"{base}{PATH}?t={ticket}", "login": got.get("FORGIA_LOGIN", ""), "expires_in": TICKET_TTL}
+    ticket = issue_ticket(sid, host)
+    audit(actor, "branch.connect", f"{p.name}/{b.name}", f"Odoo: {login}")
+    return {"url": f"{base}{PATH}?t={ticket}", "login": login, "expires_in": TICKET_TTL}
+
+
+@router.post("/branches/{bid}/connect/warm")
+async def connect_warm(bid: int, tasks: BackgroundTasks, actor: Actor = Depends(current_actor),
+                       s: Session = Depends(get_session)):
+    """The console shows the branch: get the administrator's session ready in the background."""
+    b = s.get(Branch, bid)
+    if b is None:
+        raise HTTPException(404, "branch non trovato")
+    need(actor, b.project, b.stage)
+    ready = (b.id, "") in _spares
+    if not ready and get_runtime().status(names.container(b.project.name, b.name)) == "running":
+        tasks.add_task(warm, b.id, "")
+    return {"ready": ready}
 
 
 DENIED = ("Link scaduto o già usato: premi di nuovo Apri nella console di Forgia.\n"
@@ -266,7 +363,8 @@ def public_get(bid: int, actor: Actor = Depends(current_actor), s: Session = Dep
 
 
 @router.put("/branches/{bid}/public")
-def public_set(bid: int, data: PublicIn, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+async def public_set(bid: int, data: PublicIn, tasks: BackgroundTasks, actor: Actor = Depends(current_actor),
+                     s: Session = Depends(get_session)):
     """Turn the branch's public link on or off (project Admins). Production is never public."""
     b = _admin_branch(s, bid, actor)
     if data.enabled and b.stage == "prod":
@@ -284,6 +382,8 @@ def public_set(bid: int, data: PublicIn, actor: Actor = Depends(current_actor), 
         detail = "disattivato"
     s.commit()
     _opens.pop(b.id, None)
+    if data.enabled:
+        tasks.add_task(warm, b.id, b.public_login or "")
     audit(actor, "branch.public", f"{b.project.name}/{b.name}", detail)
     return _public_out(b)
 
@@ -340,7 +440,7 @@ def _rate_ok(bid: int, now: float) -> bool:
 
 
 @public.get(DEMO + "/{token}", include_in_schema=False)
-async def demo(token: str, request: Request, s: Session = Depends(get_session)):
+async def demo(token: str, request: Request, tasks: BackgroundTasks, s: Session = Depends(get_session)):
     """The client's link: no Forgia account, Odoo opens signed in as the chosen user."""
     lang = request.headers.get("accept-language", "")
     b = s.scalar(select(Branch).where(Branch.public_token == token)) if len(token) >= 20 else None
@@ -356,11 +456,12 @@ async def demo(token: str, request: Request, s: Session = Depends(get_session)):
         return _page("stopped", 503, lang)
     if not _rate_ok(b.id, time.time()):
         return _page("busy", 429, lang)
-    env = {"PGHOST": settings.pg_container, "PGUSER": settings.pg_user, "PGPASSWORD": settings.pg_password}
-    if b.public_login:
-        env["FORGIA_AS"] = b.public_login
-    code, out = await asyncio.to_thread(rt.exec, cname, shell_cmd(p, b), env)
-    got = parse(out)
+    spare = await take_spare(b, b.public_login or "")
+    if spare:
+        got = {"FORGIA_SID": spare[0], "FORGIA_LOGIN": spare[1]}
+    else:
+        _code, _out, got = await make_session(p, b, b.public_login or "")
+    tasks.add_task(warm, b.id, b.public_login or "")
     ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip()
           or (request.client.host if request.client else ""))
     if not got.get("FORGIA_SID"):
