@@ -167,40 +167,31 @@ cr.execute("SELECT column_name FROM information_schema.columns WHERE table_name 
 cols = {r[0] for r in cr.fetchall()}
 cr.execute("SELECT p.lang, p.tz FROM res_users u JOIN res_partner p ON p.id = u.partner_id WHERE u.id = %s", (uid,))
 lang, tz = cr.fetchone() or (None, None)
-cr.execute("SELECT to_regclass('auth_passkey_key') IS NOT NULL")
-passkey = cr.fetchone()[0]
-# auth_passkey (auto-installed from Odoo 19) adds the user's passkey ids to the signed values:
-# ARRAY_AGG(id ORDER BY id DESC), NULL when the user has none; older forms tried after it
-pks = []
-if passkey:
-    cr.execute("SELECT id FROM auth_passkey_key WHERE create_uid = %s ORDER BY id DESC", (uid,))
-    ids = [r[0] for r in cr.fetchall()]
-    pks = [("p", ids or None), ("q", sorted(ids) or [None])]
-def values(fields):
-    cr.execute("SELECT " + ", ".join('"%s"' % f for f in fields) + " FROM res_users WHERE id = %s", (uid,))
+# The signed fields: id, login, password, active, plus one field for each of these modules when installed
+# (auth_totp: totp_secret, auth_oauth: oauth_access_token, auth_passkey: the user's passkey ids).
+cr.execute("SELECT name FROM ir_module_module WHERE state IN ('installed', 'to upgrade') "
+           "AND name IN ('auth_totp', 'auth_oauth', 'auth_passkey')")
+mods = {r[0] for r in cr.fetchall()}
+extra = {"auth_totp": "totp_secret", "auth_oauth": "oauth_access_token"}
+fields = sorted(["active", "id", "login", "password"] + [c for m, c in extra.items() if m in mods and c in cols])
+def values(names):
+    cr.execute("SELECT " + ", ".join('"%s"' % f for f in names) + " FROM res_users WHERE id = %s", (uid,))
     return tuple(cr.fetchone())
-base = ["active", "id", "login", "password"]
-sets = ([sorted(base + ["totp_secret"])] if "totp_secret" in cols else []) + [base]
-forms = []
-for fields in sets:
-    v = values(fields)
-    first = [("s", (secret,) + v), ("f", v + (secret,))]
-    if major < 17:
-        first.reverse()
-    for order, tup in first:
-        name = order + ("t" if "totp_secret" in fields else "")
-        if order == "s":
-            for tag, extra in pks:
-                forms.append((name + tag, tup + (extra,)))
-        forms.append((name, tup))
-# Odoo 19 signs ((column name, value), ...) with NULL values left out: database.secret first, then the
-# res_users columns of the signed fields in name order, then the passkey ids. A column of a module that
-# is not installed is NULL or absent, so it changes nothing (security.py and res_users.py of 19.0).
-signed = [c for c in sorted(["active", "id", "login", "password", "totp_secret", "oauth_access_token"]) if c in cols]
-named = (("database_secret", secret),) + tuple(zip(signed, values(signed)))
-if passkey:
-    named += (("auth_passkey_key_ids", pks[0][1]),)
-forms.insert(0 if major >= 19 else len(forms), ("n", tuple(kv for kv in named if kv[1] is not None)))
+v = values(fields)
+pk = None
+if "auth_passkey" in mods:
+    cr.execute("SELECT id FROM auth_passkey_key WHERE create_uid = %s ORDER BY id DESC", (uid,))
+    pk = [r[0] for r in cr.fetchall()] or None
+# How each version builds the key it signs (str() of a tuple; res_users.py of 16.0, 17.0, 18.0, 19.0):
+#   16, 17: the fields in name order, then database.secret
+#   18:     database.secret, the fields in name order, then ARRAY_AGG of the passkey ids ([None] if none)
+#   19:     ((column name, value), ...) in the order of 18, with the NULL values left out
+named = (("database_secret", secret),) + tuple(zip(fields, v)) + ((("auth_passkey_key_ids", pk),) if "auth_passkey" in mods else ())
+forms = [("f", v + (secret,)),
+         ("s", (secret,) + v + (((pk or [None]),) if "auth_passkey" in mods else ())),
+         ("n", tuple(kv for kv in named if kv[1] is not None))]
+exact = "f" if major <= 17 else "s" if major == 18 else "n"
+forms.sort(key=lambda f: f[0] != exact)
 pref = os.environ.get("FORGIA_FORM", "")
 forms.sort(key=lambda f: f[0] != pref)
 store = http.root.session_store
@@ -230,7 +221,7 @@ try:
     store.delete(store.get(sid))
 except Exception:
     pass
-out("FORGIA_FALLBACK", "token")
+out("FORGIA_FALLBACK", "token, moduli " + (",".join(sorted(mods)) or "base") + ", forme " + ",".join(f[0] for f in forms))
 '''
 
 
