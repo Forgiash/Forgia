@@ -200,6 +200,7 @@ sid = sess.sid
 for name, tup in forms:
     token = hmac.new(str(tup).encode(), sid.encode(), hashlib.sha256).hexdigest()
     sess = store.get(sid)
+    sess.sid = sid      # not saved yet: Odoo's store hands out a new session under another id (as Odoo does)
     sess.clear()
     sess.update(http.get_default_session())
     sess.update({"db": db, "login": login, "uid": uid, "session_token": token,
