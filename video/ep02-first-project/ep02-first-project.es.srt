@@ -1,0 +1,61 @@
+1
+00:00:00,350 --> 00:00:04,910
+En este episodio creamos nuestro primer proyecto en Forgia y lo desplegamos desde GitHub.
+
+2
+00:00:05,190 --> 00:00:10,302
+Forgia es open source y gratuito: veamos cómo funcionan proyectos, ramas y builds.
+
+3
+00:00:11,452 --> 00:00:16,348
+Esta es la consola, con un proyecto de demostración ya en la lista.
+Haz clic en Nuevo proyecto.
+
+4
+00:00:16,628 --> 00:00:23,828
+Elige un nombre, por ejemplo acme-shop; la versión de Odoo — 18.0 aquí — y la edición: Community o Enterprise.
+
+5
+00:00:24,108 --> 00:00:36,564
+Después, el repositorio de GitHub, con la forma propietario/nombre.
+Si el repositorio aún no existe, puedes marcar Crear el repositorio en GitHub: Forgia lo crea con un primer commit, la rama de producción y el webhook.
+
+6
+00:00:36,844 --> 00:00:43,324
+Si el repositorio ya existe, pega un token de GitHub con acceso de lectura y escritura y pulsa Crear e iniciar.
+
+7
+00:00:43,604 --> 00:00:52,868
+Forgia crea la rama de producción y lanza el primer build.
+La pestaña Build lista cada build con su commit, autor y resultado: el primero ya ha terminado con éxito.
+
+8
+00:00:53,148 --> 00:01:01,044
+Cada rama tiene sus herramientas: registro del build, registro del servidor, consultas lentas, shell, monitorización y copia de seguridad.
+Abramos la pestaña Proyecto.
+
+9
+00:01:01,324 --> 00:01:08,908
+Aquí encuentras el repositorio de GitHub y el webhook: URL de payload, secret, un botón para comprobarlo y Forgia puede incluso corregirlo por ti.
+
+10
+00:01:09,188 --> 00:01:18,404
+Ahora una rama de desarrollo: abre Desarrollo en la barra lateral, pulsa + Branch, escribe el mismo nombre que tienes en GitHub — por ejemplo feature/margins — y pulsa Crear.
+
+11
+00:01:18,684 --> 00:01:27,876
+La nueva rama tiene su base de datos, su propia dirección y su propio build.
+Ábrela para encontrar las mismas herramientas, más el editor, Reiniciar Odoo y Deploy to production.
+
+12
+00:01:28,156 --> 00:01:35,932
+Cuando la rama está lista, Deploy to production la fusiona y reconstruye producción, con una copia de seguridad antes y retorno automático si algo falla.
+
+13
+00:01:37,082 --> 00:01:39,842
+En el próximo episodio: copias de seguridad y restauración.
+
+14
+00:01:40,122 --> 00:01:45,978
+Forgia es open source y gratuito: el código está en GitHub y la guía está en forgiash.com.
+

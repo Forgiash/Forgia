@@ -1,0 +1,50 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.262
+In questo episodio: link pubblici di prova per i tuoi clienti, su Forgia.
+
+2
+00:00:04.542 --> 00:00:11.454
+Attiviamo un link verso un branch di sviluppo, scegliamo l'utente Odoo e la scadenza,
+generiamo un nuovo link e controlliamo il registro delle attività.
+
+3
+00:00:12.604 --> 00:00:18.652
+Apri il branch di sviluppo feature report,
+vai nella scheda Branch e scorri fino a Link pubblico per i clienti.
+
+4
+00:00:18.932 --> 00:00:24.236
+Attiva Link pubblico.
+Funziona sui branch di staging e di sviluppo, mai sulla produzione.
+
+5
+00:00:24.516 --> 00:00:31.884
+Scrivi l'utente Odoo in cui entra il visitatore: marc.demo ha pochi permessi.
+Scegli una scadenza, trenta giorni qui, e premi Salva.
+
+6
+00:00:32.164 --> 00:00:40.972
+Forgia crea il link e lo mostra con un pulsante Copia: manda questo indirizzo al tuo cliente.
+Ogni apertura entra in Odoo come marc.demo, senza un account Forgia.
+
+7
+00:00:41.252 --> 00:00:48.020
+Se il link sfugge o la prova è finita, premi Nuovo link:
+il vecchio indirizzo smette subito di funzionare e ne viene generato uno nuovo.
+
+8
+00:00:48.300 --> 00:00:57.108
+Infine, apri Sistema e la scheda Attività:
+ogni link pubblico creato e ogni apertura di un visitatore finiscono nel registro delle attività, con l'utente e l'ora.
+
+9
+00:00:58.258 --> 00:01:01.522
+Nel prossimo episodio: monitoraggio e diagnostica.
+
+10
+00:01:01.802 --> 00:01:09.434
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+

@@ -1,0 +1,52 @@
+1
+00:00:00,350 --> 00:00:04,094
+In questo episodio: monitoraggio e diagnostica su Forgia.
+
+2
+00:00:04,374 --> 00:00:12,102
+CPU e memoria, query lente, log in diretta, una shell nel container e le email catturate:
+tutto quello che serve quando qualcosa non va.
+
+3
+00:00:13,252 --> 00:00:21,484
+Apri la scheda Monitoraggio del branch: CPU e memoria si aggiornano ogni tre secondi,
+con lo storico delle ultime 24 ore e i suoi picchi.
+
+4
+00:00:21,764 --> 00:00:28,268
+In Query lente scegli una soglia: PostgreSQL registra ogni istruzione più lenta di 500 millisecondi.
+
+5
+00:00:28,548 --> 00:00:35,172
+La stessa query viene raggruppata con conteggio, totale,
+media e tempo massimo, e l'elenco sotto mostra prima le più recenti.
+
+6
+00:00:35,452 --> 00:00:42,460
+Il Log build mostra cosa succede durante una build, in diretta: checkout,
+installazione dei moduli, avvio del servizio e ogni riga di Odoo.
+
+7
+00:00:42,740 --> 00:00:48,284
+Il Log server mostra cosa scrive Odoo in esecuzione proprio ora:
+richieste, azioni pianificate e avvisi.
+
+8
+00:00:48,564 --> 00:00:56,076
+La Shell esegue un comando alla volta dentro il container,
+come utente odoo: controlla la versione o interroga il database con psql.
+
+9
+00:00:56,356 --> 00:01:04,708
+Infine, la scheda Email cattura tutto ciò che l'Odoo di questo branch invia:
+in produzione le email partono davvero; qui restano nella console, pronte da esaminare.
+
+10
+00:01:05,858 --> 00:01:09,218
+Nel prossimo episodio: temi, ruoli e registro delle attività.
+
+11
+00:01:09,498 --> 00:01:17,130
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+

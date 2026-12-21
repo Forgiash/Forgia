@@ -1,0 +1,63 @@
+1
+00:00:00,350 --> 00:00:03,446
+Dans cet épisode : sauvegardes et restauration sur Forgia.
+
+2
+00:00:03,726 --> 00:00:08,478
+Sauvegardes planifiées, copies hors site sur votre propre stockage et une restauration en un clic.
+
+3
+00:00:09,628 --> 00:00:16,060
+Chaque branche a ses propres sauvegardes.
+Ouvrez l'onglet Backup de la branche de production : voici les sauvegardes déjà effectuées.
+
+4
+00:00:16,340 --> 00:00:22,556
+Cliquez sur Back up production now : Forgia effectue une sauvegarde manuelle de la base de données et des fichiers, et l'ajoute à la liste.
+
+5
+00:00:22,836 --> 00:00:30,029
+Les sauvegardes manuelles ne sont jamais supprimées automatiquement, et une sauvegarde pré-déploiement est toujours effectuée avant chaque build de production.
+
+6
+00:00:30,029 --> 00:00:34,884
+Les sauvegardes automatiques se trouvent dans l'onglet Projet : fréquence, heure et durée de conservation.
+
+7
+00:00:35,164 --> 00:00:41,716
+Ici, vous pouvez aussi ajouter des copies hors site : autant de destinations SFTP ou S3 que vous voulez, même mixtes.
+
+8
+00:00:41,996 --> 00:00:50,732
+Pour une destination SFTP, saisissez un nom, l'adresse de votre NAS ou serveur, l'utilisateur et le mot de passe : chaque sauvegarde y est alors copiée aussi.
+
+9
+00:00:51,012 --> 00:00:57,924
+Cliquez sur Enregistrer : désormais chaque sauvegarde est copiée vers toutes les destinations actives ; si l'une ne répond pas, les autres la reçoivent quand même.
+
+10
+00:00:58,204 --> 00:01:07,012
+Maintenant la restauration.
+Revenez à l'onglet Backup et cliquez sur Restore here sur une sauvegarde : Forgia remplace la base de données et les fichiers de la branche par ceux de la sauvegarde.
+
+11
+00:01:07,292 --> 00:01:14,540
+La restauration s'effectue sur la branche sélectionnée : hors production, la base de données est neutralisée.
+Cliquez sur Confirmer pour lancer la restauration.
+
+12
+00:01:14,820 --> 00:01:21,204
+La restauration est un build comme les autres : suivez-le dans l'onglet Build et lisez le journal, et la liste des sauvegardes est toujours là.
+
+13
+00:01:21,484 --> 00:01:28,948
+Les sauvegardes téléchargées depuis Odoo.sh peuvent être importées depuis Système, Importer depuis Odoo.sh, pour apporter vos données ici.
+
+14
+00:01:30,098 --> 00:01:33,578
+Dans le prochain épisode : mises à jour Odoo et migration de version.
+
+15
+00:01:33,858 --> 00:01:39,714
+Forgia est open source et gratuit : le code est sur GitHub, et le guide est sur forgiash.com.
+

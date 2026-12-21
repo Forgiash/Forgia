@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.262
+Dans cet épisode : mises à jour Odoo et migration de version sur Forgia.
+
+2
+00:00:04.542 --> 00:00:12.198
+Nous voyons la planification des mises à jour et les nouveautés,
+puis nous testons la migration vers une nouvelle version sur une branche de développement avant de migrer la production.
+
+3
+00:00:13.348 --> 00:00:21.772
+Forgia tient Odoo à jour.
+Ouvrez Système, Mises à jour Odoo : voici la planification pour Odoo 18.0 et le résultat de la dernière exécution.
+
+4
+00:00:22.052 --> 00:00:28.988
+Cliquez sur Ce qui a changé pour voir les commits Odoo arrivés,
+classés en sécurité, corrections de bugs, améliorations et autres modifications.
+
+5
+00:00:29.268 --> 00:00:35.724
+Vous pouvez modifier la planification, choisir les branches à reconstruire et l'enregistrer.
+La production n'est jamais reconstruite automatiquement.
+
+6
+00:00:36.004 --> 00:00:45.172
+Maintenant la migration.
+Revenez à Projets, ouvrez acme-erp et sa branche de développement feature report, toujours sous Odoo 18.0 comme la production.
+
+7
+00:00:45.452 --> 00:00:50.662
+Dans l'onglet Branche, passez la version d'Odoo à 19.0 et cliquez sur Enregistrer.
+
+8
+00:00:50.662 --> 00:00:56.780
+La branche reçoit une nouvelle base de données Odoo 19.0,
+tandis que la production reste en 18.0.
+
+9
+00:00:57.060 --> 00:01:06.660
+Maintenant, l'encadré Migration de la base de données envoie une copie de la base de données de production au service de migration d'Odoo et la renvoie migrée vers 19.0 sur cette branche.
+
+10
+00:01:06.940 --> 00:01:14.452
+Saisissez le code d'abonnement et cliquez sur Tester la migration,
+puis confirmez : la copie quitte le serveur pour Odoo et revient neutralisée.
+
+11
+00:01:14.732 --> 00:01:20.756
+La migration est un build comme les autres : suivez-le dans l'onglet Build et,
+lorsqu'il réussit, vous pouvez télécharger le rapport.
+
+12
+00:01:21.036 --> 00:01:28.524
+Une fois le test réussi, saisissez le code d'abonnement et le nom du projet,
+puis cliquez sur Migrer la production vers Odoo 19.0.
+
+13
+00:01:28.804 --> 00:01:37.420
+Forgia effectue une sauvegarde, arrête la production,
+migre sa base de données et la redémarre sous Odoo 19.0 avec le code testé sur la branche.
+
+14
+00:01:38.570 --> 00:01:42.122
+Dans le prochain épisode : liens de démonstration publics pour vos clients.
+
+15
+00:01:42.402 --> 00:01:50.034
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

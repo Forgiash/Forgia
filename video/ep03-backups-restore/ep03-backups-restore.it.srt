@@ -1,0 +1,63 @@
+1
+00:00:00,350 --> 00:00:03,446
+In questo episodio: backup e ripristino su Forgia.
+
+2
+00:00:03,726 --> 00:00:08,478
+Backup pianificati, copie fuori sede sul tuo storage e un ripristino in un clic.
+
+3
+00:00:09,628 --> 00:00:16,060
+Ogni branch ha i suoi backup.
+Apri la scheda Backup del branch di produzione: ecco i backup già eseguiti.
+
+4
+00:00:16,340 --> 00:00:22,556
+Clicca Back up production now: Forgia esegue un backup manuale di database e file e lo aggiunge all'elenco.
+
+5
+00:00:22,836 --> 00:00:29,655
+I backup manuali non vengono mai eliminati automaticamente e prima di ogni build di produzione parte sempre un backup pre-deploy.
+
+6
+00:00:29,655 --> 00:00:34,884
+I backup automatici sono nella scheda Progetto: frequenza, orario e per quanti giorni conservarli.
+
+7
+00:00:35,164 --> 00:00:41,716
+Qui puoi aggiungere anche le copie fuori sede: quante destinazioni SFTP o S3 vuoi, anche miste.
+
+8
+00:00:41,996 --> 00:00:50,732
+Per una destinazione SFTP inserisci un nome, l'indirizzo del tuo NAS o server, l'utente e la password: ogni backup viene copiato anche lì.
+
+9
+00:00:51,012 --> 00:00:57,924
+Premi Salva: da ora ogni backup viene copiato su tutte le destinazioni attive; se una non risponde, le altre lo ricevono comunque.
+
+10
+00:00:58,204 --> 00:01:07,012
+Ora il ripristino.
+Torna alla scheda Backup e premi Restore here su un backup: Forgia sostituisce database e file del branch con quelli del backup.
+
+11
+00:01:07,292 --> 00:01:14,540
+Il ripristino va sul branch selezionato: fuori dalla produzione il database viene neutralizzato.
+Premi Conferma per avviare il ripristino.
+
+12
+00:01:14,820 --> 00:01:21,204
+Il ripristino è una build come le altre: la segui nella scheda Build e leggi il log, e l'elenco dei backup è ancora lì.
+
+13
+00:01:21,484 --> 00:01:28,948
+I backup scaricati da Odoo.sh si possono importare da Sistema, Importa da Odoo.sh, per portare qui i tuoi dati.
+
+14
+00:01:30,098 --> 00:01:33,578
+Nel prossimo episodio: aggiornamenti Odoo e migrazione di versione.
+
+15
+00:01:33,858 --> 00:01:39,714
+Forgia è open source e gratuito: il codice è su GitHub e la guida è su forgiash.com.
+

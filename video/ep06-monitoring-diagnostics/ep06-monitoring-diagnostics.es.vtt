@@ -1,0 +1,55 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.094
+En este episodio: monitorización y diagnóstico en Forgia.
+
+2
+00:00:04.374 --> 00:00:12.102
+CPU y memoria, consultas lentas, registros en directo,
+una shell dentro del contenedor y los correos capturados: todo lo que hace falta cuando algo va mal.
+
+3
+00:00:13.252 --> 00:00:21.484
+Abre la pestaña Monitorización de la rama: la CPU y la memoria se actualizan cada tres segundos,
+con el historial de las últimas 24 horas y sus picos.
+
+4
+00:00:21.764 --> 00:00:28.268
+En Consultas lentas elige un umbral:
+PostgreSQL registra cada instrucción más lenta que 500 milisegundos.
+
+5
+00:00:28.548 --> 00:00:35.172
+La misma consulta se agrupa con número de veces, total, media y tiempo máximo,
+y la lista de abajo muestra primero las más recientes.
+
+6
+00:00:35.452 --> 00:00:42.460
+El Registro de build muestra lo que ocurre durante un build, en directo:
+checkout, instalación de módulos, arranque del servicio y cada línea de Odoo.
+
+7
+00:00:42.740 --> 00:00:48.284
+El Registro del servidor muestra lo que escribe Odoo en ejecución ahora mismo:
+peticiones, acciones programadas y avisos.
+
+8
+00:00:48.564 --> 00:00:56.076
+La Shell ejecuta un comando cada vez dentro del contenedor, como usuario odoo:
+comprueba la versión o consulta la base de datos con psql.
+
+9
+00:00:56.356 --> 00:01:04.708
+Por último, la pestaña Correo captura todo lo que envía el Odoo de esta rama:
+en producción los correos salen de verdad; aquí se quedan en la consola, listos para revisar.
+
+10
+00:01:05.858 --> 00:01:09.218
+En el próximo episodio: temas, roles y registro de actividad.
+
+11
+00:01:09.498 --> 00:01:17.130
+Forgia es open source y gratuito: el código está en GitHub,
+en Forgiash/Forgia, y la guía está en forgiash.com.
+
