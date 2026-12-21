@@ -5,7 +5,15 @@ Filmati brevi per spiegare le funzioni di Forgia, da pubblicare su **YouTube** e
 
 Cartella di lavoro: `c:\odoo\forgia\video\`.
 
-> Questa cartella del repository raccoglie i video tutorial pubblicati su <https://forgiash.com/video.html>: per ogni episodio il video MP4, i sottotitoli SRT/VTT in quattro lingue, la copertina, lo script con i metadati YouTube e gli strumenti di produzione (`tools/`). I file intermedi (`_work/`, ambiente Python, `node_modules`) non sono versionati.
+## Episodio 07 — Themes, roles and audit log (pronto)
+
+In `ep07-themes-roles-audit-log/`: `ep07-themes-roles-audit-log.mp4` (1600×900, 30 fps, **1:12**, ~3,1 MB), sottotitoli `ep07-themes-roles-audit-log.{en,it,fr,es}.srt` (YouTube, 9 battute) e `.vtt` (sito), `thumbnail.png`, `script.md` (storyboard + metadati YouTube). Pubblicato sul sito in **https://forgiash.com/video.html#ep07** (e `/en/videos.html#ep07`, ecc.) con menu sottotitoli IT/EN/FR/ES.
+
+Contenuto: console in inglese (tema chiaro, login admin `demo`), branch `feature/report` → selettore **Theme** nella barra in alto: dark, midnight blue, sky blue, automatic, light → click su `demo · Admin` → finestra **Your account** → **Two-step verification → Turn on** (QR + chiave, codice TOTP calcolato e inserito) → **Confirm**, tag "on" e toast "Two-step verification is on" → scheda **Collaborators** (Admin / Tester / Developer; `marco` da Developer a Tester, toast "Role changed") → pulsante **Open as…** (dialog con Mitchell Admin, Marc Demo, Giulia Bianchi, Joel Willis portal) → **System → Activity** (registro: "Collaborator added or changed · acme-erp/marco · developer -> tester", "Two-step verification · demo · turned on", "Signed in · password").
+
+Setup demo: `tools/demo_ep07_server.py` avvia il backend reale in modalità simulata e aggiunge solo l'elenco utenti Odoo per **Open as**. `python tools/reset_ep07.py` ricrea il progetto (Odoo 19.0), gli utenti `demo` (admin Forgia), `giulia` (Tester) e `marco` (Developer), pulisce il registro e salva il token di sessione in `_work/ep07_session_token.txt`.
+
+Rigenerazione: avviare `demo_ep07_server.py` con `FORGIA_RUNTIME=fake`, poi `python tools/make_vo_ep07.py` → `python tools/reset_ep07.py` → `node tools/recorder/record_ep07.mjs` → `python tools/assemble_ep07.py` → `python tools/make_srt_ep07.py` (legge i tempi da `_work/ep07_base.srt`).
 
 ## Episodio 06 — Monitoring and diagnostics (pronto)
 
@@ -83,19 +91,22 @@ video/
 ├── ep04-odoo-updates-migration/   video, srt/vtt multilingua, thumbnail, script.md
 ├── ep05-public-demo-link/         video, srt/vtt multilingua, thumbnail, script.md
 ├── ep06-monitoring-diagnostics/   video, srt/vtt multilingua, thumbnail, script.md
+├── ep07-themes-roles-audit-log/   video, srt/vtt multilingua, thumbnail, script.md
 ├── _work/                         intermedi (rigenerabili)
 │   ├── fake-data/                 dati della console demo locale (acme-erp)
 │   ├── vo/                        voci MP3 per frase + timings.json
 │   ├── rec/                       registrazioni Playwright (.webm + rec.json)
 │   └── build/                     clip e audio assemblati
 └── tools/
-    ├── make_vo.py, make_vo_ep02.py, make_vo_ep03.py, make_vo_ep04.py, make_vo_ep05.py, make_vo_ep06.py          voce inglese (edge-tts en-US-BrianNeural), una frase alla volta
-    ├── assemble_ep01.py, assemble_ep02.py, assemble_ep03.py, assemble_ep04.py, assemble_ep05.py, assemble_ep06.py   monta registrazioni + voce, card iniziale/finale, SRT, copertina
-    ├── make_srt.py, make_srt_ep02.py, make_srt_ep03.py, make_srt_ep04.py, make_srt_ep05.py, make_srt_ep06.py        sottotitoli IT/EN/FR/ES in SRT (YouTube) e VTT (sito)
+    ├── make_vo.py, make_vo_ep02.py, make_vo_ep03.py, make_vo_ep04.py, make_vo_ep05.py, make_vo_ep06.py, make_vo_ep07.py          voce inglese (edge-tts en-US-BrianNeural), una frase alla volta
+    ├── assemble_ep01.py, assemble_ep02.py, assemble_ep03.py, assemble_ep04.py, assemble_ep05.py, assemble_ep06.py, assemble_ep07.py   monta registrazioni + voce, card iniziale/finale, SRT, copertina
+    ├── make_srt.py, make_srt_ep02.py, make_srt_ep03.py, make_srt_ep04.py, make_srt_ep05.py, make_srt_ep06.py, make_srt_ep07.py        sottotitoli IT/EN/FR/ES in SRT (YouTube) e VTT (sito)
     ├── reset_ep04.py          reset dei dati demo per l'Ep. 04 (acme-erp + main/staging/feature/report)
     ├── reset_ep05.py          reset dati Ep. 05 (acme-erp Odoo 19.0, utente demo, registro pulito, token sessione)
     ├── demo_ep06_server.py    server demo Ep. 06 (slow queries, server log, shell, mail catcher su :8025)
     ├── reset_ep06.py          reset dati Ep. 06 (progetto, soglia 500 ms, metriche, build log, utente demo)
+    ├── demo_ep07_server.py    server demo Ep. 07 (elenco utenti Odoo per Open as)
+    ├── reset_ep07.py          reset dati Ep. 07 (progetto, utenti giulia/marco, ruoli, registro pulito, login demo)
     └── recorder/
         ├── package.json
         ├── record_ep01.mjs        registrazione Playwright Chromium 1600×900 (sito + console)
@@ -104,6 +115,7 @@ video/
         ├── record_ep04.mjs        registrazione console Ep. 04 (Odoo updates, migrazione 19.0, upgrade produzione)
         ├── record_ep05.mjs        registrazione console Ep. 05 (link pubblico, copia, nuovo link, registro attività)
         ├── record_ep06.mjs        registrazione console Ep. 06 (monitoring, slow queries, log, shell, email)
+        ├── record_ep07.mjs        registrazione console Ep. 07 (temi, 2FA, ruoli, Open as, registro attività)
         ├── test_video_page.mjs    test del player/sottotitoli sul sito
         └── test_video_page3.mjs   test della pagina Video con i tre episodi (Ep. 01–03)
 ```
@@ -202,7 +214,7 @@ Per aggiornare il video sul sito: rigenerare l'MP4, copiarlo in `forgia-site/ass
 | 04 | Odoo updates and version migration | Changelog, aggiornamento dev/staging, prova migrazione, upgrade produzione | **pronto** |
 | 05 | Public demo link for customers | Link pubblico, utente Odoo, scadenza, registro | **pronto** |
 | 06 | Monitoring and diagnostics | CPU/memoria, query lente, log, shell, mail catcher | **pronto** |
-| 07 | Security, roles and audit log | Utenti, TOTP, ruoli, registro, temi console, Open as… | da fare |
+| 07 | Security, roles and audit log | Utenti, TOTP, ruoli, registro, temi console, Open as… | **pronto** |
 | 08 | JupyterLab editor and manual assistant | Editor su dev/staging, notebook, Riavvia Odoo, assistente | da fare |
 | 09 | Standby server and promote | Replica streaming, copia file, Promote, DNS | da fare |
 | 10 | API and automation | Token, curl, WebSocket | da fare |
