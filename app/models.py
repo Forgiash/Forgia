@@ -86,6 +86,11 @@ class Branch(Base):
     # "keep" = keep the database and update the modules, "prod" = start from a neutralized copy of
     # production (again when refresh_from_prod is set), then keep it
     dev_db: Mapped[str] = mapped_column(String(10), default="new")
+    # public demo link for clients (development and staging only): whoever has the link enters Odoo as
+    # public_login ("" = the administrator) until public_until (None = no expiry); "" token = off
+    public_token: Mapped[str] = mapped_column(String(64), default="")
+    public_login: Mapped[str] = mapped_column(String(200), default="")
+    public_until: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     project: Mapped[Project] = relationship(back_populates="branches")
@@ -186,6 +191,20 @@ class ProjectMember(Base):
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     role: Mapped[str] = mapped_column(String(10), default="developer")
+
+
+class SshKey(Base):
+    """A public SSH key of a console user (app/sshgate.py): who connects with it is that user, with the
+    roles they have in the console. A key belongs to one user only (unique fingerprint)."""
+    __tablename__ = "ssh_keys"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(80), default="")
+    key_type: Mapped[str] = mapped_column(String(60))
+    key_data: Mapped[str] = mapped_column(String(4000))               # base64 of the public key blob
+    fingerprint: Mapped[str] = mapped_column(String(80), unique=True)   # SHA256:... as ssh-keygen -l shows it
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    last_used: Mapped[datetime | None]
 
 
 class UserSession(Base):

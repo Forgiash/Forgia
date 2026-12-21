@@ -18,24 +18,33 @@ button therefore does not just link to the Odoo login page:
 database (internal first, then portal), and POST .../connect with {"login": ...} writes the session for
 that user instead of the administrator. The login reaches `odoo shell` as an environment variable.
 
+Public demo link (development and staging only): a project Admin turns it on in the branch tab
+(GET/PUT /api/branches/{id}/public) and chooses the Odoo user visitors become and an expiry. The link
+https://<instance>/__forgia/connect/demo/<token> needs no Forgia account: every visit writes a new Odoo
+session for that user, like Open, and goes to /web. It stops working when it expires, when it is turned
+off or renewed ("New link"), and on production branches. Each opening is in the activity log.
+
 Nothing is installed in Odoo and no password is read or changed: the session is the same kind Odoo
 writes after a normal login, and it ends with Odoo's own logout."""
 import asyncio
+import html
 import secrets
+from datetime import timedelta
 import shlex
 import time
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import names, odoo
 from .auth import Actor, audit, current_actor, need
 from .config import settings
 from .db import get_session
-from .models import Branch
+from .models import Branch, utcnow
 from .runtime import get_runtime
 
 router = APIRouter(prefix="/api")
@@ -217,4 +226,151 @@ def land(request: Request, t: str = ""):
     https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
     resp = RedirectResponse("/web", status_code=303, headers=nocache)
     resp.set_cookie("session_id", sid, max_age=COOKIE_MAX_AGE, path="/", httponly=True, secure=https, samesite="lax")
+    return resp
+
+
+# ---------- public demo link for clients ----------
+DEMO = PATH + "/demo"
+DEMO_RATE = (20, 600)                  # at most 20 openings in 10 minutes for each branch
+DEMO_COOKIE = 24 * 3600
+_opens: dict[int, list[float]] = {}
+
+
+class PublicIn(BaseModel):
+    enabled: bool
+    login: str = Field("", max_length=200)      # Odoo user visitors become ("" = the administrator)
+    days: int = Field(30, ge=0, le=365)         # 0 = no expiry
+    new_link: bool = False                      # a new token: the old link stops working
+
+
+def _public_out(b: Branch) -> dict:
+    on = bool(b.public_token) and b.stage != "prod"
+    until = b.public_until
+    expired = bool(on and until and until < utcnow())
+    url = f"{names.url(b.project.name, b.name, b.stage)}{DEMO}/{b.public_token}" if on else ""
+    return {"enabled": on, "url": url, "login": b.public_login or "",
+            "until": until.isoformat() + "Z" if until else None, "expired": expired, "stage": b.stage}
+
+
+def _admin_branch(s: Session, bid: int, actor: Actor) -> Branch:
+    b = s.get(Branch, bid)
+    if b is None:
+        raise HTTPException(404, "branch non trovato")
+    need(actor, b.project, admin=True)
+    return b
+
+
+@router.get("/branches/{bid}/public")
+def public_get(bid: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    return _public_out(_admin_branch(s, bid, actor))
+
+
+@router.put("/branches/{bid}/public")
+def public_set(bid: int, data: PublicIn, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
+    """Turn the branch's public link on or off (project Admins). Production is never public."""
+    b = _admin_branch(s, bid, actor)
+    if data.enabled and b.stage == "prod":
+        raise HTTPException(409, "il link pubblico non è disponibile per la produzione: usa un branch di staging o di sviluppo")
+    if data.enabled:
+        if data.new_link or not b.public_token:
+            b.public_token = secrets.token_urlsafe(24)
+        b.public_login = data.login.strip()
+        b.public_until = utcnow() + timedelta(days=data.days) if data.days else None
+        detail = (f"attivo, Odoo: {b.public_login or 'admin'}, " +
+                  (f"fino al {b.public_until:%Y-%m-%d}" if b.public_until else "senza scadenza") +
+                  (", nuovo link" if data.new_link else ""))
+    else:
+        b.public_token, b.public_login, b.public_until = "", "", None
+        detail = "disattivato"
+    s.commit()
+    _opens.pop(b.id, None)
+    audit(actor, "branch.public", f"{b.project.name}/{b.name}", detail)
+    return _public_out(b)
+
+
+PUBLIC_MSG = {
+    "denied": ("Link non valido o scaduto: chiedi un nuovo link a chi te l'ha mandato.",
+               "This link is not valid or has expired: ask whoever sent it for a new one.",
+               "Enlace no válido o caducado: pide uno nuevo a quien te lo envió.",
+               "Lien non valide ou expiré : demandez-en un nouveau à la personne qui vous l'a envoyé."),
+    "stopped": ("La demo è ferma in questo momento: riprova tra qualche minuto.",
+                "The demo is not running right now: try again in a few minutes.",
+                "La demo está detenida en este momento: inténtalo de nuevo en unos minutos.",
+                "La démo est arrêtée pour le moment : réessayez dans quelques minutes."),
+    "busy": ("Troppe aperture in poco tempo: riprova tra qualche minuto.",
+             "Too many openings in a short time: try again in a few minutes.",
+             "Demasiadas aperturas en poco tiempo: inténtalo de nuevo en unos minutos.",
+             "Trop d'ouvertures en peu de temps : réessayez dans quelques minutes."),
+    "failed": ("Non è stato possibile aprire la demo: riprova tra qualche minuto.",
+               "The demo could not be opened: try again in a few minutes.",
+               "No se ha podido abrir la demo: inténtalo de nuevo en unos minutos.",
+               "Impossible d'ouvrir la démo : réessayez dans quelques minutes."),
+}
+_LANGS = ("it", "en", "es", "fr")
+
+
+def _page(kind: str, status: int, accept_lang: str = "") -> HTMLResponse:
+    """A small page for visitors in the browser's language first, then the other three."""
+    first = next((i for i, l in enumerate(_LANGS) if accept_lang.lower().strip().startswith(l)), 1)
+    order = [first] + [i for i in range(4) if i != first]
+    lines = "".join(f'<p lang="{_LANGS[i]}"{"" if i == first else " class=o"}>{html.escape(PUBLIC_MSG[kind][i])}</p>'
+                    for i in order)
+    body = ('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+            '<meta name="robots" content="noindex"><title>Odoo</title><style>body{font-family:system-ui,sans-serif;'
+            'max-width:34rem;margin:15vh auto;padding:0 1.2rem;color:#222}p{font-size:1.05rem;line-height:1.5}'
+            '.o{color:#777;font-size:.9rem}</style></head><body>' + lines + '</body></html>')
+    return HTMLResponse(body, status_code=status, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
+                                                           "X-Robots-Tag": "noindex"})
+
+
+def _host_of(request: Request) -> str:
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip()
+    return host.rsplit(":", 1)[0] if host.count(":") == 1 else host
+
+
+def _rate_ok(bid: int, now: float) -> bool:
+    n, window = DEMO_RATE
+    seen = [t for t in _opens.get(bid, []) if t > now - window]
+    if len(seen) >= n:
+        _opens[bid] = seen
+        return False
+    seen.append(now)
+    _opens[bid] = seen
+    return True
+
+
+@public.get(DEMO + "/{token}", include_in_schema=False)
+async def demo(token: str, request: Request, s: Session = Depends(get_session)):
+    """The client's link: no Forgia account, Odoo opens signed in as the chosen user."""
+    lang = request.headers.get("accept-language", "")
+    b = s.scalar(select(Branch).where(Branch.public_token == token)) if len(token) >= 20 else None
+    if b is None or b.stage == "prod" or (b.public_until and b.public_until < utcnow()):
+        return _page("denied", 403, lang)
+    p = b.project
+    base = names.url(p.name, b.name, b.stage)
+    if _host_of(request).lower() != (urlsplit(base).hostname or "").lower():
+        return _page("denied", 403, lang)
+    rt = get_runtime()
+    cname = names.container(p.name, b.name)
+    if rt.status(cname) != "running":
+        return _page("stopped", 503, lang)
+    if not _rate_ok(b.id, time.time()):
+        return _page("busy", 429, lang)
+    env = {"PGHOST": settings.pg_container, "PGUSER": settings.pg_user, "PGPASSWORD": settings.pg_password}
+    if b.public_login:
+        env["FORGIA_AS"] = b.public_login
+    code, out = await asyncio.to_thread(rt.exec, cname, shell_cmd(p, b), env)
+    got = parse(out)
+    ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+          or (request.client.host if request.client else ""))
+    if not got.get("FORGIA_SID"):
+        audit(None, "branch.public_open", f"{p.name}/{b.name}", "non riuscito: " + (got.get("FORGIA_ERROR") or "errore"), ip)
+        return _page("failed", 502, lang)
+    audit(None, "branch.public_open", f"{p.name}/{b.name}", f"Odoo: {got.get('FORGIA_LOGIN', '')}", ip)
+    https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+    resp = RedirectResponse("/web", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+    # the visitor's browser keeps the session one day at most, and never past the link's expiry
+    left = int((b.public_until - utcnow()).total_seconds()) if b.public_until else DEMO_COOKIE
+    resp.set_cookie("session_id", got["FORGIA_SID"], max_age=max(60, min(DEMO_COOKIE, left)), path="/", httponly=True,
+                    secure=https, samesite="lax")
     return resp

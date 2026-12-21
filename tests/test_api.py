@@ -9,7 +9,8 @@ import time
 
 TMP = tempfile.mkdtemp()
 os.environ.update(FORGIA_RUNTIME="fake", FORGIA_API_TOKEN="t0k", FORGIA_DATA_DIR=TMP,
-                  FORGIA_DATABASE_URL=f"sqlite:///{TMP}/forgia.db", FORGIA_CERT_RESOLVER="")
+                  FORGIA_DATABASE_URL=f"sqlite:///{TMP}/forgia.db", FORGIA_CERT_RESOLVER="",
+                  FORGIA_SSH_LISTEN="0")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -2831,3 +2832,303 @@ def test_upgrade_production(c, monkeypatch):
     assert kinds.count("pre-upgrade") == 2
     ev = c.get("/api/audit", headers=H).json()
     assert any(e["action"] == "project.upgrade" and e["target"] == "upgp" for e in ev)
+
+
+def _ed25519():
+    """A new ed25519 key: (paramiko key, OpenSSH public line)."""
+    import io
+    import paramiko
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    k = Ed25519PrivateKey.generate()
+    pem = k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.OpenSSH,
+                          serialization.NoEncryption()).decode()
+    pub = k.public_key().public_bytes(serialization.Encoding.OpenSSH, serialization.PublicFormat.OpenSSH).decode()
+    return paramiko.Ed25519Key.from_private_key(io.StringIO(pem)), pub
+
+
+def _ssh(port, user, key, command=None, env=None, pty=False, send=b""):
+    """(exit code, stdout, stderr) of one SSH session to Forgia."""
+    import paramiko
+    cli = paramiko.SSHClient()
+    cli.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    try:
+        cli.connect("127.0.0.1", port=port, username=user, pkey=key, look_for_keys=False, allow_agent=False, timeout=10)
+        ch = cli.get_transport().open_session()
+        for k, v in (env or {}).items():
+            ch.set_environment_variable(k, v)
+        if pty:
+            ch.get_pty(width=100, height=30)
+        ch.exec_command(command) if command is not None else ch.invoke_shell()
+        if send:
+            time.sleep(0.3)
+            ch.sendall(send)
+        out, err = b"", b""
+        end = time.time() + 10
+        while time.time() < end:
+            if ch.recv_ready():
+                out += ch.recv(65536)
+            elif ch.recv_stderr_ready():
+                err += ch.recv_stderr(65536)
+            elif ch.exit_status_ready() and not ch.recv_ready() and not ch.recv_stderr_ready():
+                break
+            else:
+                time.sleep(0.02)
+        return ch.recv_exit_status(), out.decode(errors="replace"), err.decode(errors="replace")
+    finally:
+        cli.close()
+
+
+def test_ssh_for_collaborators(c, monkeypatch):
+    """SSH like Odoo.sh: personal keys, the console's role rules, the Odoo commands ready."""
+    import paramiko
+    from app import sshgate
+    from app.auth import audit  # noqa: F401
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "sshprj", "odoo_version": "18.0"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    dev = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "feat-ssh", "stage": "dev"}).json()
+    wait_build(c, c.get(f"/api/branches/{dev['id']}/builds", headers=H).json()[0]["id"])
+    dev = c.get(f"/api/projects/{p['id']}", headers=H).json()["branches"]
+    dev_b = next(b for b in dev if b["name"] == "feat-ssh")
+    prod_b = next(b for b in dev if b["stage"] == "prod")
+    assert dev_b["container"] == names.container("sshprj", "feat-ssh")
+    uid = c.post("/api/users", headers=H, json={"username": "sven", "password": "sven" * 3, "role": "user"}).json()["id"]
+    c.put(f"/api/projects/{p['id']}/members/{uid}", headers=H, json={"role": "developer"})
+    D = _login(c, "sven", "sven" * 3)
+
+    # keys: personal, validated, one owner only; the emergency token has none
+    key, pub = _ed25519()
+    assert c.get("/api/auth/ssh-keys", headers=H).status_code == 409
+    assert c.post("/api/auth/ssh-keys", headers=D, json={"key": "ciao"}).status_code == 400
+    assert "privata" in c.post("/api/auth/ssh-keys", headers=D, json={"key": "-----BEGIN OPENSSH PRIVATE KEY----- x"}).json()["detail"]
+    weak = paramiko.RSAKey.generate(1024)
+    assert "RSA" in c.post("/api/auth/ssh-keys", headers=D, json={"key": f"ssh-rsa {weak.get_base64()}"}).json()["detail"]
+    r = c.post("/api/auth/ssh-keys", headers=D, json={"key": pub + " sven@pc", "name": ""})
+    assert r.status_code == 201, r.text
+    k = r.json()
+    assert k["name"] == "sven@pc" and k["type"] == "ssh-ed25519" and k["fingerprint"].startswith("SHA256:")
+    assert c.post("/api/auth/ssh-keys", headers=D, json={"key": pub}).json()["detail"] == "questa chiave è già registrata"
+    assert c.post("/api/auth/ssh-keys", headers=H, json={"key": pub}).status_code == 409
+    assert [x["id"] for x in c.get("/api/auth/ssh-keys", headers=D).json()] == [k["id"]]
+    assert next(u for u in c.get("/api/users", headers=H).json() if u["username"] == "sven")["ssh_keys"] == 1
+
+    # GitHub import: the keys of the linked account, duplicates skipped
+    assert c.post("/api/auth/ssh-keys/github", headers=D).status_code == 409
+    c.patch(f"/api/users/{uid}", headers=H, json={"github_login": "sven-gh"})
+    key2, pub2 = _ed25519()
+    monkeypatch.setattr(sshgate, "github_keys", lambda login: f"{pub}\n{pub2}\n\n")
+    r = c.post("/api/auth/ssh-keys/github", headers=D).json()
+    assert (r["added"], r["skipped"]) == (1, 1) and r["keys"][0]["name"] == "GitHub sven-gh"
+
+    # the server: off in tests until started on a free port
+    assert c.get("/api/ssh", headers=D).json()["enabled"] is False
+    monkeypatch.setattr(sshgate.settings, "ssh_listen", 2222)
+    port = sshgate.start(port=0, host="127.0.0.1")
+    try:
+        info = c.get("/api/ssh", headers=D).json()
+        assert info["enabled"] and info["port"] == 2222 and info["host_key"].startswith("SHA256:")
+        # unknown key: refused before anything
+        stranger, _ = _ed25519()
+        with pytest.raises(paramiko.AuthenticationException):
+            _ssh(port, dev_b["container"], stranger, "true")
+        # the list of reachable branches, in the client's language
+        code, out, _ = _ssh(port, "forgia", key, "", env={"LANG": "en_US.UTF-8"})
+        assert code == 0 and "Branches sven can reach over SSH" in out
+        assert dev_b["container"] in out and prod_b["container"] not in out
+        # a developer: development yes, production no (role message), other containers do not exist
+        code, out, err = _ssh(port, prod_b["container"], key, "id")
+        assert code == 1 and "non permette l'accesso SSH ai branch di produzione" in err
+        code, _, err = _ssh(port, "forgia-nessuno-x", key, "id", env={"LANG": "fr_FR"})
+        assert code == 1 and "Branche introuvable" in err
+        # one command: run in the container with the ready commands defined, audited
+        n = len(rt.calls)
+        code, out, _ = _ssh(port, dev_b["container"], key2, "odoo-update sale")
+        assert code == 0 and "(simulato) $ odoo-update sale" in out
+        call = next(x for x in rt.calls[n:] if x[0] == "open_exec")
+        assert call[1] == dev_b["container"] and call[4] is False
+        script = call[2][-1]
+        assert "odoo-update()" in script and "odoo-test()" in script and "--test-enable" in script
+        assert call[3]["PGDATABASE"] == names.db_name("sshprj", "feat-ssh")
+        ev = c.get("/api/audit?user=sven", headers=H).json()
+        assert any(e["action"] == "branch.ssh" and e["detail"] == "odoo-update sale" for e in ev)
+        assert any(e["action"] == "ssh.key_add" for e in ev)
+        assert any(x["last_used"] for x in c.get("/api/auth/ssh-keys", headers=D).json())
+        # the server log, read by Forgia itself
+        code, out, _ = _ssh(port, dev_b["container"], key, "odoo-log 50")
+        assert code == 0
+        # an interactive shell with a terminal: banner and functions in the rc file, typed lines reach the container
+        n = len(rt.calls)
+        code, out, _ = _ssh(port, dev_b["container"], key, None, pty=True, send=b"psql -c 'select 1'\rexit\r")
+        assert "(simulato) $ psql -c 'select 1'" in out
+        call = next(x for x in rt.calls[n:] if x[0] == "open_exec")
+        assert call[4] is True and call[3]["TERM"] == "vt100"
+        rc = call[2][-1]
+        assert "--rcfile" in rc and "sven, ruolo developer" in rc and "odoo-shell()" in rc
+        assert any(x[0] == "resize" for x in rt.calls[n:])
+        # production for an Admin: no tests there
+        P = c.post("/api/auth/ssh-keys", headers=D, json={"key": pub}).status_code
+        assert P == 400
+        c.put(f"/api/projects/{p['id']}/members/{uid}", headers=H, json={"role": "admin"})
+        n = len(rt.calls)
+        code, out, _ = _ssh(port, prod_b["container"], key, "odoo-help")
+        assert code == 0
+        script = next(x for x in rt.calls[n:] if x[0] == "open_exec")[2][-1]
+        assert "I test girano solo sui branch di sviluppo" in script
+        # a deleted key no longer opens anything; a deactivated user neither
+        c.delete(f"/api/auth/ssh-keys/{k['id']}", headers=D)
+        with pytest.raises(paramiko.AuthenticationException):
+            _ssh(port, dev_b["container"], key, "true")
+        c.patch(f"/api/users/{uid}", headers=H, json={"active": False})
+        with pytest.raises(paramiko.AuthenticationException):
+            _ssh(port, dev_b["container"], key2, "true")
+        # the revocation check of an open session uses the same rules
+        assert sshgate.access(uid, dev_b["container"])[0] == "unknown"
+    finally:
+        sshgate.stop()
+        c.patch(f"/api/users/{uid}", headers=H, json={"active": True})
+
+
+def test_public_demo_link_for_clients(c, monkeypatch):
+    """A link to a development or staging branch for clients: no Forgia account, Odoo opens as the chosen user."""
+    from datetime import timedelta
+    from app import connect
+    from app.db import SessionLocal
+    from app.models import Branch
+    p = c.post("/api/projects", headers=H, json={"name": "demo-clienti"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    dev = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "demo-x"}).json()
+    wait_build(c, c.get(f"/api/branches/{dev['id']}/builds", headers=H).json()[0]["id"])
+    uid = c.post("/api/users", headers=H, json={"username": "colla3", "password": "colla3" * 3, "role": "user"}).json()["id"]
+    c.put(f"/api/projects/{p['id']}/members/{uid}", headers=H, json={"role": "developer"})
+    D = _login(c, "colla3", "colla3" * 3)
+    rt = get_runtime()
+    seen = []
+
+    def fake_exec(name, cmd, env=None):
+        seen.append(dict(env or {}))
+        return 0, f"FORGIA_SID=sid-pub\nFORGIA_LOGIN={(env or {}).get('FORGIA_AS') or 'admin'}\n"
+    monkeypatch.setattr(rt, "exec", fake_exec)
+
+    # project Admins only, never production
+    assert c.get(f"/api/branches/{dev['id']}/public", headers=D).status_code == 403
+    assert c.get(f"/api/branches/{dev['id']}/public", headers=H).json()["enabled"] is False
+    r = c.put(f"/api/branches/{prod['id']}/public", headers=H, json={"enabled": True})
+    assert r.status_code == 409 and r.json()["detail"].startswith("il link pubblico non è disponibile")
+    r = c.put(f"/api/branches/{dev['id']}/public", headers=H, json={"enabled": True, "login": "demo@ex.com", "days": 7})
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["enabled"] and out["login"] == "demo@ex.com" and out["until"] and not out["expired"]
+    assert out["url"].startswith(dev["url"] + "/__forgia/connect/demo/")
+    token = out["url"].rsplit("/", 1)[1]
+    host = dev["url"].split("://", 1)[1]
+    br = [b for b in c.get(f"/api/projects/{p['id']}", headers=H).json()["branches"] if b["id"] == dev["id"]][0]
+    assert br["public"] is True
+
+    # anyone with the link, on the branch's own host, many times
+    for _ in range(2):
+        ok = c.get(f"/__forgia/connect/demo/{token}", headers={"host": host, "x-forwarded-for": "203.0.113.9"},
+                   follow_redirects=False)
+        assert ok.status_code == 303 and ok.headers["location"] == "/web"
+        assert "session_id=sid-pub" in ok.headers["set-cookie"] and "Max-Age=86400" in ok.headers["set-cookie"]
+    assert seen[-1]["FORGIA_AS"] == "demo@ex.com"
+    # wrong host or token: a page in the visitor's language first
+    bad = c.get(f"/__forgia/connect/demo/{token}", headers={"host": "altro.forgia.localhost", "accept-language": "es-ES"})
+    assert bad.status_code == 403 and bad.text.index("Enlace no válido") < bad.text.index("Link non valido")
+    assert c.get("/__forgia/connect/demo/" + "x" * 32, headers={"host": host}).status_code == 403
+    # the activity log has every opening, with the visitor's address
+    ev = c.get("/api/audit?action=branch.public_open", headers=H).json()
+    ev = ev["events"] if isinstance(ev, dict) else ev
+    assert any(e["target"] == "demo-clienti/demo-x" and e["ip"] == "203.0.113.9" for e in ev)
+
+    # too many openings
+    monkeypatch.setattr(connect, "DEMO_RATE", (3, 600))
+    codes = [c.get(f"/__forgia/connect/demo/{token}", headers={"host": host}, follow_redirects=False).status_code
+             for _ in range(3)]
+    assert codes[-1] == 429
+    connect._opens.clear()
+
+    # stopped instance
+    cname = names.container("demo-clienti", "demo-x")
+    rt.containers[cname] = "exited"
+    assert c.get(f"/__forgia/connect/demo/{token}", headers={"host": host}).status_code == 503
+    rt.containers[cname] = "running"
+
+    # expired
+    with SessionLocal() as s:
+        b = s.get(Branch, dev["id"])
+        b.public_until = b.public_until - timedelta(days=8)
+        s.commit()
+    assert c.get(f"/api/branches/{dev['id']}/public", headers=H).json()["expired"] is True
+    assert c.get(f"/__forgia/connect/demo/{token}", headers={"host": host}).status_code == 403
+
+    # new link: the old one stops working; no expiry and the administrator
+    r = c.put(f"/api/branches/{dev['id']}/public", headers=H, json={"enabled": True, "days": 0, "new_link": True}).json()
+    t2 = r["url"].rsplit("/", 1)[1]
+    assert t2 != token and r["until"] is None and r["login"] == ""
+    assert c.get(f"/__forgia/connect/demo/{token}", headers={"host": host}).status_code == 403
+    assert c.get(f"/__forgia/connect/demo/{t2}", headers={"host": host}, follow_redirects=False).status_code == 303
+    assert "FORGIA_AS" not in seen[-1]
+    # off
+    assert c.put(f"/api/branches/{dev['id']}/public", headers=H, json={"enabled": False}).json()["url"] == ""
+    assert c.get(f"/__forgia/connect/demo/{t2}", headers={"host": host}).status_code == 403
+    ev = c.get("/api/audit?action=branch.public", headers=H).json()
+    ev = ev["events"] if isinstance(ev, dict) else ev
+    assert any(e["detail"] == "disattivato" for e in ev)
+
+
+def test_project_creates_its_github_repository(c):
+    """New project: the GitHub repository is created with it (README, Python .gitignore, the production branch,
+    the push webhook), or nothing is saved."""
+    from app import github
+    github.CALLS.clear()
+    github.FAKE.clear()
+    try:
+        # the token's user owns it; production branch "production" instead of GitHub's "main"
+        github.FAKE["GET /user"] = (200, {"login": "maria"})
+        github.FAKE["POST /user/repos"] = (201, {"full_name": "maria/nuovo-erp", "html_url": "https://github.com/maria/nuovo-erp",
+                                                 "default_branch": "main", "private": True})
+        github.FAKE["GET /repos/maria/nuovo-erp/git/ref/heads/main"] = (200, {"object": {"sha": "abc"}})
+        r = c.post("/api/projects", headers=H, json={"name": "nuovo-erp", "repo": "Maria/nuovo-erp", "git_token": "tok",
+                                                     "production_branch": "production", "create_repo": True})
+        assert r.status_code == 201, r.text
+        calls = [(m, path) for m, path, _ in github.CALLS]
+        body = next(j for m, path, j in github.CALLS if path == "/user/repos")
+        assert body["name"] == "nuovo-erp" and body["private"] is True and body["auto_init"] is True
+        assert ("POST", "/repos/maria/nuovo-erp/git/refs") in calls
+        assert next(j for m, path, j in github.CALLS if m == "PATCH") == {"default_branch": "production"}
+        hook = next(j for m, path, j in github.CALLS if path == "/repos/Maria/nuovo-erp/hooks")
+        assert hook["events"] == ["push"] and hook["config"]["secret"]
+        assert r.json()["branches"][0]["name"] == "production"
+        ev = c.get("/api/audit?action=project.repo_create", headers=H).json()
+        ev = ev["events"] if isinstance(ev, dict) else ev
+        assert any(e["target"] == "nuovo-erp" for e in ev)
+
+        # an organization, public
+        github.CALLS.clear()
+        r = c.post("/api/projects", headers=H, json={"name": "org-erp", "repo": "acme/org-erp", "git_token": "tok",
+                                                     "create_repo": True, "repo_private": False})
+        assert r.status_code == 201, r.text
+        body = next(j for m, path, j in github.CALLS if path == "/orgs/acme/repos")
+        assert body["private"] is False and not any(m == "PATCH" for m, _, _ in github.CALLS)
+
+        # already there, missing token, token without permission: nothing saved
+        github.FAKE["POST /user/repos"] = (422, {"message": "name already exists"})
+        r = c.post("/api/projects", headers=H, json={"name": "doppio", "repo": "maria/doppio", "git_token": "tok",
+                                                     "create_repo": True})
+        assert r.status_code == 409 and r.json()["detail"].startswith("su GitHub esiste già")
+        r = c.post("/api/projects", headers=H, json={"name": "doppio", "repo": "maria/doppio", "create_repo": True})
+        assert r.status_code == 400 and r.json()["detail"].startswith("per creare il repository")
+        github.FAKE["POST /user/repos"] = (403, {})
+        r = c.post("/api/projects", headers=H, json={"name": "doppio", "repo": "maria/doppio", "git_token": "tok",
+                                                     "create_repo": True})
+        assert r.status_code == 400 and "Administration: write" in r.json()["detail"]
+        github.FAKE["GET /user"] = (401, {})
+        r = c.post("/api/projects", headers=H, json={"name": "doppio", "repo": "maria/doppio", "git_token": "tok",
+                                                     "create_repo": True})
+        assert r.status_code == 400 and r.json()["detail"] == "token GitHub non valido o scaduto"
+        assert all(x["name"] != "doppio" for x in c.get("/api/projects", headers=H).json())
+    finally:
+        github.FAKE.clear()

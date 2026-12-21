@@ -38,7 +38,9 @@ def _get(s: Session, model, id_: int):
 def branch_out(b: Branch) -> BranchOut:
     out = BranchOut.model_validate(b)
     out.url = names.url(b.project.name, b.name, b.stage)
-    out.container_status = get_runtime().status(names.container(b.project.name, b.name))
+    out.container = names.container(b.project.name, b.name)   # also the SSH user (app/sshgate.py)
+    out.container_status = get_runtime().status(out.container)
+    out.public = bool(b.public_token) and b.stage != "prod"
     out.last_build = BuildOut.model_validate(b.builds[0]) if b.builds else None
     from . import odoo
     out.effective_version = odoo.branch_version(b.project, b)
@@ -110,11 +112,31 @@ async def create_project(data: ProjectCreate, actor: Actor = Depends(require_adm
                          s: Session = Depends(get_session)):
     if s.scalar(select(Project).where(Project.name == data.name)):
         raise HTTPException(409, "nome già in uso")
-    p = Project(**data.model_dump(exclude={"production_branch"}), webhook_secret=secrets.token_urlsafe(24))
+    made = None
+    if data.create_repo:
+        # the repository is created on GitHub first: if that fails, nothing is saved
+        if not data.repo or not data.git_token:
+            raise HTTPException(400, "per creare il repository servono il nome owner/nome e un token GitHub")
+        from . import github
+        try:
+            made = await github.create_repo(data.git_token, data.repo, data.repo_private, data.production_branch,
+                                            f"Odoo {data.odoo_version} · Forgia")
+        except github.RepoError as e:
+            raise HTTPException(e.status, e.message) from None
+    p = Project(**data.model_dump(exclude={"production_branch", "create_repo", "repo_private"}),
+                webhook_secret=secrets.token_urlsafe(24))
     b = Branch(name=data.production_branch, stage="prod")
     p.branches.append(b)
     s.add(p)
     s.commit()
+    if made is not None:
+        from . import github
+        try:   # the push webhook, as "Fix" does in the GitHub tab; the project works without it
+            code, _ = await github.fix(p, None)
+        except Exception:  # noqa: BLE001
+            code = 0
+        audit(actor, "project.repo_create", p.name, f"{p.repo} ({'privato' if made['private'] else 'pubblico'}), "
+              f"webhook {'ok' if code in (200, 201) else 'non creato'}")
     builder.queue_build(s, b, "create", message="creazione istanza")
     s.refresh(p)
     audit(actor, "project.create", p.name, f"Odoo {p.odoo_version} {p.edition}")

@@ -60,6 +60,16 @@ else
   echo ".env esistente: lo tengo"
 fi
 
+# SSH per i collaboratori (app/sshgate.py): 2222, o la prima porta libera dopo, ricordata nel .env
+used() { netstat -tln 2>/dev/null | grep -qE "[:.]$1[[:space:]]" && ! docker ps --filter "publish=$1" --format '{{.Names}}' | grep -q '^forgia-api$'; }
+SSHPUB=$(sed -n 's/^FORGIA_SSH_PORT=//p' .env)
+if [ -z "$SSHPUB" ]; then
+  SSHPUB=2222
+  while used "$SSHPUB"; do SSHPUB=$((SSHPUB + 1)); [ "$SSHPUB" -le 2299 ] || fail "nessuna porta libera tra 2222 e 2299 per l'SSH"; done
+  echo "FORGIA_SSH_PORT=$SSHPUB" >> .env
+fi
+echo "SSH per i collaboratori: porta $SSHPUB"
+
 say "3/5 Costruzione e avvio dei container (la prima volta servono alcuni minuti)"
 $DC -f docker-compose.nas.yml up -d --build
 

@@ -18,17 +18,20 @@
 #  --db=adminer|pgadmin  strumento per il database su https://console.../db/ (senza: quello di prima,
 #                 la prima volta Adminer). La password per entrarci arriva nella variabile
 #                 FORGIA_NEW_DB_PASSWORD (vuota: resta quella di prima, la prima volta ne genera una).
+#  --porta-ssh=N|no  porta dell'SSH per i collaboratori (default 2222, o la prima libera dopo; ricordata
+#                 per le installazioni successive). no: SSH per i collaboratori spento.
 set -e
 cd "$(dirname "$0")"
 say()  { printf '\n\033[1m%s\033[0m\n' "$1"; }
 fail() { printf '\n\033[31mERRORE: %s\033[0m\n' "$1"; exit 1; }
 
-EMAIL=""; DOMAIN_ARG=""; PORT=""; DBTOOL=""; RESETP=""; HTTPP=""; HTTPSP=""; CERTM=""
+EMAIL=""; DOMAIN_ARG=""; PORT=""; DBTOOL=""; RESETP=""; HTTPP=""; HTTPSP=""; CERTM=""; SSHP=""
 for a in "$@"; do
   case "$a" in
     --porta-http=*)  HTTPP="${a#--porta-http=}" ;;
     --porta-https=*) HTTPSP="${a#--porta-https=}" ;;
     --certificato=*) CERTM="${a#--certificato=}" ;;
+    --porta-ssh=*) SSHP="${a#--porta-ssh=}" ;;
     --porta=*)   PORT="${a#--porta=}" ;;
     --porte-auto) PORT="auto"; RESETP=1 ;;
     --db=*)      DBTOOL="${a#--db=}" ;;
@@ -42,6 +45,7 @@ case "$CERTM" in ""|auto|le|self) ;; *) fail "--certificato vuole auto, le oppur
 isport() { echo "$1" | grep -Eq '^[0-9]{1,5}$' && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
 [ -z "$HTTPP" ] || [ "$HTTPP" = no ] || isport "$HTTPP" || fail "--porta-http vuole un numero da 1 a 65535 oppure no"
 [ -z "$HTTPSP" ] || isport "$HTTPSP" || fail "--porta-https vuole un numero da 1 a 65535"
+[ -z "$SSHP" ] || [ "$SSHP" = no ] || isport "$SSHP" || fail "--porta-ssh vuole un numero da 1 a 65535 oppure no"
 if [ -n "$HTTPP$HTTPSP$CERTM" ] && { [ -n "$RESETP" ] || { [ -n "$PORT" ] && [ "$PORT" != auto ]; }; }; then
   fail "--porta=N e --porte-auto non si usano insieme a --porta-http, --porta-https o --certificato"
 fi
@@ -166,6 +170,23 @@ else
   done
 fi
 
+# SSH per i collaboratori (app/sshgate.py): una porta in piu', di solito 2222. --porta-ssh=no lo spegne
+# (la porta resta solo su 127.0.0.1). La scelta si ricorda per le installazioni successive.
+[ -n "$SSHP" ] || SSHP=$(envget FORGIA_SSH_CHOICE)
+sshours() { docker ps --filter "publish=$1" --format '{{.Names}}' | grep -q '^forgia-api$'; }
+SSHPUB=""; isport "$SSHP" && SSHPUB=$SSHP
+[ -n "$SSHPUB" ] || SSHPUB=$(envget FORGIA_SSH_PORT)
+if [ -n "$SSHPUB" ] && { free "$SSHPUB" || sshours "$SSHPUB"; }; then :
+elif isport "$SSHP"; then fail "la porta SSH $SSHP e' usata da un altro programma: scegline un'altra con --porta-ssh="
+else
+  SSHPUB=2222
+  while ! free "$SSHPUB" && ! sshours "$SSHPUB"; do
+    SSHPUB=$((SSHPUB + 1)); [ "$SSHPUB" -le 2299 ] || fail "nessuna porta libera tra 2222 e 2299 per l'SSH: indicala con --porta-ssh="
+  done
+fi
+if [ "$SSHP" = no ]; then SSHBIND=127.0.0.1; SSHLISTEN=0
+else SSHBIND=0.0.0.0; SSHLISTEN=2222; LISTEN="$LISTEN $SSHPUB"; fi
+
 say "2/5 Cartelle e configurazione"
 mkdir -p /srv/forgia/backups /srv/forgia/src
 chmod 777 /srv/forgia/backups
@@ -191,6 +212,9 @@ else
   setenv FORGIA_PORTS_CUSTOM 0
 fi
 setenv ACME_EMAIL "$EMAIL"
+setenv FORGIA_SSH_PORT "$SSHPUB"; setenv FORGIA_SSH_BIND "$SSHBIND"; setenv FORGIA_SSH_LISTEN "$SSHLISTEN"
+setenv FORGIA_SSH_CHOICE "$SSHP"
+if [ "$SSHLISTEN" = 0 ]; then echo "SSH per i collaboratori: spento"; else echo "SSH per i collaboratori: porta $SSHPUB"; fi
 # strumento per il database e la sua password: si ricordano tra un'installazione e l'altra
 [ -n "$DBTOOL" ] || DBTOOL=$(sed -n 's/^FORGIA_DB_TOOL=//p' .env)
 case "$DBTOOL" in adminer|pgadmin) ;; *) DBTOOL=adminer ;; esac

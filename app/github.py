@@ -159,3 +159,55 @@ async def fix(p, hook_id: int | None) -> tuple[int, object]:
                           {"active": True, "events": ["push"], "config": config})
     return await call(p.git_token, "POST", f"/repos/{p.repo}/hooks",
                       {"name": "web", "active": True, "events": ["push"], "config": config})
+
+
+# ---------- repository created together with the project ----------
+class RepoError(Exception):
+    """A message for the console (Italian, translated there) and the HTTP status to answer with."""
+
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+
+
+TOKEN_HELP = ("il token non può creare repository: serve un token classico con il permesso 'repo' "
+              "oppure un token fine-grained con 'Administration: write' sul proprietario")
+
+
+async def create_repo(token: str, repo: str, private: bool, branch: str, description: str = "") -> dict:
+    """Create owner/name on GitHub with a first commit (README and Python .gitignore), so that the first
+    build has something to clone, and make `branch` its default branch. The owner is the token's user
+    or one of its organizations. Raises RepoError; returns {"url", "default_branch", "private"}."""
+    owner, name = repo.split("/", 1)
+    code, me = await call(token, "GET", "/user")
+    if code != 200 or not isinstance(me, dict) or not me.get("login"):
+        raise RepoError(400, "token GitHub non valido o scaduto")
+    body = {"name": name, "private": bool(private), "auto_init": True, "gitignore_template": "Python",
+            "description": (description or "Odoo")[:300]}
+    path = "/user/repos" if owner.lower() == str(me["login"]).lower() else f"/orgs/{owner}/repos"
+    code, data = await call(token, "POST", path, body)
+    if code == 422:
+        raise RepoError(409, "su GitHub esiste già un repository con questo nome")
+    if code in (401, 403, 404):
+        if path.startswith("/orgs/") and code == 404:
+            raise RepoError(400, "organizzazione GitHub non trovata, o il token non può crearvi repository")
+        raise RepoError(400, TOKEN_HELP)
+    if code != 201 or not isinstance(data, dict):
+        raise RepoError(502, f"creazione del repository su GitHub non riuscita (risposta {code})")
+    default = data.get("default_branch") or "main"
+    full = data.get("full_name") or repo
+    if branch and branch != default:
+        c1, ref = await call(token, "GET", f"/repos/{full}/git/ref/heads/{default}")
+        sha = ((ref or {}).get("object") or {}).get("sha") if isinstance(ref, dict) else None
+        ok = False
+        if c1 == 200 and sha:
+            c2, _ = await call(token, "POST", f"/repos/{full}/git/refs", {"ref": f"refs/heads/{branch}", "sha": sha})
+            if c2 in (201, 422):   # 422: it is already there
+                c3, _ = await call(token, "PATCH", f"/repos/{full}", {"default_branch": branch})
+                ok = c3 == 200
+        if not ok:
+            raise RepoError(502, f"repository creato, ma il branch {branch} non è stato creato: crealo su GitHub e riprova")
+        default = branch
+    return {"url": data.get("html_url") or f"https://github.com/{full}", "default_branch": default,
+            "private": bool(data.get("private", private))}

@@ -37,6 +37,9 @@ class ProjectCreate(BaseModel):
     production_branch: str = "main"
     auto_branches: bool = True
     run_tests: bool = True
+    # create the GitHub repository (owner/name in repo) with the project's token, instead of using one
+    create_repo: bool = False
+    repo_private: bool = True
 
     @field_validator("name")
     @classmethod
@@ -141,7 +144,9 @@ class BranchOut(ORM):
     upgrade_report: int | None = None  # build whose upgrade report can be downloaded
     upgrade_ready: bool = False        # test migration and last build went well: production can be upgraded
     url: str = ""
+    container: str = ""
     container_status: str = ""
+    public: bool = False               # public demo link on (app/connect.py)
     last_build: BuildOut | None = None
 
     @field_validator("domains", mode="before")

@@ -16,6 +16,27 @@ from .config import settings
 LineCB = Callable[[str], None]
 
 
+
+class ExecStream:
+    """An open `docker exec`: sock carries input and output, resize(h, w) follows the client's window,
+    exit_code() is read once the output has ended."""
+    def __init__(self, sock, tty: bool, resize, exit_code) -> None:
+        self.sock, self.tty, self._resize, self._exit = sock, tty, resize, exit_code
+
+    def resize(self, height: int, width: int) -> None:
+        try:
+            self._resize(height, width)
+        except Exception:  # noqa: BLE001 - the command may have just ended
+            pass
+
+    def exit_code(self) -> int:
+        try:
+            code = self._exit()
+        except Exception:  # noqa: BLE001
+            code = None
+        return 255 if code is None else int(code)
+
+
 class DockerRuntime:
     def __init__(self) -> None:
         import docker
@@ -216,6 +237,27 @@ class DockerRuntime:
             return 1, "container non in esecuzione\n"
         r = c.exec_run(["bash", "-lc", cmd], environment=env or None)
         return r.exit_code, r.output.decode(errors="replace")
+
+    def open_exec(self, name: str, argv: list[str], env: dict | None = None, tty: bool = False) -> "ExecStream | None":
+        """A command in a running container with its input and output as a socket (SSH, app/sshgate.py).
+        With tty the output is the terminal's; without, Docker's multiplexed frames (stdout and stderr)."""
+        c = self._get(name)
+        if not c or c.status != "running":
+            return None
+        api = self.client.api
+        eid = api.exec_create(c.id, argv, stdin=True, tty=tty, environment=env or None)["Id"]
+        sock = api.exec_start(eid, socket=True, tty=tty)
+        raw = getattr(sock, "_sock", sock)
+        def code():
+            import time
+            for _ in range(20):   # the output ends a moment before Docker records the exit code
+                r = api.exec_inspect(eid)
+                if not r.get("Running"):
+                    return r.get("ExitCode")
+                time.sleep(0.1)
+            return None
+        return ExecStream(raw, tty, lambda h, w: api.exec_resize(eid, height=h, width=w), code)
+
 
     def stats(self, name: str) -> dict:
         c = self._get(name)
@@ -534,6 +576,40 @@ class FakeRuntime:
         if self.status(name) != "running":
             return 1, "container non in esecuzione\n"
         return 0, f"(simulato) $ {cmd}\n"
+
+    def open_exec(self, name: str, argv: list[str], env: dict | None = None, tty: bool = False) -> "ExecStream | None":
+        """Simulated: with tty every line typed comes back as "(simulato) $ line"; without, the command
+        answers once in a Docker frame. Calls are recorded like exec."""
+        self.calls.append(("open_exec", name, list(argv), dict(env or {}), tty))
+        if self.status(name) != "running":
+            return None
+        import socket
+        import struct
+        import threading
+        mine, theirs = socket.socketpair()
+
+        def serve() -> None:
+            try:
+                if tty:
+                    mine.sendall("(simulato) shell\r\n$ ".encode())
+                    buf = b""
+                    while (data := mine.recv(4096)):
+                        buf += data
+                        while (i := buf.find(b"\r")) >= 0 or (i := buf.find(b"\n")) >= 0:
+                            line, buf = buf[:i].decode(errors="replace").strip(), buf[i + 1:]
+                            if line == "exit":
+                                return
+                            if line:
+                                mine.sendall(f"\r\n(simulato) $ {line}\r\n$ ".encode())
+                else:
+                    out = f"(simulato) $ {argv[-1].strip().splitlines()[-1] if argv else ''}\n".encode()
+                    mine.sendall(struct.pack(">BxxxL", 1, len(out)) + out)
+            except OSError:
+                pass
+            finally:
+                mine.close()
+        threading.Thread(target=serve, daemon=True).start()
+        return ExecStream(theirs, tty, lambda h, w: self.calls.append(("resize", name, h, w)), lambda: 0)
 
     def all_stats(self) -> list[dict]:
         base = [("forgia-postgres", "forgia-backend", 3.0, 900.0), ("forgia-api", "forgia-backend", 0.5, 120.0),

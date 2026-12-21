@@ -67,6 +67,10 @@ class Settings(BaseSettings):
     role: str = "primary"
     standby_dir: str = "/srv/forgia-riserva"   # standby only: its own key, settings and state (never synced)
     pg_local_port: int = 55432                  # Postgres published on 127.0.0.1 of the host, for the tunnel
+    # SSH for collaborators (app/sshgate.py): forgia-api listens on ssh_listen inside its container (0 = off);
+    # ssh_port is the server's public port mapped to it by the compose files, shown in the console
+    ssh_listen: int = 2222
+    ssh_port: int = 2222
     standby_wal_keep: str = "8GB"              # WAL kept for a standby that is behind, at most (then it resyncs)
 
     github_client_id: str = ""

@@ -19,7 +19,7 @@ from .auth import (Actor, _bearer, _ip, audit, check_password, end_sessions, has
                    require_admin, require_token, totp_check, totp_secret, totp_uri)
 from .config import settings
 from .db import get_session
-from .models import USER_KINDS, AuditEvent, ProjectMember, User, UserSession, utcnow
+from .models import USER_KINDS, AuditEvent, ProjectMember, SshKey, User, UserSession, utcnow
 
 router = APIRouter(prefix="/api")
 
@@ -87,6 +87,7 @@ class UserOut(BaseModel):
     github_login: str | None = None
     totp_enabled: bool = False
     projects: int = 0
+    ssh_keys: int = 0
 
 
 def _check_password_rules(pw: str) -> None:
@@ -116,6 +117,7 @@ def _out(s: Session, u: User) -> UserOut:
     out = UserOut.model_validate(u)
     out.totp_enabled = bool(u.totp_enabled)
     out.projects = s.scalar(select(func.count()).select_from(ProjectMember).where(ProjectMember.user_id == u.id))
+    out.ssh_keys = s.scalar(select(func.count()).select_from(SshKey).where(SshKey.user_id == u.id))
     return out
 
 
@@ -381,6 +383,7 @@ def delete_user(uid: int, actor: Actor = Depends(require_admin), s: Session = De
         raise HTTPException(400, "non puoi eliminare il tuo utente")
     s.execute(delete(UserSession).where(UserSession.user_id == u.id))
     s.execute(delete(ProjectMember).where(ProjectMember.user_id == u.id))
+    s.execute(delete(SshKey).where(SshKey.user_id == u.id))
     s.delete(u)
     s.commit()
     audit(actor, "user.delete", u.username)

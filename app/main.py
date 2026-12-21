@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import update
 
-from . import accounts, api, assistant, backups, connect, dbadmin, ide, mailcatcher, metrics, names, notify, standby, system, tls, updates, webhooks
+from . import accounts, api, assistant, backups, connect, dbadmin, ide, mailcatcher, metrics, names, notify, sshgate, standby, system, tls, updates, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine
 from .models import Base, Build, utcnow
@@ -49,10 +49,16 @@ async def lifespan(_app: FastAPI):
     sampler = spawn(metrics.sampler())
     upd = spawn(updates.scheduler())
     renew = spawn(tls.renewer()) if tls.enabled() else None
+    if settings.ssh_listen > 0:
+        try:
+            sshgate.start()
+        except Exception:  # noqa: BLE001 - the console works without it
+            log.exception("SSH per i collaboratori non avviato (porta %s)", settings.ssh_listen)
     if standby.revive_pending():  # this server was a standby and has just been promoted
         log.warning("riserva promossa: riavvio le istanze con i dati replicati")
         spawn(standby.revive_all())
     yield
+    sshgate.stop()
     sched.cancel()
     sampler.cancel()
     upd.cancel()
@@ -90,6 +96,7 @@ app.include_router(connect.router)
 app.include_router(connect.public)
 app.include_router(ide.router)
 app.include_router(ide.public)
+app.include_router(sshgate.router)
 
 
 @app.get("/api/health", tags=["system"])

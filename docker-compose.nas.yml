@@ -39,7 +39,8 @@ services:
     restart: unless-stopped
     env_file: .env
     depends_on: [postgres]
-    ports: ["${FORGIA_API_PORT:-8000}:8000"]
+    # console and API; SSH for collaborators (app/sshgate.py), answered by forgia-api itself
+    ports: ["${FORGIA_API_PORT:-8000}:8000", "${FORGIA_SSH_PORT:-2222}:2222"]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${FORGIA_DATA_DIR}:${FORGIA_DATA_DIR}

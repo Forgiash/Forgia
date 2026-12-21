@@ -133,7 +133,8 @@ chmod 600 .env
 COMPOSE=$(compose_file)
 PORT=$(sed -n 's/^FORGIA_PUBLIC_PORT=//p' .env)
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
-  for P in ${PORT:-80 443}; do ufw allow "$P/tcp" >/dev/null; done; echo "Firewall ufw: porte aperte"
+  SSHPUB=$(sed -n 's/^FORGIA_SSH_PORT=//p' .env); [ "$(sed -n 's/^FORGIA_SSH_LISTEN=//p' .env)" = 0 ] && SSHPUB=""
+  for P in ${PORT:-80 443} $SSHPUB; do ufw allow "$P/tcp" >/dev/null; done; echo "Firewall ufw: porte aperte"
 fi
 echo "Dominio: $(sed -n 's/^FORGIA_BASE_DOMAIN=//p' .env)   Porta: ${PORT:-80/443}   Rete interna: $SUBNET"
 
