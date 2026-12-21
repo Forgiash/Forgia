@@ -850,10 +850,13 @@ async function renderPane(){
   stopLive();
   const p=proj(),b=br(),el=$('#pane'),tab=S.tab;if(!el)return;
   const still=()=>S.tab===tab&&br()?.id===b.id&&$('#pane')===el;
+  /* the build list is refreshed every few seconds: redrawn only when it changes, "Loading…" only the first time */
+  const bv='build'+b.id,again=tab==='build'&&el.dataset.view===bv;el.dataset.view='';
   if(tab==='build'){
-    el.innerHTML=`<p class="note">${tr('Caricamento…','Loading…','Cargando…','Chargement…')}</p>`;
+    if(!again)el.innerHTML=`<p class="note">${tr('Caricamento…','Loading…','Cargando…','Chargement…')}</p>`;
     const bs=await GET(`/branches/${b.id}/builds`).catch(e=>(toast(e.message,true),[]));if(!still())return;
-    el.innerHTML=bs.length?`<ul class="hist">${bs.map(y=>`<li><span class="dot ${y.status}"></span><div><button class="lnk" data-log="${y.id}">${esc(srvT(y.message)||'build '+y.id)}</button><br><small><span class="mono">${esc((y.commit||'').slice(0,7))}</span> · ${esc(y.author||y.trigger)} · ${ago(y.created_at)}</small></div><small>${STATUS[y.status]||esc(y.status)}</small><button data-cplog="${y.id}" title="${tr('Copia tutto il log','Copy the whole log','Copiar todo el log','Copier tout le log')}">${tr('Copia log','Copy log','Copiar log','Copier le log')}</button></li>`).join('')}</ul>`:`<p class="note">${tr('Ancora nessuna build.','No builds yet.','Todavía no hay builds.','Pas encore de build.')}</p>`;
+    const h=bs.length?`<ul class="hist">${bs.map(y=>`<li><span class="dot ${y.status}"></span><div><button class="lnk" data-log="${y.id}">${esc(srvT(y.message)||'build '+y.id)}</button><br><small><span class="mono">${esc((y.commit||'').slice(0,7))}</span> · ${esc(y.author||y.trigger)} · ${ago(y.created_at)}</small></div><small>${STATUS[y.status]||esc(y.status)}</small><button data-cplog="${y.id}" title="${tr('Copia tutto il log','Copy the whole log','Copiar todo el log','Copier tout le log')}">${tr('Copia log','Copy log','Copiar log','Copier le log')}</button></li>`).join('')}</ul>`:`<p class="note">${tr('Ancora nessuna build.','No builds yet.','Todavía no hay builds.','Pas encore de build.')}</p>`;
+    if(!again||el._h!==h)el.innerHTML=h;el._h=h;el.dataset.view=bv;
   }
   if(tab==='log'){
     const id=S.build||b.last_build?.id;if(!id){el.innerHTML=`<p class="note">${tr('Nessuna build.','No builds.','Sin builds.','Aucun build.')}</p>`;return}
