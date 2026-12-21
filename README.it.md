@@ -164,7 +164,7 @@ Tutte richiedono `Authorization: Bearer <FORGIA_API_TOKEN>`.
 | GET | `/api/builds/{id}/upgrade-report` | rapporto della migrazione |
 | POST | `/api/branches/{id}/upgrade-production` | porta la produzione alla versione e al codice del branch di sviluppo provato (`{"confirm": "<nome del progetto>", "contract": ...}`), con ritorno indietro automatico |
 | POST | `/api/branches/{id}/connect` | apri Odoo già collegato come amministratore, o come l'utente in `{"login": ...}` (link di un minuto, come Connect / Connect as su Odoo.sh) |
-| POST | `/api/branches/{id}/connect/warm` | prepara in sottofondo la sessione di Odoo, così Apri è immediato |
+| POST | `/api/branches/{id}/connect/warm` | prepara in sottofondo la sessione di Odoo e carica la sua interfaccia, così Apri è immediato (la sessione si crea senza odoo shell) |
 | GET | `/api/branches/{id}/domains/check` | dove puntano nel DNS i domini personalizzati del branch |
 | GET | `/api/branches/{id}/odoo-users` | utenti attivi del database, per Apri come… |
 | GET / PUT | `/api/branches/{id}/public` | link pubblico per i clienti: stato, attivazione (`enabled`, `login`, `days`, `new_link`) |

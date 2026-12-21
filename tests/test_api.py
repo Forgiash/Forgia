@@ -3146,7 +3146,7 @@ def test_open_uses_a_session_made_ahead(c, monkeypatch):
     n = iter(range(1, 1000))
 
     def fake_exec(name, cmd, env=None):
-        if cmd.startswith("test -s /var/lib/odoo/sessions/"):
+        if cmd.startswith("for f in /var/lib/odoo/sessions/"):
             checks.append(cmd)
             return (0 if "gone" not in cmd else 1), ""
         shells.append(cmd)
@@ -3178,4 +3178,50 @@ def test_open_uses_a_session_made_ahead(c, monkeypatch):
                                           time.time() - connect.SPARE_TTL - 1)
     r = c.post(f"/api/branches/{prod['id']}/connect", headers=H).json()
     assert connect._tickets[r["url"].split("t=", 1)[1]][0] != "sid8888abcdefghijklmnop"
+    connect._spares.clear()
+
+
+def test_open_makes_the_session_without_odoo_shell(c, monkeypatch):
+    """The quick way (SQL + Odoo's session store, checked by the instance itself); odoo shell only if it is refused."""
+    from app import connect
+    p = c.post("/api/projects", headers=H, json={"name": "apri-sql"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    rt = get_runtime()
+    seen = []
+    mode = {"fast": "ok"}
+
+    def fake_exec(name, cmd, env=None):
+        env = dict(env or {})
+        seen.append(("fast" if cmd.startswith("python3 - <<") else "shell" if cmd.startswith("odoo shell") else "other", env))
+        if cmd.startswith("python3 - <<"):
+            if env.get("FORGIA_WARM_SID"):
+                return 0, "FORGIA_WARMED=1\n"
+            if mode["fast"] == "ok":
+                return 0, "FORGIA_SID=fastsid0123456789abcdefgh\nFORGIA_LOGIN=admin\nFORGIA_FORM=st\nFORGIA_MS=80\n"
+            return 0, "FORGIA_FALLBACK=token\n"
+        if cmd.startswith("odoo shell"):
+            return 0, "FORGIA_SID=shellsid0123456789abcdefg\nFORGIA_LOGIN=admin\n"
+        return 0, ""
+    monkeypatch.setattr(rt, "exec", fake_exec)
+    connect._spares.clear()
+    connect._forms.clear()
+
+    r = c.post(f"/api/branches/{prod['id']}/connect", headers=H).json()
+    assert connect._tickets[r["url"].split("t=", 1)[1]][0] == "fastsid0123456789abcdefgh"
+    kind, env = seen[0]
+    assert kind == "fast" and env["FORGIA_DB"] == names.db_name("apri-sql", "main") and env["FORGIA_ASSETS"] == "0"
+    assert not any(k == "shell" for k, _ in seen)
+    # the spare made afterwards also loads the interface files, and the form found is tried first next time
+    assert seen[-1][0] == "fast" and seen[-1][1]["FORGIA_ASSETS"] == "1" and seen[-1][1]["FORGIA_FORM"] == "st"
+
+    # refused by the instance: odoo shell, then the interface files are loaded with that session
+    connect._spares.clear()
+    seen.clear()
+    mode["fast"] = "refused"
+    r = c.post(f"/api/branches/{prod['id']}/connect", headers=H).json()
+    assert connect._tickets[r["url"].split("t=", 1)[1]][0] == "shellsid0123456789abcdefg"
+    kinds = [k for k, _ in seen]
+    assert kinds[:2] == ["fast", "shell"]
+    assert any(e.get("FORGIA_WARM_SID") == "shellsid0123456789abcdefg" for _, e in seen)
     connect._spares.clear()

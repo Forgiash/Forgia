@@ -34,6 +34,7 @@ Nothing is installed in Odoo and no password is read or changed: the session is 
 writes after a normal login, and it ends with Odoo's own logout."""
 import asyncio
 import html
+import logging
 import re
 import secrets
 from datetime import timedelta
@@ -53,6 +54,8 @@ from .config import settings
 from .db import SessionLocal, get_session
 from .models import Branch, utcnow
 from .runtime import get_runtime
+
+log = logging.getLogger("forgia")
 
 router = APIRouter(prefix="/api")
 public = APIRouter()
@@ -88,6 +91,132 @@ else:
     store.save(sess)
     print('FORGIA_SID=' + sess.sid)
     print('FORGIA_LOGIN=' + user.login)
+'''
+
+
+# The quick way (no registry: from a few hundred ms to two seconds instead of `odoo shell`'s 10-30 s on a
+# database with many modules). Runs with the image's python3: reads the user and database.secret with
+# SQL, computes Odoo's session token (HMAC-SHA256 of the session id, keyed with the str() of a tuple
+# read from res_users and the secret: the columns and their order changed between versions, so a few
+# known forms are tried), writes the session with Odoo's own session store, then asks the running
+# instance whether it accepts it (GET /web: a refused session is sent to /web/login). Nothing is
+# guessed into use: if no form is accepted it prints FORGIA_FALLBACK and Forgia uses `odoo shell`.
+# FORGIA_ASSETS=1 also loads /web and its CSS/JS bundles once, so that after a build the first real
+# opening does not wait for Odoo to load and to build the interface files.
+FAST_SCRIPT = r'''
+import hashlib, hmac, os, re, sys, time, urllib.error, urllib.request
+t0 = time.time()
+def out(k, v):
+    print(f"{k}={v}", flush=True)
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+opener = urllib.request.build_opener(NoRedirect)
+def accepted(sid):
+    """(accepted, page): /web, following Odoo's own redirects (/web -> /odoo on recent versions)."""
+    path = "/web"
+    for _ in range(4):
+        req = urllib.request.Request("http://127.0.0.1:8069" + path, headers={"Cookie": "session_id=" + sid})
+        try:
+            r = opener.open(req, timeout=180)
+            return r.status == 200, r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get("Location", "") or ""
+            if e.code not in (301, 302, 303, 307, 308) or "/login" in loc:
+                return False, ""
+            path = "/" + loc.split("://", 1)[-1].split("/", 1)[-1] if "://" in loc else loc
+        except Exception as e:
+            out("FORGIA_FALLBACK", "http:" + type(e).__name__); sys.exit(0)
+    return False, ""
+def load_assets(sid, page):
+    try:
+        for u in sorted(set(re.findall(r'(?:src|href)="(/web/assets/[^"]+)"', page)))[:20]:
+            urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8069" + u,
+                                   headers={"Cookie": "session_id=" + sid}), timeout=300).read()
+    except Exception:
+        pass
+if os.environ.get("FORGIA_WARM_SID"):     # only warm up Odoo and its interface files with a session made by odoo shell
+    ok, page = accepted(os.environ["FORGIA_WARM_SID"])
+    if ok:
+        load_assets(os.environ["FORGIA_WARM_SID"], page)
+    out("FORGIA_WARMED", int(ok)); sys.exit(0)
+try:
+    import psycopg2
+    from odoo.tools import config
+    config.parse_config([])
+    from odoo import http
+except Exception as e:
+    out("FORGIA_FALLBACK", "import:" + type(e).__name__); sys.exit(0)
+db, want = os.environ["FORGIA_DB"], os.environ.get("FORGIA_AS", "")
+major = int(os.environ.get("FORGIA_MAJOR", "17"))
+cn = psycopg2.connect(dbname=db); cr = cn.cursor()
+if want:
+    cr.execute("SELECT id, login FROM res_users WHERE login = %s AND active", (want,))
+else:
+    cr.execute("SELECT u.id, u.login FROM ir_model_data d JOIN res_users u ON u.id = d.res_id "
+               "WHERE d.module = 'base' AND d.name = 'user_admin' AND d.model = 'res.users' AND u.active")
+row = cr.fetchone()
+if not row:
+    out("FORGIA_FALLBACK", "user"); sys.exit(0)
+uid, login = row
+cr.execute("SELECT value FROM ir_config_parameter WHERE key = 'database.secret'")
+secret = (cr.fetchone() or [None])[0]
+cr.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'res_users'")
+cols = {r[0] for r in cr.fetchall()}
+cr.execute("SELECT p.lang, p.tz FROM res_users u JOIN res_partner p ON p.id = u.partner_id WHERE u.id = %s", (uid,))
+lang, tz = cr.fetchone() or (None, None)
+cr.execute("SELECT to_regclass('auth_passkey_key') IS NOT NULL")
+passkey = cr.fetchone()[0]
+pk = None
+if passkey:
+    cr.execute("SELECT id FROM auth_passkey_key WHERE create_uid = %s ORDER BY id", (uid,))
+    pk = [r[0] for r in cr.fetchall()] or [None]
+def values(fields):
+    cr.execute("SELECT " + ", ".join('"%s"' % f for f in fields) + " FROM res_users WHERE id = %s", (uid,))
+    return tuple(cr.fetchone())
+base = ["active", "id", "login", "password"]
+sets = ([sorted(base + ["totp_secret"])] if "totp_secret" in cols else []) + [base]
+forms = []
+for fields in sets:
+    v = values(fields)
+    first = [("s", (secret,) + v), ("f", v + (secret,))]
+    if major < 17:
+        first.reverse()
+    for order, tup in first:
+        name = order + ("t" if "totp_secret" in fields else "") 
+        if pk is not None and order == "s":
+            forms.append((name + "p", tup + (pk,)))
+        forms.append((name, tup))
+pref = os.environ.get("FORGIA_FORM", "")
+forms.sort(key=lambda f: f[0] != pref)
+store = http.root.session_store
+sess = store.new()
+sid = sess.sid
+for name, tup in forms:
+    token = hmac.new(str(tup).encode(), sid.encode(), hashlib.sha256).hexdigest()
+    sess = store.get(sid)
+    sess.clear()
+    sess.update(http.get_default_session())
+    sess.update({"db": db, "login": login, "uid": uid, "session_token": token,
+                 "context": {"lang": lang or "en_US", "tz": tz or False, "uid": uid}})
+    store.save(sess)
+    if time.time() - t0 > 240:
+        break
+    ok, page = accepted(sid)
+    if ok:
+        sess = store.get(sid)
+        if sess.get("uid") != uid:      # logged out meanwhile (renewed under another id): not usable
+            continue
+        out("FORGIA_SID", sid); out("FORGIA_LOGIN", login); out("FORGIA_FORM", name)
+        if os.environ.get("FORGIA_ASSETS") == "1":
+            load_assets(sid, page)
+        out("FORGIA_MS", int((time.time() - t0) * 1000))
+        sys.exit(0)
+try:
+    store.delete(store.get(sid))
+except Exception:
+    pass
+out("FORGIA_FALLBACK", "token")
 '''
 
 
@@ -127,7 +256,7 @@ def parse(out: str) -> dict[str, str]:
     found = {}
     for line in out.splitlines():
         key, sep, val = line.strip().partition("=")
-        if sep and key in ("FORGIA_SID", "FORGIA_LOGIN", "FORGIA_ERROR"):
+        if sep and key in ("FORGIA_SID", "FORGIA_LOGIN", "FORGIA_ERROR", "FORGIA_FALLBACK", "FORGIA_FORM", "FORGIA_MS"):
             found[key] = val.strip()
     return found
 
@@ -176,18 +305,45 @@ def _env(want: str) -> dict:
     return env
 
 
-async def make_session(p, b, want: str) -> tuple[int, str, dict]:
-    """A new Odoo session in the branch's database (the slow part: `odoo shell`)."""
-    code, out = await asyncio.to_thread(get_runtime().exec, names.container(p.name, b.name), shell_cmd(p, b), _env(want))
-    return code, out, parse(out)
+_forms: dict[int, str] = {}       # branch -> token form its Odoo accepted last time (tried first)
+
+
+def fast_cmd() -> str:
+    return "python3 - <<'FORGIA_EOF'\n" + FAST_SCRIPT + "\nFORGIA_EOF\n"
+
+
+async def make_session(p, b, want: str, assets: bool = False) -> tuple[int, str, dict]:
+    """A new Odoo session in the branch's database: the quick way first, `odoo shell` if it is not
+    accepted. The time it took goes in Forgia's log (docker logs forgia-api)."""
+    rt, cname, t0 = get_runtime(), names.container(p.name, b.name), time.monotonic()
+    env = _env(want) | {"FORGIA_DB": names.db_name(p.name, b.name), "FORGIA_MAJOR": str(odoo.major(odoo.branch_version(p, b))),
+                        "FORGIA_FORM": _forms.get(b.id, ""), "FORGIA_ASSETS": "1" if assets else "0"}
+    code, out = await asyncio.to_thread(rt.exec, cname, fast_cmd(), env)
+    got = parse(out)
+    if got.get("FORGIA_SID") and SID_RE.match(got["FORGIA_SID"]):
+        _forms[b.id] = got.get("FORGIA_FORM", "")
+        log.info("Odoo %s/%s: sessione per %s pronta in %.1f s (metodo veloce, forma %s%s)", p.name, b.name,
+                 got.get("FORGIA_LOGIN"), time.monotonic() - t0, got.get("FORGIA_FORM"), ", file dell'interfaccia caricati" if assets else "")
+        return code, out, got
+    why = got.get("FORGIA_FALLBACK") or (out.strip().splitlines() or ["?"])[-1][:120]
+    t1 = time.monotonic()
+    code, out = await asyncio.to_thread(rt.exec, cname, shell_cmd(p, b), _env(want))
+    got = parse(out)
+    log.warning("Odoo %s/%s: metodo veloce non riuscito (%s), sessione con odoo shell in %.1f s", p.name, b.name, why,
+                time.monotonic() - t1)
+    if assets and got.get("FORGIA_SID") and SID_RE.match(got["FORGIA_SID"]):
+        await asyncio.to_thread(rt.exec, cname, fast_cmd(), {"FORGIA_WARM_SID": got["FORGIA_SID"]})
+    return code, out, got
 
 
 def _session_file_ok(cname: str, sid: str) -> bool:
-    """Odoo (16+) keeps each session in <data dir>/sessions/<first two characters>/<sid>; Odoo deletes it
-    at logout and replaces it when it renews the session."""
+    """Odoo (16+) keeps each session in <data dir>/sessions/<first two characters>/<sid or its first part>;
+    Odoo deletes it at logout and replaces it when it renews the session."""
     if not SID_RE.match(sid):
         return False
-    code, _ = get_runtime().exec(cname, f"test -s /var/lib/odoo/sessions/{sid[:2]}/{sid}")
+    # recent versions name the file after the first part of the id only: any file the id starts with
+    code, _ = get_runtime().exec(cname, f'for f in /var/lib/odoo/sessions/{sid[:2]}/*; do n="${{f##*/}}"; '
+                                        f'[ -s "$f" ] && case "{sid}" in "$n"*) exit 0;; esac; done; exit 1')
     return code == 0
 
 
@@ -221,7 +377,7 @@ async def warm(bid: int, want: str = "") -> None:
                 old = _spares.get(k)
                 if old and old[2] == _build_key(b) and time.time() - old[3] < SPARE_TTL:
                     return
-                _code, _out, got = await make_session(b.project, b, want)
+                _code, _out, got = await make_session(b.project, b, want, assets=True)
                 if got.get("FORGIA_SID"):
                     _spares[k] = (got["FORGIA_SID"], got.get("FORGIA_LOGIN", ""), _build_key(b), time.time())
     except Exception:  # noqa: BLE001 - only a head start: Open makes the session itself if needed
