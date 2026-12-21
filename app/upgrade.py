@@ -72,8 +72,10 @@ def _fake_service(wd: Path, target: str, out: Callable[[str], None]) -> None:
     (wd / REPORT).write_text("<html><body><h1>Upgrade report (simulato)</h1></body></html>")
 
 
-async def run_service(wd: Path, target: str, contract: str, out: Callable[[str], None]) -> str | None:
-    """Run Odoo's script on wd/origin.dump; returns the name of the upgraded dump, None if it failed."""
+async def run_service(wd: Path, target: str, contract: str, out: Callable[[str], None],
+                      mode: str = "test") -> str | None:
+    """Run Odoo's script on wd/origin.dump; returns the name of the upgraded dump, None if it failed.
+    mode "test": a copy to try (the service neutralizes it); "production": the real upgrade."""
     if settings.runtime == "fake":
         _fake_service(wd, target, out)
         return _dump_in(wd)
@@ -85,7 +87,7 @@ async def run_service(wd: Path, target: str, contract: str, out: Callable[[str],
     await asyncio.to_thread(fetch)
     env = {**os.environ, "HOME": str(wd), "TMPDIR": str(wd)}
     proc = await asyncio.create_subprocess_exec(
-        sys.executable, "upgrade.py", "test", "--dump", ORIGIN, "--target", target, "--contract", contract,
+        sys.executable, "upgrade.py", mode, "--dump", ORIGIN, "--target", target, "--contract", contract,
         "--no-restore", cwd=str(wd), env=env, stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
     # the script asks on stdin only to resume an interrupted request: yes
@@ -140,3 +142,44 @@ async def migrate(p, b, src, build_id: int, contract: str | None, out: Callable[
     if (wd / REPORT).is_file():
         out("Rapporto della migrazione pronto: scaricalo dalla scheda Branch")
     return 0
+
+
+def new_db_name(db: str) -> str:
+    return db[:58] + "__new"
+
+
+def old_db_name(db: str) -> str:
+    return db[:58] + "__old"
+
+
+async def migrate_production(p, b, build_id: int, contract: str | None, out: Callable[[str], None]) -> str | None:
+    """The real upgrade of production (`b`, stopped): its database as it is now goes to Odoo's service
+    in production mode and comes back as a new database next to the current one, which is not touched.
+    Returns the new database's name, None if the upgrade failed."""
+    rt, T = get_runtime(), asyncio.to_thread
+    db = names.db_name(p.name, b.name)
+    new = new_db_name(db)
+    target = p.odoo_version
+    contract = (contract or "").strip() or await T(contract_of, db)
+    if not contract:
+        out("ERRORE: il database di produzione non ha un codice di abbonamento Enterprise "
+            "(database.enterprise_code): registralo in Odoo o scrivilo nella richiesta di migrazione")
+        return None
+    rel, wd = work_rel(p.name, build_id), work_dir(p.name, build_id)
+    out(f"Migrazione della produzione a Odoo {target}: copia del database com'è adesso, a sito fermo")
+    try:
+        await T(rt.dump_db, db, f"{rel}/{ORIGIN}")
+        out("Invio al servizio di migrazione di Odoo (modalità produzione): può durare da qualche minuto a qualche ora")
+        dump = await run_service(wd, target, contract, out, mode="production")
+        if not dump:
+            out("ERRORE: migrazione non riuscita: i dettagli sono nelle righe 'upgrade:' qui sopra")
+            return None
+        out(f"Database migrato ricevuto ({dump}): lo preparo accanto a quello attuale")
+        await T(rt.restore_db, new, f"{rel}/{dump}")
+        if settings.runtime != "fake":
+            await backups.merge_filestore(p.name, b.name, wd / "filestore", out)
+    finally:
+        _clean(wd)
+    if (wd / REPORT).is_file():
+        out("Rapporto della migrazione pronto: scaricalo dalla scheda Branch")
+    return new

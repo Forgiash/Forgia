@@ -19,7 +19,7 @@ from .models import Backup, Branch, Build, Project, ProjectMember, User, utcnow
 from .runtime import get_runtime
 from .schemas import (BackupCreate, BackupOut, BranchCreate, BranchOut, BranchRename, BranchUpdate, BuildDetail,
                       BuildOut, OffsiteIn, ProjectCreate, ProjectOut, ProjectUpdate, RestoreIn,
-                      UpgradeIn)
+                      UpgradeIn, UpgradeProdIn)
 from .tasks import spawn
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
@@ -46,8 +46,12 @@ def branch_out(b: Branch) -> BranchOut:
         out.pinned_until = odoo.pin_until(b)
         out.pin_label = b.pin_image + (f" · Enterprise {b.pin_enterprise}" if b.pin_enterprise else "")
     from . import upgrade
-    out.upgrade_report = next((x.id for x in b.builds if x.trigger == "upgrade"
+    out.upgrade_report = next((x.id for x in b.builds if x.trigger in ("upgrade", "upgrade-prod")
                                and upgrade.report_path(b.project.name, x.id)), None)
+    tried = next((x for x in b.builds if x.trigger == "upgrade"), None)
+    out.upgrade_ready = bool(b.stage == "dev" and b.upgraded_db and tried and b.builds
+                             and tried.status in ("success", "warning") and b.builds[0].status in ("success", "warning")
+                             and out.effective_version != b.project.odoo_version)
     return out
 
 
@@ -613,6 +617,49 @@ async def upgrade_database(bid: int, data: UpgradeIn, actor: Actor = Depends(cur
     return BuildOut.model_validate(bd)
 
 
+@router.post("/branches/{bid}/upgrade-production", response_model=BuildOut, status_code=202)
+async def upgrade_production(bid: int, data: UpgradeProdIn, actor: Actor = Depends(current_actor),
+                             s: Session = Depends(get_session)):
+    """Like "Upgrade production" on Odoo.sh, once the test on this development branch went well:
+    production stops, its database as it is now goes to Odoo's service in production mode, comes back
+    on the new version with the code tested here, and production starts again (builder._upgrade_production)."""
+    from . import github, odoo
+    b = _get(s, Branch, bid)
+    p = b.project
+    need(actor, p, admin=True)
+    target = odoo.branch_version(p, b)
+    if b.stage != "dev" or not b.upgraded_db or _version_key(target) <= _version_key(p.odoo_version):
+        raise HTTPException(400, "serve un branch di sviluppo con la prova della migrazione su una versione più recente")
+    builds = s.scalars(select(Build).where(Build.branch_id == b.id).order_by(Build.id.desc())).all()
+    tried = next((x for x in builds if x.trigger == "upgrade"), None)
+    last = builds[0] if builds else None
+    if not tried or tried.status not in ("success", "warning") or not last or last.status not in ("success", "warning"):
+        raise HTTPException(409, "la prova della migrazione e l'ultima build di questo branch devono essere riuscite")
+    if data.confirm.strip() != p.name:
+        raise HTTPException(400, "per confermare scrivi il nome del progetto")
+    prod = next((x for x in p.branches if x.stage == "prod"), None)
+    if not prod or not await asyncio.to_thread(get_runtime().db_exists, names.db_name(p.name, prod.name)):
+        raise HTTPException(400, "il database di produzione non c'e': niente da migrare")
+    if builder.busy(prod.id) or builder.busy(b.id):
+        raise HTTPException(409, "c'e' una build in corso: aspetta che finisca")
+    sha = last.commit or None
+    if p.repo:
+        if not p.git_token:
+            raise HTTPException(400, "serve un token GitHub con permesso di scrittura")
+        code, cmp = await github.call(p.git_token, "GET", f"/repos/{p.repo}/compare/{prod.name}...{sha}")
+        state = cmp.get("status") if isinstance(cmp, dict) else None
+        if settings.runtime != "fake" or state:
+            if code != 200:
+                raise HTTPException(502, f"GitHub ha risposto {code} al confronto dei branch")
+            if state not in ("ahead", "identical"):
+                raise HTTPException(409, "il branch provato non contiene tutti i commit della produzione: "
+                                         "unisci prima la produzione nel branch e rifai la prova")
+    bd = builder.queue_build(s, prod, "upgrade-prod", commit=sha, message=f"migrazione della produzione a Odoo {target}",
+                             upgrade_contract=data.contract.strip(), upgrade_target=target)
+    audit(actor, "project.upgrade", p.name, f"Odoo {p.odoo_version} -> {target} ({b.name})")
+    return BuildOut.model_validate(bd)
+
+
 @router.get("/builds/{build_id}/upgrade-report")
 def upgrade_report(build_id: int, actor: Actor = Depends(current_actor), s: Session = Depends(get_session)):
     from fastapi.responses import FileResponse
@@ -620,7 +667,7 @@ def upgrade_report(build_id: int, actor: Actor = Depends(current_actor), s: Sess
     from . import upgrade
     bd = _get(s, Build, build_id)
     need(actor, bd.branch.project, bd.branch.stage)
-    path = upgrade.report_path(bd.branch.project.name, bd.id) if bd.trigger == "upgrade" else None
+    path = upgrade.report_path(bd.branch.project.name, bd.id) if bd.trigger in ("upgrade", "upgrade-prod") else None
     if not path:
         raise HTTPException(404, "rapporto della migrazione non trovato")
     return FileResponse(path, filename=f"{bd.branch.project.name}-upgrade-{bd.id}.html", media_type="text/html")

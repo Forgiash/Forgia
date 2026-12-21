@@ -2720,3 +2720,81 @@ def test_manual_text_covers_every_section():
     pages = json.load(open(os.path.join(base, "pages.json"), encoding="utf-8"))
     for lang in ("it", "en", "es", "fr"):
         assert {c["s"] for c in text[lang]} == set(pages[lang]["sections"]), lang
+
+
+def _tested_upgrade(c, name):
+    """A project on 18.0 with a development branch on 19.0 whose test migration went well."""
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": name, "repo": f"acme/{name}", "git_token": "tok",
+                                                 "odoo_version": "18.0"}).json()
+    prod = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"])
+    br = c.post(f"/api/projects/{p['id']}/branches", headers=H, json={"name": "to19"}).json()
+    wait_build(c, c.get(f"/api/branches/{br['id']}/builds", headers=H).json()[0]["id"])
+    out = c.patch(f"/api/branches/{br['id']}", headers=H, json={"odoo_version": "19.0"}).json()
+    wait_build(c, out["last_build"]["id"])
+    rt.query_result = ["M1234567890"]
+    done = wait_build(c, c.post(f"/api/branches/{br['id']}/upgrade", headers=H, json={}).json()["id"])
+    assert done["status"] == "success", done["log"]
+    return p, prod, br
+
+
+def test_upgrade_production(c, monkeypatch):
+    """Like "Upgrade production" on Odoo.sh: after the test, production stops, its current database goes
+    to Odoo's service in production mode, and it starts again on the new version with the tested code."""
+    from app import github, upgrade
+    rt = get_runtime()
+    github.CALLS.clear()
+    github.FAKE.clear()
+    p, prod, br = _tested_upgrade(c, "upgp")
+    proj = lambda: c.get(f"/api/projects/{p['id']}", headers=H).json()  # noqa: E731
+    assert proj()["branches"][1]["upgrade_ready"]
+    url = f"/api/branches/{br['id']}/upgrade-production"
+    # the project's name must be typed again; production itself is refused
+    assert c.post(url, headers=H, json={"confirm": "x"}).status_code == 400
+    assert c.post(f"/api/branches/{prod['id']}/upgrade-production", headers=H, json={"confirm": "upgp"}).status_code == 400
+    tested = c.get(f"/api/branches/{br['id']}/builds", headers=H).json()[0]["commit"]
+    # the tested branch must contain production's commits
+    github.FAKE[f"GET /repos/acme/upgp/compare/{prod['name']}...{tested}"] = (200, {"status": "diverged"})
+    r = c.post(url, headers=H, json={"confirm": "upgp"})
+    assert r.status_code == 409 and "commit della produzione" in r.json()["detail"]
+    github.FAKE[f"GET /repos/acme/upgp/compare/{prod['name']}...{tested}"] = (200, {"status": "ahead"})
+
+    # the service fails: production goes back as it was, GitHub untouched
+    real = upgrade.run_service
+
+    async def broken(*a, **k):
+        return None
+    monkeypatch.setattr(upgrade, "run_service", broken)
+    bd = c.post(url, headers=H, json={"confirm": "upgp"}).json()
+    assert bd["trigger"] == "upgrade-prod" and bd["commit"] == tested
+    done = wait_build(c, bd["id"])
+    assert done["status"] == "failed" and "Ritorno indietro" in done["log"], done["log"]
+    assert proj()["odoo_version"] == "18.0" and rt.status(names.container("upgp", prod["name"])) == "running"
+    assert not any(x[0] == "PATCH" for x in github.CALLS)
+    db = names.db_name("upgp", prod["name"])
+    assert rt.db_exists(db) and not rt.db_exists(upgrade.new_db_name(db))
+
+    # it works: backup, upgraded database swapped in, project on 19.0, GitHub branch moved
+    monkeypatch.setattr(upgrade, "run_service", real)
+    modes = []
+
+    async def spy(wd, target, contract, out, mode="test"):
+        modes.append(mode)
+        return await real(wd, target, contract, out, mode)
+    monkeypatch.setattr(upgrade, "run_service", spy)
+    done = wait_build(c, c.post(url, headers=H, json={"confirm": "upgp"}).json()["id"])
+    assert done["status"] == "success", done["log"]
+    assert modes == ["production"]
+    assert "il sito resta fermo" in done["log"] and "Produzione migrata a Odoo 19.0" in done["log"]
+    assert "M1234567890" not in done["log"]
+    after = proj()
+    assert after["odoo_version"] == "19.0"
+    b2 = next(x for x in after["branches"] if x["id"] == br["id"])
+    assert b2["odoo_version"] == "" and not b2["upgrade_ready"]
+    assert ("PATCH", f"/repos/acme/upgp/git/refs/heads/{prod['name']}", {"sha": tested, "force": False}) in github.CALLS
+    assert rt.db_exists(db) and not rt.db_exists(upgrade.old_db_name(db))
+    kinds = [x["kind"] for x in c.get(f"/api/projects/{p['id']}/backups", headers=H).json()]
+    assert kinds.count("pre-upgrade") == 2
+    ev = c.get("/api/audit", headers=H).json()
+    assert any(e["action"] == "project.upgrade" and e["target"] == "upgp" for e in ev)

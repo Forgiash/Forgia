@@ -16,7 +16,7 @@ from sqlalchemy import func, select
 from . import backups, bus, github, gitops, ide, names, notify, odoo, upgrade
 from .config import settings
 from .db import SessionLocal
-from .models import Backup, Branch, Build, utcnow
+from .models import Backup, Branch, Build, Project, utcnow
 from .runtime import get_runtime
 from .tasks import spawn
 
@@ -70,14 +70,16 @@ class BuildLog:
 def queue_build(s, branch: Branch, trigger: str, commit: str | None = None, message: str = "",
                 author: str = "", restore_backup_id: int | None = None, reset_db: bool = False,
                 import_file: str | None = None, delete_import: bool = False,
-                upgrade_contract: str | None = None) -> Build:
+                upgrade_contract: str | None = None, upgrade_target: str | None = None) -> Build:
     """upgrade_contract: not None = migrate a copy of production with Odoo's upgrade service
-    ("" = use the subscription code registered in the production database)."""
+    ("" = use the subscription code registered in the production database).
+    upgrade_target (production only, with upgrade_contract): the real upgrade of production to that
+    Odoo version, with the code of `commit` (the tested branch); see _upgrade_production."""
     bd = Build(branch_id=branch.id, commit=commit, message=message[:300], author=author[:120], trigger=trigger)
     s.add(bd)
     s.commit()
     track(branch.id, spawn(run_build(bd.id, restore_backup_id, reset_db, import_file, delete_import,
-                                     upgrade_contract=upgrade_contract)))
+                                     upgrade_contract=upgrade_contract, upgrade_target=upgrade_target)))
     return bd
 
 
@@ -111,7 +113,7 @@ async def _drop_database(p, b, log: BuildLog) -> None:
 
 async def run_build(build_id: int, restore_backup_id: int | None = None, reset_db: bool = False,
                     import_file: str | None = None, delete_import: bool = False, revive: bool = False,
-                    upgrade_contract: str | None = None) -> str:
+                    upgrade_contract: str | None = None, upgrade_target: str | None = None) -> str:
     with SessionLocal() as s:
         branch_id = s.get(Build, build_id).branch_id
     async with _locks[branch_id]:
@@ -130,7 +132,8 @@ async def run_build(build_id: int, restore_backup_id: int | None = None, reset_d
                 log.write(f"Progetto {p.name} · branch {b.name} ({b.stage}) · riavvio sul server promosso")
                 status = await _revive(p, b, log)
             else:
-                status = await _pipeline(build_id, log, restore_backup_id, reset_db, import_file, upgrade_contract)
+                status = await _pipeline(build_id, log, restore_backup_id, reset_db, import_file, upgrade_contract,
+                                         upgrade_target)
             if import_file and delete_import and status != "failed":
                 (imports_dir() / import_file).unlink(missing_ok=True)
                 log.write(f"File {import_file} eliminato per liberare spazio")
@@ -610,7 +613,8 @@ async def _revive(p, b, log: BuildLog) -> str:
 
 
 async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None, reset_db: bool = False,
-                    import_file: str | None = None, upgrade_contract: str | None = None) -> str:
+                    import_file: str | None = None, upgrade_contract: str | None = None,
+                    upgrade_target: str | None = None) -> str:
     rt, T = get_runtime(), asyncio.to_thread
     with SessionLocal() as s:
         bd = s.get(Build, build_id)
@@ -630,6 +634,10 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
             Build.log.contains(DROPPED))) is not None
         prod = next((snapshot(x) for x in bd.branch.project.branches if x.stage == "prod"), None)
 
+    old_version = p.odoo_version
+    upgrade_prod = bool(upgrade_target) and b.stage == "prod"
+    if upgrade_prod:
+        p.odoo_version = upgrade_target   # image, Enterprise and modules of the new version from here on
     db, cname = names.db_name(p.name, b.name), names.container(p.name, b.name)
     log.write(f"Progetto {p.name} · branch {b.name} ({b.stage}) · Odoo {p.odoo_version} {p.edition}")
     if b.stage == "dev" and getattr(b, "odoo_version", ""):
@@ -638,7 +646,7 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
         until = odoo.pin_until(b).strftime("%d/%m/%Y")
         log.write(f"Revisione di Odoo bloccata fino al {until}: {b.pin_image}"
                   + (f", Enterprise {b.pin_enterprise}" if b.pin_enterprise else ""))
-    if p.edition == "enterprise" and settings.enterprise_dir and b.stage == "dev" \
+    if p.edition == "enterprise" and settings.enterprise_dir and (b.stage == "dev" or upgrade_prod) \
             and not (odoo.enterprise_dir(p) / "web_enterprise").is_dir():
         raise RuntimeError(f"mancano i moduli Enterprise {p.odoo_version}: scaricali in Sistema > Aggiornamenti Odoo")
     await T(rt.ensure_network)
@@ -670,6 +678,10 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
     if (reset_db or upgrade_contract is not None) and getattr(b, "upgraded_db", False):
         b.upgraded_db = False
         await T(_set_upgraded, b.id, False)
+
+    if upgrade_prod:
+        return await _upgrade_production(p, b, build_id, old_version, upgrade_contract, modules, src,
+                                         prev_commit, sha, log)
 
     dev_mode = (getattr(b, "dev_db", "") or "new") if b.stage == "dev" else ""
     if dev_mode == "prod" and getattr(b, "odoo_version", ""):
@@ -829,6 +841,104 @@ async def _pipeline(build_id: int, log: BuildLog, restore_backup_id: int | None,
     if not await start_service(p, b, log):
         return "failed"
     return "warning" if log.errors else "success"
+
+
+# ---------- the real upgrade of production (after a successful test on a development branch) ----------
+async def _upgrade_production(p, b, build_id: int, old_version: str, contract: str | None, modules: list[str],
+                              src, prev_commit: str | None, sha: str | None, log: BuildLog) -> str:
+    """Production is already stopped (the site is down) and its checkout is the tested branch's code.
+    Safety backup, Odoo's service in production mode on the database as it is now, the upgraded database
+    swapped in, the repository's modules updated on the new version, then production starts again on it
+    and its branch on GitHub moves to the tested commit. If anything fails before the end, production
+    goes back as it was: same database, same Odoo version, same code; GitHub is not touched."""
+    rt, T = get_runtime(), asyncio.to_thread
+    db = names.db_name(p.name, b.name)
+    old = upgrade.old_db_name(db)
+    target = p.odoo_version
+    log.write(f"Migrazione della produzione da Odoo {old_version} a Odoo {target}: il sito resta fermo fino alla fine")
+    if not await T(rt.db_exists, db):
+        log.write("ERRORE: il database di produzione non si trova: niente da migrare")
+        return await _back_to_old(p, b, old_version, src, prev_commit, log)
+    swapped = False
+    try:
+        await backups.backup(p.id, p.name, b.name, "pre-upgrade", log.write)
+        new = await upgrade.migrate_production(p, b, build_id, contract, log.write)
+        if not new:
+            return await _back_to_old(p, b, old_version, src, prev_commit, log)
+        await T(rt.drop_db, old)
+        await T(rt.rename_db, db, old)
+        await T(rt.rename_db, new, db)
+        swapped = True
+        log.write(f"Database migrato al suo posto; quello su Odoo {old_version} resta da parte finché la migrazione non finisce")
+        if modules:
+            rc = await _update(p, b, modules, log)
+            if rc != 0:
+                log.write(f"ERRORE: i moduli del repository non si aggiornano su Odoo {target}")
+                return await _back_to_old(p, b, old_version, src, prev_commit, log, swapped=True)
+        if not await start_service(p, b, log):
+            return await _back_to_old(p, b, old_version, src, prev_commit, log, swapped=True)
+    except Exception as e:  # noqa: BLE001
+        log.write(f"ERRORE: {e}")
+        return await _back_to_old(p, b, old_version, src, prev_commit, log, swapped=swapped)
+    await T(_upgraded_project, p.id, b.id, target)
+    log.write(f"Produzione migrata a Odoo {target}")
+    await T(rt.drop_db, old)
+    if p.repo and sha:
+        await _move_github_branch(p, b, sha, log)
+    return "warning" if log.errors else "success"
+
+
+async def _back_to_old(p, b, old_version: str, src, prev_commit: str | None, log: BuildLog,
+                       swapped: bool = False) -> str:
+    """Production as it was before the upgrade: its database, its Odoo version, its code."""
+    rt, T = get_runtime(), asyncio.to_thread
+    db = names.db_name(p.name, b.name)
+    log.write(f"Ritorno indietro: la produzione riparte su Odoo {old_version} com'era prima")
+    try:
+        await T(rt.stop, names.container(p.name, b.name))
+        if swapped:
+            await T(rt.drop_db, db)
+            await T(rt.rename_db, upgrade.old_db_name(db), db)
+        await T(rt.drop_db, upgrade.new_db_name(db))
+        p.odoo_version, p.custom_image = old_version, None
+        if prev_commit:
+            await gitops.checkout(p, b.name, src, prev_commit, log.write)
+        await _modules_and_image(p, b, src, log)
+        await start_service(p, b, log)
+    except Exception as e:  # noqa: BLE001
+        log.write(f"ERRORE durante il ritorno indietro: {e}. Il backup fatto prima della migrazione è nella scheda Backup")
+    log.write("Migrazione della produzione non riuscita: su GitHub non è cambiato nulla")
+    return "failed"
+
+
+def _upgraded_project(project_id: int, branch_id: int, target: str) -> None:
+    """After the upgrade: the project runs the new version. Staging copies production again at its
+    next build; development branches that chose this version now just follow the project."""
+    with SessionLocal() as s:
+        p = s.get(Project, project_id)
+        p.odoo_version = target
+        for x in p.branches:
+            if x.stage == "staging":
+                x.refresh_from_prod = True
+            elif x.stage == "dev":
+                if x.odoo_version == target:
+                    x.odoo_version, x.pin_image, x.pin_enterprise, x.pinned_at = "", "", "", None
+                if (x.dev_db or "new") == "prod":
+                    x.refresh_from_prod = True
+        s.commit()
+
+
+async def _move_github_branch(p, b, sha: str, log: BuildLog) -> None:
+    """Production's branch on GitHub moves (fast-forward) to the commit that was tested and deployed."""
+    code, data = await github.call(p.git_token, "PATCH", f"/repos/{p.repo}/git/refs/heads/{b.name}",
+                                   {"sha": sha, "force": False})
+    if code == 200:
+        log.write(f"GitHub: il branch {b.name} ora punta al commit migrato {sha[:7]}")
+    else:
+        log.errors += 1
+        msg = (data or {}).get("message", "") if isinstance(data, dict) else ""
+        log.write(f"ATTENZIONE: GitHub non ha spostato il branch {b.name} sul commit {sha[:7]} (risposta {code}"
+                  f"{': ' + msg[:120] if msg else ''}): fai tu il merge del branch provato, prima del prossimo push")
 
 
 # ---------- renaming a branch (e.g. after renaming it on GitHub) ----------

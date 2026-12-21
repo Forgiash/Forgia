@@ -139,6 +139,7 @@ class BranchOut(ORM):
     slow_ms: int = 0                   # slow queries logged from this many ms (0 = off)
     dev_db: str = "new"                # development: new | keep | prod
     upgrade_report: int | None = None  # build whose upgrade report can be downloaded
+    upgrade_ready: bool = False        # test migration and last build went well: production can be upgraded
     url: str = ""
     container_status: str = ""
     last_build: BuildOut | None = None
@@ -285,6 +286,11 @@ class BackupCreate(BaseModel):
 
 class UpgradeIn(BaseModel):
     contract: str = Field(default="", max_length=100)   # empty: the code registered in production
+
+
+class UpgradeProdIn(BaseModel):
+    contract: str = Field(default="", max_length=100)   # empty: the code registered in production
+    confirm: str = Field(default="", max_length=100)    # the project's name, typed again
 
 
 class RestoreIn(BaseModel):
