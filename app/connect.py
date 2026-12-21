@@ -131,12 +131,17 @@ def accepted(sid):
             out("FORGIA_FALLBACK", "http:" + type(e).__name__); sys.exit(0)
     return False, ""
 def load_assets(sid, page):
-    try:
-        for u in sorted(set(re.findall(r'(?:src|href)="(/web/assets/[^"]+)"', page)))[:20]:
+    """The CSS/JS bundles, then the menus with their app icons (Odoo builds them once and keeps them in
+    memory: the first opening after a start would otherwise wait for them, icons last)."""
+    urls = sorted(set(re.findall(r'(?:src|href)="(/web/assets/[^"]+)"', page)))[:20]
+    menus = re.search(r'"load_menus"\s*:\s*"([0-9a-f]+)"', page)       # Odoo 16-18: /load_menus/<hash>
+    urls.append("/web/webclient/load_menus" + ("/" + menus.group(1) if menus else ""))   # 19: no hash
+    for u in urls:
+        try:
             urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8069" + u,
                                    headers={"Cookie": "session_id=" + sid}), timeout=300).read()
-    except Exception:
-        pass
+        except Exception:
+            pass
 if os.environ.get("FORGIA_WARM_SID"):     # only warm up Odoo and its interface files with a session made by odoo shell
     ok, page = accepted(os.environ["FORGIA_WARM_SID"])
     if ok:
