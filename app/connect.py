@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Open a branch's Odoo already signed in as its administrator, like "Connect" on Odoo.sh.
 
 A collaborator has a Forgia account but usually no Odoo account in the client's database. The Open

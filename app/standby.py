@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Standby server ("server di riserva"): a second VPS, ideally in another datacenter, ready to take over.
 
 How it works (warm standby, like Odoo.sh keeps a copy in another datacenter):

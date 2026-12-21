@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 # Installa Forgia su un NAS Synology (o altro Linux con Docker) per la rete di casa.
 # Uso:  sudo sh install-nas.sh [IP-del-NAS]
 set -e

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Who is calling, and what they may do.
 
 Every request carries a bearer token. It is either the token of a signed-in user (a session that

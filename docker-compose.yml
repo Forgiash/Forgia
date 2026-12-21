@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 # Forgia: Traefik (domini + HTTPS), Postgres condiviso, API.
 # Le istanze Odoo vengono create dall'API come container separati sulla rete "forgia".
 services:

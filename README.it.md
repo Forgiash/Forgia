@@ -271,3 +271,22 @@ In `docs/` ci sono quattro manuali utente completi, 57-61 pagine ciascuno:
 - `docs/Forgia-Manuel-FR.pdf` — francese
 
 Coprono installazione su VPS, NAS e in locale, progetti e branch, build e log, backup e ripristino (compreso l'import da Odoo.sh), monitoraggio, sicurezza e il riferimento completo delle API.
+
+## Licenza
+
+Forgia è software libero, distribuito con la **GNU Affero General Public License v3.0 (solo versione 3)**
+(AGPL-3.0-only), © 2026 Maurizio Girometti: il testo completo è nel file [`LICENSE`](LICENSE) e ogni file sorgente porta
+l'intestazione `SPDX-License-Identifier`.
+
+In pratica:
+
+- puoi usare Forgia gratuitamente, per te o per i tuoi clienti, modificarla e ridistribuirla;
+- se distribuisci una versione modificata, o la fai usare ad altri via rete (per esempio come
+  servizio di hosting), devi offrire loro il codice sorgente con la stessa licenza;
+- Forgia è fornita senza alcuna garanzia.
+
+Odoo non fa parte di Forgia. **Odoo Community** è distribuito da Odoo S.A. con licenza LGPLv3 e
+Forgia lo fa girare soltanto in container separati, con le immagini ufficiali. **Odoo Enterprise**
+è software proprietario di Odoo S.A.: i suoi moduli non sono inclusi in questo repository e non
+vengono distribuiti con Forgia. Forgia li scarica solo sul tuo server, con il tuo token GitHub, e
+per usarli serve un abbonamento Odoo Enterprise valido.

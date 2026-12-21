@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Container runtime. DockerRuntime drives the real Docker daemon; FakeRuntime
 simulates it so the API can be developed and tested without Docker.
 

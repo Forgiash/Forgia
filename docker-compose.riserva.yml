@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 # Server di riserva (install-riserva.sh): si aggiunge al file principale finche' la riserva non viene promossa.
 #   tunnel   collegamento SSH al Postgres del server principale, per la replica in streaming
 #   api      in modalita' riserva (FORGIA_ROLE=standby nel .env): solo stato e pulsante Promuovi,

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Odoo Enterprise modules: download and update them from github.com/odoo/enterprise.
 
 Layout under settings.enterprise_dir:

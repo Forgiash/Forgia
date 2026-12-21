@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Slow queries, like pg_slow_queries.log on Odoo.sh.
 
 PostgreSQL writes every statement slower than a threshold in its log (the forgia-postgres container's

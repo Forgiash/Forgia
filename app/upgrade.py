@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Database upgrade with Odoo's upgrade service, like the Upgrade tab of Odoo.sh.
 
 A development branch set to the new Odoo version (5.12) receives a copy of production upgraded by

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Database tool (Adminer or pgAdmin, chosen at install time) behind Forgia's own login.
 
 The tool runs as its own container on the "forgia" network with no published port. Traefik routes

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """CPU and memory history: one sample per minute for every running branch and for the server.
 
 Per-minute samples are kept RAW_DAYS days; every hour is also summarised (average and peak) and

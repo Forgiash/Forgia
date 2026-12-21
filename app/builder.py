@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Build pipeline, modelled on how Odoo.sh treats each kind of branch:
 
 - dev:      fresh database every build, demo data, tests of the repo modules

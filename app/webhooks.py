@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """GitHub webhook: every push builds the matching branch (Odoo.sh-style)."""
 import hashlib
 import hmac

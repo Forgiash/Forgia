@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 # Rende disponibili a Forgia i moduli Odoo Enterprise gia' presenti sulla VPS
 # Uso: sh enterprise-setup.sh [versione] [progetto]
 #  con [progetto]: scarica odoo/enterprise da GitHub usando il token salvato in quel progetto di Forgia

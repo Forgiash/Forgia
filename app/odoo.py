@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """How Odoo containers are described: image, env, volumes, command lines, Traefik labels."""
 from datetime import datetime, timedelta, timezone
 from pathlib import Path

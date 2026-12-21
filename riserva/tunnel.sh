@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 # Server di riserva: porta 5432 di questo container -> 127.0.0.1:<PG_PORT> del server principale, via SSH.
 # La chiave puo' solo aprire questo tunnel e usare forgia-gate (vedi app/standby.py). Se cade, il container
 # esce e Docker lo riavvia; Postgres in replica si ricollega da solo.

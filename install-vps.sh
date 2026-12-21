@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 # Installa Forgia su una VPS Linux con IP pubblico (es. Aruba Cloud, Ubuntu 24.04 + Docker).
 #
 # Uso:  sh install-vps.sh tua@email.it [--dominio=odoo.tuodominio.it] [--porta=8443] [--db=adminer|pgadmin]

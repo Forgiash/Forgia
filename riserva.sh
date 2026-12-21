@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 # Server di riserva di Forgia: comandi usati da install-riserva.sh, dal timer di systemd e dalla console.
 #
 #   sh riserva.sh sync [--subito]   copia i file dal principale (il timer la lancia ogni minuto: parte davvero

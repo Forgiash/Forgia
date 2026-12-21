@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """End-to-end tests with the simulated runtime (no Docker needed)."""
 import base64
 import hashlib

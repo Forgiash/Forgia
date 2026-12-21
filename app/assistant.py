@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Manual assistant: questions in plain language, answered only from Forgia's own manual.
 
 The manual is split by section (web/manual/text.json, written by docs/manual_forgia.py next to

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """What changed in an Odoo update: the new commits, grouped and ordered by how much they matter.
 
 Odoo tags every commit subject, e.g. "[FIX] account: wrong tax on refunds". From the tag:

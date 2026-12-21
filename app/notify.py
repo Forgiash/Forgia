@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Email alerts for whoever runs Forgia: failed builds, backups, off-site copies and Odoo updates.
 
 Odoo.sh tells project admins by email when something needs them; Forgia had nothing like it. Here a

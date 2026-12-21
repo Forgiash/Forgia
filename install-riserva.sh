@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 # Installa il SERVER DI RISERVA di Forgia su una seconda VPS (meglio in un altro datacenter).
 #
 # Uso:  sh install-riserva.sh --codice='https://console.<dominio>[:porta]#<segreto>' [--sovrascrivi]

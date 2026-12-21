@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Naming rules shared by every component (containers, databases, hosts, paths)."""
 import hashlib
 import re

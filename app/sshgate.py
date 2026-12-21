@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """SSH for collaborators, like Odoo.sh: everyone enters a branch's container with their own key and the
 permissions of their role, with the Odoo commands ready.
 

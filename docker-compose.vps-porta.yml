@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 # Forgia su una VPS dove le porte 80/443 sono già usate da altro.
 # Tutto passa da una sola porta HTTPS (default 8443) con un certificato firmato dall'autorita' privata
 # di Forgia: installandola sul PC (fidati-forgia.cmd) il browser non mostra piu' avvisi.

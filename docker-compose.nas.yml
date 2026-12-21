@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 # Forgia su un NAS (Synology o simili), solo rete di casa, senza HTTPS.
 # Console e API: http://<ip-nas>:8000   Istanze Odoo: http://<progetto>.<ip-con-trattini>.sslip.io:8080
 # Avvio: lo script install-nas.sh crea il .env e lancia questo file.

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Online editor of a development or staging branch: JupyterLab next to its Odoo, like the editor of Odoo.sh.
 
 What the user gets, at https://<branch host>/__forgia/ide/:

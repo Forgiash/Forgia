@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """System page: disk, databases, containers, logs, cleanup and disk growth, from the console.
 
 Everything here looks only at Forgia's own objects (containers, images, volumes and databases

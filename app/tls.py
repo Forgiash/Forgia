@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """A private certificate authority for installations without a public certificate (FORGIA_CERT_RESOLVER=self).
 
 Forgia creates once a CA that is *name-constrained* to its own domain: even a stolen CA key could only

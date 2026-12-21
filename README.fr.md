@@ -319,3 +319,25 @@ Quatre manuels utilisateur complets, de 57 à 61 pages chacun, se trouvent dans 
 Ils couvrent l'installation sur VPS, sur NAS et en local, les projets et les branches, les builds
 et les logs, la sauvegarde et la restauration (y compris l'import depuis Odoo.sh), la
 surveillance, la sécurité et la référence complète de l'API.
+
+## Licence
+
+Forgia est un logiciel libre, distribué sous la **GNU Affero General Public License v3.0
+(version 3 uniquement)** (AGPL-3.0-only), © 2026 Maurizio Girometti : le texte complet se trouve dans le fichier [`LICENSE`](LICENSE)
+et chaque fichier source porte l'en-tête `SPDX-License-Identifier`.
+
+En pratique :
+
+- vous pouvez utiliser Forgia gratuitement, pour vous ou pour vos clients, la modifier et la
+  redistribuer ;
+- si vous distribuez une version modifiée, ou si vous la faites utiliser par d'autres à travers le
+  réseau (par exemple comme service d'hébergement), vous devez leur proposer son code source sous
+  la même licence ;
+- Forgia est fournie sans aucune garantie.
+
+Odoo ne fait pas partie de Forgia. **Odoo Community** est distribué par Odoo S.A. sous licence
+LGPLv3 et Forgia se contente de l'exécuter dans des conteneurs séparés, avec les images
+officielles. **Odoo Enterprise** est un logiciel propriétaire d'Odoo S.A. : ses modules ne sont pas
+inclus dans ce dépôt et ne sont pas distribués avec Forgia. Forgia les télécharge uniquement sur
+votre serveur, avec votre jeton GitHub, et leur utilisation demande un abonnement Odoo Enterprise
+valide.

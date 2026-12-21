@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Tiny in-process pub/sub used to stream build logs to websockets."""
 import asyncio
 from collections import defaultdict

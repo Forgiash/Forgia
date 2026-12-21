@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Automatic updates of Odoo, one schedule per Odoo version.
 
 What an update does, in this order:

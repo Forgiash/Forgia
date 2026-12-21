@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """GitHub beyond git, like Odoo.sh: the result of every build on its commit (commit statuses) and the
 check of the repository's webhook.
 

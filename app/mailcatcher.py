@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
 """Mail catcher (Mailpit) for staging and development, as on Odoo.sh.
 
 Odoo outside production sends through forgia-mailpit (odoo.mail_args): neutralization turns off the
