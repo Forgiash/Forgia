@@ -2635,9 +2635,9 @@ def test_manual_assistant(c):
     assert s["enabled"] is False and s["model"] == assistant.DEFAULT_MODEL and s["manual"] is True
     assert c.get("/api/assistant", headers=H).json()["enabled"] is False
     r = c.post("/api/assistant/ask", headers=H, json={"question": "come faccio un backup?", "lang": "it"})
-    assert r.status_code == 400 and "OpenRouter" in r.json()["detail"]
+    assert r.status_code == 400 and "fornitore" in r.json()["detail"]
     assert c.post("/api/system/assistant/test", headers=H).status_code == 400
-    assert c.put("/api/system/assistant", headers=H, json={"api_key": "bad key!", "model": "x"}).status_code == 400
+    assert c.put("/api/system/assistant", headers=H, json={"api_key": "bad key with spaces", "model": "x"}).status_code == 400
     assert c.put("/api/system/assistant", headers=H, json={"model": "bad model name"}).status_code == 422
     key = "sk-or-v1-" + "a1" * 32
     out = c.put("/api/system/assistant", headers=H, json={"api_key": key, "model": "~anthropic/claude-haiku-latest"}).json()
@@ -2646,7 +2646,7 @@ def test_manual_assistant(c):
     # empty key keeps the stored one
     assert c.put("/api/system/assistant", headers=H, json={"model": "~anthropic/claude-sonnet-latest"}).json()["has_key"]
     st = c.get("/api/assistant", headers=H).json()
-    assert st == {"enabled": True, "model": "~anthropic/claude-sonnet-latest"}
+    assert st == {"enabled": True, "model": "~anthropic/claude-sonnet-latest", "provider": "openrouter"}
     t = c.post("/api/system/assistant/test", headers=H).json()
     assert t["ok"] is True
 
@@ -2661,7 +2661,7 @@ def test_manual_assistant(c):
     assert src["title"].startswith("8.11") and src["from"] and src["to"] >= src["from"]
     call = assistant.FAKE["calls"][-1]
     assert call["model"] == "~anthropic/claude-sonnet-latest"
-    system = call["messages"][0]["content"]
+    system = call["system"]
     assert "[8.11]" in system and "Answer in Italian" in system and call["messages"][-1]["content"].startswith("Come imposto")
 
     # same question in French: French manual, answer asked in French; follow-up keeps the history
@@ -2671,8 +2671,8 @@ def test_manual_assistant(c):
                     {"role": "assistant", "content": "Dans Système → Notifications [8.11]."}]})
     assert r.status_code == 200
     call = assistant.FAKE["calls"][-1]
-    assert "Answer in French" in call["messages"][0]["content"] and "Notifications par e-mail" in call["messages"][0]["content"]
-    assert [m["role"] for m in call["messages"]] == ["system", "user", "assistant", "user"]
+    assert "Answer in French" in call["system"] and "Notifications par e-mail" in call["system"]
+    assert [m["role"] for m in call["messages"]] == ["user", "assistant", "user"]
 
     # no citation in the answer: the best sections found are shown
     assistant.FAKE["answer"] = "Il manuale non tratta questo argomento."
@@ -2707,8 +2707,41 @@ def test_manual_assistant(c):
         c.post("/api/assistant/ask", headers=H, json={"question": "backup", "lang": "it"})
         assert assistant.FAKE["calls"][-1]["model"] == m
 
+    # other providers: each keeps its own key and model; the active one answers
+    out = c.put("/api/system/assistant", headers=H, json={"provider": "anthropic", "api_key": "sk-ant-api03-" + "x" * 30}).json()
+    assert out["provider"] == "anthropic" and out["model"] == "claude-opus-5-5" and out["enabled"]
+    prov = {p["id"]: p for p in out["providers"]}
+    assert prov["openrouter"]["has_key"] and prov["openrouter"]["model"] == "google/gemini-2.5-flash"
+    assert prov["anthropic"]["key_hint"].endswith("xxxx") and not prov["openai"]["has_key"]
+    c.post("/api/assistant/ask", headers=H, json={"question": "backup", "lang": "it"})
+    assert assistant.FAKE["calls"][-1]["provider"] == "anthropic" and assistant.FAKE["calls"][-1]["model"] == "claude-opus-5-5"
+    # a provider without a default model needs one
+    out = c.put("/api/system/assistant", headers=H, json={"provider": "deepseek", "api_key": "sk-" + "d" * 30}).json()
+    assert out["provider"] == "deepseek" and out["enabled"] is False and out["model"] == ""
+    assert c.post("/api/system/assistant/test", headers=H).status_code == 400
+    out = c.put("/api/system/assistant", headers=H, json={"provider": "deepseek", "model": "deepseek-chat"}).json()
+    assert out["enabled"] and {p["id"]: p for p in out["providers"]}["anthropic"]["has_key"]
+    # any OpenAI-compatible service at an address of your choice (a local Ollama needs no key)
+    assert c.put("/api/system/assistant", headers=H, json={"provider": "custom", "base_url": "ftp://x", "model": "m"}).status_code == 400
+    assert c.put("/api/system/assistant", headers=H, json={"provider": "custom", "base_url": "", "model": "m"}).status_code == 400
+    out = c.put("/api/system/assistant", headers=H, json={"provider": "custom", "base_url": "http://ollama:11434/v1/", "model": "llama3.3"}).json()
+    assert out["enabled"] and out["provider"] == "custom"
+    c.post("/api/assistant/ask", headers=H, json={"question": "backup", "lang": "it"})
+    assert assistant.FAKE["calls"][-1]["base"] == "http://ollama:11434/v1" and assistant.FAKE["calls"][-1]["model"] == "llama3.3"
+    # a different address for a known provider, and back to its own with ""
+    out = c.put("/api/system/assistant", headers=H, json={"provider": "openai", "api_key": "sk-proj-" + "o" * 30, "model": "gpt-x", "base_url": "https://proxy.example.com/v1"}).json()
+    assert {p["id"]: p for p in out["providers"]}["openai"]["base_url"] == "https://proxy.example.com/v1"
+    out = c.put("/api/system/assistant", headers=H, json={"provider": "openai", "base_url": ""}).json()
+    assert {p["id"]: p for p in out["providers"]}["openai"]["base_url"] == "https://api.openai.com/v1"
+    assert out["model"] == "gpt-x"
+    assert c.get("/api/system/assistant/models?provider=openai", headers=H).status_code == 200
+    # back to OpenRouter: its key and model were kept
+    out = c.put("/api/system/assistant", headers=H, json={"provider": "openrouter"}).json()
+    assert out["enabled"] and out["model"] == "google/gemini-2.5-flash"
+
     # removing the key turns the assistant off
     assert c.put("/api/system/assistant", headers=H, json={"clear_key": True, "model": "~anthropic/claude-sonnet-latest"}).json()["enabled"] is False
+    c.put("/api/system/assistant", headers=H, json={"provider": "anthropic", "clear_key": True})
     assert c.get("/api/assistant", headers=H).json()["enabled"] is False
     assistant.FAKE.clear()
 

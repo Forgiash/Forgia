@@ -6,10 +6,13 @@ words without accents and cut to their stem, and the best few sections go to a l
 with the instruction to answer only from them, citing each section as [6.9]. The console shows
 the cited sections as links that open the PDF at the right page.
 
-The model runs on OpenRouter: in System > Assistant an Admin sets the OpenRouter key and the
-model (for example ~anthropic/claude-sonnet-latest) and can change them at any time. Without a
-key the assistant is off. Nothing but the question, the recent conversation and the matched
-manual sections leaves the server: no project, branch, log or database data."""
+The model is chosen in System > Assistant by a Forgia Admin: a provider (OpenRouter, Anthropic,
+OpenAI, Google Gemini, DeepSeek, OpenCode Zen or Go, or any service with an OpenAI-compatible API
+at an address of your choice, such as Groq, Mistral or a local Ollama), its key and the model.
+Each provider keeps its own key, so switching back and forth needs no retyping; one provider is
+active at a time. Without a key for the active provider the assistant is off. Nothing but the
+question, the recent conversation and the matched manual sections leaves the server: no
+project, branch, log or database data."""
 import json
 import logging
 import math
@@ -20,6 +23,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Literal
 
+import anthropic
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -33,14 +37,39 @@ log = logging.getLogger("forgia")
 router = APIRouter(prefix="/api/assistant", dependencies=[Depends(require_token)])
 admin = APIRouter(prefix="/api/system/assistant", dependencies=[Depends(require_admin)])
 
-OPENROUTER = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "~anthropic/claude-sonnet-latest"
+DEFAULT_MODEL = "~anthropic/claude-sonnet-latest"   # OpenRouter, the provider of a new installation
+# kind "openai": POST {base}/chat/completions with a Bearer key; "anthropic": Messages API (SDK).
+# models: where the catalogue is (None: {base}/models). key: whether the service needs one.
+PROVIDERS = {
+    "openrouter": {"name": "OpenRouter", "kind": "openai", "base": "https://openrouter.ai/api/v1",
+                   "default_model": DEFAULT_MODEL, "keys_url": "https://openrouter.ai/keys"},
+    "anthropic": {"name": "Anthropic (Claude)", "kind": "anthropic", "base": "",
+                  "default_model": "claude-opus-5-5", "keys_url": "https://platform.claude.com/settings/keys"},
+    "openai": {"name": "OpenAI (ChatGPT)", "kind": "openai", "base": "https://api.openai.com/v1",
+               "default_model": "", "keys_url": "https://platform.openai.com/api-keys"},
+    "gemini": {"name": "Google Gemini", "kind": "openai",
+               "base": "https://generativelanguage.googleapis.com/v1beta/openai",
+               "default_model": "", "keys_url": "https://aistudio.google.com/apikey"},
+    "deepseek": {"name": "DeepSeek", "kind": "openai", "base": "https://api.deepseek.com/v1",
+                 "default_model": "", "keys_url": "https://platform.deepseek.com/api_keys"},
+    "opencode_zen": {"name": "OpenCode Zen", "kind": "openai", "base": "https://opencode.ai/inference/openai/v1",
+                     "models": "https://opencode.ai/inference/v1/models",
+                     "default_model": "", "keys_url": "https://opencode.ai/auth"},
+    "opencode_go": {"name": "OpenCode Go", "kind": "openai", "base": "https://opencode.ai/inference/go/openai/v1",
+                    "models": "https://opencode.ai/inference/go/v1/models",
+                    "default_model": "", "keys_url": "https://opencode.ai/auth"},
+    "custom": {"name": "Compatibile OpenAI", "kind": "openai", "base": "", "default_model": "",
+               "keys_url": "", "key_optional": True},
+}
+# Claude models where a refusal is retried on another Claude model by the API itself
+FALLBACK_MODELS = {"claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"}
 MANUAL = Path(__file__).resolve().parent.parent / "web" / "manual"
 LANGS = ("it", "en", "es", "fr")
 LANG_NAME = {"it": "Italian", "en": "English", "es": "Spanish", "fr": "French"}
 TOP_K = 6                  # sections sent to the model
 CONTEXT_CHARS = 14000      # at most this much manual text per question
-MAX_TOKENS = 1200
+MAX_TOKENS = 8000          # reasoning models spend part of it thinking
+MAX_TOKENS_ANTHROPIC = 16000
 RATE = (30, 600)           # questions per user in a window of seconds
 _calls: dict[str, list[float]] = {}
 FAKE: dict = {}            # tests: {"answer": "...", "error": "..."} replaces the call to OpenRouter
@@ -136,25 +165,61 @@ def _row(s) -> AssistantSettings:
     return row
 
 
-def _config() -> tuple[str, str]:
+def _keys(row: AssistantSettings | None) -> dict:
+    keys = dict(row.keys or {}) if row else {}
+    if row and row.api_key and "openrouter" not in keys:   # key saved before there were several providers
+        keys["openrouter"] = row.api_key
+    return keys
+
+
+def _cfg(row: AssistantSettings | None, provider: str | None = None) -> dict:
+    """Everything needed to call one provider (the active one if not given)."""
+    pid = provider or (row.provider if row and row.provider in PROVIDERS else "openrouter")
+    p = PROVIDERS[pid]
+    keys, bases, models = _keys(row), dict(row.bases or {}) if row else {}, dict(row.models or {}) if row else {}
+    if row and pid == (row.provider or "openrouter") and row.model:
+        models.setdefault(pid, row.model)
+    return {"provider": pid, "name": p["name"], "kind": p["kind"], "key": keys.get(pid, ""),
+            "base": (bases.get(pid) or p["base"]).rstrip("/"), "models_url": p.get("models"),
+            "model": models.get(pid) or p["default_model"], "key_optional": p.get("key_optional", False)}
+
+
+def _ready(c: dict) -> bool:
+    return bool((c["key"] or c["key_optional"]) and c["model"] and (c["kind"] == "anthropic" or c["base"]))
+
+
+def _config() -> dict:
     with SessionLocal() as s:
-        row = s.get(AssistantSettings, 1)
-        return (row.api_key, row.model or DEFAULT_MODEL) if row else ("", DEFAULT_MODEL)
+        return _cfg(s.get(AssistantSettings, 1))
+
+
+def _hint(key: str) -> str:
+    return ("…" + key[-4:]) if len(key) > 8 else ("…" if key else "")
 
 
 def _out(row: AssistantSettings | None) -> dict:
-    key = row.api_key if row else ""
-    return {"enabled": bool(key), "has_key": bool(key),
-            "key_hint": ("…" + key[-4:]) if len(key) > 8 else "",
-            "model": (row.model if row else "") or DEFAULT_MODEL, "default_model": DEFAULT_MODEL,
+    act = _cfg(row)
+    provs = []
+    for pid, p in PROVIDERS.items():
+        c = _cfg(row, pid)
+        provs.append({"id": pid, "name": p["name"], "kind": p["kind"], "has_key": bool(c["key"]),
+                      "key_hint": _hint(c["key"]), "base_url": c["base"], "default_base": p["base"],
+                      "model": c["model"], "default_model": p["default_model"], "keys_url": p["keys_url"],
+                      "key_optional": c["key_optional"], "ready": _ready(c)})
+    return {"enabled": _ready(act), "provider": act["provider"], "model": act["model"],
+            "has_key": bool(act["key"]), "key_hint": _hint(act["key"]), "default_model": DEFAULT_MODEL,
+            "providers": provs,
             "updated_at": row.updated_at.isoformat() + "Z" if row and row.updated_at else None,
             "manual": bool(_load())}
 
 
 class AssistantIn(BaseModel):
-    api_key: str | None = Field(None, max_length=300)   # None or empty: keep the stored one
+    provider: Literal["openrouter", "anthropic", "openai", "gemini", "deepseek", "opencode_zen",
+                      "opencode_go", "custom"] = "openrouter"
+    api_key: str | None = Field(None, max_length=500)   # None or empty: keep the stored one
     clear_key: bool = False
-    model: str = Field(DEFAULT_MODEL, min_length=1, max_length=120, pattern=r"^[~A-Za-z0-9._:/@-]+$")
+    model: str = Field("", max_length=160, pattern=r"^[~A-Za-z0-9._:/@+-]*$")
+    base_url: str | None = Field(None, max_length=300)  # None: keep; "": back to the provider's own
 
 
 @admin.get("")
@@ -166,72 +231,123 @@ def get_settings():
 @admin.put("")
 def put_settings(data: AssistantIn, actor: Actor = Depends(require_admin)):
     key = (data.api_key or "").strip()
-    if key and not re.fullmatch(r"[A-Za-z0-9_\-]{20,300}", key):
-        raise HTTPException(400, "chiave OpenRouter non valida")
+    if key and not re.fullmatch(r"[\x21-\x7e]{8,500}", key):
+        raise HTTPException(400, "chiave non valida")
+    base = (data.base_url or "").strip()
+    if base and not re.fullmatch(r"https?://[^\s/?#]+(/[^\s?#]*)?", base):
+        raise HTTPException(400, "indirizzo non valido: deve cominciare con http:// o https://")
+    if data.provider == "custom" and data.base_url is not None and not base:
+        raise HTTPException(400, "serve l'indirizzo del servizio (URL base)")
     with SessionLocal() as s:
         row = _row(s)
-        row.model = data.model.strip()
+        keys, bases, models = _keys(row), dict(row.bases or {}), dict(row.models or {})
+        if row.provider and row.model:                      # remember the model of the provider we leave
+            models.setdefault(row.provider, row.model)
         if data.clear_key:
-            row.api_key = ""
+            keys.pop(data.provider, None)
         elif key:
-            row.api_key = key
+            keys[data.provider] = key
+        if data.base_url is not None:
+            if base and base.rstrip("/") != PROVIDERS[data.provider]["base"]:
+                bases[data.provider] = base.rstrip("/")
+            else:
+                bases.pop(data.provider, None)
+        model = data.model.strip() or models.get(data.provider) or PROVIDERS[data.provider]["default_model"]
+        if model:
+            models[data.provider] = model
+        row.keys, row.bases, row.models = keys, bases, models
+        row.api_key = ""                                    # now in keys["openrouter"]
+        row.provider, row.model = data.provider, model
         row.updated_at = utcnow()
         s.commit()
         out = _out(row)
-    audit(actor, "assistant.update", "", f"model={data.model}, key={'tolta' if data.clear_key else 'nuova' if key else 'invariata'}")
+    audit(actor, "assistant.update", "", f"provider={data.provider}, model={model}, "
+          f"key={'tolta' if data.clear_key else 'nuova' if key else 'invariata'}"[:500])
     return out
 
 
-def _headers(key: str) -> dict:
-    return {"Authorization": f"Bearer {key}", "X-Title": "Forgia",
-            "HTTP-Referer": f"https://console.{settings.base_domain}"}
+def _headers(c: dict) -> dict:
+    h = {"Authorization": f"Bearer {c['key']}"} if c["key"] else {}
+    if c["provider"] == "openrouter":
+        h.update({"X-Title": "Forgia", "HTTP-Referer": f"https://console.{settings.base_domain}"})
+    return h
 
 
-def _or_error(r: httpx.Response) -> str:
+def _http_error(c: dict, r: httpx.Response) -> str:
     try:
-        m = r.json().get("error", {}).get("message") or r.text
-    except ValueError:
+        j = r.json()
+        err = j[0].get("error", {}) if isinstance(j, list) and j else j.get("error", {})   # Gemini answers with a list
+        m = (err.get("message") if isinstance(err, dict) else err) or r.text
+    except (ValueError, AttributeError):
         m = r.text
-    return f"OpenRouter ha risposto {r.status_code}: {str(m)[:300]}"
+    return f"{c['name']} ha risposto {r.status_code}: {str(m)[:300]}"
 
 
 @admin.post("/test")
 async def test_key(actor: Actor = Depends(require_admin)):
-    """Checks the stored key and model with a one-word request."""
-    key, model = _config()
-    if not key:
-        raise HTTPException(400, "serve la chiave OpenRouter")
+    """Checks the active provider, key and model with a one-word request."""
+    c = _config()
+    if not c["key"] and not c["key_optional"]:
+        raise HTTPException(400, "serve la chiave del fornitore")
+    if not c["model"]:
+        raise HTTPException(400, "serve il nome del modello")
     try:
-        text, _ = await _complete(key, model, [{"role": "user", "content": "Reply with the single word: OK"}], 5)
+        text, _ = await _complete(c, "", [{"role": "user", "content": "Reply with the single word: OK"}], 2000)
     except HTTPException as e:
-        audit(actor, "assistant.test", "", f"non riuscita: {e.detail}"[:500])
+        audit(actor, "assistant.test", "", f"{c['provider']}: non riuscita: {e.detail}"[:500])
         return {"ok": False, "message": e.detail}
-    audit(actor, "assistant.test", "", model)
-    return {"ok": True, "message": "chiave e modello funzionano", "model": model, "reply": text[:40]}
+    audit(actor, "assistant.test", "", f"{c['provider']} {c['model']}")
+    return {"ok": True, "message": "chiave e modello funzionano", "model": c["model"], "reply": text[:40]}
 
 
-_models: dict = {"at": 0.0, "list": []}
+_models: dict = {}   # (provider, base) -> (time, list)
+DEMO_MODELS = [{"id": DEFAULT_MODEL, "name": "Claude Sonnet (latest)", "prompt": None, "completion": None}]
 
 
 @admin.get("/models")
-async def models():
-    """OpenRouter's public model list (cached for an hour), for the suggestions in the model field."""
+async def models(provider: str | None = None):
+    """The provider's model catalogue (cached for an hour), for the list under the model field.
+    OpenRouter's is public; the others are read with the key saved for that provider."""
+    with SessionLocal() as s:
+        c = _cfg(s.get(AssistantSettings, 1), provider if provider in PROVIDERS else None)
     if FAKE or settings.runtime == "fake":
-        return [{"id": DEFAULT_MODEL, "name": "Claude Sonnet (latest)", "prompt": None, "completion": None}]
-    if time.time() - _models["at"] > 3600 or not _models["list"]:
-        try:
-            async with httpx.AsyncClient(timeout=15) as cl:
-                r = await cl.get(f"{OPENROUTER}/models")
-            r.raise_for_status()
-            rows = r.json().get("data", [])
-        except (httpx.HTTPError, ValueError) as e:
-            raise HTTPException(502, f"elenco dei modelli non disponibile: {str(e)[:200]}")
-        _models["list"] = sorted(
-            ({"id": m["id"], "name": m.get("name", m["id"]),
-              "prompt": (m.get("pricing") or {}).get("prompt"), "completion": (m.get("pricing") or {}).get("completion")}
-             for m in rows if m.get("id")), key=lambda m: m["id"])
-        _models["at"] = time.time()
-    return _models["list"]
+        return DEMO_MODELS
+    ck = (c["provider"], c["base"], c["key"][-6:])
+    hit = _models.get(ck)
+    if hit and time.time() - hit[0] < 3600:
+        return hit[1]
+    if c["provider"] != "openrouter" and not c["key"] and not c["key_optional"]:
+        raise HTTPException(400, "serve la chiave del fornitore")
+    try:
+        if c["kind"] == "anthropic":
+            cl = anthropic.AsyncAnthropic(api_key=c["key"], max_retries=1, timeout=20)
+            rows = [{"id": m.id, "name": m.display_name, "prompt": None, "completion": None}
+                    async for m in cl.models.list()]
+        else:
+            if not c["base"]:
+                raise HTTPException(400, "serve l'indirizzo del servizio (URL base)")
+            async with httpx.AsyncClient(timeout=20) as cl:
+                r = await cl.get(c["models_url"] or f"{c['base']}/models", headers=_headers(c))
+            if r.status_code != 200:
+                raise HTTPException(502, _http_error(c, r))
+            data = r.json()
+            data = data.get("data", data.get("models", [])) if isinstance(data, dict) else data
+            rows = []
+            for m in data or []:
+                mid = m.get("id") or m.get("name") if isinstance(m, dict) else None
+                if not mid:
+                    continue
+                mid = mid.removeprefix("models/")             # Google writes models/gemini-...
+                pr = m.get("pricing") or {}
+                rows.append({"id": mid, "name": m.get("name") if m.get("name") and m.get("name") != m.get("id") else
+                             m.get("display_name", ""), "prompt": pr.get("prompt"), "completion": pr.get("completion")})
+    except anthropic.APIStatusError as e:
+        raise HTTPException(502, f"{c['name']} ha risposto {e.status_code}: {str(e.message)[:300]}")
+    except (anthropic.APIConnectionError, httpx.HTTPError, ValueError) as e:
+        raise HTTPException(502, f"elenco dei modelli non disponibile: {str(e)[:200]}")
+    rows.sort(key=lambda m: m["id"])
+    _models[ck] = (time.time(), rows)
+    return rows
 
 
 # ---------- questions (every signed-in user) ----------
@@ -248,8 +364,8 @@ class AskIn(BaseModel):
 
 @router.get("")
 def status():
-    key, model = _config()
-    return {"enabled": bool(key) and bool(_load()), "model": model}
+    c = _config()
+    return {"enabled": _ready(c) and bool(_load()), "model": c["model"], "provider": c["provider"]}
 
 
 def _rate(user: str) -> None:
@@ -278,35 +394,69 @@ Manual excerpts:
 {context}"""
 
 
-async def _complete(key: str, model: str, messages: list[dict], max_tokens: int) -> tuple[str, dict]:
+async def _complete(c: dict, system: str, messages: list[dict], max_tokens: int = MAX_TOKENS) -> tuple[str, dict]:
+    """One answer from the active provider: (text, usage)."""
     if FAKE:
         if FAKE.get("error"):
             raise HTTPException(502, FAKE["error"])
-        FAKE.setdefault("calls", []).append({"model": model, "messages": messages})
+        FAKE.setdefault("calls", []).append({"provider": c["provider"], "model": c["model"], "base": c["base"],
+                                             "system": system, "messages": messages})
         return FAKE.get("answer", ""), {"prompt_tokens": 1, "completion_tokens": 1}
-    body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": 0.1}
+    if c["kind"] == "anthropic":
+        return await _anthropic(c, system, messages)
+    msgs = ([{"role": "system", "content": system}] if system else []) + messages
+    body = {"model": c["model"], "messages": msgs}
+    # OpenAI's own API wants max_completion_tokens (its reasoning models refuse max_tokens)
+    body["max_completion_tokens" if c["provider"] == "openai" else "max_tokens"] = max_tokens
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(120, connect=15)) as cl:
-            r = await cl.post(f"{OPENROUTER}/chat/completions", headers=_headers(key), json=body)
+        async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=15)) as cl:
+            r = await cl.post(f"{c['base']}/chat/completions", headers=_headers(c), json=body)
     except httpx.HTTPError as e:
-        raise HTTPException(502, f"OpenRouter non raggiungibile: {str(e)[:200]}")
+        raise HTTPException(502, f"{c['name']} non raggiungibile: {str(e)[:200]}")
     if r.status_code != 200:
-        raise HTTPException(502, _or_error(r))
+        raise HTTPException(502, _http_error(c, r))
     try:
         j = r.json()
         if j.get("error"):
-            raise HTTPException(502, f"OpenRouter ha risposto {j['error'].get('code', '?')}: {str(j['error'].get('message'))[:300]}")
-        text = j["choices"][0]["message"]["content"] or ""
-    except (ValueError, KeyError, IndexError, TypeError):
-        raise HTTPException(502, "risposta di OpenRouter non valida")
-    return text.strip(), j.get("usage") or {}
+            e = j["error"]
+            raise HTTPException(502, f"{c['name']} ha risposto {e.get('code', '?')}: {str(e.get('message'))[:300]}")
+        content = j["choices"][0]["message"]["content"] or ""
+        if isinstance(content, list):   # some services send parts
+            content = "".join(p.get("text", "") for p in content if isinstance(p, dict))
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        raise HTTPException(502, f"risposta di {c['name']} non valida")
+    return content.strip(), j.get("usage") or {}
+
+
+async def _anthropic(c: dict, system: str, messages: list[dict]) -> tuple[str, dict]:
+    """Claude through Anthropic's own API (official SDK)."""
+    client = anthropic.AsyncAnthropic(api_key=c["key"], max_retries=2, timeout=180)
+    kw = {"model": c["model"], "max_tokens": MAX_TOKENS_ANTHROPIC, "messages": messages}
+    if system:
+        kw["system"] = system
+    try:
+        if c["model"] in FALLBACK_MODELS:   # a refusal is retried on another Claude model by the API
+            resp = await client.beta.messages.create(**kw, betas=["server-side-fallback-2026-07-01"],
+                                                     fallbacks="default")
+        else:
+            resp = await client.messages.create(**kw)
+    except anthropic.APIStatusError as e:
+        raise HTTPException(502, f"{c['name']} ha risposto {e.status_code}: {str(e.message)[:300]}")
+    except anthropic.APIConnectionError as e:
+        raise HTTPException(502, f"{c['name']} non raggiungibile: {str(e)[:200]}")
+    if resp.stop_reason == "refusal":
+        raise HTTPException(502, "il modello ha rifiutato di rispondere")
+    text = "".join(b.text for b in resp.content if b.type == "text")
+    u = resp.usage
+    return text.strip(), {"prompt_tokens": u.input_tokens, "completion_tokens": u.output_tokens}
 
 
 @router.post("/ask")
 async def ask(data: AskIn, actor: Actor = Depends(require_token)):
-    key, model = _config()
-    if not key:
-        raise HTTPException(400, "assistente non configurato: un Admin imposta la chiave OpenRouter in Sistema")
+    cfg = _config()
+    model = cfg["model"]
+    if not _ready(cfg):
+        raise HTTPException(400, "assistente non configurato: un Admin sceglie fornitore, chiave e modello in Sistema")
     idx = _load()
     if not idx:
         raise HTTPException(503, "testo del manuale non trovato in questa installazione")
@@ -325,14 +475,15 @@ async def ask(data: AskIn, actor: Actor = Depends(require_token)):
         parts.append(piece)
         size += len(piece)
         used.append(c)
-    messages = [{"role": "system", "content": SYSTEM.format(lang=LANG_NAME[data.lang], context="\n\n".join(parts))}]
-    messages += [{"role": t.role, "content": t.content} for t in data.history[-6:]]
-    messages.append({"role": "user", "content": data.question})
-    answer, usage = await _complete(key, model, messages, MAX_TOKENS)
+    system = SYSTEM.format(lang=LANG_NAME[data.lang], context="\n\n".join(parts))
+    hist = [{"role": t.role, "content": t.content} for t in data.history[-6:]]
+    while hist and hist[0]["role"] != "user":   # a conversation starts with the user (Anthropic requires it)
+        hist.pop(0)
+    answer, usage = await _complete(cfg, system, hist + [{"role": "user", "content": data.question}])
     cited = list(dict.fromkeys(re.findall(r"\[([0-9]+(?:\.[0-9]+)?|[A-E])\]", answer)))
     known = {c["s"]: c["t"] for c in used}
     secs = [s for s in cited if s in known] or ([] if cited else list(dict.fromkeys(c["s"] for c in used))[:3])
     sources = [_source(lang, s, known[s]) for s in secs]
-    log.info("assistente: %s, %s, %s token", actor.username, model,
+    log.info("assistente: %s, %s %s, %s token", actor.username, cfg["provider"], model,
              (usage.get("prompt_tokens") or 0) + (usage.get("completion_tokens") or 0))
     return {"answer": answer, "found": True, "sources": sources, "model": model}

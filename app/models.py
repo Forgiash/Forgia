@@ -260,10 +260,14 @@ class NotifySettings(Base):
 
 
 class AssistantSettings(Base):
-    """Manual assistant (one row): the OpenRouter key and the model that answers. No key: off."""
+    """Manual assistant (one row): the active provider and model, and one key per provider. No key: off."""
     __tablename__ = "assistant_settings"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    api_key: Mapped[str] = mapped_column(String(300), default="")
-    model: Mapped[str] = mapped_column(String(120), default="~anthropic/claude-sonnet-latest")
+    api_key: Mapped[str] = mapped_column(String(300), default="")   # before several providers: OpenRouter's
+    model: Mapped[str] = mapped_column(String(160), default="~anthropic/claude-sonnet-latest")  # active model
+    provider: Mapped[str] = mapped_column(String(20), default="openrouter")   # active provider
+    keys: Mapped[dict] = mapped_column(JSON, default=dict)     # provider -> key
+    bases: Mapped[dict] = mapped_column(JSON, default=dict)    # provider -> base URL, when not the default one
+    models: Mapped[dict] = mapped_column(JSON, default=dict)   # provider -> last model chosen
     updated_at: Mapped[datetime | None]
