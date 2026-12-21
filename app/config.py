@@ -46,6 +46,13 @@ class Settings(BaseSettings):
     # Optional: <enterprise_dir>/<version> holds the Odoo Enterprise addons
     enterprise_dir: str = ""
     prod_workers: int = 2
+    # Staging and development: a few workers too (the app icons, the menus and the files of the
+    # interface arrive in parallel); each worker is capped at worker_memory_mb (soft limit: it is
+    # recycled after the request) so that several branches fit on a small server. 0 = one process;
+    # -1 = like production, at most 2 (so a NAS with FORGIA_PROD_WORKERS=0 keeps single processes).
+    staging_workers: int = -1
+    dev_workers: int = -1
+    worker_memory_mb: int = 768
 
     backup_hour: int = 3               # daily automatic backup, local hour
     backup_retention_days: int = 14

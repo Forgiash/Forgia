@@ -140,6 +140,25 @@ def test_labels_and_commands():
     assert "--without-demo=all" in odoo.init_cmd(SimpleNamespace(**{**vars(p), "odoo_version": "17.0"}), b, [], False, False)
     lab = odoo.labels(p, b)
     assert any(k.endswith("-ws.rule") for k in lab)  # websocket router with workers
+    # staging and development get workers too, each with a memory cap; production keeps Odoo's limits
+    for stage in ("staging", "dev"):
+        sb = SimpleNamespace(name="feat", stage=stage, domains="")
+        cmd = odoo.service_cmd(p, sb)
+        assert cmd[cmd.index("--workers") + 1] == "2" and "--limit-memory-soft" in cmd
+        assert any(k.endswith("-ws.rule") for k in odoo.labels(p, sb))
+    assert "--limit-memory-soft" not in odoo.service_cmd(p, b)
+    from app.config import settings
+    old = settings.dev_workers, settings.prod_workers
+    try:
+        settings.dev_workers = 0
+        dev = SimpleNamespace(name="feat", stage="dev", domains="")
+        assert "--workers" not in odoo.service_cmd(p, dev) and not any(k.endswith("-ws.rule") for k in odoo.labels(p, dev))
+        settings.dev_workers, settings.prod_workers = -1, 0      # a NAS without workers: none on dev either
+        assert "--workers" not in odoo.service_cmd(p, dev)
+        settings.prod_workers = 6                                  # like production, at most 2
+        assert odoo.workers(dev) == 2
+    finally:
+        settings.dev_workers, settings.prod_workers = old
 
 
 def test_failed_init_drops_database_and_reset(c):

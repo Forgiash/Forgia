@@ -199,10 +199,22 @@ def neutralize_cmd(p: Project, b: Branch) -> list[str]:
     return ["odoo", "neutralize", *base_args(p, b)]
 
 
+def workers(b: Branch) -> int:
+    """Odoo worker processes of a branch (0: a single threaded process)."""
+    if b.stage == "prod":
+        return max(0, settings.prod_workers)
+    n = settings.staging_workers if b.stage == "staging" else settings.dev_workers
+    return min(2, max(0, settings.prod_workers)) if n < 0 else n
+
+
 def service_cmd(p: Project, b: Branch) -> list[str]:
     cmd = ["odoo", *base_args(p, b), *mail_args(p, b), "--proxy-mode", "--no-database-list"]
-    if b.stage == "prod" and settings.prod_workers > 0:
-        cmd += ["--workers", str(settings.prod_workers), "--max-cron-threads", "1"]
+    n = workers(b)
+    if n:
+        cmd += ["--workers", str(n), "--max-cron-threads", "1"]
+        if b.stage != "prod" and settings.worker_memory_mb > 0:
+            soft = settings.worker_memory_mb * 1024 * 1024
+            cmd += ["--limit-memory-soft", str(soft), "--limit-memory-hard", str(soft + soft // 2)]
     return cmd
 
 
@@ -227,7 +239,7 @@ def labels(p: Project, b: Branch) -> dict:
             lab[f"traefik.http.routers.{rid}.tls.certresolver"] = settings.cert_resolver
 
     router(n, host_rule if len(hosts) == 1 else f"({host_rule})", 8069)
-    if b.stage == "prod" and settings.prod_workers > 0:
+    if workers(b):
         # With workers, the websocket / bus runs on the gevent port
         router(f"{n}-ws", f"({host_rule}) && PathPrefix(`/websocket`)", 8072)
     return lab
