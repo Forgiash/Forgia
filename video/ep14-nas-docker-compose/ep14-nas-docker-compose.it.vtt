@@ -1,0 +1,72 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.382
+In questo episodio: Forgia su un NAS o su un server con Docker.
+
+2
+00:00:04.662 --> 00:00:07.926
+Requisiti, porte, volumi e Docker Compose.
+
+3
+00:00:09.076 --> 00:00:17.716
+Forgia richiede x86_64 o ARM a 64 bit, Docker con Compose e 4 GB di RAM per qualche istanza.
+
+4
+00:00:17.996 --> 00:00:28.292
+Su un NAS, DSM tiene le porte 80 e 443:
+Forgia usa la 8000 per la console, la 8080 per Odoo, la 2222 per SSH.
+
+5
+00:00:29.442 --> 00:00:38.850
+Su Synology installa Container Manager, abilita SSH,
+carica forgia.tar.gz, esegui install-nas.sh come root.
+
+6
+00:00:39.130 --> 00:00:46.714
+Lo script controlla il sistema,
+scrive .env con token e password casuali e avvia docker-compose.nas.yml.
+
+7
+00:00:46.994 --> 00:00:54.818
+Stampa l'indirizzo della console e il token;
+le istanze rispondono sull'IP del NAS con i trattini, punto sslip.io, porta 8080.
+
+8
+00:00:55.968 --> 00:01:05.304
+In .env: dominio con IP e trattini, niente HTTPS, porte 8000 e 8080,
+cartella dati, SQLite e nessun worker di produzione.
+
+9
+00:01:05.584 --> 00:01:13.168
+Postgres, Mailpit e le istanze tengono i dati in volumi Docker;
+la cartella dati contiene il database della piattaforma, i backup e i sorgenti.
+
+10
+00:01:14.318 --> 00:01:24.014
+Su un server con Docker: record DNS wildcard,
+copia .env.example in .env e imposta token, dominio, password ed email ACME.
+
+11
+00:01:24.294 --> 00:01:36.726
+Avvia docker compose up per HTTPS sulle porte 80/443, oppure aggiungi docker-compose.local.yml:
+console sulla 8000, istanze su project.forgia.localhost.
+
+12
+00:01:37.876 --> 00:01:44.020
+Nella console, System, Status mostra Traefik, Postgres, l'API, Mailpit e le istanze.
+
+13
+00:01:44.300 --> 00:01:53.636
+Da casa GitHub non raggiunge il NAS: dopo un push premi Rebuild;
+per sslip.io aggiungi un'eccezione DNS nel router e apri le porte 8000 e 8080.
+
+14
+00:01:54.786 --> 00:02:00.378
+Prossimo episodio: backup avanzati con S3 e SFTP, retention e prova di ripristino.
+
+15
+00:02:00.658 --> 00:02:08.290
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+

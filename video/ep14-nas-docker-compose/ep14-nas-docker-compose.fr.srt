@@ -1,0 +1,70 @@
+1
+00:00:00,350 --> 00:00:04,382
+Dans cet épisode : Forgia sur un NAS, ou sur un serveur avec Docker.
+
+2
+00:00:04,662 --> 00:00:07,926
+Prérequis, ports, volumes et Docker Compose.
+
+3
+00:00:09,076 --> 00:00:17,716
+Forgia demande x86_64 ou ARM 64 bits, Docker avec Compose, et 4 Go de RAM pour quelques instances.
+
+4
+00:00:17,996 --> 00:00:28,292
+Sur un NAS, DSM garde les ports 80 et 443 :
+Forgia utilise 8000 pour la console, 8080 pour Odoo, 2222 pour SSH.
+
+5
+00:00:29,442 --> 00:00:38,850
+Sur Synology, installez Container Manager, activez SSH,
+déposez forgia.tar.gz, lancez install-nas.sh en root.
+
+6
+00:00:39,130 --> 00:00:46,714
+Le script vérifie le système, écrit .env avec un jeton et un mot de passe aléatoires,
+et démarre docker-compose.nas.yml.
+
+7
+00:00:46,994 --> 00:00:54,818
+Il affiche l'adresse de la console et le jeton ;
+les instances répondent sur l'IP du NAS avec des tirets, point sslip.io, port 8080.
+
+8
+00:00:55,968 --> 00:01:05,304
+Dans .env : domaine avec l'IP à tirets, pas de HTTPS, ports 8000 et 8080,
+dossier de données, SQLite et aucun worker de production.
+
+9
+00:01:05,584 --> 00:01:13,168
+Postgres, Mailpit et les instances gardent leurs données dans des volumes Docker ;
+le dossier de données contient la base de la plateforme, les sauvegardes et les sources.
+
+10
+00:01:14,318 --> 00:01:24,014
+Sur un serveur avec Docker : enregistrement DNS générique,
+copiez .env.example en .env et définissez jeton, domaine, mots de passe et e-mail ACME.
+
+11
+00:01:24,294 --> 00:01:36,726
+Lancez docker compose up pour HTTPS sur 80/443, ou ajoutez docker-compose.local.yml :
+console sur 8000, instances sur project.forgia.localhost.
+
+12
+00:01:37,876 --> 00:01:44,020
+Dans la console, System, Status affiche Traefik, Postgres, l'API, Mailpit et les instances.
+
+13
+00:01:44,300 --> 00:01:53,636
+Depuis chez vous, GitHub ne joint pas le NAS : après un push, cliquez sur Rebuild ;
+pour sslip.io ajoutez une exception DNS au routeur et ouvrez les ports 8000 et 8080.
+
+14
+00:01:54,786 --> 00:02:00,378
+Ensuite : sauvegardes avancées avec S3 et SFTP, rétention et test de restauration.
+
+15
+00:02:00,658 --> 00:02:08,290
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

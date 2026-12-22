@@ -1,0 +1,69 @@
+1
+00:00:00,350 --> 00:00:04,382
+In this episode: Forgia on a NAS, or on a server with Docker.
+
+2
+00:00:04,662 --> 00:00:07,926
+Requirements, ports, volumes and Docker Compose.
+
+3
+00:00:09,076 --> 00:00:17,716
+Forgia needs x86_64 or 64-bit ARM, Docker with Compose, and 4 GB of RAM for a few instances.
+
+4
+00:00:17,996 --> 00:00:28,292
+On a NAS, DSM keeps ports 80 and 443: Forgia uses 8000 for the console, 8080 for Odoo, 2222 for SSH.
+
+5
+00:00:29,442 --> 00:00:38,850
+On Synology, install Container Manager, enable SSH,
+upload forgia.tar.gz, run install-nas.sh as root.
+
+6
+00:00:39,130 --> 00:00:46,714
+The script checks the system, writes .env with random token and password,
+and starts docker-compose.nas.yml.
+
+7
+00:00:46,994 --> 00:00:54,818
+It prints the console address and token;
+instances answer on the dashed NAS IP dot sslip.io, port 8080.
+
+8
+00:00:55,968 --> 00:01:05,304
+In .env: dashed IP domain, no HTTPS, ports 8000 and 8080,
+data folder, SQLite, and no production workers.
+
+9
+00:01:05,584 --> 00:01:13,168
+Postgres, Mailpit and instances keep data in Docker volumes;
+the data folder holds the platform database, backups and sources.
+
+10
+00:01:14,318 --> 00:01:24,014
+On a server with Docker: wildcard DNS record, copy .env.example to .env,
+and set token, domain, passwords and ACME email.
+
+11
+00:01:24,294 --> 00:01:36,726
+Run docker compose up for HTTPS on 80/443, or add docker-compose.local.yml:
+console on 8000, instances on project.forgia.localhost.
+
+12
+00:01:37,876 --> 00:01:44,020
+In the console, System, Status shows Traefik, Postgres, the API, Mailpit and the instances.
+
+13
+00:01:44,300 --> 00:01:53,636
+At home GitHub cannot reach the NAS: press Rebuild after a push;
+for sslip.io add a router DNS exception, and open ports 8000 and 8080.
+
+14
+00:01:54,786 --> 00:02:00,378
+Next: advanced backups with S3 and SFTP, retention and a restore test.
+
+15
+00:02:00,658 --> 00:02:08,290
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+
