@@ -1,0 +1,66 @@
+1
+00:00:00,350 --> 00:00:05,030
+En este episodio final: Forgia comparada con Odoo.sh, con honestidad.
+
+2
+00:00:05,310 --> 00:00:11,766
+Mismo flujo de trabajo, otra propiedad: veamos dónde gana Forgia,
+dónde gana Odoo.sh y qué depende de ti.
+
+3
+00:00:12,916 --> 00:00:20,356
+Odoo.sh es la plataforma gestionada oficial:
+cero infraestructura y muchas herramientas de desarrollo integradas, en la nube de Odoo.
+
+4
+00:00:20,636 --> 00:00:27,044
+Forgia reproduce su modelo de ramas y builds en un servidor que controlas tú;
+esta es la comparación función por función.
+
+5
+00:00:28,194 --> 00:00:39,234
+Donde gana Forgia: coste previsible, sin cuota por worker ni staging, y copias de seguridad con la frecuencia que elijas:
+las manuales nunca caducan y cada despliegue hace una copia previa.
+
+6
+00:00:39,514 --> 00:00:50,242
+El staging es gratuito e ilimitado, las bases de datos persisten, los usuarios locales tienen verificación en dos pasos sin GitHub,
+y hay una API REST y WebSocket completa con un año de registro de actividad.
+
+7
+00:00:50,522 --> 00:00:56,210
+Y la consola habla cuatro idiomas, con ayuda contextual en PDF y asistente del manual opcional.
+
+8
+00:00:57,360 --> 00:01:09,624
+Donde gana Odoo.sh: cero infraestructura que mantener, el editor en línea también en producción,
+un profiler, monitorización más profunda con métricas HTTP y de correo, y alta disponibilidad gestionada.
+
+9
+00:01:09,904 --> 00:01:18,856
+Depende de tus necesidades: soberanía de los datos, planificación de actualizaciones,
+enlaces públicos de demo y ciclo de vida de las versiones; la integración con GitHub y las migraciones están a la par.
+
+10
+00:01:19,136 --> 00:01:28,280
+Y Forgia es honesta con sus límites: no es un servicio gestionado, no incluye las fuentes Enterprise,
+y la alta disponibilidad necesita una segunda VPS que promueves tú.
+
+11
+00:01:29,430 --> 00:01:39,102
+Elige Odoo.sh para cero infraestructura y monitorización gestionada; elige Forgia para tus datos,
+tu servidor y costes previsibles, si te sientes cómodo con Docker.
+
+12
+00:01:39,382 --> 00:01:43,822
+La comparación completa está en forgiash.com, en cuatro idiomas.
+
+13
+00:01:44,972 --> 00:01:54,428
+Eso es todo para la serie de vídeos de Forgia: Forgia es open source y gratuito,
+el código está en GitHub en Forgiash/Forgia y la guía en forgiash.com.
+
+14
+00:01:54,708 --> 00:01:57,420
+Instálala en tu servidor y cuéntanos qué construyes.
+

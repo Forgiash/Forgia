@@ -5,6 +5,14 @@ Filmati brevi per spiegare le funzioni di Forgia, da pubblicare su **YouTube** e
 
 Cartella di lavoro: `c:\odoo\forgia\video\`.
 
+## Episodio 12 — Forgia vs Odoo.sh (pronto)
+
+In `ep12-forgia-vs-odoosh/`: `ep12-forgia-vs-odoosh.mp4` (1600×900, 30 fps, **1:58**, ~14,0 MB), sottotitoli `ep12-forgia-vs-odoosh.{en,it,fr,es}.srt` (YouTube, 14 battute) e `.vtt` (sito), `thumbnail.png`, `script.md` (storyboard + metadati YouTube). Pubblicato sul sito in **https://forgiash.com/video.html#ep12** (e `/en/videos.html#ep12`, ecc.) con menu sottotitoli IT/EN/FR/ES. È l'ultimo episodio della serie.
+
+Contenuto: registrazione reale della pagina di confronto `forgiash.com/en/comparison.html` (in locale `http://127.0.0.1:8099/en/comparison.html`, servita da `forgia-site`): hero "Same workflow. Different ownership.", tabella funzione per funzione (19 righe: Area · Odoo.sh · Forgia · Bottom line) con verdetti **IT DEPENDS**, **FORGIA +**, **ODOO.SH +**, **TIE**; dove vince Forgia: Cost, Backups, Environments and deploys, Access and roles, Audit and API, Alerts, Language and help, Manual assistant, Extensions and system; dove vince Odoo.sh: Developer tools, Monitoring, Enterprise modules, High availability; dipendono: Infrastructure and data, Core updates, Public access and demo links, Version life cycle; alla pari: GitHub integration, Version migration; schede "Where Forgia wins" / "Where Odoo.sh wins"; "In numbers — A complete platform, on one server" (3 ambienti, 4 lingue, ∞ staging, 1 API REST con WebSocket); call to action "Choose control, or choose zero maintenance."; scheda finale "The end · Thank you for watching — Your server, your data." con Get started, All tutorials, Source code.
+
+Setup: nessun backend, solo il sito statico locale (`python -m http.server 8099 --bind 127.0.0.1` in `forgia-site`); `record_ep12.mjs` registra 4 clip (intro, forgia, odoosh, cards) con scroll fluido e cursore su righe e verdetti. Rigenerazione: `python tools/make_vo_ep12.py` (Python di sistema, con `edge-tts`) → server statico su 8099 → `node tools/recorder/record_ep12.mjs` → `python tools/assemble_ep12.py` → `python tools/make_srt_ep12.py` (legge i tempi da `_work/ep12_base.srt`).
+
 ## Episodio 11 — API and automation (pronto)
 
 In `ep11-api-automation/`: `ep11-api-automation.mp4` (1600×900, 30 fps, **1:41**, ~3,9 MB), sottotitoli `ep11-api-automation.{en,it,fr,es}.srt` (YouTube, 16 battute) e `.vtt` (sito), `thumbnail.png`, `script.md` (storyboard + metadati YouTube). Pubblicato sul sito in **https://forgiash.com/video.html#ep11** (e `/en/videos.html#ep11`, ecc.) con menu sottotitoli IT/EN/FR/ES.
@@ -263,7 +271,7 @@ Per aggiornare il video sul sito: rigenerare l'MP4, copiarlo in `forgia-site/ass
 | 09 | JupyterLab editor and manual assistant | Editor su dev/staging, notebook, Riavvia Odoo, assistente | **pronto** |
 | 10 | Standby server and promote | Replica streaming, copia file, Promote, DNS | **pronto** |
 | 11 | API and automation | Token, curl, WebSocket | **pronto** |
-| 12 | Forgia vs Odoo.sh | Confronto onesto | da fare |
+| 12 | Forgia vs Odoo.sh | Confronto onesto | **pronto** |
 
 Per i prossimi episodi si riusa la stessa struttura: nuova cartella `epNN-.../`, nuovo `make_vo`/`record`/`assemble` (o parametri condivisi) e gli stessi dati demo.
 

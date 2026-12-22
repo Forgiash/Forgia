@@ -1,0 +1,68 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.030
+In quest'ultimo episodio: Forgia confrontata con Odoo.sh, onestamente.
+
+2
+00:00:05.310 --> 00:00:11.766
+Stesso flusso di lavoro, diversa proprietà:
+vediamo dove vince Forgia, dove vince Odoo.sh e cosa dipende da te.
+
+3
+00:00:12.916 --> 00:00:20.356
+Odoo.sh è la piattaforma gestita ufficiale:
+zero infrastruttura e molti strumenti di sviluppo integrati, sul cloud di Odoo.
+
+4
+00:00:20.636 --> 00:00:27.044
+Forgia riproduce il suo modello a branch e build su un server che controlli tu;
+ecco il confronto funzione per funzione.
+
+5
+00:00:28.194 --> 00:00:39.234
+Dove vince Forgia: costo prevedibile, nessun canone per worker o staging,
+e backup con la frequenza che scegli: i manuali non scadono mai e ogni deploy fa un backup pre-deploy.
+
+6
+00:00:39.514 --> 00:00:50.242
+Lo staging è gratuito e illimitato, i database restano, gli utenti locali hanno la verifica in due passaggi senza GitHub,
+e c'è un'API REST e WebSocket completa con un anno di registro attività.
+
+7
+00:00:50.522 --> 00:00:56.210
+E la console parla quattro lingue, con help contestuale in PDF e assistente del manuale facoltativo.
+
+8
+00:00:57.360 --> 00:01:09.624
+Dove vince Odoo.sh: zero infrastruttura da mantenere, l'editor online anche in produzione,
+un profiler, monitoraggio più profondo con metriche HTTP ed email e alta affidabilità gestita.
+
+9
+00:01:09.904 --> 00:01:18.856
+Dipende dalle tue esigenze: sovranità dei dati, pianificazione degli aggiornamenti,
+link pubblici per le demo e ciclo di vita delle versioni; integrazione GitHub e migrazioni sono alla pari.
+
+10
+00:01:19.136 --> 00:01:28.280
+E Forgia è onesta sui suoi limiti: non è un servizio gestito, non include i sorgenti Enterprise,
+e l'alta affidabilità richiede una seconda VPS che promuovi tu.
+
+11
+00:01:29.430 --> 00:01:39.102
+Scegli Odoo.sh per zero infrastruttura e monitoraggio gestito; scegli Forgia per i tuoi dati,
+il tuo server e costi prevedibili, se ti trovi bene con Docker.
+
+12
+00:01:39.382 --> 00:01:43.822
+Il confronto completo è su forgiash.com, in quattro lingue.
+
+13
+00:01:44.972 --> 00:01:54.428
+È tutto per la serie video di Forgia: Forgia è open source e gratuito,
+il codice è su GitHub su Forgiash/Forgia e la guida è su forgiash.com.
+
+14
+00:01:54.708 --> 00:01:57.420
+Installala sul tuo server e raccontaci cosa costruisci.
+
