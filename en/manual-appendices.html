@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting, variables and commands | Forgia manual</title>
+  <meta name="description" content="Environment variables, useful commands, troubleshooting, glossary and file layout of Forgia, Odoo hosting on your own server.">
+    <link rel="canonical" href="https://forgiash.com/en/manual-appendices.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-appendici.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-appendices.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-annexes.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-apendices.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-appendices.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Forgia manual, Odoo hosting guide, Odoo.sh alternative, self-hosted Odoo">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Troubleshooting, variables and commands | Forgia manual">
+  <meta property="og:description" content="Environment variables, useful commands, troubleshooting, glossary and file layout of Forgia, Odoo hosting on your own server.">
+  <meta property="og:url" content="https://forgiash.com/en/manual-appendices.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Troubleshooting, variables and commands | Forgia manual">
+  <meta name="twitter:description" content="Environment variables, useful commands, troubleshooting, glossary and file layout of Forgia, Odoo hosting on your own server.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/en/manual-appendices.html#webpage",
+    "url": "https://forgiash.com/en/manual-appendices.html",
+    "name": "Troubleshooting, variables and commands | Forgia manual",
+    "description": "Environment variables, useful commands, troubleshooting, glossary and file layout of Forgia, Odoo hosting on your own server.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/manual-appendices.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Appendices",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/manual-appendices.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manual",
+        "item": "https://forgiash.com/en/manual.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Appendices",
+        "item": "https://forgiash.com/en/manual-appendices.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../manuale-appendici.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="manual-appendices.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/manuel-annexes.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/manual-apendices.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Appendices</span></div>
+        <span class="kicker">Version 1.1.2 · December 2026</span>
+        <h1>Appendices</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Manual chapters">
+        <a class="man-side-title" href="manual.html">Contents</a>
+        <ul>
+<li><a href="manual-what-is-forgia.html">1. What Forgia is</a></li>
+<li><a href="manual-installation.html">2. Requirements and installation</a></li>
+<li><a href="manual-configuration.html">3. Configuration</a></li>
+<li><a href="manual-projects.html">4. Projects</a></li>
+<li><a href="manual-branches-environments.html">5. Branches and environments</a></li>
+<li><a href="manual-builds-logs-shell.html">6. Builds, logs and shell</a></li>
+<li><a href="manual-backup-restore.html">7. Backup and restore</a></li>
+<li><a href="manual-monitoring-system.html">8. Monitoring and system</a></li>
+<li><a href="manual-security-maintenance.html">9. Security and maintenance</a></li>
+<li><a href="manual-api.html">10. API</a></li>
+<li><a href="manual-appendices.html" aria-current="page">Appendices</a></li>
+        </ul>
+        <a class="man-side-pdf" href="../manuali/Forgia-Manual-EN.pdf">Download the PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="On this page">
+          <strong>On this page</strong>
+          <ul>
+<li><a href="#app-a">Appendix A. Environment variables</a></li>
+<li><a href="#app-b">Appendix B. Useful commands</a></li>
+<li><a href="#app-c">Appendix C. Troubleshooting</a></li>
+<li><a href="#app-d">Appendix D. Glossary</a></li>
+<li><a href="#app-e">Appendix E. File layout</a></li>
+          </ul>
+        </nav>
+<h2 id="app-a">Appendix A. Environment variables</h2>
+<p>They all have the <code>FORGIA_</code> prefix and can be put in <code>.env</code> or passed to the container environment.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>RUNTIME</td><td>docker</td><td><b>docker</b> for real containers, <b>fake</b> for simulated mode</td></tr>
+<tr><td>DATABASE_URL</td><td>sqlite:///./forgia.db</td><td>Platform database</td></tr>
+<tr><td>API_TOKEN</td><td>change-me</td><td>Administrator token</td></tr>
+<tr><td>BASE_DOMAIN</td><td>forgia.localhost</td><td>Base domain of the addresses</td></tr>
+<tr><td>CERT_RESOLVER</td><td>le</td><td><b>le</b>, <b>self</b> or empty for HTTP</td></tr>
+<tr><td>PUBLIC_PORT</td><td>(empty)</td><td>Port in URLs when not 80/443</td></tr>
+<tr><td>DATA_DIR</td><td>/srv/forgia</td><td>Data folder (must be mounted at the same path in the API)</td></tr>
+<tr><td>NETWORK</td><td>forgia</td><td>Shared Docker network</td></tr>
+<tr><td>SUBNET</td><td>(auto)</td><td>Subnet of the internal network</td></tr>
+<tr><td>PG_CONTAINER</td><td>forgia-postgres</td><td>Postgres container name</td></tr>
+<tr><td>PG_USER</td><td>odoo</td><td>Postgres user</td></tr>
+<tr><td>PG_PASSWORD</td><td>odoo</td><td>Postgres password</td></tr>
+<tr><td>DB_TOOL</td><td>adminer</td><td>Database tool: adminer or pgadmin</td></tr>
+<tr><td>DB_USER</td><td>forgia</td><td>Postgres user of the database tool</td></tr>
+<tr><td>DB_PASSWORD</td><td>(empty)</td><td>Its password; empty = Odoo's user and password</td></tr>
+<tr><td>PG_BACKUP_MOUNT</td><td>/backups</td><td>Backup path inside the Postgres container</td></tr>
+<tr><td>LANGUAGES</td><td>it_IT</td><td>Languages loaded into new databases</td></tr>
+<tr><td>ODOO_IMAGE</td><td>odoo</td><td>Base image (the tag is the version)</td></tr>
+<tr><td>HELPER_IMAGE</td><td>alpine:3.20</td><td>Image used to copy or archive filestores</td></tr>
+<tr><td>ENTERPRISE_DIR</td><td>(empty)</td><td>Enterprise modules folder</td></tr>
+<tr><td>PROD_WORKERS</td><td>2</td><td>Odoo workers in production (0 on a NAS)</td></tr>
+<tr><td>BACKUP_HOUR</td><td>3</td><td>Hour of the daily backups</td></tr>
+<tr><td>BACKUP_RETENTION_DAYS</td><td>14</td><td>Default retention in days</td></tr>
+<tr><td>HEALTHCHECK_TIMEOUT</td><td>180</td><td>Seconds to wait for a service to answer</td></tr>
+<tr><td>MAIL_CATCHER</td><td>forgia-mailpit</td><td>Mail catcher of staging and development; empty = none</td></tr>
+<tr><td>MAIL_CATCHER_SMTP_PORT</td><td>1025</td><td>SMTP port of the mail catcher</td></tr>
+<tr><td>MAIL_CATCHER_API</td><td>http://forgia-mailpit:8025/mail</td><td>Mail catcher API read by the console</td></tr>
+<tr><td>ROLE</td><td>primary</td><td><b>standby</b> on the standby VPS until it is promoted</td></tr>
+<tr><td>STANDBY_DIR</td><td>/srv/forgia-riserva</td><td>Standby only: key, settings and status</td></tr>
+<tr><td>PG_LOCAL_PORT</td><td>55432</td><td>Postgres port on the server's 127.0.0.1, for the standby's tunnel</td></tr>
+<tr><td>STANDBY_WAL_KEEP</td><td>8GB</td><td>Changes kept at most for a standby that is behind</td></tr>
+</tbody>
+</table></div>
+<h2 id="app-b">Appendix B. Useful commands</h2>
+<p>To be run on the machine hosting Forgia, in the project folder.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Task</th><th scope="col">Command</th></tr></thead>
+<tbody>
+<tr><td>Container status</td><td>docker compose ps</td></tr>
+<tr><td>API log</td><td>docker compose logs -f api</td></tr>
+<tr><td>Traefik log</td><td>docker compose logs -f traefik</td></tr>
+<tr><td>Restart after a .env change</td><td>docker compose up -d</td></tr>
+<tr><td>Stop everything</td><td>docker compose down</td></tr>
+<tr><td>Enter an Odoo container</td><td>docker exec -it forgia-acme-main-3f9c21 bash</td></tr>
+<tr><td>List databases</td><td>docker exec forgia-postgres psql -U odoo -l</td></tr>
+<tr><td>Database sizes</td><td>docker exec forgia-postgres psql -U odoo -c "select datname, pg_size_pretty(pg_database_size(datname)) from pg_database order by 2 desc"</td></tr>
+<tr><td>Folder sizes</td><td>du -sh /srv/forgia/*</td></tr>
+<tr><td>Back up the platform</td><td>cp /srv/forgia/forgia.db /srv/forgia/forgia.db.bak</td></tr>
+<tr><td>Standby status (on the standby)</td><td>sh /root/forgia-backend/riserva.sh stato</td></tr>
+</tbody>
+</table></div>
+<h2 id="app-c">Appendix C. Troubleshooting</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><td>The console does not open</td><td>Containers stopped, certificate not issued yet, wrong port.</td><td>Check <code>docker compose ps</code> and the Traefik log; try again after a minute if the certificate is new.</td></tr>
+<tr><td>The browser warns about the certificate</td><td>Private authority not installed.</td><td>Download the certificate from System → Certificate and install it, then reopen the browser.</td></tr>
+<tr><td>The webhook does not start builds</td><td>Wrong secret, event not <i>push</i>, URL not reachable, automatic build off on the branch.</td><td>Check the webhook delivery on GitHub: the response code and body say which cause it is.</td></tr>
+<tr><td>Build fails at checkout</td><td>Branch missing or token without permissions.</td><td>Create the branch on GitHub and verify the fine-grained token.</td></tr>
+<tr><td>Build fails on modules</td><td>Missing Odoo or Python dependency.</td><td>Read the final summary and add the dependency to requirements.txt.</td></tr>
+<tr><td>The instance answers 502</td><td>The container started but Odoo is not ready or is in error.</td><td>Check the server log: it is often a traceback at startup.</td></tr>
+<tr><td>Disk full</td><td>Backups, images or databases accumulated.</td><td>System → Cleanup, then move backups off-site and consider growing the disk.</td></tr>
+<tr><td>Off-site backups fail</td><td>Credentials, network or space on the remote side.</td><td>Use Test connection and read the message: rclone reports the exact cause.</td></tr>
+<tr><td>The merge does not start</td><td>Conflict or token without write access.</td><td>Resolve the conflict on GitHub, or update the token with Contents: read and write.</td></tr>
+<tr><td>The Odoo.sh import stalls</td><td>Dropped connection or insufficient space.</td><td>Restart the upload: it resumes where it got to.</td></tr>
+<tr><td>Instances do not open from the NAS</td><td>Router DNS rebinding protection.</td><td>Add sslip.io to the DNS exceptions, or use the hosts file.</td></tr>
+<tr><td>The production database is gone</td><td>The database disappeared even though production had worked before.</td><td>Forgia stops without creating an empty database: check Postgres and space, then try again. If you really want to start over, use Recreate database from scratch.</td></tr>
+<tr><td>Postgres refuses connections</td><td>Too many connections or out of memory.</td><td>Restart the Postgres container and reduce production workers.</td></tr>
+</tbody>
+</table></div>
+<h2 id="app-d">Appendix D. Glossary</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Backup</td><td>Copy of the database (dump) and files (filestore) of an instance, with identifier, type and date.</td></tr>
+<tr><td>Branch</td><td>A branch of the GitHub repository; in Forgia it is also the instance with its own database, files and address.</td></tr>
+<tr><td>Build</td><td>The run that brings branch code into the instance: checkout, backup, update, restart.</td></tr>
+<tr><td>Console</td><td>The Forgia web interface, served by the API itself.</td></tr>
+<tr><td>Container</td><td>An isolated Docker process running an Odoo instance or a service.</td></tr>
+<tr><td>Dump</td><td>Export of the database in Postgres custom format, restorable.</td></tr>
+<tr><td>Filestore</td><td>The Odoo files: attachments, images, documents. In Forgia it lives in a Docker volume.</td></tr>
+<tr><td>Merge</td><td>Join of a branch into production on GitHub, followed by a build.</td></tr>
+<tr><td>Neutralisation</td><td>Disabling email, cron and payments on a copy of production data.</td></tr>
+<tr><td>Project</td><td>A hosted Odoo application: repository, version, domain and settings.</td></tr>
+<tr><td>Production</td><td>The environment serving real users, on <code>project.domain</code>.</td></tr>
+<tr><td>Push</td><td>A GitHub event: a push starts a build when the webhook is configured.</td></tr>
+<tr><td>sslip.io</td><td>A public DNS that resolves a name to its IP: avoids configuring a domain.</td></tr>
+<tr><td>Staging</td><td>Neutralised copy of production, to try changes and upgrades.</td></tr>
+<tr><td>Development</td><td>Environment with a new database and demo data, recreated at every build.</td></tr>
+<tr><td>Token</td><td>The single Forgia credential, used by the console and the API.</td></tr>
+<tr><td>Traefik</td><td>The proxy that publishes subdomains and manages HTTPS certificates.</td></tr>
+<tr><td>Webhook</td><td>The call GitHub makes to Forgia on every push, signed with a secret.</td></tr>
+</tbody>
+</table></div>
+<h2 id="app-e">Appendix E. File layout</h2>
+<div class="code-wrap"><pre class="code" id="code1"><code>forgia-backend/
+  app/
+    main.py       startup, tables, backup scheduler
+    api.py        REST API and WebSocket
+    webhooks.py   GitHub webhook (HMAC signature, push -&gt; build)
+    builder.py    build pipeline for production, staging, development
+    odoo.py       Odoo commands, volumes, Traefik labels
+    backups.py    dump, filestore, restore, off-site copy
+    system.py     status, space, cleanup, logs, disk
+    metrics.py    CPU and memory samples, history
+    enterprise.py download of the Enterprise modules
+    updates.py    scheduled Odoo updates
+    changelog.py  what an update changed (Odoo commits)
+    tls.py        private authority and certificate
+    dbadmin.py    Adminer or pgAdmin access from the console
+    mailcatcher.py  caught emails of staging and development (Mailpit)
+    runtime.py    real or simulated Docker
+    gitops.py     clone, fetch, checkout
+    standby.py    standby server: install, code, status, promotion
+    assistant.py  manual assistant: section search, model providers
+    sshgate.py    SSH for collaborators: keys, roles, ready Odoo commands
+  web/
+    index.html    the console (it also works in demo mode)
+    manual/       the PDF manuals opened by the ? button of the console
+  docker-compose.yml             Traefik, Postgres, API
+  docker-compose.local.yml       local trial without HTTPS
+  docker-compose.nas.yml         Synology NAS
+  docker-compose.vps-porta.yml   VPS with 80/443 taken
+  install-vps.sh                 installation on a VPS
+  install-nas.sh                 installation on a NAS
+  docker-compose.riserva.yml     additions for the standby VPS (tunnel)
+  install-riserva.sh             standby installation
+  riserva.sh                     file copy, status, promotion
+  .env.example                   variables to copy and change</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<p>The <code>tests/</code> folder holds the end-to-end tests in simulated mode: they are the executable documentation of the platform behaviour.</p>
+        <nav class="man-pager" aria-label="Manual chapters">
+          <a class="man-prev" rel="prev" href="manual-api.html"><small>Previous</small>10. API</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../manuale-appendici.html" lang="it" hreflang="it">IT</a> · <a href="manual-appendices.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/manuel-annexes.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/manual-apendices.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1255,3 +1255,69 @@ code, pre, kbd { font-family: var(--font-mono); }
 }
 .reg-invite-box h2 { margin: 6px 0 8px; }
 .reg-invite-box p { margin: 0; max-width: 44em; color: var(--muted); }
+
+/* ---------------- manual ---------------- */
+
+.man-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding-block: 48px 72px; }
+.man-card { padding: 24px 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.man-card h2 { margin-bottom: 14px; font-size: 1.35rem; }
+.man-card ul { list-style: none; padding: 0; margin: 0; font-size: .92rem; }
+.man-card li a { color: var(--ink-soft); }
+.man-card li a:hover { color: var(--accent-dark); text-decoration: underline; }
+
+.man-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 52px; padding-block: 44px 72px; }
+.man-side { position: sticky; top: 96px; align-self: start; max-height: calc(100vh - 116px); overflow-y: auto; font-size: .88rem; }
+.man-side ul { list-style: none; padding: 0; margin: 10px 0 16px; border-left: 2px solid var(--line); }
+.man-side li { margin: 0; }
+.man-side li a { display: block; margin-left: -2px; padding: 6px 0 6px 14px; border-left: 2px solid transparent; color: var(--ink-soft); line-height: 1.4; }
+.man-side li a:hover { color: var(--accent-dark); }
+.man-side li a[aria-current="page"] { border-left-color: var(--accent); color: var(--ink); font-weight: 600; }
+.man-side-title { font-weight: 700; }
+.man-side-pdf { color: var(--accent-dark); font-weight: 600; }
+
+.man-text { max-width: 780px; min-width: 0; }
+.man-text > h2 { margin: 48px 0 14px; font-size: 1.65rem; scroll-margin-top: 96px; }
+.man-text > h3 { margin: 28px 0 8px; }
+.man-text p, .man-text li { color: var(--ink-soft); }
+.man-text .man-lead { color: var(--ink); font-size: 1.1rem; }
+.man-text li { margin-bottom: .55em; }
+.man-text b { color: var(--ink); }
+.man-text p a, .man-text li a, .man-table a { color: var(--accent-dark); }
+.man-text p a:hover, .man-text li a:hover, .man-table a:hover { text-decoration: underline; }
+.man-text code { overflow-wrap: anywhere; }
+.man-text p code, .man-text li code, .man-table code { padding: 1px 5px; border-radius: 5px; background: var(--surface-3); color: var(--ink); font-size: .86em; }
+.man-text pre code { overflow-wrap: normal; }
+.man-text .code-wrap, .man-table, .man-box { margin: 18px 0 22px; }
+
+.man-toc { margin-bottom: 30px; padding: 18px 22px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); font-size: .92rem; }
+.man-toc ul { columns: 2; column-gap: 30px; list-style: none; margin: 10px 0 0; padding: 0; }
+.man-toc li { break-inside: avoid; }
+
+.man-table { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); -webkit-overflow-scrolling: touch; }
+.man-table table { width: 100%; border-collapse: collapse; font-size: .88rem; line-height: 1.5; }
+.man-table th, .man-table td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.man-table th { background: var(--surface-2); font-weight: 700; }
+.man-table td { min-width: 110px; color: var(--ink-soft); }
+.man-table tbody tr:last-child td { border-bottom: 0; }
+.man-wide table { min-width: 720px; }
+
+.man-box { padding: 15px 18px; border-left: 4px solid var(--teal); border-radius: 6px; background: var(--teal-soft); }
+.man-box p { margin: 4px 0 0; }
+.man-tip { border-left-color: var(--amber); background: var(--amber-soft); }
+.man-warn { border-left-color: #be123c; background: #fdf1f3; }
+
+.man-pager { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 56px; }
+.man-pager a { flex: 1 1 220px; padding: 14px 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font-weight: 600; }
+.man-pager a:hover { border-color: var(--ink); }
+.man-pager small { display: block; color: var(--muted); font-weight: 400; }
+.man-next { text-align: right; }
+
+@media (max-width: 900px) {
+  .man-index, .man-layout { grid-template-columns: minmax(0, 1fr); }
+  .man-layout { padding-block: 28px 56px; }
+  .man-side { display: none; }
+}
+@media (max-width: 560px) {
+  .man-toc ul { columns: 1; }
+  .man-table td { min-width: 130px; }
+}

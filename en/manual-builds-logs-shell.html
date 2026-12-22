@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odoo builds, logs, shell and online editor | Forgia manual</title>
+  <meta name="description" content="Automatic Odoo builds on every push, live logs, shell, database access, test email and online editor: the chapter on everyday work.">
+    <link rel="canonical" href="https://forgiash.com/en/manual-builds-logs-shell.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-build-log-shell.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-builds-logs-shell.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-builds-logs-shell.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-builds-logs-shell.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-builds-logs-shell.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Forgia manual, Odoo hosting guide, Odoo.sh alternative, self-hosted Odoo">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Odoo builds, logs, shell and online editor | Forgia manual">
+  <meta property="og:description" content="Automatic Odoo builds on every push, live logs, shell, database access, test email and online editor: the chapter on everyday work.">
+  <meta property="og:url" content="https://forgiash.com/en/manual-builds-logs-shell.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Odoo builds, logs, shell and online editor | Forgia manual">
+  <meta name="twitter:description" content="Automatic Odoo builds on every push, live logs, shell, database access, test email and online editor: the chapter on everyday work.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/en/manual-builds-logs-shell.html#webpage",
+    "url": "https://forgiash.com/en/manual-builds-logs-shell.html",
+    "name": "Odoo builds, logs, shell and online editor | Forgia manual",
+    "description": "Automatic Odoo builds on every push, live logs, shell, database access, test email and online editor: the chapter on everyday work.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/manual-builds-logs-shell.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Builds, logs and shell",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/manual-builds-logs-shell.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manual",
+        "item": "https://forgiash.com/en/manual.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Builds, logs and shell",
+        "item": "https://forgiash.com/en/manual-builds-logs-shell.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../manuale-build-log-shell.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="manual-builds-logs-shell.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/manuel-builds-logs-shell.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/manual-builds-logs-shell.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Builds, logs and shell</span></div>
+        <span class="kicker">Chapter 6 · Version 1.1.2 · December 2026</span>
+        <h1>Builds, logs and shell</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Manual chapters">
+        <a class="man-side-title" href="manual.html">Contents</a>
+        <ul>
+<li><a href="manual-what-is-forgia.html">1. What Forgia is</a></li>
+<li><a href="manual-installation.html">2. Requirements and installation</a></li>
+<li><a href="manual-configuration.html">3. Configuration</a></li>
+<li><a href="manual-projects.html">4. Projects</a></li>
+<li><a href="manual-branches-environments.html">5. Branches and environments</a></li>
+<li><a href="manual-builds-logs-shell.html" aria-current="page">6. Builds, logs and shell</a></li>
+<li><a href="manual-backup-restore.html">7. Backup and restore</a></li>
+<li><a href="manual-monitoring-system.html">8. Monitoring and system</a></li>
+<li><a href="manual-security-maintenance.html">9. Security and maintenance</a></li>
+<li><a href="manual-api.html">10. API</a></li>
+<li><a href="manual-appendices.html">Appendices</a></li>
+        </ul>
+        <a class="man-side-pdf" href="../manuali/Forgia-Manual-EN.pdf">Download the PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="On this page">
+          <strong>On this page</strong>
+          <ul>
+<li><a href="#s6-1">6.1 What happens in a build</a></li>
+<li><a href="#s6-2">6.2 Build states</a></li>
+<li><a href="#s6-3">6.3 Following a build</a></li>
+<li><a href="#s6-4">6.4 Rebuilding and recreating the database</a></li>
+<li><a href="#s6-5">6.5 Shell in the container</a></li>
+<li><a href="#s6-6">6.6 Odoo server log</a></li>
+<li><a href="#s6-7">6.7 Python dependencies of modules</a></li>
+<li><a href="#s6-8">6.8 When a build fails</a></li>
+<li><a href="#s6-9">6.9 Instance monitoring</a></li>
+<li><a href="#s6-10">6.10 Caught emails (mail catcher)</a></li>
+<li><a href="#s6-11">6.11 Signing in to Odoo as administrator (Open)</a></li>
+<li><a href="#s6-12">6.12 Slow queries</a></li>
+<li><a href="#s6-13">6.13 Online editor</a></li>
+<li><a href="#s6-14">6.14 SSH access</a></li>
+<li><a href="#s6-15">6.15 Public link for clients</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">The build is the heart of Forgia: it takes the code, puts it into the right instance and leaves a readable log of what happened. This chapter explains what it does, how to follow it and what to do when it fails.</p>
+<h2 id="s6-1">6.1 What happens in a build</h2>
+<p>The sequence changes with the environment, but the first steps are shared: Forgia takes the code from the repository at the right commit, prepares the volumes, checks that the repository modules can be installed and then performs the expected operation.</p>
+<h3>Production</h3>
+<ol>
+<li>Checkout of the commit (push, merge or manual build).</li>
+<li>Backup of database and files before touching anything.</li>
+<li>Update of the repository modules with <code>-u</code>.</li>
+<li>If the update fails: restore of the backup and of the previous code, then the build ends failed.</li>
+<li>Service start and check that it answers within the timeout.</li>
+</ol>
+<h3>Staging</h3>
+<ol>
+<li>If requested, copy of the production database and filestore, then neutralisation.</li>
+<li>Update of the repository modules.</li>
+<li>Service start.</li>
+</ol>
+<h3>Development</h3>
+<ol>
+<li>New database with demo data.</li>
+<li>Installation of the repository modules (those that cannot be installed are skipped and listed in the summary).</li>
+<li>Module tests, if enabled.</li>
+<li>Service start.</li>
+</ol>
+<p>A module that depends on another repository module is installed after its dependency. If a module fails, Forgia tries to install the others and writes in the log which ones it skipped and because of what: it is the quickest way to know where to look.</p>
+<h2 id="s6-2">6.2 Build states</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">State</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><td>Queued</td><td>The build is planned but has not started yet.</td><td>Wait: another build is running on the same branch.</td></tr>
+<tr><td>Running</td><td>It is in progress.</td><td>Follow the log live.</td></tr>
+<tr><td>Succeeded</td><td>Service started, no errors in the log.</td><td>Nothing.</td></tr>
+<tr><td>With warnings</td><td>The service started, but the log contains errors: for example failed tests or a skipped module.</td><td>Read the log: the instance works, the module does not.</td></tr>
+<tr><td>Failed</td><td>The build did not reach the service.</td><td>Read the last log lines and see <a href="#s6-8">6.8</a>.</td></tr>
+</tbody>
+</table></div>
+<p>If Forgia restarts while a build is running or queued, for example while an update is being installed, that build shows as <b>Failed</b> with the line "Interrotta da un riavvio" (cut short by a restart). Forgia then queues again by itself the newest one of each branch, if it is a plain build of the code (a push or <b>Rebuild</b>), and says so in the log. It does this once only: if the new build is cut short too, it waits for the next push or <b>Rebuild</b>. Restores, imports, upgrades and databases recreated from scratch do not start again by themselves.</p>
+<div class="man-box man-note"><strong>Why "with warnings" is not an error</strong><p>In a development environment a red test must not stop you from seeing the instance: Forgia starts the service anyway and tells you something went wrong. In production the same error is a failure and the build is rolled back.</p></div>
+<h2 id="s6-3">6.3 Following a build</h2>
+<p>The <b>Build</b> tab lists the last thirty builds of the branch, newest first: commit message, short commit hash, author, when and with which outcome. Every build has a trigger (creation, push, manual, merge, restore, import, reset, rename) that says why it started.</p>
+<p>Clicking a build opens the <b>Build log</b> tab, which shows the coloured log and, while the build runs, adds the new lines every second and a half. With no build chosen, the tab shows the latest one. If you leave the tab and come back, the log is reloaded from the server: nothing is lost.</p>
+<p>When a build ends, the log stays available: it is the first thing to attach if you ask for help.</p>
+<p>To get it on the clipboard without selecting it by hand, every build in the <b>Build</b> tab has a <b>Copy log</b> button, and the <b>Build log</b> tab has <b>Copy the whole log</b> next to its header. Both copy the full log from the server, including the older lines the screen no longer shows; a message tells you how many lines were copied. It also works when you open the console over plain http.</p>
+<h2 id="s6-4">6.4 Rebuilding and recreating the database</h2>
+<p><b>Rebuild</b>, at the top right, redoes the build with the current code: it is the operation to use after a push that did not arrive, after a settings change, or when the service does not answer.</p>
+<p><b>Recreate database from scratch</b>, in the <b>Branch</b> tab, is more radical: it drops the branch database and creates it again empty, with the repository modules. In production Forgia takes a backup first, then proceeds; in the other environments it does not. It is for a corrupted database, or when you want to start clean.</p>
+<div class="man-box man-warn"><strong>Recreating the database destroys the data</strong><p>On staging and development there is no automatic backup before a reset: what was there does not come back. If you need the data, take a manual backup and wait until it is complete.</p></div>
+<h2 id="s6-5">6.5 Shell in the container</h2>
+<p>The <b>Shell</b> tab runs commands inside the branch container, like the Odoo.sh shell. Type a command and press <b>Send</b>: it runs with bash as the odoo user, and when it finishes the output appears, with the exit code when it is not zero. One command at a time and no interactive programs (editors, <code>top</code>, <code>psql</code> without <code>-c</code>): for those there is the online editor's terminal (<a href="#s6-13">6.13</a>). The container must be running.</p>
+<p>The Postgres client is already configured: <code>psql</code> connects to the branch database without credentials to type.</p>
+<div class="code-wrap"><pre class="code" id="code1"><code>psql -c "select name, state from ir_module_module where state = 'installed' order by name limit 5"
+ls /mnt/extra-addons
+odoo --version</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<div class="man-box man-warn"><strong>The shell is absolute power over the instance</strong><p>A wrong command can delete data or stop the service. Do not use it for structural changes: those belong in modules and travel with a build. And never paste commands found on the internet without reading them.</p></div>
+<h2 id="s6-6">6.6 Odoo server log</h2>
+<p>The <b>Server log</b> tab shows the last four hundred lines of the Odoo process; <b>Refresh</b> reads them again. Through the API you can ask for up to five thousand. It is where a runtime error shows up: a Python traceback, a database timeout, a module that does not load. <b>Copy the whole log</b>, next to <b>Refresh</b>, puts the lines shown on the clipboard.</p>
+<p>The build log and the server log answer different questions: the build says whether the code got in, the server says whether the application is working.</p>
+<h2 id="s6-7">6.7 Python dependencies of modules</h2>
+<p>If a module imports a Python library missing from the Odoo image, the build fails with an import error. The fix is a <code>requirements.txt</code> in the repository root: Forgia installs it into an image derived from the project, reused by later builds. It also adds by itself the libraries the modules declare in the <code>external_dependencies</code> of their manifest.</p>
+<div class="code-wrap"><pre class="code" id="code2"><code># requirements.txt in the repository root
+python-stdnum==1.20
+openpyxl==3.1.5</code></pre><button class="copy-btn" type="button" data-copy="#code2" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<p>The image is named <code>forgia-&lt;project&gt;:&lt;version&gt;-&lt;fingerprint&gt;</code> and is rebuilt when the list of libraries changes. Old images stay on disk until you remove them with the cleanup (<a href="manual-monitoring-system.html#s8-4">8.4</a>).</p>
+<h2 id="s6-8">6.8 When a build fails</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Log message</th><th scope="col">Likely cause</th><th scope="col">Fix</th></tr></thead>
+<tbody>
+<tr><td><i>Remote branch ... not found</i>, <i>couldn't find remote ref</i> or <i>git clone fallito</i></td><td>The branch does not exist on GitHub, or the token cannot see it.</td><td>Create the branch, check the name, verify the token permissions.</td></tr>
+<tr><td><i>No module named ...</i></td><td>Missing Python dependency.</td><td>Add the library to <code>requirements.txt</code>.</td></tr>
+<tr><td><i>unable to install module</i> with the module name</td><td>Missing Odoo dependency or module incompatible with the version.</td><td>Read the final summary: it names the module that caused the skip.</td></tr>
+<tr><td><i>Invalid language code</i></td><td>A module installs data for a language not loaded.</td><td>Add the language to <code>FORGIA_LANGUAGES</code> and recreate the database.</td></tr>
+<tr><td><i>port is already allocated</i></td><td>Port conflict on the server.</td><td>It should not happen with Traefik: look for foreign containers on the network.</td></tr>
+<tr><td><i>Odoo non risponde entro il tempo limite</i> (Odoo does not answer in time)</td><td>The service does not answer within the timeout (180 seconds).</td><td>Check the server log: it is often a runtime error, not a build error.</td></tr>
+</tbody>
+</table></div>
+<div class="man-box man-tip"><strong>The log rule</strong><p>The build log is written to be read top to bottom, but when something fails the line that matters is almost always the last one, or the one just before the summary. Search for <b>ERRORE</b>, <b>CRITICAL</b> or <b>Traceback</b> and start there. Error lines are red, warnings yellow, commands light blue.</p></div>
+<h2 id="s6-9">6.9 Instance monitoring</h2>
+<p>The <b>Monitoring</b> tab shows CPU and memory of the branch container, read every three seconds, with a small chart of the last two minutes. CPU is expressed as in <code>docker stats</code> (100% = one full processor), memory in MB with the available limit. If the container is stopped, the tab says so.</p>
+<p>Below is the <b>History</b>: choose the last 24 hours, last week, last month or a date range. The chart draws the average as a line and the peaks as a light band; hovering shows the value of each point. Forgia records the data every minute and only while the instance is running. For the whole server see <b>System → Trends</b> (<a href="manual-monitoring-system.html#s8-2">8.2</a>).</p>
+<h2 id="s6-10">6.10 Caught emails (mail catcher)</h2>
+<p>As on Odoo.sh, emails sent by <b>staging</b> and <b>development</b> branches never reach their recipients: Forgia's mail catcher collects them (Mailpit, a small container with at most 96 MB of memory). You can try quotations, invoices, portal invitations and notifications and see exactly what the customer would get, while nobody gets anything. <b>Production</b> uses its own mail servers and really sends: it has no such tab.</p>
+<p>How it works: outside production Forgia starts Odoo with the mail catcher as its default mail server. Neutralization turns off the mail servers copied from production, so everything falls back to it. Each branch signs in to the catcher with its own name, and the console shows only the emails of the chosen branch.</p>
+<h3>The Email tab</h3>
+<ul>
+<li>The list shows subject, sender, recipients, when it was sent and how many attachments it has; unread ones are in bold. <b>Refresh</b> reads the list again.</li>
+<li>A click opens the email: headers, attachments (a click downloads them) and the content as the customer would see it. The content runs in an isolated frame, with no scripts and no access to the console.</li>
+<li><b>Empty</b> deletes that branch's emails; the other branches keep theirs. The catcher keeps at most 5000 emails in all and deletes them by itself after 30 days.</li>
+</ul>
+<p>The tab is open to whoever can work on that branch: project Admins, Testers on staging and development, Developers on development only. Every opened email and every emptying goes into the <b>Activity</b> log (<a href="manual-configuration.html#s3-2">3.2</a>). A Forgia Admin also has the <b>Open emails</b> button at the top of the <b>System</b> page: it opens Mailpit's own page with the emails of every branch in a new tab, at <code>https://console.&lt;domain&gt;/mail/</code>, protected like the database (<a href="manual-monitoring-system.html#s8-9">8.9</a>) by an eight-hour permission that only the console grants.</p>
+<div class="man-box man-note"><strong>If the tab asks for a rebuild</strong><p>An instance started before Forgia had the mail catcher does not have the new mail server yet: the tab says so. Until its next build it sends no email (the copied servers are off); press <b>Rebuild</b> and from then on its emails land here.</p></div>
+<div class="man-box man-warn"><strong>A mail server added by hand wins</strong><p>If you turn on an outgoing mail server by hand in a staging or development database (Settings › Technical › Outgoing Mail Servers), Odoo uses it and emails are really sent, as on Odoo.sh. Do it only for a deliberate test, with test recipients.</p></div>
+<h2 id="s6-11">6.11 Signing in to Odoo as administrator (Open)</h2>
+<p>Like <b>Connect</b> on Odoo.sh, a branch's <b>Open</b> button (in the branch bar, at the top of the branch page, and <b>Odoo</b> on the project card) opens Odoo in a new tab already signed in as the <b>database administrator</b>. A collaborator needs no Odoo user and no client admin password: their Forgia user is enough.</p>
+<ul>
+<li>The role rules apply (<a href="manual-configuration.html#s3-2">3.2</a>): project Admin on every branch, Tester on staging and development, Developer on development only. When the role does not allow it, the button opens the usual Odoo login page.</li>
+<li>The user is the database's standard administrator (<i>admin</i>, base.user_admin); if it is archived, the first active user with Settings rights.</li>
+<li>Every sign-in goes to the <b>Audit log</b> (<a href="manual-configuration.html#s3-2">3.2</a>) as <i>Signed in to Odoo as admin</i>, with the person, the branch and the Odoo user.</li>
+<li>The link is valid for one minute, once, and only on that branch's address. Ctrl+click or a middle click opens the Odoo login page instead, to sign in as another user.</li>
+<li>Forgia installs nothing in Odoo and neither reads nor changes passwords: it writes a session like the one of a normal login, which ends with Odoo's <b>Log out</b>.</li>
+</ul>
+<p>To enter Odoo, Forgia creates an Odoo session for that user. It does so without starting Odoo: it reads the user from the database, writes the session into Odoo's session store and asks the running instance whether it accepts it; this usually takes less than a second. Only if the instance refuses it does Forgia use <i>odoo shell</i>, which loads every module and can take half a minute on a staging branch with many modules. On top of that Forgia prepares a session ahead of time, when you open the branch in the console and after every <b>Open</b>, and at that moment it also loads Odoo's interface, with the menus and the app icons: so even the first opening after a build does not wait for Odoo to start and prepare its files. The session prepared ahead of time never uses <i>odoo shell</i>, so the instance is not slowed down in the background. Forgia computes the session the way the branch's Odoo version does, Odoo 19 included. If the branch's domain is new and Let's Encrypt has not issued its certificate yet, <b>Open</b> does not open a page with a certificate error: the console says the certificate is being prepared and asks you to try again in a few minutes. Each prepared session goes to one browser only and is made again after a build, after 6 hours or if Odoo closed it. The time of each session and the method used are in Forgia's log (<code>docker logs forgia-api</code>).</p>
+<h3>Open as… (another user)</h3>
+<p>Like <b>Connect as</b> on Odoo.sh, the <b>Open as…</b> button at the top of the branch page opens Odoo signed in as another user of the database, to see what they see: menus, access rights, record rules, portal. The window lists the active users, internal ones first and then portal ones, tagged <i>administrator</i> or <i>portal</i>; type in the search box to filter them by name or login (the first 300 are shown). Clicking a user opens the new tab.</p>
+<p>The same rules as <b>Open</b> apply: roles, the one-minute link, no password read or changed. The <b>Activity</b> log records the login used. A portal user lands in their own area (<i>My account</i>), not in the backend.</p>
+<div class="man-box man-note"><strong>If you see "Link expired or already used"</strong><p>More than a minute went by, or the page was reloaded. Go back to the console and press <b>Open</b> again. Signing in takes a few seconds, because Forgia prepares the session inside the instance: it must be running.</p></div>
+<div class="man-box man-warn"><strong>Admin means admin</strong><p>Whoever signs in this way can do anything in the database, production included for project Admins. Give each collaborator the right role and, for people who only need to use Odoo, create a normal Odoo user in the database.</p></div>
+<h2 id="s6-12">6.12 Slow queries</h2>
+<p>Like the <b>pg_slow_queries</b> log of Odoo.sh, the <b>Slow queries</b> tab shows the queries of the branch's database that took longer than a threshold. It helps when a user says a screen is slow: you see at once which search or report weighs and, often, which table lacks an index.</p>
+<ul>
+<li><b>Log queries from</b>: the branch's threshold (100, 250, 500, 1000, 2000 or 5000 ms) or <b>off</b>, the initial value. It applies at once, even to the connections Odoo already has open.</li>
+<li><b>The heaviest</b>: the same query run with different values is grouped, with how many times, total, average and maximum time; on top the one that weighed most in the period.</li>
+<li><b>List</b>: every query with time and duration, newest first. The search box filters both parts (for example a table or field name); <b>Copy</b> copies the queries shown.</li>
+<li><b>Period</b>: the last 1, 6 or 24 hours or the last 7 days.</li>
+</ul>
+<p>PostgreSQL writes the slow queries in its log (the forgia-postgres container) with the database name: Forgia sets <code>log_min_duration_statement</code> and <code>log_line_prefix</code> and reads only the branch's lines. The Postgres log rotates by itself (5 files of 20 MB): with low thresholds on many branches the available period gets shorter.</p>
+<div class="man-box man-warn"><strong>Customer data</strong><p>Odoo writes the values inside the queries: the log holds the names, emails and other text users searched for. The tab is visible to whoever can use the branch's Server log; keep the threshold off when you do not need it, above all in production.</p></div>
+<h2 id="s6-13">6.13 Online editor</h2>
+<p>Like the Odoo.sh editor, the <b>Editor</b> button of a development or staging branch opens JupyterLab in a new tab next to its instance: the branch's code, a terminal and notebooks connected to its database. The same roles that can use the branch's Shell and Logs use it (Developer on development, Tester on staging too, Admin); production has none. The first time Forgia prepares the editor image from the branch's Odoo image, with its Python libraries: this takes a few minutes and the tab opens by itself when it is ready. Afterwards it starts in a few seconds.</p>
+<ul>
+<li><b>Code</b>: the branch's modules folder, that is the checkout of the last build, editable. It is the one Odoo reads.</li>
+<li><b>Terminal</b>: bash in the editor container, as the odoo user, with <code>git</code>, <code>psql</code> and the interactive programs the console Shell does not allow.</li>
+<li><b>"Odoo shell" notebooks</b>: as in <code>odoo shell</code>, the <code>env</code> variable is ready on the branch database, as superuser. Data changes are kept only after <code>env.cr.commit()</code>.</li>
+</ul>
+<p>To try a code change:</p>
+<ol>
+<li>Save the file in the editor.</li>
+<li>If you changed views, data or fields, type <code>odoo-update module_name</code> in the terminal (several modules separated by commas): it updates the database with the code as it is now.</li>
+<li>Press <b>Restart Odoo</b> in the console, next to Editor: Odoo reads the Python code again. It is always needed after an update.</li>
+</ol>
+<div class="man-box man-warn"><strong>Changes are lost at the next build</strong><p>As on Odoo.sh, the editor works on the build's files: <b>Rebuild</b>, a push or any new build puts back the repository's files and closes the editor. To keep a change, commit and push from the terminal. The checkout no longer holds the project token: push with your own GitHub credentials, for example <code>git push https://YOUR-USER@github.com/owner/repo.git HEAD:branch-name</code> with a personal token of yours as the password.</p></div>
+<div class="man-box man-note"><strong>Access and security</strong><p>The editor answers at the branch address, under /__forgia/ide/, only to whoever opened it from the console: a link valid once for one minute leaves an 8-hour cookie, and Forgia checks user and role again at least every 30 seconds, so whoever loses access to the project is stopped within half a minute. Every opening goes into the activity log. After 30 minutes without activity the editor stops by itself; it uses at most 2 GB of memory. Terminal and notebooks have full access to the branch database, like the Shell.</p></div>
+<h2 id="s6-14">6.14 SSH access</h2>
+<p>As on Odoo.sh, every collaborator can enter a branch's container over SSH with <b>their own key</b> and <b>the permissions of their role</b>: a real shell, with interactive programs, tab completion and the Odoo commands ready. The Shell tab's rules apply: Forgia and project Admins everywhere, Testers on development and staging, Developers on development only. Projects you do not collaborate on do not exist over SSH.</p>
+<h3>Adding your key</h3>
+<ol>
+<li>On your PC create a key if you do not have one: <code>ssh-keygen -t ed25519</code> (on Windows it also works from PowerShell).</li>
+<li>In the console open <b>Your account</b> (your name at the top) and in <b>SSH keys</b> paste the content of the file <code>~/.ssh/id_ed25519.pub</code>, then press <b>Add key</b>. If your user is linked to GitHub, <b>Import from GitHub</b> takes the public keys of your GitHub account, as Odoo.sh does.</li>
+<li>In the branch's <b>Shell</b> tab, below the console shell, there is the command to copy, for example <code>ssh -p 2222 forgia-acme-feat-1a2b@console.yourdomain.com</code>. The name before the @ is the technical name of the branch's container (<a href="manual-branches-environments.html#s5-9">5.9</a>).</li>
+</ol>
+<p>A key belongs to one user only and can be on several PCs; each user can have up to 20. ed25519, ecdsa and rsa keys of 2048 bits or more are accepted, not security keys (sk-). For each key the console shows its fingerprint, when it was added and when it was last used; <b>Remove</b> disables it at once. On the first connection the SSH client asks you to confirm the server's fingerprint: it is the one written below the keys.</p>
+<h3>Ready commands</h3>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td><code>odoo-shell</code></td><td>Odoo's Python shell on the branch's database, with <i>env</i> ready.</td></tr>
+<tr><td><code>odoo-update MODULES</code></td><td>Updates the modules (comma separated) with the current code, in a separate process.</td></tr>
+<tr><td><code>odoo-install MODULES</code></td><td>Installs the modules.</td></tr>
+<tr><td><code>odoo-restart</code></td><td>Restarts the branch's Odoo service to use the updated code: the site is back in a few seconds.</td></tr>
+<tr><td><code>odoo-test MODULES [TAGS]</code></td><td>Runs the modules' tests (/module by default). Development branches only, because it writes in the database.</td></tr>
+<tr><td><code>odoo-log [LINES]</code></td><td>As a single command from outside: the last lines of the server log (200 by default).</td></tr>
+<tr><td><code>psql</code></td><td>The branch's database, no password.</td></tr>
+<tr><td><code>odoo-help</code></td><td>The list of commands.</td></tr>
+</tbody>
+</table></div>
+<p>You can also send a single command: Forgia returns its output and exit code, handy in scripts. <code>ssh -p 2222 forgia@console.yourdomain.com</code> lists the branches your key can enter. Forgia's messages follow your PC's LANG variable (Italian, English, Spanish or French); without it they are in Italian.</p>
+<div class="code-wrap"><pre class="code" id="code3"><code>ssh -p 2222 forgia-acme-feat-1a2b@console.yourdomain.com
+ssh -p 2222 forgia-acme-feat-1a2b@console.yourdomain.com odoo-update my_module
+ssh -p 2222 forgia-acme-feat-1a2b@console.yourdomain.com odoo-log 500 &gt; log.txt</code></pre><button class="copy-btn" type="button" data-copy="#code3" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<div class="man-box man-note"><strong>Access and security</strong><p>Keys only, no passwords; no port forwarding and no SFTP (for files use the online editor or Git). Every session and every single command goes in the activity log with user and IP; commands typed inside a session do not, for those there is the console shell. Every 30 seconds Forgia checks user and role again: whoever is removed from the project, deactivated or changes role is disconnected within half a minute. At most 8 sessions per user. Like the console shell, the session has full access to the branch's database.</p></div>
+<div class="man-box man-warn"><strong>Port and file changes</strong><p>Forgia answers on port 2222 of the server (<a href="manual-installation.html#s2-6">2.6</a>). install-vps.sh opens it in the ufw firewall; if the VPS provider has a firewall of its own (for example the one in the Aruba Cloud panel), open it there too. As in the editor, branch files changed over SSH are lost at the next build: code is changed with Git.</p></div>
+<h2 id="s6-15">6.15 Public link for clients</h2>
+<p>To let a client try a development or staging branch without giving them a Forgia account: a link that opens Odoo already signed in as the Odoo user you choose. Project Admins manage it in the <b>Branch</b> tab, box <b>Public link for clients</b>. Production never has a public link.</p>
+<ol>
+<li>Open the branch, <b>Branch</b> tab, and tick <b>Public link on</b>.</li>
+<li>In <b>Enter Odoo as</b> type the Odoo user's login: the list offers the database's active users, like <b>Open as…</b> (<a href="#s6-11">6.11</a>). Empty means the administrator.</li>
+<li>Choose the <b>Expiry</b>: 1, 7, 30 or 90 days, or none. Press <b>Save</b>.</li>
+<li>Press <b>Copy</b> and send the link to the client. It looks like <code>https://&lt;branch&gt;/__forgia/connect/demo/&lt;code&gt;</code>.</li>
+</ol>
+<p>At every opening Forgia creates a new Odoo session for that user, as <b>Open</b> does, and takes the visitor to /web. The visitor's browser keeps the session for one day at most, and never past the expiry: after that, opening the link again is enough. In the activity log every opening appears as <b>Demo opened from the public link</b>, with the visitor's IP address; in the branch list, next to the status, <b>public</b> appears.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Situation</th><th scope="col">What the visitor sees</th></tr></thead>
+<tbody>
+<tr><td>Link expired, off or replaced</td><td>A page <i>This link is not valid or has expired</i>, in their browser's language (code 403).</td></tr>
+<tr><td>Instance stopped</td><td><i>The demo is not running right now</i> (503): start or rebuild the branch.</td></tr>
+<tr><td>More than 20 openings in 10 minutes</td><td><i>Too many openings in a short time</i> (429).</td></tr>
+<tr><td>Odoo user not found or deactivated</td><td><i>The demo could not be opened</i> (502); the reason is in the activity log.</td></tr>
+</tbody>
+</table></div>
+<h3>New link and turning it off</h3>
+<p><b>New link</b> creates a new code: the previous link stops working at once. Clearing the tick and pressing <b>Save</b> turns the link off. Every save restarts the expiry from today. Turning the link off does not close sessions already open in browsers, which last one day at most: to close them at once, change the Odoo user's password or deactivate it.</p>
+<div class="man-box man-warn"><strong>Who gets in and with which data</strong><p>The visitor can do in Odoo everything the chosen user can do: make a user with few permissions for the demo, and do not use the administrator if the link leaves the company. Staging, and a development branch that starts from production (<a href="manual-branches-environments.html#s5-10">5.10</a>), hold a neutralized copy of real data: customers, prices, invoices. For a public demo use a development branch with demo data. The link alone is enough to get in: treat it like a password.</p></div>
+        <nav class="man-pager" aria-label="Manual chapters">
+          <a class="man-prev" rel="prev" href="manual-branches-environments.html"><small>Previous</small>5. Branches and environments</a>
+<a class="man-next" rel="next" href="manual-backup-restore.html"><small>Next</small>7. Backup and restore</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../manuale-build-log-shell.html" lang="it" hreflang="it">IT</a> · <a href="manual-builds-logs-shell.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/manuel-builds-logs-shell.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/manual-builds-logs-shell.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

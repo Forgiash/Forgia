@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configurar Forgia: usuarios, roles, GitHub | Manual</title>
+  <meta name="description" content="Variables de configuración, usuarios, roles y colaboradores, token de emergencia y conexión con GitHub: cómo preparar Forgia para alojar Odoo.">
+    <link rel="canonical" href="https://forgiash.com/es/manual-configuracion.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-configurazione.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-configuration.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-configuration.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-configuracion.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-configuration.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="manual Forgia, guía hosting Odoo, alternativa a Odoo.sh, Odoo self-hosted">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:title" content="Configurar Forgia: usuarios, roles, GitHub | Manual">
+  <meta property="og:description" content="Variables de configuración, usuarios, roles y colaboradores, token de emergencia y conexión con GitHub: cómo preparar Forgia para alojar Odoo.">
+  <meta property="og:url" content="https://forgiash.com/es/manual-configuracion.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hosting Odoo autoalojado · alternativa a Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Configurar Forgia: usuarios, roles, GitHub | Manual">
+  <meta name="twitter:description" content="Variables de configuración, usuarios, roles y colaboradores, token de emergencia y conexión con GitHub: cómo preparar Forgia para alojar Odoo.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "es",
+    "description": "Forgia es la alternativa open source y 100 % gratuita a Odoo.sh: código en GitHub, instancias Odoo en Docker, producción, staging y desarrollo, copias de seguridad, enlace público de demostración y API REST. En tu servidor o NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/es/manual-configuracion.html#webpage",
+    "url": "https://forgiash.com/es/manual-configuracion.html",
+    "name": "Configurar Forgia: usuarios, roles, GitHub | Manual",
+    "description": "Variables de configuración, usuarios, roles y colaboradores, token de emergencia y conexión con GitHub: cómo preparar Forgia para alojar Odoo.",
+    "inLanguage": "es",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/es/manual-configuracion.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Configuración",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/es/manual-configuracion.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Inicio",
+        "item": "https://forgiash.com/es/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manual",
+        "item": "https://forgiash.com/es/manual.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Configuración",
+        "item": "https://forgiash.com/es/manual-configuracion.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hosting para Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navegación">
+        <a href="index.html">Inicio</a>
+        <a href="funciones.html">Funciones</a>
+        <a href="comparacion.html">Comparación</a>
+        <a href="instalacion.html">Instalación</a>
+        <a href="videos.html">Vídeos</a>
+        <a href="licencia.html">Licencia</a>
+        <a href="registro.html">Registrarse</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <a class="lang-btn" href="../manuale-configurazione.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/manual-configuration.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn" href="../fr/manuel-configuration.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn is-active" href="manual-configuracion.html" lang="es" hreflang="es" aria-current="true">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir el menú">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Inicio</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Configuración</span></div>
+        <span class="kicker">Capítulo 3 · Versión 1.1.2 · Diciembre 2026</span>
+        <h1>Configuración</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Capítulos del manual">
+        <a class="man-side-title" href="manual.html">Índice</a>
+        <ul>
+<li><a href="manual-que-es-forgia.html">1. Qué es Forgia</a></li>
+<li><a href="manual-instalacion.html">2. Requisitos e instalación</a></li>
+<li><a href="manual-configuracion.html" aria-current="page">3. Configuración</a></li>
+<li><a href="manual-proyectos.html">4. Proyectos</a></li>
+<li><a href="manual-branches-entornos.html">5. Branches y entornos</a></li>
+<li><a href="manual-builds-logs-shell.html">6. Builds, logs y shell</a></li>
+<li><a href="manual-copias-restauracion.html">7. Copias de seguridad y restauración</a></li>
+<li><a href="manual-monitorizacion-sistema.html">8. Monitorización y sistema</a></li>
+<li><a href="manual-seguridad-mantenimiento.html">9. Seguridad y mantenimiento</a></li>
+<li><a href="manual-api.html">10. API</a></li>
+<li><a href="manual-apendices.html">Apéndices</a></li>
+        </ul>
+        <a class="man-side-pdf" href="../manuali/Forgia-Manual-ES.pdf">Descargar el PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="En esta página">
+          <strong>En esta página</strong>
+          <ul>
+<li><a href="#s3-1">3.1 Las variables que importan</a></li>
+<li><a href="#s3-2">3.2 Acceso: usuarios, roles, colaboradores y token de emergencia</a></li>
+<li><a href="#s3-3">3.3 Dominio y direcciones de las instancias</a></li>
+<li><a href="#s3-4">3.4 Red Docker</a></li>
+<li><a href="#s3-5">3.5 GitHub</a></li>
+<li><a href="#s3-6">3.6 Idiomas de las bases de datos nuevas</a></li>
+<li><a href="#s3-7">3.7 Dónde están los datos</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">Toda la configuración de Forgia está en un archivo <code>.env</code> junto a <code>docker-compose.yml</code>. Las variables también pueden venir del entorno: las que tienen el prefijo <code>FORGIA_</code> ganan sobre el archivo.</p>
+<h2 id="s3-1">3.1 Las variables que importan</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Variable</th><th scope="col">Por defecto</th><th scope="col">Para qué sirve</th></tr></thead>
+<tbody>
+<tr><td>FORGIA_API_TOKEN</td><td>change-me</td><td>El token de emergencia: cuenta como Admin de Forgia en la consola y en la API (<a href="#s3-2">3.2</a>). Cámbialo siempre.</td></tr>
+<tr><td>FORGIA_BASE_DOMAIN</td><td>forgia.localhost</td><td>El dominio bajo el que nacen las direcciones de las instancias.</td></tr>
+<tr><td>FORGIA_CERT_RESOLVER</td><td>le</td><td><b>le</b> para Let's Encrypt, <b>self</b> para la autoridad privada, vacío para HTTP.</td></tr>
+<tr><td>FORGIA_PUBLIC_PORT</td><td>(vacío)</td><td>Puerto que se añade a las URL cuando Traefik no está en 80/443.</td></tr>
+<tr><td>FORGIA_HTTP_PORT</td><td>80</td><td>Puerto HTTP de Traefik en el servidor; vacío: ninguno. Lo escribe install-vps.sh (<a href="manual-instalacion.html#s2-6">2.6</a>).</td></tr>
+<tr><td>FORGIA_HTTPS_PORT</td><td>443</td><td>Puerto HTTPS de Traefik en el servidor. Lo escribe install-vps.sh (<a href="manual-instalacion.html#s2-6">2.6</a>).</td></tr>
+<tr><td>FORGIA_DATA_DIR</td><td>/srv/forgia</td><td>Carpeta con copias de seguridad, fuentes, certificados y la base de datos SQLite.</td></tr>
+<tr><td>FORGIA_DATABASE_URL</td><td>sqlite:///./forgia.db</td><td>Base de datos de la plataforma: SQLite o Postgres.</td></tr>
+<tr><td>FORGIA_PG_PASSWORD</td><td>odoo</td><td>Contraseña del usuario Postgres compartido.</td></tr>
+<tr><td>FORGIA_DB_TOOL</td><td>adminer</td><td>Herramienta de base de datos: <code>adminer</code> o <code>pgadmin</code> (la escribe la instalación, con <code>COMPOSE_PROFILES</code>).</td></tr>
+<tr><td>FORGIA_DB_PASSWORD</td><td>(vacío)</td><td>Contraseña del usuario Postgres <code>forgia</code> con el que entra la herramienta; vacía: entra el usuario de Odoo.</td></tr>
+<tr><td>FORGIA_PROD_WORKERS</td><td>2</td><td>Workers de Odoo en producción; 0 en máquinas con poca RAM.</td></tr>
+<tr><td>FORGIA_LANGUAGES</td><td>it_IT</td><td>Idiomas cargados en cada base de datos nueva.</td></tr>
+<tr><td>FORGIA_ENTERPRISE_DIR</td><td>(vacío)</td><td>Carpeta con los módulos Enterprise, si los tienes.</td></tr>
+<tr><td>FORGIA_GITHUB_CLIENT_ID / _SECRET</td><td>(vacío)</td><td>OAuth App de GitHub para el botón Iniciar sesión con GitHub (sección <a href="#s3-2">3.2</a>).</td></tr>
+</tbody>
+</table></div>
+<p>La lista completa, con los valores por defecto, está en el apéndice A. Después de cambiar el archivo <code>.env</code>, reinicia los contenedores con <code>docker compose up -d</code>: las variables se leen al arrancar.</p>
+<h2 id="s3-2">3.2 Acceso: usuarios, roles, colaboradores y token de emergencia</h2>
+<p>Cada persona entra en la consola con su propio <b>nombre de usuario</b> y <b>contraseña</b>, opcionalmente con <b>verificación en dos pasos</b>, o con el botón <b>Iniciar sesión con GitHub</b>. Una sesión dura 12 horas. Las contraseñas se guardan cifradas (hash); tras 5 intentos fallidos con el mismo nombre hay que esperar 10 minutos.</p>
+<h3>Dos tipos de usuario</h3>
+<ul>
+<li><b>Admin de Forgia</b>: ve todos los proyectos con plenos poderes, la página Sistema, la base de datos (Adminer o pgAdmin), los usuarios y el registro de actividad. Crea y elimina proyectos.</li>
+<li><b>Usuario</b>: ve solo los proyectos en los que <b>colabora</b>; los demás no existen para él. En cada uno tiene el rol que se le ha dado.</li>
+</ul>
+<h3>Roles en un proyecto (pestaña Colaboradores)</h3>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Rol</th><th scope="col">Qué puede hacer en el proyecto</th></tr></thead>
+<tbody>
+<tr><td>Admin</td><td>Todo: ajustes del proyecto, colaboradores, paso a producción, copias de seguridad (crear, descargar, restaurar, eliminar) y cualquier acción en cualquier branch.</td></tr>
+<tr><td>Tester</td><td>En los branches de desarrollo y de staging: reconstruir, recrear la base de datos, logs, shell, editor online, correos capturados, monitorización, ajustes del branch, branches nuevos. Nunca en producción.</td></tr>
+<tr><td>Developer</td><td>Lo mismo que un Tester, pero solo en los branches de desarrollo.</td></tr>
+</tbody>
+</table></div>
+<p>Todos los colaboradores ven el proyecto, sus branches y el historial de builds con sus logs. Son los mismos roles que en Odoo.sh. Los botones y pestañas que el rol no permite están ocultos, y la API los rechaza de todas formas.</p>
+<p>En la pestaña <b>Colaboradores</b> del proyecto, un Admin del proyecto (o de Forgia) añade una persona de la lista de usuarios, cambia su rol o la quita. Quien es quitado deja de ver el proyecto al instante.</p>
+<h3>Usuarios (Sistema → Usuarios)</h3>
+<p>Arriba está la lista <b>Usuarios de Forgia</b>: para cada persona el nombre de usuario (con <i>tú</i> junto al tuyo), el último acceso, <i>desactivado</i> si está bloqueado, <i>2FA</i> si la verificación en dos pasos está activa, el nombre de GitHub vinculado y, para los Usuarios, en cuántos proyectos colabora. Los comandos están en la misma fila:</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Comando</th><th scope="col">Qué hace</th></tr></thead>
+<tbody>
+<tr><td><b>Tipo</b></td><td>Admin de Forgia o Usuario. Se aplica desde el próximo inicio de sesión.</td></tr>
+<tr><td><b>GitHub…</b></td><td>Vincula o desvincula el nombre de usuario de GitHub que la persona puede usar con <b>Iniciar sesión con GitHub</b>.</td></tr>
+<tr><td><b>Restablecer 2FA</b></td><td>Solo cuando la verificación en dos pasos está activa: para quien ha perdido el teléfono. En el siguiente acceso basta con la contraseña.</td></tr>
+<tr><td><b>Contraseña nueva</b></td><td>Genera una aleatoria y la muestra una sola vez: comunícala tú.</td></tr>
+<tr><td><b>Desactivar</b> / <b>Reactivar</b></td><td>Bloquea el acceso sin eliminar a la persona ni sus colaboraciones.</td></tr>
+<tr><td><b>Eliminar</b></td><td>Elimina el usuario, tras una confirmación. No puedes eliminarte a ti mismo.</td></tr>
+</tbody>
+</table></div>
+<p>La última fila recuerda el <b>token de emergencia</b>, que no se puede modificar aquí. Debajo de la lista, <b>Añadir un usuario</b> crea una persona con un nombre de usuario (3-40 caracteres: minúsculas, cifras, punto, guion), una contraseña de al menos 10 caracteres, un tipo y, opcionalmente, su usuario de GitHub. Un cambio de tipo, una desactivación o una contraseña nueva cierra al instante la sesión de los navegadores de esa persona.</p>
+<h3>Tu cuenta y la verificación en dos pasos</h3>
+<p>Pulsando en su nombre arriba, junto a <b>Cerrar sesión</b>, cada uno cambia su propia contraseña y activa la verificación en dos pasos: escanea el código QR con una app como Google Authenticator, Microsoft Authenticator o 1Password y confirma con el código de 6 cifras. A partir de entonces, después de la contraseña la consola pide también el código de la app. Cada código sirve una sola vez. Para desactivarla hacen falta la contraseña y un código.</p>
+<h3>Iniciar sesión con GitHub</h3>
+<p>Opcional, como en Odoo.sh: la persona entra con su propia cuenta de GitHub, y por tanto con la verificación en dos pasos de GitHub. Para activarlo:</p>
+<ol>
+<li>En GitHub: <b>Settings → Developer settings → OAuth Apps → New OAuth App</b>. Homepage URL: la dirección de la consola. Authorization callback URL: <code>https://console.&lt;dominio&gt;/api/auth/github/callback</code> (con el puerto, si la consola usa uno).</li>
+<li>Copia el Client ID y un nuevo Client secret en el <code>.env</code> como <code>FORGIA_GITHUB_CLIENT_ID</code> y <code>FORGIA_GITHUB_CLIENT_SECRET</code>, y reinicia la API (o vuelve a ejecutar <code>installa-forgia.cmd</code>).</li>
+<li>En Sistema → Usuarios, vincula cada persona a su usuario de GitHub. La ventana de acceso muestra entonces <b>Iniciar sesión con GitHub</b>; una cuenta de GitHub no vinculada se rechaza.</li>
+</ol>
+<div class="man-box man-warn"><strong>GitHub usa la cuenta ya abierta en el navegador</strong><p><b>Iniciar sesión con GitHub</b> no pregunta qué cuenta usar: si el navegador ya tiene la sesión abierta en github.com, GitHub autoriza esa cuenta (la primera vez solo pide confirmación). Para entrar con otra cuenta de GitHub, por ejemplo para probar el usuario de un compañero, usa una ventana de incógnito (o privada) o cierra antes la sesión en github.com. Si la cuenta no está vinculada a ningún usuario activo, la consola lo dice y no te deja entrar.</p></div>
+<h3>Actividad (Sistema → Actividad)</h3>
+<p>Cada acción que cambia algo se registra con fecha, persona, rol, objeto y dirección IP: accesos correctos y fallidos (contraseña, código o GitHub), builds, recreaciones de bases de datos, copias y restauraciones, descargas, ajustes, usuarios y colaboradores, cada comando de la shell, la apertura de la base de datos. Puedes filtrar por persona; las entradas se conservan un año.</p>
+<h3>Token de emergencia</h3>
+<ul>
+<li><code>FORGIA_API_TOKEN</code> del <code>.env</code> sigue siendo válido y cuenta como Admin de Forgia: úsalo para el primer acceso, cuando todavía no hay usuarios, si todos los Admin han perdido el acceso, y para los scripts que llaman a la API.</li>
+<li>Úsalo con el enlace <b>Usar el token de emergencia</b> de la ventana de acceso. En el registro de actividad sus acciones aparecen como <i>token de emergencia</i>.</li>
+<li>Para cambiarlo, edita la variable y reinicia la API. No lo pongas nunca en un repositorio, una captura de pantalla o un mensaje: si ha circulado, cámbialo enseguida.</li>
+<li>El botón <b>Cerrar sesión</b> termina la sesión en el navegador. La ventana de acceso también permite elegir el idioma de la consola.</li>
+</ul>
+<div class="man-box man-note"><strong>Contraseñas y tokens viajan por HTTPS</strong><p>En las llamadas va en <code>Authorization: Bearer ...</code>; en los WebSocket en <code>?token=</code>. Si dejas Forgia en HTTP, cualquiera que escuche en la red puede leer contraseñas y tokens: usa siempre HTTPS, aunque sea con la autoridad privada.</p></div>
+<h2 id="s3-3">3.3 Dominio y direcciones de las instancias</h2>
+<p>La dirección se compone de tres partes: dominio base, nombre del proyecto y nombre del branch. La producción está en el dominio del proyecto, los demás branches añaden su propio nombre.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Entorno</th><th scope="col">Regla</th><th scope="col">Ejemplo</th></tr></thead>
+<tbody>
+<tr><td>Producción</td><td>proyecto.dominio</td><td>acme.odoo.ejemplo.com</td></tr>
+<tr><td>Staging o desarrollo</td><td>proyecto-branch.dominio</td><td>acme-hotfix.odoo.ejemplo.com</td></tr>
+<tr><td>Con un puerto público</td><td>...:puerto</td><td>acme.odoo.ejemplo.com:8444</td></tr>
+</tbody>
+</table></div>
+<p>Además de esta dirección, cada branch puede responder también en dominios tuyos, por ejemplo www.miempresa.es: ver <a href="manual-branches-entornos.html#s5-11">5.11</a>.</p>
+<p>El nombre del branch se normaliza: las mayúsculas pasan a minúsculas, los espacios y símbolos pasan a guiones. Un branch llamado <code>Feature/New-Stock</code> se convierte en <code>acme-feature-new-stock</code>. El nombre del proyecto, en cambio, se elige una vez: 3–40 caracteres, minúsculas, cifras y guiones, y no cambia nunca, porque está cosido en los nombres de contenedor, base de datos y volumen.</p>
+<h2 id="s3-4">3.4 Red Docker</h2>
+<p>Todos los contenedores están en una red interna dedicada (<code>forgia</code>). El script de instalación elige una subred que no se solape con las ya presentes en el servidor, porque una colisión de red es una de las averías más molestas de diagnosticar. Si añades un servicio tú mismo, ponlo en la misma red y declárala como externa en tu archivo compose.</p>
+<div class="man-box man-warn"><strong>No cambies la subred con los contenedores en marcha</strong><p>Cambiar <code>FORGIA_SUBNET</code> obliga a recrear la red y los contenedores: las instancias se detienen unos minutos. Hazlo en una ventana de mantenimiento.</p></div>
+<h2 id="s3-5">3.5 GitHub</h2>
+<p>Forgia habla con GitHub de dos formas: lee el código (clone y fetch) y, si lo permites, hace el merge en producción. Los repositorios privados necesitan un token.</p>
+<ol>
+<li>Crea en GitHub un token <b>fine-grained</b> con <b>Contents: read and write</b>, limitado al repositorio del proyecto. La lectura sirve para clonar, la escritura para el merge. Para las funciones descritas abajo añade <b>Commit statuses: read and write</b> y <b>Webhooks: read and write</b>.</li>
+<li>Pégalo al crear el proyecto, o después en <b>Proyecto → Nuevo token de GitHub</b>. Dejar el campo vacío conserva el token existente.</li>
+<li>Abre el repositorio en GitHub: <b>Settings → Webhooks → Add webhook</b>.</li>
+<li>Pega la <b>Payload URL</b> y el <b>Secret</b> que la consola muestra en <b>Proyecto → Webhook de GitHub</b>, elige <b>application/json</b> y solo el evento <b>push</b>.</li>
+</ol>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Campo del webhook</th><th scope="col">Valor</th></tr></thead>
+<tbody>
+<tr><td>Payload URL</td><td>https://console.tudominio.com/api/webhooks/github</td></tr>
+<tr><td>Content type</td><td>application/json</td></tr>
+<tr><td>Secret</td><td>El valor que la consola muestra para ese proyecto</td></tr>
+<tr><td>Events</td><td>solo <b>push</b></td></tr>
+</tbody>
+</table></div>
+<p>La firma HMAC del webhook impide que otros inicien builds. Si el webhook responde 403 el secreto no coincide, o el repositorio del push no es el configurado en el proyecto; si responde 404 la URL es incorrecta o el contenedor no es accesible. El <i>ping</i> que GitHub envía al crear el webhook responde con los proyectos que ha encontrado: demuestra que la configuración es correcta.</p>
+<h3>Resultado de las builds en GitHub</h3>
+<p>Como Odoo.sh, Forgia escribe en GitHub el resultado de cada build junto a su commit: <b>en curso</b> cuando empieza, después <b>correcta</b> o <b>fallida</b>, con el nombre <b>forgia/&lt;branch&gt;</b> y el enlace al log de la build en la consola. Lo ves en la lista de commits y en las pull requests. Necesita el permiso <b>Commit statuses</b>; sin él, el log de la build lo dice y la build sigue con normalidad. Se desactiva en <b>Proyecto → Escribir en GitHub el resultado de cada build</b>. Las descripciones están en el idioma elegido para las notificaciones (<a href="manual-monitorizacion-sistema.html#s8-11">8.11</a>).</p>
+<h3>Comprobación del webhook</h3>
+<p>El botón <b>Comprobar el webhook</b> en <b>Proyecto → Webhook de GitHub</b> lee de GitHub el webhook que apunta a Forgia y comprueba dirección, secret, evento push, content type, verificación SSL adecuada al certificado de Forgia y resultado de la última entrega. También muestra cuándo Forgia recibió el último evento.</p>
+<ul>
+<li><b>Enviar un ping</b>: GitHub envía enseguida un evento de prueba; tras unos segundos la comprobación muestra si ha llegado.</li>
+<li><b>Corregir el webhook</b> (o <b>Crear el webhook</b> si falta): pone la dirección de esta Forgia, el secret del proyecto, solo el evento push y application/json. Útil tras un cambio de dominio o de puerto.</li>
+<li>Necesita el permiso <b>Webhooks</b>; sin él, la consola lo dice y el webhook se comprueba a mano en GitHub con los valores de la tabla.</li>
+</ul>
+<h2 id="s3-6">3.6 Idiomas de las bases de datos nuevas</h2>
+<p><code>FORGIA_LANGUAGES</code> enumera los idiomas cargados en cada base de datos nueva (separados por comas, por ejemplo <code>it_IT,en_US</code>). Hace falta porque muchos módulos y temas instalan datos traducidos y fallan con <i>Invalid language code</i> si falta el idioma. Se puede añadir después, pero las bases de datos ya creadas se deben actualizar aparte.</p>
+<h2 id="s3-7">3.7 Dónde están los datos</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Ruta</th><th scope="col">Contenido</th></tr></thead>
+<tbody>
+<tr><td>/srv/forgia/forgia.db</td><td>Base de datos de la plataforma (con SQLite)</td></tr>
+<tr><td>/srv/forgia/backups/&lt;proyecto&gt;/</td><td>Copias de seguridad: dump de la base de datos y archivo de los ficheros</td></tr>
+<tr><td>/srv/forgia/src/&lt;proyecto&gt;/&lt;branch&gt;/</td><td>Copia de trabajo del repositorio</td></tr>
+<tr><td>/srv/forgia/tls/</td><td>Claves y certificados de la autoridad privada</td></tr>
+<tr><td>/srv/forgia/backups/imports/</td><td>Zips de Odoo.sh subidos y todavía no importados</td></tr>
+<tr><td>/srv/forgia/enterprise/</td><td>Módulos Enterprise, una carpeta por versión (si está activo)</td></tr>
+<tr><td>Volumen <code>forgia-...-data</code></td><td>Filestore de cada instancia</td></tr>
+</tbody>
+</table></div>
+<p>Con <code>/srv/forgia</code> en un disco propio, guardar toda esa carpeta significa guardar Forgia. Pero las bases de datos de Odoo no están ahí: viven en el volumen de Postgres y se deben exportar mediante las copias de seguridad.</p>
+        <nav class="man-pager" aria-label="Capítulos del manual">
+          <a class="man-prev" rel="prev" href="manual-instalacion.html"><small>Anterior</small>2. Requisitos e instalación</a>
+<a class="man-next" rel="next" href="manual-proyectos.html"><small>Siguiente</small>4. Proyectos</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hosting para Odoo</span></span>
+          </a>
+          <p class="mt-2">Una alternativa autoalojada a Odoo.sh: tu servidor, tus datos, tus copias de seguridad.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Producto</h4>
+          <ul>
+            <li><a href="funciones.html">Funciones</a></li>
+            <li><a href="comparacion.html">Comparación</a></li>
+            <li><a href="instalacion.html">Instalación</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Recursos</h4>
+          <ul>
+            <li><a href="manual.html">Manual en línea</a></li>
+            <li><a href="../manuali/Forgia-Manual-ES.pdf">Manual PDF</a></li>
+            <li><a href="instalacion.html#api">Resumen de la API</a></li>
+            <li><a href="videos.html">Vídeo tutorial</a></li>
+            <li><a href="licencia.html">Licencia</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Código en GitHub</a></li>
+            <li><a href="instalacion.html#sicurezza">Lista de seguridad</a></li>
+            <li><a href="registro.html">Registrarse para las actualizaciones</a></li>
+            <li><a href="privacidad.html">Privacidad</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Nota</h4>
+          <p class="note">Forgia es un proyecto independiente. Odoo es una marca registrada de Odoo S.A. Este sitio no está afiliado a Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construido con Docker y Odoo.</span></p>
+        <p><span>Idiomas</span> · <a href="../manuale-configurazione.html" lang="it" hreflang="it">IT</a> · <a href="../en/manual-configuration.html" lang="en" hreflang="en">EN</a> · <a href="../fr/manuel-configuration.html" lang="fr" hreflang="fr">FR</a> · <a href="manual-configuracion.html" lang="es" hreflang="es" aria-current="true">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Branches de Odoo: producción, staging, desarrollo | Forgia</title>
+  <meta name="description" content="Cómo funcionan los branches de producción, staging y desarrollo para Odoo en Forgia: creación, copia de la base de datos, merge y operaciones diarias.">
+    <link rel="canonical" href="https://forgiash.com/es/manual-branches-entornos.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-branch-ambienti.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-branches-environments.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-branches-environnements.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-branches-entornos.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-branches-environments.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="manual Forgia, guía hosting Odoo, alternativa a Odoo.sh, Odoo self-hosted">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:title" content="Branches de Odoo: producción, staging, desarrollo | Forgia">
+  <meta property="og:description" content="Cómo funcionan los branches de producción, staging y desarrollo para Odoo en Forgia: creación, copia de la base de datos, merge y operaciones diarias.">
+  <meta property="og:url" content="https://forgiash.com/es/manual-branches-entornos.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hosting Odoo autoalojado · alternativa a Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Branches de Odoo: producción, staging, desarrollo | Forgia">
+  <meta name="twitter:description" content="Cómo funcionan los branches de producción, staging y desarrollo para Odoo en Forgia: creación, copia de la base de datos, merge y operaciones diarias.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "es",
+    "description": "Forgia es la alternativa open source y 100 % gratuita a Odoo.sh: código en GitHub, instancias Odoo en Docker, producción, staging y desarrollo, copias de seguridad, enlace público de demostración y API REST. En tu servidor o NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/es/manual-branches-entornos.html#webpage",
+    "url": "https://forgiash.com/es/manual-branches-entornos.html",
+    "name": "Branches de Odoo: producción, staging, desarrollo | Forgia",
+    "description": "Cómo funcionan los branches de producción, staging y desarrollo para Odoo en Forgia: creación, copia de la base de datos, merge y operaciones diarias.",
+    "inLanguage": "es",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/es/manual-branches-entornos.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Branches y entornos",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/es/manual-branches-entornos.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Inicio",
+        "item": "https://forgiash.com/es/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manual",
+        "item": "https://forgiash.com/es/manual.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Branches y entornos",
+        "item": "https://forgiash.com/es/manual-branches-entornos.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hosting para Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navegación">
+        <a href="index.html">Inicio</a>
+        <a href="funciones.html">Funciones</a>
+        <a href="comparacion.html">Comparación</a>
+        <a href="instalacion.html">Instalación</a>
+        <a href="videos.html">Vídeos</a>
+        <a href="licencia.html">Licencia</a>
+        <a href="registro.html">Registrarse</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <a class="lang-btn" href="../manuale-branch-ambienti.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/manual-branches-environments.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn" href="../fr/manuel-branches-environnements.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn is-active" href="manual-branches-entornos.html" lang="es" hreflang="es" aria-current="true">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir el menú">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Inicio</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Branches y entornos</span></div>
+        <span class="kicker">Capítulo 5 · Versión 1.1.2 · Diciembre 2026</span>
+        <h1>Branches y entornos</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Capítulos del manual">
+        <a class="man-side-title" href="manual.html">Índice</a>
+        <ul>
+<li><a href="manual-que-es-forgia.html">1. Qué es Forgia</a></li>
+<li><a href="manual-instalacion.html">2. Requisitos e instalación</a></li>
+<li><a href="manual-configuracion.html">3. Configuración</a></li>
+<li><a href="manual-proyectos.html">4. Proyectos</a></li>
+<li><a href="manual-branches-entornos.html" aria-current="page">5. Branches y entornos</a></li>
+<li><a href="manual-builds-logs-shell.html">6. Builds, logs y shell</a></li>
+<li><a href="manual-copias-restauracion.html">7. Copias de seguridad y restauración</a></li>
+<li><a href="manual-monitorizacion-sistema.html">8. Monitorización y sistema</a></li>
+<li><a href="manual-seguridad-mantenimiento.html">9. Seguridad y mantenimiento</a></li>
+<li><a href="manual-api.html">10. API</a></li>
+<li><a href="manual-apendices.html">Apéndices</a></li>
+        </ul>
+        <a class="man-side-pdf" href="../manuali/Forgia-Manual-ES.pdf">Descargar el PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="En esta página">
+          <strong>En esta página</strong>
+          <ul>
+<li><a href="#s5-1">5.1 El modelo</a></li>
+<li><a href="#s5-2">5.2 Crear un branch</a></li>
+<li><a href="#s5-3">5.3 Staging: la copia de producción</a></li>
+<li><a href="#s5-4">5.4 Desarrollo: una base de datos nueva</a></li>
+<li><a href="#s5-5">5.5 Build automática por branch</a></li>
+<li><a href="#s5-6">5.6 Pasar un branch a producción</a></li>
+<li><a href="#s5-7">5.7 Renombrar un branch</a></li>
+<li><a href="#s5-8">5.8 Eliminar un branch</a></li>
+<li><a href="#s5-9">5.9 Nombres técnicos</a></li>
+<li><a href="#s5-10">5.10 Opciones de las builds de desarrollo</a></li>
+<li><a href="#s5-11">5.11 Dominios personalizados</a></li>
+<li><a href="#s5-12">5.12 Versión de Odoo por branch</a></li>
+<li><a href="#s5-13">5.13 Migración de la base de datos</a></li>
+<li><a href="#s5-14">5.14 Migrar la producción</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">Cada branch es una instancia completa: contenedor, base de datos, filestore y dirección. Así Forgia mantiene separados producción, staging y desarrollo sin duplicar la configuración.</p>
+<h2 id="s5-1">5.1 El modelo</h2>
+<div class="man-table man-wide" tabindex="0"><table>
+<thead><tr><th scope="col">Tipo</th><th scope="col">Quién lo crea</th><th scope="col">Base de datos</th><th scope="col">Para qué sirve</th></tr></thead>
+<tbody>
+<tr><td>Producción</td><td>El proyecto, al crearlo</td><td>Datos reales</td><td>El servicio que usan tus clientes</td></tr>
+<tr><td>Staging</td><td>Tú, desde la consola</td><td>Copia neutralizada de producción</td><td>Probar una actualización o un cambio con datos reales</td></tr>
+<tr><td>Desarrollo</td><td>Tú, o un push a un branch nuevo</td><td>Base de datos nueva con datos de demostración</td><td>Desarrollar y ejecutar tests</td></tr>
+</tbody>
+</table></div>
+<p>Un proyecto tiene siempre exactamente una producción. El branch de producción no se puede eliminar ni mover: para cambiar lo que funciona en producción se hace un merge (<a href="#s5-6">5.6</a>).</p>
+<h2 id="s5-2">5.2 Crear un branch</h2>
+<ol>
+<li>En la barra izquierda del proyecto abre la sección <b>Staging</b> o <b>Desarrollo</b> y pulsa <b>+ Branch</b>.</li>
+<li>Escribe el nombre <b>exactamente como existe en GitHub</b>: Forgia no lo crea, lo busca.</li>
+<li>Comprueba el tipo: <b>Desarrollo</b> (base de datos nueva) o <b>Staging</b> (copia de producción).</li>
+<li>Pulsa <b>Crear</b>: la consola pasa a la pestaña <b>Log de la build</b> del branch nuevo.</li>
+</ol>
+<p>Si el branch no existe en GitHub, la build falla en el checkout con un error de referencia. Créalo antes, o haz un push: con <b>Crear un branch de desarrollo en cada push a un branch nuevo</b> activo, Forgia lo crea solo cuando llega el webhook.</p>
+<div class="man-box man-note"><strong>El nombre del branch decide la dirección</strong><p>El nombre se normaliza a minúsculas y guiones. Dos branches que se normalizan al mismo nombre chocarían: evita nombres que solo difieran en mayúsculas o símbolos.</p></div>
+<h2 id="s5-3">5.3 Staging: la copia de producción</h2>
+<p>En la primera build, o mientras <b>Volver a copiar la base de datos de producción en la próxima build</b> está activo, Forgia copia base de datos y filestore de producción y los neutraliza antes de actualizar los módulos. La copia se hace con la producción en marcha: no hace falta detenerla. Si en ese momento producción está en build, el staging espera a que termine; si la última build de producción falló, el staging se detiene con un error, porque copiaría una base de datos rota.</p>
+<ul>
+<li>El correo saliente no llega a nadie: los servidores de correo copiados de producción están desactivados y Odoo envía al mail catcher, donde lo lees en la pestaña <b>Email</b> (<a href="manual-builds-logs-shell.html#s6-10">6.10</a>).</li>
+<li>Los cron están desactivados: ninguna acción programada arranca sola.</li>
+<li>Los pagos y los proveedores reales están desactivados.</li>
+<li>Se actualiza el código del branch de staging y se actualizan sus módulos.</li>
+</ul>
+<div class="man-box man-warn"><strong>Neutralizar no es anonimizar</strong><p>Los datos personales siguen siendo los reales: el staging es un entorno interno y debe protegerse como producción. No lo uses para demos con clientes ni lo copies en ordenadores sin protección.</p></div>
+<h2 id="s5-4">5.4 Desarrollo: una base de datos nueva</h2>
+<p>Un branch de desarrollo arranca con una base de datos vacía y datos de demostración, instala los módulos del repositorio y, si la opción está activa, ejecuta los tests. En cada build la base de datos se recrea: es el lugar adecuado para un módulo nuevo, no para datos que quieras conservar.</p>
+<p>Los tests se ejecutan con el mecanismo estándar de Odoo, limitados a los módulos del repositorio. Un test que falla no detiene el servicio: la build termina <b>con avisos</b>, así puedes ver la instancia y leer el log.</p>
+<p>Qué módulos instalar y qué tests ejecutar se elige para cada branch de desarrollo: ver <a href="#s5-10">5.10</a>.</p>
+<h2 id="s5-5">5.5 Build automática por branch</h2>
+<p>Cada branch, producción incluida, tiene en su pestaña <b>Branch</b> la casilla <b>Build automática en cada push a GitHub</b>, que se confirma con <b>Guardar</b>. Desactívala para un branch que quieras mantener quieto: el webhook se recibe y se ignora para ese branch, mientras los demás siguen construyéndose. Es útil cuando un branch es compartido y no quieres que cada cambio interrumpa lo que estás probando.</p>
+<p>Con la build automática desactivada siempre puedes iniciar una a mano con <b>Reconstruir</b>.</p>
+<h2 id="s5-6">5.6 Pasar un branch a producción</h2>
+<p>El merge es el equivalente del botón de Odoo.sh: une el branch a producción en GitHub y después inicia la build de producción.</p>
+<ol>
+<li>Abre el branch de staging o de desarrollo que quieres pasar, pulsa <b>Pasar a producción</b> arriba a la derecha y confirma.</li>
+<li>Forgia pide a GitHub que fusione el branch con producción.</li>
+<li>Si GitHub dice que el merge es posible, Forgia pone en cola la build de producción con el commit resultante.</li>
+<li>La build hace una copia de seguridad, actualiza los módulos y reinicia el servicio.</li>
+</ol>
+<div class="man-box man-warn"><strong>Conflictos y permisos</strong><p>Si GitHub señala un conflicto el merge no arranca: resuélvelo en GitHub y vuelve a intentarlo. Si el token no tiene permiso de escritura, Forgia rechaza la operación antes de tocar producción. En ningún caso el merge fuerza el branch: la historia sigue siendo la de GitHub.</p></div>
+<p>El merge une el branch tal como está. Si el branch va por detrás de producción, GitHub usará un merge a tres vías: el resultado puede contener cambios que no has visto. Revisa el diff antes de pasarlo.</p>
+<h2 id="s5-7">5.7 Renombrar un branch</h2>
+<p>Si renombras un branch en GitHub, la instancia de Forgia sigue atada al nombre antiguo. La función <b>Renombrar</b> pasa la instancia al nombre nuevo: base de datos, archivos, historial de builds y copias de seguridad la siguen.</p>
+<ol>
+<li>Renombra el branch en GitHub: Forgia comprueba que el nombre nuevo existe allí.</li>
+<li>En la consola abre el branch, pestaña <b>Branch</b>, sección <b>Renombrar</b>.</li>
+<li>Escribe el nombre nuevo, pulsa <b>Renombrar</b> y confirma: Forgia hace primero una copia de seguridad, detiene la instancia, mueve base de datos y archivos y la vuelve a arrancar con una build nueva. La parada dura unos minutos.</li>
+</ol>
+<p>También se puede renombrar la producción: su dirección no cambia, porque depende solo del nombre del proyecto. Si Forgia ya tiene un branch de desarrollo o staging con el nombre nuevo (normalmente creado por el push a GitHub), la consola pide confirmación antes de sustituirlo, borrando su base de datos y sus archivos. No se puede renombrar nada mientras hay una build en curso en ese branch: espera a que termine.</p>
+<h2 id="s5-8">5.8 Eliminar un branch</h2>
+<p>El botón <b>Eliminar branch</b> de la pestaña <b>Branch</b> quita contenedor, base de datos, volumen de archivos y fuentes. No toca el repositorio de GitHub, que se queda como está, ni las copias ya hechas (que puedes eliminar aparte o desde la limpieza).</p>
+<p>La producción no se puede eliminar: si quieres cerrarlo todo, elimina el proyecto (<a href="manual-proyectos.html#s4-7">4.7</a>). Antes de eliminar un branch de staging o desarrollo, pregúntate si te hace falta una copia de seguridad: después la base de datos ya no existe.</p>
+<h2 id="s5-9">5.9 Nombres técnicos</h2>
+<p>Cada branch genera objetos con nombres derivados, útiles cuando miras Docker o la base de datos. El sufijo hexadecimal evita colisiones entre branches que se normalizan igual.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Objeto</th><th scope="col">Forma</th><th scope="col">Ejemplo</th></tr></thead>
+<tbody>
+<tr><td>Contenedor</td><td>forgia-proyecto-branch-hash</td><td>forgia-acme-main-3f9c21</td></tr>
+<tr><td>Base de datos</td><td>proyecto__branch_hash</td><td>acme__main_3f9c21</td></tr>
+<tr><td>Volumen de archivos</td><td>contenedor-data</td><td>forgia-acme-main-3f9c21-data</td></tr>
+<tr><td>Fuentes</td><td>/srv/forgia/src/proyecto/branch-hash</td><td>/srv/forgia/src/acme/main-3f9c21</td></tr>
+</tbody>
+</table></div>
+<p>El nombre de la base de datos se corta a 63 caracteres, el límite de Postgres. Si el branch tiene un nombre muy largo, el corte es normal y no es un error.</p>
+<h2 id="s5-10">5.10 Opciones de las builds de desarrollo</h2>
+<p>Como en los ajustes de los branches de Odoo.sh, cada branch de desarrollo puede elegir qué módulos instalar y qué tests ejecutar. Las opciones están en la pestaña <b>Branch</b>, en el recuadro <b>Builds de desarrollo</b>, y se aplican desde la build siguiente: después de <b>Guardar</b> pulsa <b>Reconstruir</b> para probarlas ya.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Opción</th><th scope="col">Qué hace</th></tr></thead>
+<tbody>
+<tr><td><b>Módulos a instalar</b>: <b>Todos los módulos del repositorio</b></td><td>El comportamiento de siempre: todos los módulos instalables del repositorio, submódulos incluidos, más los módulos de Odoo y de Enterprise que necesitan.</td></tr>
+<tr><td><b>Módulos a instalar</b>: <b>Solo una lista de módulos</b></td><td>Escribe los nombres técnicos separados por comas, por ejemplo <code>sale_management,website,mi_modulo</code>. Forgia instala esos módulos y los que necesitan, del repositorio o de Odoo; los demás módulos del repositorio quedan fuera. Sirve para probar un módulo solo o para tener una base de datos con las apps estándar que usas en producción.</td></tr>
+<tr><td><b>Tests</b></td><td><b>Como en el proyecto</b> sigue la casilla de los tests en los ajustes del proyecto (<a href="manual-proyectos.html#s4-5">4.5</a>); <b>Siempre</b> y <b>Nunca</b> valen solo para este branch.</td></tr>
+<tr><td><b>Test tags</b></td><td>Vacío: los tests de los módulos del repositorio instalados (<code>/modulo</code> para cada uno). Si no, la misma sintaxis que <code>--test-tags</code> de Odoo, por ejemplo <code>/mi_modulo,-at_install</code> o <code>custom_tags</code>.</td></tr>
+</tbody>
+</table></div>
+<p>El log de la build dice qué módulos ha elegido y por qué: «Moduli scelti per questo branch» (módulos elegidos para este branch), cuántos vienen del repositorio y cuántos de Odoo, y los módulos de la lista que no se pueden instalar por dependencias que faltan. Las opciones no afectan a staging ni a producción, que siempre actualizan los módulos del repositorio y no ejecutan tests.</p>
+<div class="man-box man-note"><strong>Instalación completa</strong><p>Odoo.sh ofrece también instalar todos los módulos estándar de Odoo. Forgia no: muchos módulos se excluyen entre sí y la build duraría horas. Indica las apps que necesitas.</p></div>
+<h3>Base de datos entre builds</h3>
+<p>En Odoo.sh un branch de desarrollo siempre vuelve a empezar con una base de datos nueva con datos de demostración: los datos introducidos a mano se pierden en cada push. En Forgia lo eliges por branch, en <b>Builds de desarrollo › Base de datos entre builds</b>:</p>
+<ul>
+<li><b>Nueva en cada build</b>, con datos de demostración: como Odoo.sh, el valor inicial. Los tests se ejecutan en cada build.</li>
+<li><b>Mantener la base de datos y actualizar los módulos</b>: la primera build la crea con datos de demostración y después se mantiene; en cada push solo se actualizan los módulos cambiados, como en el staging.</li>
+<li><b>Partir de una copia neutralizada de la producción y mantenerla</b>: en la próxima build la base de datos pasa a ser una copia de la producción, con sus archivos, neutralizada como el staging (sin correos, acciones planificadas ni pagos); después se mantiene. La casilla <b>Volver a copiar la base de datos de producción en la próxima build</b> pide una copia nueva. Solo quien puede gestionar la producción del proyecto puede elegirla, porque la copia contiene los datos de producción; no vale si el branch usa otra versión de Odoo (<a href="#s5-12">5.12</a>).</li>
+</ul>
+<p>Con la base de datos mantenida los tests no se ejecutan: solo lo hacen en una base de datos nueva. <b>Recrear la base de datos desde cero</b> (<a href="manual-builds-logs-shell.html#s6-4">6.4</a>) crea una nueva una vez (con la copia de la producción: la rehace) y después las builds vuelven a mantenerla. Para tener siempre los mismos datos de prueba también con una base nueva, ponlos en el módulo como datos de demostración (archivos XML o CSV en el manifest, clave demo).</p>
+<h2 id="s5-11">5.11 Dominios personalizados</h2>
+<p>Como en Odoo.sh, un branch puede responder también en dominios tuyos, además de su dirección de Forgia: normalmente la producción, por ejemplo <code>www.miempresa.es</code>, pero sirve para cualquier branch. Los dominios están en la pestaña <b>Branch</b>, en el recuadro <b>Dominios personalizados</b>: uno por línea, sin <code>https://</code> y sin ruta. Solo los Admin del proyecto pueden cambiarlos.</p>
+<ol>
+<li>En el DNS del dominio crea un registro <b>CNAME</b> hacia la dirección Forgia del branch (para la producción <code>proyecto.tudominio.es</code>) o un registro <b>A</b> hacia la IP del servidor. El recuadro muestra ambos valores. Para el dominio raíz (<code>miempresa.es</code>) muchos DNS solo aceptan el registro A.</li>
+<li>Escribe los dominios y pulsa <b>Guardar dominios</b>. Forgia recrea el contenedor de la instancia con las nuevas reglas de Traefik: unos segundos de parada, base de datos y archivos se quedan donde están.</li>
+<li>Pulsa <b>Comprobar DNS</b>: para cada dominio ves si <b>apunta aquí</b>, si apunta a otro servidor o si aún no existe en el DNS. Los cambios de DNS pueden tardar desde unos minutos hasta algunas horas.</li>
+</ol>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Certificado de la instalación</th><th scope="col">Qué pasa en los dominios personalizados</th></tr></thead>
+<tbody>
+<tr><td>Let's Encrypt (<code>FORGIA_CERT_RESOLVER=le</code>)</td><td>Traefik pide un certificado para cada dominio, solo, unos minutos después de que el dominio apunte aquí, y lo renueva. El puerto 80 público debe llegar a Forgia (<a href="manual-instalacion.html#s2-6">2.6</a>); el puerto HTTPS puede ser cualquiera.</td></tr>
+<tr><td>Autoridad privada (<code>self</code>, <a href="manual-instalacion.html#s2-6">2.6</a>)</td><td>El certificado privado solo vale para el dominio de Forgia: en los dominios personalizados el navegador muestra un aviso de seguridad. Para un certificado válido pasa a Let's Encrypt, que necesita el puerto 80 público (<a href="manual-instalacion.html#s2-6">2.6</a>).</td></tr>
+<tr><td>Ninguno (solo HTTP)</td><td>Los dominios responden por http, sin certificado.</td></tr>
+</tbody>
+</table></div>
+<p>Cada dominio pertenece a un solo branch, y los subdominios del dominio de Forgia no se pueden usar (los asigna Forgia). Los dominios siguen al branch en las builds siguientes. Dentro de Odoo, pon el parámetro de sistema <code>web.base.url</code> en el dominio principal si los enlaces de los correos deben usarlo.</p>
+<h2 id="s5-12">5.12 Versión de Odoo por branch</h2>
+<p>Como en Odoo.sh, un branch de desarrollo puede funcionar con una versión de Odoo distinta de la del proyecto, por ejemplo para preparar la migración a una versión nueva mientras la producción sigue en la actual. Se elige en la pestaña <b>Branch</b>, recuadro <b>Builds de desarrollo</b>, campo <b>Versión de Odoo</b>; <b>Como el proyecto</b> vuelve a la versión del proyecto.</p>
+<div class="man-box man-warn"><strong>La base de datos empieza desde cero</strong><p>Una base de datos de Odoo no funciona en otra versión: al cambiar de versión Forgia pide confirmación, borra la base de datos y los archivos del branch y los crea de nuevo vacíos con los módulos elegidos (<a href="#s5-10">5.10</a>). Para migrar los datos reales hace falta antes la actualización de la base de datos hecha por Odoo (upgrade.odoo.com): Forgia la prueba con el botón descrito en <a href="#s5-13">5.13</a>.</p></div>
+<p>Si el proyecto es Enterprise hacen falta los módulos Enterprise de esa versión: descárgalos en <b>Sistema › Actualizaciones de Odoo</b> (<a href="manual-monitorizacion-sistema.html#s8-7">8.7</a>), si no la build se detiene y lo dice. Staging y producción siguen siempre la versión del proyecto: si un branch de desarrollo pasa a staging, vuelve a la versión del proyecto. Cuando la migración está lista, se cambia la versión en los ajustes del proyecto.</p>
+<h3>Fijar la revisión</h3>
+<p>Con <b>Fijar la revisión de Odoo durante 3 meses</b> el branch sigue usando la imagen de Odoo y los módulos Enterprise que hay hoy en el servidor: Forgia da a la imagen un nombre local (<code>forgia-odoo-pin:...</code>) y recuerda la release Enterprise, así una actualización (<a href="manual-monitorizacion-sistema.html#s8-7">8.7</a>) no los sustituye ni reconstruye el branch. El recuadro muestra hasta cuándo vale y la cabecera del branch dice <b>revisión fijada</b>.</p>
+<p>A los 3 meses el bloqueo caduca solo y las builds siguientes usan la revisión actualizada, como en Odoo.sh; quitando la marca termina enseguida. Mientras vale, <b>Limpieza</b> (<a href="manual-monitorizacion-sistema.html#s8-4">8.4</a>) no propone la imagen ni la release fijadas.</p>
+<h2 id="s5-13">5.13 Migración de la base de datos</h2>
+<p>Como la pestaña Upgrade de Odoo.sh, Forgia prueba la migración de los datos reales con el servicio oficial de Odoo (upgrade.odoo.com). En un branch de desarrollo configurado con una versión más reciente que la de producción (<a href="#s5-12">5.12</a>), la pestaña <b>Branch</b> muestra el recuadro <b>Migración de la base de datos</b> con el botón <b>Probar la migración</b>.</p>
+<ul>
+<li>Forgia hace una copia de la base de datos de producción y la envía al servicio de Odoo con el script oficial, descargado cada vez de upgrade.odoo.com, en modo <b>test</b>.</li>
+<li>Cuando el servicio termina, la base de datos migrada vuelve al branch en lugar de la suya; los archivos adjuntos son los de producción más los creados por la migración.</li>
+<li>La copia se neutraliza como el staging (sin correos, acciones planificadas ni pagos) y después los módulos del repositorio se actualizan en la nueva versión.</li>
+<li>El log de la build muestra los pasos (líneas <b>upgrade:</b>); al final el botón <b>Descargar el informe</b> guarda el informe de la migración preparado por Odoo.</li>
+</ul>
+<p>La producción no se toca. Las builds siguientes del branch mantienen la base de datos migrada y solo actualizan los módulos, así puedes corregir el código y hacer push hasta que todo funcione; <b>Recrear la base de datos desde cero</b> vuelve a los datos de demostración y <b>Probar la migración</b> pide una copia nueva.</p>
+<div class="man-box man-warn"><strong>Qué hace falta</strong><p>El servicio de Odoo requiere una suscripción Enterprise: Forgia usa el código registrado en la base de datos de producción (parámetro <code>database.enterprise_code</code>) o el escrito en el campo <b>Código de suscripción</b>. La copia de los datos de producción sale del servidor hacia Odoo; el servidor debe poder abrir conexiones SSH de salida hacia Odoo en los puertos 32768-60999. Si la base de datos migrada se guardó con una versión de PostgreSQL más reciente que la del servidor, la restauración falla y el log lo dice.</p></div>
+<p>Cuando la prueba es buena, la producción pasa a la nueva versión con el botón descrito en <a href="#s5-14">5.14</a>. Solo quien puede gestionar la producción del proyecto puede iniciar la prueba, porque la copia contiene los datos de producción.</p>
+<h2 id="s5-14">5.14 Migrar la producción</h2>
+<p>Como el paso de la producción en Odoo.sh: cuando la prueba de migración (<a href="#s5-13">5.13</a>) y la última build del branch han ido bien, el recuadro <b>Migración de la base de datos</b> muestra a los Admin del proyecto <b>Migrar la producción</b>. Para confirmar se escribe el nombre del proyecto. Después Forgia lo hace todo sola:</p>
+<ol>
+<li>detiene la producción: desde aquí el sitio no responde;</li>
+<li>hace una copia de seguridad completa, de tipo <b>Antes de la migración</b>, que el programador nunca borra;</li>
+<li>envía la base de datos tal como está en ese momento al servicio de Odoo en modo <b>production</b> (sin neutralizar) y la recibe migrada junto a la actual, que queda intacta;</li>
+<li>pone la base de datos migrada en su lugar, añade los adjuntos creados por la migración y actualiza los módulos del repositorio en la nueva versión, con el código probado en el branch;</li>
+<li>vuelve a arrancar la producción en la nueva versión, cambia la versión del proyecto y en GitHub mueve el branch de producción al commit probado.</li>
+</ol>
+<p>Si un paso falla (servicio de Odoo, restauración, actualización de módulos, arranque), Forgia vuelve atrás sola: la producción arranca de nuevo con la base de datos, la versión de Odoo y el código de antes, y en GitHub no cambia nada. El log de la build, en el branch de producción, dice dónde se ha detenido; el informe de Odoo se descarga como en la prueba.</p>
+<p>Después de la migración:</p>
+<ul>
+<li>el staging vuelve a copiar la producción migrada en su próxima build;</li>
+<li>el branch probado vuelve a seguir la versión del proyecto y mantiene su base de datos;</li>
+<li>los branches de desarrollo con la base de datos mantenida (<a href="#s5-10">5.10</a>) siguen en la versión antigua: pulsa <b>Recrear la base de datos desde cero</b> o repite la prueba; los que parten de una copia de la producción la vuelven a copiar solos.</li>
+</ul>
+<div class="man-box man-warn"><strong>Antes de pulsar</strong><p>El sitio queda detenido todo el tiempo, de unos minutos a unas horas según la base de datos: elige un momento sin usuarios y avísales. El branch probado debe contener todos los commits de la producción: si en GitHub la producción tiene commits que el branch no tiene, Forgia se detiene y pide unirlos y repetir la prueba. El token del proyecto debe poder escribir en el repositorio (Contents: read and write) para mover el branch de producción.</p></div>
+        <nav class="man-pager" aria-label="Capítulos del manual">
+          <a class="man-prev" rel="prev" href="manual-proyectos.html"><small>Anterior</small>4. Proyectos</a>
+<a class="man-next" rel="next" href="manual-builds-logs-shell.html"><small>Siguiente</small>6. Builds, logs y shell</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hosting para Odoo</span></span>
+          </a>
+          <p class="mt-2">Una alternativa autoalojada a Odoo.sh: tu servidor, tus datos, tus copias de seguridad.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Producto</h4>
+          <ul>
+            <li><a href="funciones.html">Funciones</a></li>
+            <li><a href="comparacion.html">Comparación</a></li>
+            <li><a href="instalacion.html">Instalación</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Recursos</h4>
+          <ul>
+            <li><a href="manual.html">Manual en línea</a></li>
+            <li><a href="../manuali/Forgia-Manual-ES.pdf">Manual PDF</a></li>
+            <li><a href="instalacion.html#api">Resumen de la API</a></li>
+            <li><a href="videos.html">Vídeo tutorial</a></li>
+            <li><a href="licencia.html">Licencia</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Código en GitHub</a></li>
+            <li><a href="instalacion.html#sicurezza">Lista de seguridad</a></li>
+            <li><a href="registro.html">Registrarse para las actualizaciones</a></li>
+            <li><a href="privacidad.html">Privacidad</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Nota</h4>
+          <p class="note">Forgia es un proyecto independiente. Odoo es una marca registrada de Odoo S.A. Este sitio no está afiliado a Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construido con Docker y Odoo.</span></p>
+        <p><span>Idiomas</span> · <a href="../manuale-branch-ambienti.html" lang="it" hreflang="it">IT</a> · <a href="../en/manual-branches-environments.html" lang="en" hreflang="en">EN</a> · <a href="../fr/manuel-branches-environnements.html" lang="fr" hreflang="fr">FR</a> · <a href="manual-branches-entornos.html" lang="es" hreflang="es" aria-current="true">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

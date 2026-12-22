@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API di Forgia: gestire Odoo da script | Manuale</title>
+  <meta name="description" content="Riferimento delle API di Forgia: autenticazione, endpoint per progetti, branch, build e backup, webhook ed esempi pronti con curl.">
+    <link rel="canonical" href="https://forgiash.com/manuale-api.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-api.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-api.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-api.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-api.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-api.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="manuale Forgia, guida Odoo hosting, alternativa a Odoo.sh, Odoo self-hosted">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="API di Forgia: gestire Odoo da script | Manuale">
+  <meta property="og:description" content="Riferimento delle API di Forgia: autenticazione, endpoint per progetti, branch, build e backup, webhook ed esempi pronti con curl.">
+  <meta property="og:url" content="https://forgiash.com/manuale-api.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hosting Odoo self-hosted · alternativa a Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="API di Forgia: gestire Odoo da script | Manuale">
+  <meta name="twitter:description" content="Riferimento delle API di Forgia: autenticazione, endpoint per progetti, branch, build e backup, webhook ed esempi pronti con curl.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "it",
+    "description": "Forgia è l'alternativa open source e 100% gratuita a Odoo.sh: codice su GitHub, istanze Odoo in Docker, produzione, staging e sviluppo, backup, link pubblico per i clienti e API REST. Sul tuo server o NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/manuale-api.html#webpage",
+    "url": "https://forgiash.com/manuale-api.html",
+    "name": "API di Forgia: gestire Odoo da script | Manuale",
+    "description": "Riferimento delle API di Forgia: autenticazione, endpoint per progetti, branch, build e backup, webhook ed esempi pronti con curl.",
+    "inLanguage": "it",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/manuale-api.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "API",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/manuale-api.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manuale",
+        "item": "https://forgiash.com/manuale.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "API",
+        "item": "https://forgiash.com/manuale-api.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Vai al contenuto</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hosting per Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigazione">
+        <a href="index.html">Home</a>
+        <a href="funzioni.html">Funzioni</a>
+        <a href="confronto.html">Confronto</a>
+        <a href="installazione.html">Installazione</a>
+        <a href="video.html">Video</a>
+        <a href="licenza.html">Licenza</a>
+        <a href="registrati.html">Registrati</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Lingua">
+          <a class="lang-btn is-active" href="manuale-api.html" lang="it" hreflang="it" aria-current="true">IT</a>
+          <a class="lang-btn" href="en/manual-api.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn" href="fr/manuel-api.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="es/manual-api.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Apri il menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manuale.html">Manuale</a><span>/</span><span>API</span></div>
+        <span class="kicker">Capitolo 10 · Versione 1.1.2 · Dicembre 2026</span>
+        <h1>API</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Capitoli del manuale">
+        <a class="man-side-title" href="manuale.html">Indice</a>
+        <ul>
+<li><a href="manuale-cos-e-forgia.html">1. Che cos'è Forgia</a></li>
+<li><a href="manuale-installazione.html">2. Requisiti e installazione</a></li>
+<li><a href="manuale-configurazione.html">3. Configurazione</a></li>
+<li><a href="manuale-progetti.html">4. Progetti</a></li>
+<li><a href="manuale-branch-ambienti.html">5. Branch e ambienti</a></li>
+<li><a href="manuale-build-log-shell.html">6. Build, log e shell</a></li>
+<li><a href="manuale-backup-ripristino.html">7. Backup e ripristino</a></li>
+<li><a href="manuale-monitoraggio-sistema.html">8. Monitoraggio e sistema</a></li>
+<li><a href="manuale-sicurezza-manutenzione.html">9. Sicurezza e manutenzione</a></li>
+<li><a href="manuale-api.html" aria-current="page">10. API</a></li>
+<li><a href="manuale-appendici.html">Appendici</a></li>
+        </ul>
+        <a class="man-side-pdf" href="manuali/Forgia-Manuale-IT.pdf">Scarica il PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="In questa pagina">
+          <strong>In questa pagina</strong>
+          <ul>
+<li><a href="#s10-1">10.1 Autenticazione</a></li>
+<li><a href="#s10-2">10.2 Endpoint</a></li>
+<li><a href="#s10-3">10.3 Esempi</a></li>
+<li><a href="#s10-4">10.4 WebSocket</a></li>
+<li><a href="#s10-5">10.5 Errori comuni</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">Tutto quello che fa la console passa da un'API REST. Puoi usarla per automatizzare un deploy, collegare Forgia a un altro sistema o scriptare un backup.</p>
+<h2 id="s10-1">10.1 Autenticazione</h2>
+<p>Ogni richiesta va autenticata in un'intestazione <code>Authorization</code>: con il token di emergenza (vale come Admin) oppure con il token di sessione restituito da <code>POST /api/auth/login</code> con nome utente e password, che dura 12 ore e ha i permessi del ruolo (con la verifica in due passaggi attiva, aggiungi il campo <code>code</code>). Gli utenti si gestiscono con <code>/api/users</code>, i collaboratori con <code>/api/projects/{id}/members</code> e il registro si legge con <code>GET /api/audit</code>. La documentazione interattiva è su <code>/docs</code> della tua installazione.</p>
+<div class="code-wrap"><pre class="code" id="code1"><code>TOKEN=il-tuo-token
+API=https://console.tuodominio.it/api
+
+curl -s $API/projects -H "Authorization: Bearer $TOKEN"</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copiato" data-copy-fail="Premi Ctrl+C">Copia</button></div>
+<h2 id="s10-2">10.2 Endpoint</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Metodo</th><th scope="col">Percorso</th><th scope="col">Uso</th></tr></thead>
+<tbody>
+<tr><td>POST</td><td>/auth/login</td><td>Accesso con nome utente, password ed eventuale code; restituisce il token di sessione</td></tr>
+<tr><td>GET / POST</td><td>/auth/me, /auth/logout, /auth/password</td><td>Chi sei e versione di Forgia, uscita, cambio della propria password</td></tr>
+<tr><td>POST</td><td>/auth/2fa/setup, /auth/2fa/enable, /auth/2fa/disable</td><td>Verifica in due passaggi del proprio account</td></tr>
+<tr><td>GET</td><td>/ssh</td><td>SSH per i collaboratori: attivo o no, porta, impronta del server</td></tr>
+<tr><td>GET / POST / DELETE</td><td>/auth/ssh-keys, /auth/ssh-keys/{id}</td><td>Chiavi SSH del proprio account</td></tr>
+<tr><td>POST</td><td>/auth/ssh-keys/github</td><td>Importa le chiavi pubbliche dell'account GitHub collegato</td></tr>
+<tr><td>GET / POST / PATCH / DELETE</td><td>/users, /users/{id}</td><td>Utenti (Admin di Forgia)</td></tr>
+<tr><td>GET / PUT / DELETE</td><td>/projects/{id}/members, /projects/{id}/members/{user}</td><td>Collaboratori del progetto e loro ruolo (Admin del progetto)</td></tr>
+<tr><td>GET</td><td>/audit</td><td>Registro delle azioni (limit, before, user)</td></tr>
+<tr><td>GET / POST</td><td>/projects</td><td>Elenco e creazione progetti; con create_repo crea anche il repository su GitHub (<a href="manuale-progetti.html#s4-1">4.1</a>)</td></tr>
+<tr><td>GET / PATCH / DELETE</td><td>/projects/{id}</td><td>Dettaglio, modifica, eliminazione</td></tr>
+<tr><td>POST</td><td>/projects/{id}/offsite/test</td><td>Prova una destinazione dei backup fuori sede (senza corpo: tutte)</td></tr>
+<tr><td>GET</td><td>/projects/{id}/webhook</td><td>Verifica del webhook GitHub del progetto (<a href="manuale-configurazione.html#s3-5">3.5</a>)</td></tr>
+<tr><td>POST</td><td>/projects/{id}/webhook/ping, /projects/{id}/webhook/fix</td><td>Ping del webhook; correzione o creazione con indirizzo e secret di Forgia ({"hook_id": ...})</td></tr>
+<tr><td>POST</td><td>/projects/{id}/branches</td><td>Nuovo branch (sviluppo o staging)</td></tr>
+<tr><td>PATCH / DELETE</td><td>/branches/{id}</td><td>Tipo, build automatica, copia dalla produzione, moduli e test dello sviluppo (<a href="manuale-branch-ambienti.html#s5-10">5.10</a>), database dello sviluppo (<a href="manuale-branch-ambienti.html#s5-10">5.10</a>), domini personalizzati (<a href="manuale-branch-ambienti.html#s5-11">5.11</a>), versione e revisione di Odoo (<a href="manuale-branch-ambienti.html#s5-12">5.12</a>), eliminazione</td></tr>
+<tr><td>POST</td><td>/branches/{id}/builds</td><td>Ricostruisci</td></tr>
+<tr><td>GET</td><td>/branches/{id}/domains/check</td><td>Dove puntano nel DNS i domini personalizzati del branch (<a href="manuale-branch-ambienti.html#s5-11">5.11</a>)</td></tr>
+<tr><td>POST</td><td>/branches/{id}/reset</td><td>Ricrea il database da zero</td></tr>
+<tr><td>POST</td><td>/branches/{id}/upgrade</td><td>Prova la migrazione della produzione con il servizio di Odoo (<a href="manuale-branch-ambienti.html#s5-13">5.13</a>); corpo facoltativo: contract</td></tr>
+<tr><td>GET</td><td>/builds/{id}/upgrade-report</td><td>Rapporto della migrazione di una build (<a href="manuale-branch-ambienti.html#s5-13">5.13</a>)</td></tr>
+<tr><td>POST</td><td>/branches/{id}/upgrade-production</td><td>Migra la produzione con il codice e la versione del branch di sviluppo provato (<a href="manuale-branch-ambienti.html#s5-14">5.14</a>); corpo: confirm (nome del progetto), contract facoltativo</td></tr>
+<tr><td>POST</td><td>/branches/{id}/rename</td><td>Segui la rinomina del branch su GitHub</td></tr>
+<tr><td>POST</td><td>/branches/{id}/merge</td><td>Porta il branch in produzione</td></tr>
+<tr><td>GET</td><td>/branches/{id}/builds</td><td>Storico delle build (30 per impostazione predefinita)</td></tr>
+<tr><td>GET</td><td>/builds/{id}</td><td>Dettaglio e log di una build</td></tr>
+<tr><td>GET</td><td>/branches/{id}/logs</td><td>Log del server Odoo</td></tr>
+<tr><td>GET</td><td>/branches/{id}/slow-queries</td><td>Query lente del branch e riepilogo (hours, da 1 a 168); la soglia si cambia con PATCH /branches/{id} e slow_ms (<a href="manuale-build-log-shell.html#s6-12">6.12</a>)</td></tr>
+<tr><td>POST</td><td>/branches/{id}/connect</td><td>Apri Odoo già collegato come amministratore, o come l'utente con il login indicato (<a href="manuale-build-log-shell.html#s6-11">6.11</a>)</td></tr>
+<tr><td>POST</td><td>/branches/{id}/connect/warm</td><td>Prepara in sottofondo la sessione per Apri, che così è immediato (<a href="manuale-build-log-shell.html#s6-11">6.11</a>)</td></tr>
+<tr><td>GET</td><td>/branches/{id}/odoo-users</td><td>Utenti attivi del database, per Apri come… (<a href="manuale-build-log-shell.html#s6-11">6.11</a>)</td></tr>
+<tr><td>GET / PUT</td><td>/branches/{id}/public</td><td>Link pubblico per i clienti: stato, attivazione, utente di Odoo, scadenza, nuovo link (<a href="manuale-build-log-shell.html#s6-15">6.15</a>)</td></tr>
+<tr><td>POST</td><td>/branches/{id}/ide</td><td>Avvia l'editor online di un branch di sviluppo o di staging; quando gira restituisce il link che apre JupyterLab (<a href="manuale-build-log-shell.html#s6-13">6.13</a>)</td></tr>
+<tr><td>GET</td><td>/branches/{id}/ide</td><td>Stato dell'editor online: absent, preparing, running o error (<a href="manuale-build-log-shell.html#s6-13">6.13</a>)</td></tr>
+<tr><td>DELETE</td><td>/branches/{id}/ide</td><td>Chiude l'editor online del branch (<a href="manuale-build-log-shell.html#s6-13">6.13</a>)</td></tr>
+<tr><td>POST</td><td>/branches/{id}/restart</td><td>Riavvia Odoo del branch così com'è, per rileggere il codice Python (<a href="manuale-build-log-shell.html#s6-13">6.13</a>)</td></tr>
+<tr><td>GET</td><td>/branches/{id}/metrics</td><td>CPU e memoria dell'istanza adesso</td></tr>
+<tr><td>GET</td><td>/branches/{id}/metrics/history</td><td>Storico di CPU e memoria (frm, to)</td></tr>
+<tr><td>GET</td><td>/projects/{id}/backups</td><td>Elenco dei backup</td></tr>
+<tr><td>POST</td><td>/projects/{id}/backups</td><td>Backup manuale</td></tr>
+<tr><td>POST</td><td>/backups/{id}/restore</td><td>Ripristino, anche su un altro branch</td></tr>
+<tr><td>GET</td><td>/backups/{id}/download</td><td>Scarica il dump (part=db) o i file (part=files)</td></tr>
+<tr><td>GET / POST</td><td>/imports, /imports/upload</td><td>Zip di Odoo.sh: elenco e caricamento a blocchi</td></tr>
+<tr><td>POST</td><td>/branches/{id}/import</td><td>Importa uno zip di Odoo.sh nel branch</td></tr>
+<tr><td>GET</td><td>/system, /system/space, /system/logs</td><td>Stato, spazio e log dei container</td></tr>
+<tr><td>GET</td><td>/system/metrics, /system/metrics/top</td><td>Andamento della VPS e chi consuma di più</td></tr>
+<tr><td>GET / POST</td><td>/system/cleanup</td><td>Piano di pulizia ed esecuzione</td></tr>
+<tr><td>GET / POST</td><td>/system/disk, /system/disk/grow</td><td>Controllo e allargamento del disco</td></tr>
+<tr><td>GET / POST</td><td>/system/enterprise, /system/enterprise/{versione}/update</td><td>Moduli Enterprise: stato e download</td></tr>
+<tr><td>GET</td><td>/system/updates</td><td>Aggiornamenti di Odoo: versioni, programmazione, ultimo esito</td></tr>
+<tr><td>PUT / POST</td><td>/system/updates/{versione}, /system/updates/{versione}/run</td><td>Salva la programmazione / aggiorna ora</td></tr>
+<tr><td>GET</td><td>/system/updates/{versione}/changes</td><td>Cosa è cambiato nell'ultimo aggiornamento con novità</td></tr>
+<tr><td>GET / PUT</td><td>/system/notify</td><td>Notifiche email: impostazioni (la password non viene restituita)</td></tr>
+<tr><td>POST</td><td>/system/notify/test</td><td>Manda un'email di prova ai destinatari</td></tr>
+<tr><td>GET</td><td>/assistant</td><td>Assistente del manuale: attivo o no, modello</td></tr>
+<tr><td>POST</td><td>/assistant/ask</td><td>Domanda all'assistente: risposta e sezioni del manuale citate</td></tr>
+<tr><td>GET / PUT</td><td>/system/assistant</td><td>Assistente: fornitore in uso, chiavi, indirizzi e modelli (le chiavi non vengono restituite)</td></tr>
+<tr><td>GET</td><td>/system/assistant/models</td><td>Catalogo dei modelli di un fornitore (provider=…)</td></tr>
+<tr><td>POST</td><td>/system/assistant/test</td><td>Prova chiave e modello</td></tr>
+</tbody>
+</table></div>
+<h2 id="s10-3">10.3 Esempi</h2>
+<p>Creare un progetto e leggere il webhook da configurare su GitHub:</p>
+<div class="code-wrap"><pre class="code" id="code2"><code>curl -X POST $API/projects \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"acme-erp","repo":"acme/odoo-addons",
+       "odoo_version":"18.0","git_token":"github_pat_..."}'</code></pre><button class="copy-btn" type="button" data-copy="#code2" data-copied="Copiato" data-copy-fail="Premi Ctrl+C">Copia</button></div>
+<p>Ricostruire un branch, fare un backup e ripristinarlo altrove:</p>
+<div class="code-wrap"><pre class="code" id="code3"><code>curl -X POST $API/branches/12/builds  -H "Authorization: Bearer $TOKEN"
+
+curl -X POST $API/projects/3/backups \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"branch_id": 12}'
+
+curl -X POST $API/backups/42/restore \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"branch_id": 15}'</code></pre><button class="copy-btn" type="button" data-copy="#code3" data-copied="Copiato" data-copy-fail="Premi Ctrl+C">Copia</button></div>
+<p>Le operazioni lunghe rispondono subito con una build in coda: il risultato si legge dall'identificativo della build, non dalla risposta immediata.</p>
+<h2 id="s10-4">10.4 WebSocket</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Percorso</th><th scope="col">Cosa fa</th></tr></thead>
+<tbody>
+<tr><td>/api/ws/builds/{id}?token=...</td><td>Manda il log della build già prodotto, poi le righe nuove in tempo reale; chiude quando la build finisce.</td></tr>
+<tr><td>/api/ws/branches/{id}/shell?token=...</td><td>Una shell nel container del branch: un comando per messaggio, risposta con codice di uscita e output.</td></tr>
+</tbody>
+</table></div>
+<h2 id="s10-5">10.5 Errori comuni</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Codice</th><th scope="col">Significato</th><th scope="col">Cosa controllare</th></tr></thead>
+<tbody>
+<tr><td>400</td><td>Richiesta non accettata: nome di conferma diverso, merge senza repository o token, backup non completo.</td><td>Il messaggio dice quale condizione manca.</td></tr>
+<tr><td>401</td><td>Token mancante o sbagliato.</td><td>Intestazione Authorization, valore del token.</td></tr>
+<tr><td>403</td><td>Webhook con firma non valida o repository sconosciuto.</td><td>Secret del webhook e repository del progetto.</td></tr>
+<tr><td>404</td><td>Oggetto inesistente, o nome di file non valido.</td><td>Identificativo, nome del file caricato.</td></tr>
+<tr><td>409</td><td>Conflitto: nome già in uso, branch già presente, build in corso, merge impossibile.</td><td>Il messaggio dice quale condizione è scattata.</td></tr>
+<tr><td>422</td><td>Dati non validi: nome di progetto o di branch, versione, formato del repository.</td><td>Caratteri come <code>..</code> o una barra finale; il dettaglio indica il campo.</td></tr>
+<tr><td>507</td><td>Spazio insufficiente per il caricamento.</td><td>Libera spazio dalla scheda Sistema → Pulizia.</td></tr>
+</tbody>
+</table></div>
+<p>I messaggi di errore dell'API sono in italiano, con il dettaglio della condizione (la console traduce quelli noti in inglese, spagnolo e francese): leggerli è quasi sempre più veloce che guardare i log.</p>
+        <nav class="man-pager" aria-label="Capitoli del manuale">
+          <a class="man-prev" rel="prev" href="manuale-sicurezza-manutenzione.html"><small>Precedente</small>9. Sicurezza e manutenzione</a>
+<a class="man-next" rel="next" href="manuale-appendici.html"><small>Successivo</small>Appendici</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hosting per Odoo</span></span>
+          </a>
+          <p class="mt-2">Un'alternativa self-hosted a Odoo.sh: il tuo server, i tuoi dati, i tuoi backup.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Prodotto</h4>
+          <ul>
+            <li><a href="funzioni.html">Funzioni</a></li>
+            <li><a href="confronto.html">Confronto</a></li>
+            <li><a href="installazione.html">Installazione</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Risorse</h4>
+          <ul>
+            <li><a href="manuale.html">Manuale online</a></li>
+            <li><a href="manuali/Forgia-Manuale-IT.pdf">Manuale PDF</a></li>
+            <li><a href="installazione.html#api">Panoramica API</a></li>
+            <li><a href="video.html">Video tutorial</a></li>
+            <li><a href="licenza.html">Licenza</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Codice su GitHub</a></li>
+            <li><a href="installazione.html#sicurezza">Checklist di sicurezza</a></li>
+            <li><a href="registrati.html">Registrati per gli aggiornamenti</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Nota</h4>
+          <p class="note">Forgia è un progetto indipendente. Odoo è un marchio registrato di Odoo S.A. Questo sito non è affiliato a Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Costruito con Docker e Odoo.</span></p>
+        <p><span>Lingue</span> · <a href="manuale-api.html" lang="it" hreflang="it" aria-current="true">IT</a> · <a href="en/manual-api.html" lang="en" hreflang="en">EN</a> · <a href="fr/manuel-api.html" lang="fr" hreflang="fr">FR</a> · <a href="es/manual-api.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

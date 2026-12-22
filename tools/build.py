@@ -31,6 +31,7 @@ ROOT = TOOLS.parent
 SRC = ROOT / "src"
 I18N = TOOLS / "i18n"
 sys.path.insert(0, str(TOOLS))
+import manual  # noqa: E402
 import seo  # noqa: E402
 
 LANGS = ["it", "en", "fr", "es"]
@@ -55,6 +56,15 @@ SRC_PAGES = {
     "registrati.html": "registrati",
     "privacy.html": "privacy",
 }
+
+# the manual as web pages (tools/manual.py): one file per chapter, all framed by src/manuale.html
+LINK_PAGES = dict(SRC_PAGES)
+for _key, _slugs in manual.SLUGS.items():
+    LINK_PAGES[_slugs["it"] + ".html"] = _key
+    for _lang in LANGS:
+        SLUGS[_lang][_key] = _slugs[_lang] + ".html"
+        seo.META[_lang]["pages"][_key] = manual.seo_entry(_key, _lang)
+ALL_PAGES = list(SRC_PAGES.values()) + manual.PAGES
 
 MANUALS = {
     "it": "Forgia-Manuale-IT.pdf",
@@ -182,8 +192,8 @@ def rewrite_url(url: str, lang: str) -> str:
     if base.startswith("__MANUAL__:"):
         man = base.split(":", 1)[1]
         return prefix + "manuali/" + MANUALS[man] + (("#" + anchor) if sep else "")
-    if base in SRC_PAGES:
-        target = SRC_PAGES[base]
+    if base in LINK_PAGES:
+        target = LINK_PAGES[base]
         return SLUGS[lang][target] + (("#" + anchor) if sep else "")
     if base.startswith("assets/video/covers/"):
         # covers are drawn once per language by tools/make_covers.py
@@ -329,7 +339,7 @@ def seo_block(page: str, lang: str) -> str:
     else:
         web_page = {
             "@context": "https://schema.org",
-            "@type": "WebPage",
+            "@type": pm.get("type", "WebPage"),
             "@id": canonical + "#webpage",
             "url": canonical,
             "name": pm["title"],
@@ -339,14 +349,21 @@ def seo_block(page: str, lang: str) -> str:
             "breadcrumb": {"@id": canonical + "#breadcrumb"},
             "about": {"@id": seo.SITE + "/#software"},
         }
+        if pm.get("type") == "TechArticle":
+            web_page["headline"] = pm["nav"]
+            web_page["image"] = seo.OG_IMAGE
         lines.append("  " + json_ld_script(web_page).replace("\n", "\n  "))
+        trail = [("index", meta["home_name"])]
+        if "parent" in pm:
+            trail.append((pm["parent"], meta["pages"][pm["parent"]]["nav"]))
+        trail.append((page, pm["nav"]))
         crumbs = {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             "@id": canonical + "#breadcrumb",
             "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": meta["home_name"], "item": page_url("index", lang)},
-                {"@type": "ListItem", "position": 2, "name": pm["nav"], "item": canonical},
+                {"@type": "ListItem", "position": i, "name": name, "item": page_url(key, lang)}
+                for i, (key, name) in enumerate(trail, 1)
             ],
         }
         lines.append("  " + json_ld_script(crumbs).replace("\n", "\n  "))
@@ -770,8 +787,8 @@ def translate_examples(s: str, lang: str) -> str:
 
 
 def build_page(page: str, lang: str) -> str:
-    source = (SRC / (page + ".html")).read_text(encoding="utf-8")
-    s = source
+    is_manual = page in manual.SLUGS
+    s = (SRC / ("manuale.html" if is_manual else page + ".html")).read_text(encoding="utf-8")
 
     # html language
     s = s.replace('<html lang="it" data-lang="it">', f'<html lang="{lang}">', 1)
@@ -800,6 +817,11 @@ def build_page(page: str, lang: str) -> str:
     s = rewrite_links(s, lang)
 
     # placeholders
+    if is_manual:
+        home = (rel_href(lang, page, lang, "index"), seo.META[lang]["home_name"])
+        install = rewrite_url("installazione.html#installa", lang)
+        pdf = rewrite_url("manuali/Forgia-Manuale-IT.pdf", lang)
+        s = s.replace("<!--MANUAL-->", manual.body(page, lang, home, install, pdf, COPY_LABELS[lang]))
     pm = seo.META[lang]["pages"][page]
     s = re.sub(r"<title>.*?</title>", lambda _: f"<title>{esc_text(pm['title'])}</title>", s, count=1, flags=re.S)
     s = re.sub(
@@ -828,7 +850,7 @@ def build_sitemap() -> str:
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
     ]
-    for page in ["index", "funzioni", "confronto", "installazione", "video", "licenza", "registrati", "privacy"]:
+    for page in ALL_PAGES:
         for lang in LANGS:
             out.append("  <url>")
             out.append(f"    <loc>{page_url(page, lang)}</loc>")
@@ -855,7 +877,7 @@ def build_robots() -> str:
 
 def main() -> int:
     written = []
-    for page in SRC_PAGES.values():
+    for page in ALL_PAGES:
         for lang in LANGS:
             out = build_page(page, lang)
             write(ROOT / out_rel(page, lang), out)

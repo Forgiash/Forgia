@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Forgia is and how it works | Forgia manual</title>
+  <meta name="description" content="Who Forgia is for, how it works, production, staging and development for Odoo, how it differs from Odoo.sh and the limits to know before you start.">
+    <link rel="canonical" href="https://forgiash.com/en/manual-what-is-forgia.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-cos-e-forgia.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-what-is-forgia.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-qu-est-ce-que-forgia.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-que-es-forgia.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-what-is-forgia.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Forgia manual, Odoo hosting guide, Odoo.sh alternative, self-hosted Odoo">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="What Forgia is and how it works | Forgia manual">
+  <meta property="og:description" content="Who Forgia is for, how it works, production, staging and development for Odoo, how it differs from Odoo.sh and the limits to know before you start.">
+  <meta property="og:url" content="https://forgiash.com/en/manual-what-is-forgia.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What Forgia is and how it works | Forgia manual">
+  <meta name="twitter:description" content="Who Forgia is for, how it works, production, staging and development for Odoo, how it differs from Odoo.sh and the limits to know before you start.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/en/manual-what-is-forgia.html#webpage",
+    "url": "https://forgiash.com/en/manual-what-is-forgia.html",
+    "name": "What Forgia is and how it works | Forgia manual",
+    "description": "Who Forgia is for, how it works, production, staging and development for Odoo, how it differs from Odoo.sh and the limits to know before you start.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/manual-what-is-forgia.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "What Forgia is",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/manual-what-is-forgia.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manual",
+        "item": "https://forgiash.com/en/manual.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "What Forgia is",
+        "item": "https://forgiash.com/en/manual-what-is-forgia.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../manuale-cos-e-forgia.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="manual-what-is-forgia.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/manuel-qu-est-ce-que-forgia.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/manual-que-es-forgia.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>What Forgia is</span></div>
+        <span class="kicker">Chapter 1 · Version 1.1.2 · December 2026</span>
+        <h1>What Forgia is</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Manual chapters">
+        <a class="man-side-title" href="manual.html">Contents</a>
+        <ul>
+<li><a href="manual-what-is-forgia.html" aria-current="page">1. What Forgia is</a></li>
+<li><a href="manual-installation.html">2. Requirements and installation</a></li>
+<li><a href="manual-configuration.html">3. Configuration</a></li>
+<li><a href="manual-projects.html">4. Projects</a></li>
+<li><a href="manual-branches-environments.html">5. Branches and environments</a></li>
+<li><a href="manual-builds-logs-shell.html">6. Builds, logs and shell</a></li>
+<li><a href="manual-backup-restore.html">7. Backup and restore</a></li>
+<li><a href="manual-monitoring-system.html">8. Monitoring and system</a></li>
+<li><a href="manual-security-maintenance.html">9. Security and maintenance</a></li>
+<li><a href="manual-api.html">10. API</a></li>
+<li><a href="manual-appendices.html">Appendices</a></li>
+        </ul>
+        <a class="man-side-pdf" href="../manuali/Forgia-Manual-EN.pdf">Download the PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="On this page">
+          <strong>On this page</strong>
+          <ul>
+<li><a href="#s1-1">1.1 Who it is for</a></li>
+<li><a href="#s1-2">1.2 The three key concepts</a></li>
+<li><a href="#s1-3">1.3 How it works</a></li>
+<li><a href="#s1-4">1.4 The three environments</a></li>
+<li><a href="#s1-5">1.5 What is inside</a></li>
+<li><a href="#s1-6">1.6 Forgia and Odoo.sh</a></li>
+<li><a href="#s1-7">1.7 What Forgia does not do</a></li>
+<li><a href="#s1-8">1.8 The console</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">Forgia installs and governs Odoo instances on a server of your own. You connect a GitHub repository, pick an Odoo version, and Forgia creates the instance, publishes it over HTTPS, rebuilds it on every push and keeps its backups. It is the self-hosted equivalent of Odoo.sh: the same idea of production, staging and development per branch, without the Odoo online service and its per-user fees.</p>
+<p>This manual describes version 1.1.2: how the platform is built, how to install it, how to run it from the console and what to do when something goes wrong. The interface labels quoted here are the ones used by the Forgia console.</p>
+<h2 id="s1-1">1.1 Who it is for</h2>
+<ul>
+<li><b>Odoo partners and studios</b> that build modules and need one environment per branch, without assembling containers and databases by hand.</li>
+<li><b>Companies running Odoo on-premise</b> that want Git-based deployments, test environments and automatic backups on a server they own.</li>
+<li><b>Anyone leaving Odoo.sh</b> who wants the same way of working on a VPS or a NAS, with the data kept at home.</li>
+</ul>
+<h2 id="s1-2">1.2 The three key concepts</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Concept</th><th scope="col">What it is</th><th scope="col">What it maps to</th></tr></thead>
+<tbody>
+<tr><td><b>Project</b></td><td>One Odoo application: a module repository, an Odoo version, a domain and its backup settings.</td><td>The customer or the product you host</td></tr>
+<tr><td><b>Branch</b></td><td>A branch of the repository, with its own database, files and address. It can be production, staging or development.</td><td>A working environment</td></tr>
+<tr><td><b>Build</b></td><td>The operation that brings the branch code into the instance: checkout, module update, service restart.</td><td>A deployment, with its log</td></tr>
+</tbody>
+</table></div>
+<p>Every project always has a production branch and may have more. The project name and the branch name together make the public address of the instance: change them and the URL changes.</p>
+<h2 id="s1-3">1.3 How it works</h2>
+<div class="code-wrap"><pre class="code" id="code1"><code>GitHub --push--&gt; /api/webhooks/github --&gt; build --&gt; container Odoo
+                                                          |
+                                         Traefik &lt;--------+
+                                            |
+                                            v
+                                https://project.domain
+
+Shared Postgres &lt;-- the database of every branch
+/srv/forgia/backups &lt;-- dump + filestore, every night and before every deploy</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<p>The GitHub webhook tells Forgia that a push has arrived. Forgia clones or updates the code, prepares the branch database, updates the modules and starts the Odoo container. Traefik recognises the container from its Docker labels and sends it the traffic of its subdomain, with the HTTPS certificate. Every night, and before every production deploy, a process exports database and files into a backup folder that can also be copied to external storage.</p>
+<h2 id="s1-4">1.4 The three environments</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Environment</th><th scope="col">Address</th><th scope="col">What happens at every build</th></tr></thead>
+<tbody>
+<tr><td><b>Production</b></td><td>project.domain</td><td>Database backup, then module update. If the update fails, Forgia restores the backup and the previous code.</td></tr>
+<tr><td><b>Staging</b></td><td>project-branch.domain</td><td>At the first build, or whenever you ask, it copies the production database and <b>neutralises</b> it: no email, no cron, no real payments. Then it updates the modules.</td></tr>
+<tr><td><b>Development</b></td><td>project-branch.domain</td><td>A new database with demo data, installation of the repository modules and, if enabled, automated tests.</td></tr>
+</tbody>
+</table></div>
+<p>Neutralisation is the same as on Odoo.sh: the staging database holds the real data, made harmless, so you can try an upgrade without emails going out to customers or payments being taken.</p>
+<div class="man-box man-note"><strong>Why staging matters</strong><p>An Odoo upgrade changes tables and data. Trying it first on a neutralised copy of production is the cheapest way to discover an incompatible module without putting the instance your customers are using at risk.</p></div>
+<h2 id="s1-5">1.5 What is inside</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Component</th><th scope="col">Role</th></tr></thead>
+<tbody>
+<tr><td><b>Forgia API</b> (FastAPI)</td><td>Receives console commands, schedules builds, talks to Docker and GitHub.</td></tr>
+<tr><td><b>Web console</b></td><td>The interface you use in the browser: projects, branches, builds, backups, system. It is served by the API itself.</td></tr>
+<tr><td><b>Traefik</b></td><td>The proxy that publishes the instance subdomains and obtains the HTTPS certificates.</td></tr>
+<tr><td><b>PostgreSQL</b></td><td>A single Postgres server with one database per branch, plus the service database of Odoo.</td></tr>
+<tr><td><b>Odoo container</b></td><td>One container per branch, with the file volumes and the repository code mounted.</td></tr>
+<tr><td><b>Platform database</b></td><td>Projects, branches, builds and backups: SQLite by default, Postgres if you prefer.</td></tr>
+<tr><td><b>Adminer or pgAdmin</b></td><td>The Postgres database tool chosen at install time (light Adminer or complete pgAdmin), reachable only from the console after signing in (<a href="manual-monitoring-system.html#s8-9">8.9</a>).</td></tr>
+<tr><td><b>Mail catcher</b></td><td>Mailpit: collects the emails sent by staging and development, so they never reach the real recipients (<a href="manual-builds-logs-shell.html#s6-10">6.10</a>).</td></tr>
+</tbody>
+</table></div>
+<h2 id="s1-6">1.6 Forgia and Odoo.sh</h2>
+<div class="man-table man-wide" tabindex="0"><table>
+<thead><tr><th scope="col">Aspect</th><th scope="col">Odoo.sh</th><th scope="col">Forgia</th><th scope="col">Main differences</th></tr></thead>
+<tbody>
+<tr><td>Infrastructure and data</td><td>Cloud managed by Odoo on Google Cloud; region chosen at creation, cannot be changed.</td><td>Your own server with Docker: Linux VPS, Synology NAS or local machine.</td><td><b>Forgia pro:</b> control and data sovereignty. <b>Con:</b> server, network, domain and OS are on you.</td></tr>
+<tr><td>Cost</td><td>Per-user Odoo licence (Custom plan) plus usage-based hosting: workers, storage, extra staging, dedicated server.</td><td>No hosting, worker or staging fee: you pay for the server, plus a second VPS if you want a standby, and you put in the time to run it. The per-user Enterprise licence remains; Community needs none.</td><td><b>Forgia pro:</b> fixed hosting cost. <b>Same:</b> the Enterprise licence is paid either way.</td></tr>
+<tr><td>Backups</td><td>Production daily: 7 daily, 4 weekly, 3 monthly on 3 servers. Automatic backup before module or Python dependency updates too. Manual ones last 3 days, at most 5 a day. Staging manual only, development never.</td><td>Local (/srv/forgia/backups/) plus off-site copies to as many SFTP or S3 destinations as you like. Scheduled (6 h, 12 h, day, week) and pre-deploy, per-project retention (14 days by default). Manual ones never deleted; pre-rename never deleted locally. Import of Odoo.sh zips.</td><td><b>Forgia pro:</b> manual backups never expire, your frequency and retention, staging can be backed up, off-site copies to several destinations. <b>Con:</b> geographic redundancy is yours to set up.</td></tr>
+<tr><td>Odoo updates</td><td>Automatic every week, production included; development can pin a revision for 3 months. No list of changes.</td><td>Manual or scheduled (day, week; off by default) per version; rebuilds development and staging, never production. What changed window by category. A development branch can use another version and pin the revision for 3 months (<a href="manual-branches-environments.html#s5-12">5.12</a>).</td><td><b>Forgia pro:</b> you choose when, and see what changes. <b>Con:</b> security fixes arrive only when you update.</td></tr>
+<tr><td>Version upgrade</td><td>Upgrade tab: request to Odoo's service, test on a branch, then production on the chosen day.</td><td>Test the upgrade on a development branch with the new version: the production copy goes to Odoo's service and comes back upgraded, with the report (<a href="manual-branches-environments.html#s5-13">5.13</a>). Then the guided production switch, with automatic rollback if something goes wrong (<a href="manual-branches-environments.html#s5-14">5.14</a>).</td><td><b>Same:</b> same Odoo service and same subscription. <b>Good to know:</b> in Forgia, a complete upgrade has not been tested live yet.</td></tr>
+<tr><td>GitHub integration</td><td>Build results on commits and in pull requests; webhook and deploy key checks in the settings.</td><td>Build results on commits with a link to the log; Check the webhook with ping and one-click fix (<a href="manual-configuration.html#s3-5">3.5</a>). No deploy key: the token is enough, private submodules included (<a href="manual-projects.html#s4-3">4.3</a>). Repository created together with the project, with production branch and webhook (<a href="manual-projects.html#s4-1">4.1</a>).</td><td><b>Same:</b> same information on GitHub. <b>Forgia pro:</b> the webhook is fixed from the console.</td></tr>
+<tr><td>Enterprise modules</td><td>Provided by the platform; licence not included in the hosting price.</td><td>Downloaded from GitHub (odoo/enterprise) with a token that can access the repository.</td><td><b>Odoo.sh pro:</b> no setup. <b>Same:</b> an Odoo subscription is needed.</td></tr>
+<tr><td>High availability</td><td>Live storage replication, 3 backup servers, 24/7 monitoring.</td><td>Optional standby server on a second VPS: streaming replica of the database, files copied every few minutes, Promote button (<a href="manual-monitoring-system.html#s8-10">8.10</a>). Without a standby: one server and one shared PostgreSQL.</td><td><b>Same:</b> a copy of the data in another datacenter, if you connect a standby. <b>Odoo.sh pro:</b> managed failover and 24/7 monitoring. <b>Forgia con:</b> you do the promotion and the DNS change.</td></tr>
+<tr><td>Environments and deployment</td><td>Production, neutralized staging, development with tests; mail catcher. Extra staging is paid; staging databases deleted after a month, development ones after about 3 days.</td><td>Same stages, neutralization and mail catcher (Mailpit, Email tab); signed GitHub webhook. Free staging with no set number (the server's RAM and disk are the limit), databases never deleted automatically. For each development branch: modules to install, tests and test tags; new, kept or neutralized production copy database (<a href="manual-branches-environments.html#s5-10">5.10</a>). Custom domains per branch, with a Let's Encrypt certificate (<a href="manual-branches-environments.html#s5-11">5.11</a>).</td><td><b>Same:</b> same workflow. <b>Forgia pro:</b> staging at no extra charge, persistent databases.</td></tr>
+<tr><td>Sign-in</td><td>GitHub account only (with its two-step verification).</td><td>Username and password with TOTP, optional GitHub sign-in, emergency token.</td><td><b>Forgia pro:</b> collaborators without a GitHub account.</td></tr>
+<tr><td>Tools</td><td>Interactive web shell, SSH per collaborator, online editor (on production the code is read-only), profiler, live and slow-query logs.</td><td>Root SSH to the server (docker exec, psql); SSH per collaborator with their own key, the role's permissions and Odoo commands ready (<a href="manual-builds-logs-shell.html#s6-14">6.14</a>); console shell one command at a time, logged; Adminer or pgAdmin for Forgia Admins; slow queries per branch with threshold and summary (<a href="manual-builds-logs-shell.html#s6-12">6.12</a>); JupyterLab online editor on development and staging (<a href="manual-builds-logs-shell.html#s6-13">6.13</a>).</td><td><b>Odoo.sh pro:</b> profiler, editor on production too, interactive web shell. <b>Forgia pro:</b> root access, database browser.</td></tr>
+<tr><td>Audit, metrics, API</td><td>Audit log for Admins; Monitor with CPU, memory, storage, HTTP, email. No platform API.</td><td>Log of sign-ins, commands and actions for 1 year; CPU and memory per minute for 35 days, hourly for 400; REST and WebSocket API.</td><td><b>Forgia pro:</b> platform API, long history. <b>Con:</b> metrics are CPU and memory only.</td></tr>
+<tr><td>Alerts</td><td>Emails to project Admins, for example about an expiring revision or an IP change.</td><td>Emails through your own SMTP server for failed builds, backups, off-site copies and updates; events, recipients and language of your choice (<a href="manual-monitoring-system.html#s8-11">8.11</a>).</td><td><b>Forgia pro:</b> alerts on backups and builds. <b>Same:</b> email to whoever runs it.</td></tr>
+<tr><td>Roles</td><td>Admin, Tester, Developer per project.</td><td>The same with the same per-stage limits, plus the Forgia Admin for server, projects and users.</td><td><b>Forgia pro:</b> global user administration.</td></tr>
+<tr><td>Language and help</td><td>English interface; documentation on the website.</td><td>Console in Italian, English, Spanish and French; ? button that opens the manual at the right page; dark, light, midnight blue and sky blue themes.</td><td><b>Forgia pro:</b> contextual help in your language.</td></tr>
+<tr><td>Public access and demo links</td><td>Allow public access: visitors open development builds with logs, shell and emails; for production and staging they only see the status.</td><td>Public link for customers on development and staging: opens Odoo as the chosen user, with expiry, rate limits and audit log (<a href="manual-builds-logs-shell.html#s6-15">6.15</a>). Never on production; logs stay private.</td><td><b>It depends:</b> different features, builds open to anyone or controlled access for the customer.</td></tr>
+<tr><td>Odoo versions</td><td>Security fixes for about 3 years. After <a href="manual-configuration.html#s3-5">3.5</a> years +25%; at 6 years databases are blocked.</td><td>No block: keep the version you like, at your own risk, with no security fixes once support ends. With Enterprise, Odoo's +25% applies on your own server too.</td><td><b>It depends:</b> no forced upgrade, but an unsupported version is left exposed.</td></tr>
+</tbody>
+</table></div>
+<h2 id="s1-7">1.7 What Forgia does not do</h2>
+<ul>
+<li>It is not a managed service: the server, the domain and the system updates remain yours.</li>
+<li>It neither sells nor ships Odoo Enterprise modules: you need an Odoo subscription and access to the Enterprise repository.</li>
+<li>It does not offer automatic high availability: all instances run on one machine and one shared Postgres. You can connect an optional standby server on a second VPS (<a href="manual-monitoring-system.html#s8-10">8.10</a>), but you promote it and change the DNS yourself if the main server goes down.</li>
+<li>It is not a billing system: it does not meter usage or invoice your customers.</li>
+</ul>
+<div class="man-box man-warn"><strong>Before you use it with real data</strong><p>Forgia is meant to be run by people comfortable with Docker and Odoo. An Admin, and the emergency token, control the Docker socket: treat those credentials as the root password of the server and read chapter 9 before exposing the console to the internet.</p></div>
+<h2 id="s1-8">1.8 The console</h2>
+<p>The console has two working screens, <b>Projects</b> and <b>Project</b>, plus the <b>System</b> page. The top bar always holds the language selector (Italian, English, Spanish or French), the <b>System</b> button (Forgia Admins only), your name, which opens your account (password and two-step verification), and <b>Log out</b>. Everyone sees only the projects, buttons and tabs their role allows (section <a href="manual-configuration.html#s3-2">3.2</a>). The <b>?</b> button next to each function opens, in a window, the pages of this manual that explain it, in the chosen language.</p>
+<p>Next to it is the <b>colour theme</b>: <b>automatic</b> (follows the system's light or dark setting, as before), <b>dark</b>, <b>light</b>, <b>midnight blue</b> or <b>sky blue</b>. The choice applies to the browser you are using and changes the console at once, without reloading; on a phone the selector is in <b>Your account</b> (your name at the top), and it is also on the sign-in page.</p>
+<p>The speech bubble button, next to <b>?</b>, opens the <b>manual assistant</b>: ask a question in plain language and it answers using only this manual, citing the sections (<a href="manual-monitoring-system.html#s8-12">8.12</a>). It appears once a Forgia Admin has turned it on.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Screen</th><th scope="col">What it holds</th></tr></thead>
+<tbody>
+<tr><td><b>Projects</b></td><td>One card per project with production status, Odoo version, repository, number of branches and date of the last backup. <b>Open</b> enters the project, <b>Odoo</b> opens the production instance in a new tab, the three-dot menu leads to <b>Project settings</b> and <b>Delete project</b>. The dashed card creates a new project; the box at the top filters by name or repository.</td></tr>
+<tr><td><b>Project</b></td><td>On the left the branch bar, split into Production, Staging and Development, with the status of the last build and the button that opens the instance; <b>+ Branch</b> adds one. On the right the chosen branch, with <b>Open</b>, <b>Rebuild</b>, <b>Deploy to production</b> and the tabs Build, Build log, Server log, Slow queries, Shell, Email (outside production only), Monitoring, Backup, Branch, Project and Collaborators.</td></tr>
+<tr><td><b>System</b></td><td>The server status and the tabs Status, Trends, Space, Odoo updates, Certificate, Cleanup, Disk, Import from Odoo.sh, Logs, Users and Activity, plus the <b>Open emails</b> and <b>Open database</b> buttons (chapters 8, <a href="manual-builds-logs-shell.html#s6-10">6.10</a> and <a href="manual-configuration.html#s3-2">3.2</a>).</td></tr>
+</tbody>
+</table></div>
+<p>Status is shown by a coloured dot: green for a successful build, yellow for a build with warnings, red for a failed build or a stopped instance, blinking orange for a running or queued build. The console refreshes itself every five seconds.</p>
+        <nav class="man-pager" aria-label="Manual chapters">
+          <a class="man-next" rel="next" href="manual-installation.html"><small>Next</small>2. Requirements and installation</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../manuale-cos-e-forgia.html" lang="it" hreflang="it">IT</a> · <a href="manual-what-is-forgia.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/manuel-qu-est-ce-que-forgia.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/manual-que-es-forgia.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

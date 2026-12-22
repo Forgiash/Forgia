@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sicurezza e manutenzione di un server Odoo | Manuale Forgia</title>
+  <meta name="description" content="Proteggere e mantenere un server Odoo con Forgia: accessi, token, aggiornamenti e controlli periodici.">
+    <link rel="canonical" href="https://forgiash.com/manuale-sicurezza-manutenzione.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-sicurezza-manutenzione.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-security-maintenance.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-securite-maintenance.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-seguridad-mantenimiento.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-security-maintenance.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="manuale Forgia, guida Odoo hosting, alternativa a Odoo.sh, Odoo self-hosted">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Sicurezza e manutenzione di un server Odoo | Manuale Forgia">
+  <meta property="og:description" content="Proteggere e mantenere un server Odoo con Forgia: accessi, token, aggiornamenti e controlli periodici.">
+  <meta property="og:url" content="https://forgiash.com/manuale-sicurezza-manutenzione.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hosting Odoo self-hosted · alternativa a Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sicurezza e manutenzione di un server Odoo | Manuale Forgia">
+  <meta name="twitter:description" content="Proteggere e mantenere un server Odoo con Forgia: accessi, token, aggiornamenti e controlli periodici.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "it",
+    "description": "Forgia è l'alternativa open source e 100% gratuita a Odoo.sh: codice su GitHub, istanze Odoo in Docker, produzione, staging e sviluppo, backup, link pubblico per i clienti e API REST. Sul tuo server o NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/manuale-sicurezza-manutenzione.html#webpage",
+    "url": "https://forgiash.com/manuale-sicurezza-manutenzione.html",
+    "name": "Sicurezza e manutenzione di un server Odoo | Manuale Forgia",
+    "description": "Proteggere e mantenere un server Odoo con Forgia: accessi, token, aggiornamenti e controlli periodici.",
+    "inLanguage": "it",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/manuale-sicurezza-manutenzione.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Sicurezza e manutenzione",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/manuale-sicurezza-manutenzione.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manuale",
+        "item": "https://forgiash.com/manuale.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Sicurezza e manutenzione",
+        "item": "https://forgiash.com/manuale-sicurezza-manutenzione.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Vai al contenuto</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hosting per Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigazione">
+        <a href="index.html">Home</a>
+        <a href="funzioni.html">Funzioni</a>
+        <a href="confronto.html">Confronto</a>
+        <a href="installazione.html">Installazione</a>
+        <a href="video.html">Video</a>
+        <a href="licenza.html">Licenza</a>
+        <a href="registrati.html">Registrati</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Lingua">
+          <a class="lang-btn is-active" href="manuale-sicurezza-manutenzione.html" lang="it" hreflang="it" aria-current="true">IT</a>
+          <a class="lang-btn" href="en/manual-security-maintenance.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn" href="fr/manuel-securite-maintenance.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="es/manual-seguridad-mantenimiento.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Apri il menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manuale.html">Manuale</a><span>/</span><span>Sicurezza e manutenzione</span></div>
+        <span class="kicker">Capitolo 9 · Versione 1.1.2 · Dicembre 2026</span>
+        <h1>Sicurezza e manutenzione</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Capitoli del manuale">
+        <a class="man-side-title" href="manuale.html">Indice</a>
+        <ul>
+<li><a href="manuale-cos-e-forgia.html">1. Che cos'è Forgia</a></li>
+<li><a href="manuale-installazione.html">2. Requisiti e installazione</a></li>
+<li><a href="manuale-configurazione.html">3. Configurazione</a></li>
+<li><a href="manuale-progetti.html">4. Progetti</a></li>
+<li><a href="manuale-branch-ambienti.html">5. Branch e ambienti</a></li>
+<li><a href="manuale-build-log-shell.html">6. Build, log e shell</a></li>
+<li><a href="manuale-backup-ripristino.html">7. Backup e ripristino</a></li>
+<li><a href="manuale-monitoraggio-sistema.html">8. Monitoraggio e sistema</a></li>
+<li><a href="manuale-sicurezza-manutenzione.html" aria-current="page">9. Sicurezza e manutenzione</a></li>
+<li><a href="manuale-api.html">10. API</a></li>
+<li><a href="manuale-appendici.html">Appendici</a></li>
+        </ul>
+        <a class="man-side-pdf" href="manuali/Forgia-Manuale-IT.pdf">Scarica il PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="In questa pagina">
+          <strong>In questa pagina</strong>
+          <ul>
+<li><a href="#s9-1">9.1 Il modello di sicurezza</a></li>
+<li><a href="#s9-2">9.2 Proteggere l'installazione</a></li>
+<li><a href="#s9-3">9.3 Aggiornare Forgia</a></li>
+<li><a href="#s9-4">9.4 Utenti, ruoli e limiti attuali</a></li>
+<li><a href="#s9-5">9.5 Limiti e crescita</a></li>
+<li><a href="#s9-6">9.6 Checklist prima della produzione</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">Forgia amministra Docker: chi entra nella console può fare tutto sul server. La sicurezza non è una funzione da attivare, è il modo in cui installi e proteggi la macchina.</p>
+<h2 id="s9-1">9.1 Il modello di sicurezza</h2>
+<ul>
+<li><b>Utenti, collaboratori e ruoli</b>: ognuno ha il proprio accesso (password, verifica in due passaggi o GitHub) e vede solo i progetti in cui collabora, con il ruolo Admin, Tester o Developer. Il token di emergenza ha pieni poteri.</li>
+<li><b>Registro delle azioni</b>: chi ha fatto cosa e quando, compresi i comandi della shell.</li>
+<li><b>Accesso al socket Docker</b>: l'API può creare e distruggere container, quindi ha gli stessi poteri di root sulla macchina.</li>
+<li><b>Shell nei container</b>: chi può aprirla (Admin ovunque, Tester e Developer sui loro branch) esegue comandi dentro le istanze Odoo.</li>
+<li><b>SSH per i collaboratori</b>: entra solo chi ha una chiave registrata nella console, con le regole della shell; ogni sessione va nel registro e l'accesso è ricontrollato ogni 30 secondi (<a href="manuale-build-log-shell.html#s6-14">6.14</a>).</li>
+<li><b>Segreti sul server</b>: password dei backup fuori sede e token GitHub non vengono mai restituiti dalle API; la console mostra solo se sono salvati.</li>
+<li><b>Webhook firmato</b>: solo GitHub, con il secret del progetto, può far partire una build.</li>
+</ul>
+<div class="man-box man-warn"><strong>Mai esporre la console senza HTTPS</strong><p>Password degli Admin e token di emergenza danno il controllo del server. Se li trasmetti in chiaro, chiunque sulla rete può leggerli e prendere il controllo del server. Usa Let's Encrypt o l'autorità privata, e considera di limitare gli indirizzi IP che possono raggiungere la console.</p></div>
+<h2 id="s9-2">9.2 Proteggere l'installazione</h2>
+<ol>
+<li>Token lungo e casuale, generato dallo script: non inventarlo a mano.</li>
+<li>HTTPS sempre attivo; se usi l'autorità privata, installala sui computer che amministri.</li>
+<li>Firewall del provider o del sistema con solo le porte necessarie aperte.</li>
+<li>SSH con chiave, senza password, e accesso root limitato.</li>
+<li>Aggiornamenti di sistema e di Odoo fatti con regolarità, non solo quando qualcosa si rompe.</li>
+<li>Backup fuori sede, perché il guasto più probabile è il disco, non l'attacco.</li>
+</ol>
+<h2 id="s9-3">9.3 Aggiornare Forgia</h2>
+<p>Forgia si scarica da GitHub. Per aggiornare, sostituisci i file del progetto e ricostruisci i container: il database della piattaforma e la cartella dati restano.</p>
+<div class="code-wrap"><pre class="code" id="code1"><code># sulla VPS, nella cartella di Forgia
+cd /percorso/forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video'
+docker compose up -d --build</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copiato" data-copy-fail="Premi Ctrl+C">Copia</button></div>
+<p>Su Windows <code>installa-forgia.cmd</code> fa tutto in un passaggio: copia <code>forgia.tar.gz</code> sulla VPS, rilancia <code>install-vps.sh --porta=auto</code> (che conserva il <code>.env</code> e la porta già in uso) e, se l'installazione riesce, chiama <code>github-forgia.cmd</code>, che copia la stessa versione nel repository GitHub. Su un NAS si rilancia <code>install-nas.sh</code>.</p>
+<p>Prima di copiare, <code>installa-forgia.cmd</code> mostra lo strumento per il database in uso (letto dall'ultima installazione) e chiede se vuoi cambiarlo: <b>S/N</b>, con Invio = N, e allora resta tutto com'è. Solo con <b>S</b> chiede lo strumento (<b>A</b> Adminer o <b>P</b> pgAdmin) e la password per entrarci, da scrivere due volte (8-64 caratteri tra lettere, cifre e <code>. _ - + ! ? @ * % , = ~ ^</code>); anche lì Invio lascia il valore attuale.</p>
+<p>Poi mostra le porte in uso e chiede se vuoi cambiarle. Con <b>S</b> chiede la porta HTTP (Invio = 80, <code>no</code> = nessuna, <b>A</b> = torna alla scelta automatica) e la porta HTTPS (Invio = 443). Se la porta HTTP non è 80 chiede anche se la porta 80 pubblica è inoltrata lì: con <b>S</b> usa Let's Encrypt, altrimenti l'autorità privata (<a href="manuale-installazione.html#s2-6">2.6</a>).</p>
+<p>Prima di aggiornare, leggi le note della versione e fai un backup di <code>/srv/forgia/forgia.db</code>: è l'unico file che contiene la storia di progetti, build e backup.</p>
+<h2 id="s9-4">9.4 Utenti, ruoli e limiti attuali</h2>
+<p>Dai a ogni persona il proprio utente con il ruolo più basso che le basta, e disattivala quando non lavora più al progetto: non serve più cambiare il token per tutti. Chiedi la verifica in due passaggi, o l'accesso con GitHub, almeno agli Admin. Non ci sono ancora l'obbligo della verifica in due passaggi per tutti né l'accesso con altri fornitori (Google, Microsoft).</p>
+<p>Anche l'isolamento tra clienti è quello che offre Docker su una macchina sola: non è una barriera di sicurezza contro un utente ostile che abbia accesso alla shell. Se ospitali clienti diversi, tienilo presente.</p>
+<h2 id="s9-5">9.5 Limiti e crescita</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Limite</th><th scope="col">Conseguenza</th><th scope="col">Quando affrontarlo</th></tr></thead>
+<tbody>
+<tr><td>Un solo server</td><td>Un guasto ferma tutte le istanze.</td><td>Quando un'istanza diventa critica: secondo server e DNS che sposta il traffico.</td></tr>
+<tr><td>Un Postgres condiviso</td><td>Il carico di un'istanza pesa sulle altre.</td><td>Oltre 10–15 istanze attive: Postgres dedicato o più nodi.</td></tr>
+<tr><td>Backup locali</td><td>Non coprono il guasto del disco.</td><td>Sempre: configura la copia fuori sede dal primo progetto.</td></tr>
+<tr><td>Verifica in due passaggi facoltativa</td><td>Un utente può entrare con la sola password.</td><td>Quando aprite la console a più persone: chiedete la 2FA o GitHub.</td></tr>
+</tbody>
+</table></div>
+<h2 id="s9-6">9.6 Checklist prima della produzione</h2>
+<ul>
+<li>Notifiche email attive (<a href="manuale-monitoraggio-sistema.html#s8-11">8.11</a>) con un'email di prova arrivata.</li>
+<li>Token di emergenza cambiato rispetto al valore predefinito e conservato in un posto sicuro; un utente Admin personale, con verifica in due passaggi, per ogni amministratore.</li>
+<li>HTTPS funzionante, certificato valido e rinnovabile.</li>
+<li>Dominio con record jolly, webhook GitHub configurato e verificato con un push di prova.</li>
+<li>Backup automatici attivi e una copia fuori sede configurata e provata.</li>
+<li>Un ripristino di prova eseguito almeno una volta.</li>
+<li>Disco monitorato: la scheda Sistema dice quanto spazio resta.</li>
+<li>Branch di sviluppo inutili spenti o eliminati.</li>
+<li>Procedura scritta per chi interviene quando la console non risponde.</li>
+</ul>
+        <nav class="man-pager" aria-label="Capitoli del manuale">
+          <a class="man-prev" rel="prev" href="manuale-monitoraggio-sistema.html"><small>Precedente</small>8. Monitoraggio e sistema</a>
+<a class="man-next" rel="next" href="manuale-api.html"><small>Successivo</small>10. API</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hosting per Odoo</span></span>
+          </a>
+          <p class="mt-2">Un'alternativa self-hosted a Odoo.sh: il tuo server, i tuoi dati, i tuoi backup.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Prodotto</h4>
+          <ul>
+            <li><a href="funzioni.html">Funzioni</a></li>
+            <li><a href="confronto.html">Confronto</a></li>
+            <li><a href="installazione.html">Installazione</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Risorse</h4>
+          <ul>
+            <li><a href="manuale.html">Manuale online</a></li>
+            <li><a href="manuali/Forgia-Manuale-IT.pdf">Manuale PDF</a></li>
+            <li><a href="installazione.html#api">Panoramica API</a></li>
+            <li><a href="video.html">Video tutorial</a></li>
+            <li><a href="licenza.html">Licenza</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Codice su GitHub</a></li>
+            <li><a href="installazione.html#sicurezza">Checklist di sicurezza</a></li>
+            <li><a href="registrati.html">Registrati per gli aggiornamenti</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Nota</h4>
+          <p class="note">Forgia è un progetto indipendente. Odoo è un marchio registrato di Odoo S.A. Questo sito non è affiliato a Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Costruito con Docker e Odoo.</span></p>
+        <p><span>Lingue</span> · <a href="manuale-sicurezza-manutenzione.html" lang="it" hreflang="it" aria-current="true">IT</a> · <a href="en/manual-security-maintenance.html" lang="en" hreflang="en">EN</a> · <a href="fr/manuel-securite-maintenance.html" lang="fr" hreflang="fr">FR</a> · <a href="es/manual-seguridad-mantenimiento.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

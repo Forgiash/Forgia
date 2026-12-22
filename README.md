@@ -131,6 +131,7 @@ Il segnale di errore è l'elenco `MISSING fr/es translations`: copia la frase it
 - `<!--SEO-->`: viene sostituito con canonical, link `hreflang` (it, en, fr, es, x-default), meta keywords/robots, Open Graph, Twitter Card e dati strutturati JSON-LD.
 - `<!--LANGSWITCH-->`: selettore lingua IT · EN · FR · ES nell'intestazione, con link alla stessa pagina nelle altre lingue.
 - `<!--LANGLINKS-->`: link alle versioni linguistiche nel piè di pagina.
+- `<!--MANUAL-->` in `src/manuale.html`: il corpo delle pagine del manuale (`tools/manual.py`), una pagina per capitolo nelle quattro lingue. Il testo sta in `tools/manual/{it,en,fr,es}.json`, copiato dai `content_*.py` dei manuali PDF. Dopo aver cambiato i manuali: `python tools/manual.py C:\odoo\Forgia\docs`, poi `python tools/build.py`. I numeri di sezione nel testo diventano link da soli.
 - `data-manual="it|en|es|fr"` su un `<a>`: il link viene puntato al PDF di quella lingua (`href="manuali/..."` viene normalizzato); senza `data-manual`, un link generico a `manuali/Forgia-Manuale-IT.pdf` punta al manuale della lingua corrente.
 - I valori di esempio nei comandi (`tua@email.it`, `IP-DELLA-VPS`, `odoo.tuodominio.it`, ...) si scrivono in italiano senza `data-en`: il build li sostituisce nelle altre lingue con la tabella `EXAMPLES` di `tools/build.py`.
 - I link interni si scrivono con i nomi italiani (`index.html`, `funzioni.html`, `confronto.html`, `installazione.html`): il build li converte nello slug della lingua (`features.html`, `fonctionnalites.html`, `funciones.html`, ...).
@@ -167,6 +168,7 @@ In alternativa carica l'intera cartella su Netlify, Cloudflare Pages, un bucket 
 | Confronto | `/confronto.html` | `/en/comparison.html` | `/fr/comparaison.html` | `/es/comparacion.html` |
 | Installazione | `/installazione.html` | `/en/install.html` | `/fr/installation.html` | `/es/instalacion.html` |
 | Video | `/video.html` | `/en/videos.html` | `/fr/videos.html` | `/es/videos.html` |
+| Manuale | `/manuale.html`, `/manuale-*.html` | `/en/manual.html`, `/en/manual-*.html` | `/fr/manuel.html`, `/fr/manuel-*.html` | `/es/manual.html`, `/es/manual-*.html` |
 | Licenza | `/licenza.html` | `/en/license.html` | `/fr/licence.html` | `/es/licencia.html` |
 
 - Ogni pagina dichiara `<html lang="...">`, `canonical`, `hreflang` verso le altre tre lingue e `x-default` (inglese, per chi parla altre lingue).

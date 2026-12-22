@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backup e ripristino di Odoo | Manuale Forgia</title>
+  <meta name="description" content="Backup automatici e manuali di Odoo, copie fuori sede su SFTP e S3, ripristino e import da Odoo.sh: come proteggere database e file con Forgia.">
+    <link rel="canonical" href="https://forgiash.com/manuale-backup-ripristino.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-backup-ripristino.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-backup-restore.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-sauvegarde-restauration.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-copias-restauracion.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-backup-restore.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="manuale Forgia, guida Odoo hosting, alternativa a Odoo.sh, Odoo self-hosted">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Backup e ripristino di Odoo | Manuale Forgia">
+  <meta property="og:description" content="Backup automatici e manuali di Odoo, copie fuori sede su SFTP e S3, ripristino e import da Odoo.sh: come proteggere database e file con Forgia.">
+  <meta property="og:url" content="https://forgiash.com/manuale-backup-ripristino.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hosting Odoo self-hosted · alternativa a Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Backup e ripristino di Odoo | Manuale Forgia">
+  <meta name="twitter:description" content="Backup automatici e manuali di Odoo, copie fuori sede su SFTP e S3, ripristino e import da Odoo.sh: come proteggere database e file con Forgia.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "it",
+    "description": "Forgia è l'alternativa open source e 100% gratuita a Odoo.sh: codice su GitHub, istanze Odoo in Docker, produzione, staging e sviluppo, backup, link pubblico per i clienti e API REST. Sul tuo server o NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/manuale-backup-ripristino.html#webpage",
+    "url": "https://forgiash.com/manuale-backup-ripristino.html",
+    "name": "Backup e ripristino di Odoo | Manuale Forgia",
+    "description": "Backup automatici e manuali di Odoo, copie fuori sede su SFTP e S3, ripristino e import da Odoo.sh: come proteggere database e file con Forgia.",
+    "inLanguage": "it",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/manuale-backup-ripristino.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Backup e ripristino",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/manuale-backup-ripristino.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manuale",
+        "item": "https://forgiash.com/manuale.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Backup e ripristino",
+        "item": "https://forgiash.com/manuale-backup-ripristino.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Vai al contenuto</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hosting per Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigazione">
+        <a href="index.html">Home</a>
+        <a href="funzioni.html">Funzioni</a>
+        <a href="confronto.html">Confronto</a>
+        <a href="installazione.html">Installazione</a>
+        <a href="video.html">Video</a>
+        <a href="licenza.html">Licenza</a>
+        <a href="registrati.html">Registrati</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Lingua">
+          <a class="lang-btn is-active" href="manuale-backup-ripristino.html" lang="it" hreflang="it" aria-current="true">IT</a>
+          <a class="lang-btn" href="en/manual-backup-restore.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn" href="fr/manuel-sauvegarde-restauration.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="es/manual-copias-restauracion.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Apri il menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manuale.html">Manuale</a><span>/</span><span>Backup e ripristino</span></div>
+        <span class="kicker">Capitolo 7 · Versione 1.1.2 · Dicembre 2026</span>
+        <h1>Backup e ripristino</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Capitoli del manuale">
+        <a class="man-side-title" href="manuale.html">Indice</a>
+        <ul>
+<li><a href="manuale-cos-e-forgia.html">1. Che cos'è Forgia</a></li>
+<li><a href="manuale-installazione.html">2. Requisiti e installazione</a></li>
+<li><a href="manuale-configurazione.html">3. Configurazione</a></li>
+<li><a href="manuale-progetti.html">4. Progetti</a></li>
+<li><a href="manuale-branch-ambienti.html">5. Branch e ambienti</a></li>
+<li><a href="manuale-build-log-shell.html">6. Build, log e shell</a></li>
+<li><a href="manuale-backup-ripristino.html" aria-current="page">7. Backup e ripristino</a></li>
+<li><a href="manuale-monitoraggio-sistema.html">8. Monitoraggio e sistema</a></li>
+<li><a href="manuale-sicurezza-manutenzione.html">9. Sicurezza e manutenzione</a></li>
+<li><a href="manuale-api.html">10. API</a></li>
+<li><a href="manuale-appendici.html">Appendici</a></li>
+        </ul>
+        <a class="man-side-pdf" href="manuali/Forgia-Manuale-IT.pdf">Scarica il PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="In questa pagina">
+          <strong>In questa pagina</strong>
+          <ul>
+<li><a href="#s7-1">7.1 Cosa contiene un backup</a></li>
+<li><a href="#s7-2">7.2 Backup automatici</a></li>
+<li><a href="#s7-3">7.3 Backup manuale</a></li>
+<li><a href="#s7-4">7.4 Backup prima di ogni deploy</a></li>
+<li><a href="#s7-5">7.5 Copie fuori sede</a></li>
+<li><a href="#s7-6">7.6 Ripristinare un backup</a></li>
+<li><a href="#s7-7">7.7 Scaricare un backup</a></li>
+<li><a href="#s7-8">7.8 Importare da Odoo.sh</a></li>
+<li><a href="#s7-9">7.9 Regole d'oro</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">Un backup di Forgia è una copia completa dell'istanza: il database esportato e i file. I backup automatici proteggono dagli errori di ogni giorno; quelli fuori sede proteggono dal guasto della macchina.</p>
+<h2 id="s7-1">7.1 Cosa contiene un backup</h2>
+<ul>
+<li>Il <b>dump del database</b>, in formato custom di Postgres: si ripristina con <code>pg_restore</code> o dalla console.</li>
+<li>L'<b>archivio dei file</b> (filestore), cioè allegati, immagini e documenti.</li>
+<li>Metadati: progetto, branch, tipo (manuale, pianificato, prima del deploy, prima della rinomina), data, dimensione, esito della copia su ogni destinazione fuori dalla VPS.</li>
+</ul>
+<p>Il dump e l'archivio sono due file separati ma condividono lo stesso identificativo: un backup è valido solo se ci sono entrambi. Se ne manca uno, il ripristino si ferma e te lo dice.</p>
+<h2 id="s7-2">7.2 Backup automatici</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Impostazione</th><th scope="col">Predefinito</th><th scope="col">Dove si cambia</th></tr></thead>
+<tbody>
+<tr><td>Frequenza</td><td>Ogni giorno</td><td>Progetto → Backup automatici</td></tr>
+<tr><td>Ora</td><td>03:00, ora del container di Forgia (UTC, se non imposti un fuso)</td><td>Progetto → Backup automatici</td></tr>
+<tr><td>Conservazione</td><td>14 giorni</td><td>Progetto → Backup automatici</td></tr>
+<tr><td>Backup dello staging</td><td>Disattivato</td><td>Progetto → Backup automatici</td></tr>
+</tbody>
+</table></div>
+<p>Le frequenze disponibili sono: disattivati, ogni 6 ore, ogni 12 ore, ogni giorno, ogni domenica. L'ora vale per i backup giornalieri e settimanali. La conservazione vale per i backup pianificati e per quelli fatti prima dei deploy: quelli manuali, quelli prima di una rinomina e quelli prima di una migrazione non vengono mai cancellati dallo scheduler. Il backup automatico riguarda la produzione (e lo staging, se lo chiedi), non i branch di sviluppo.</p>
+<div class="man-box man-note"><strong>Un backup al giorno è il minimo</strong><p>Con frequenza giornaliera e conservazione di 14 giorni hai quattordici punti di ripristino. Se l'istanza è in produzione con dati che cambiano molto, valuta ogni 6 ore: il costo è disco, non CPU.</p></div>
+<h2 id="s7-3">7.3 Backup manuale</h2>
+<p>Dalla scheda <b>Backup</b> premi <b>Backup della produzione ora</b>: Forgia esporta database e file della produzione e li aggiunge all'elenco con tipo <b>Manuale</b>. Puoi farlo mentre l'istanza è in uso. Dall'API si può fare il backup anche di un altro branch, indicandone l'identificativo (<a href="manuale-api.html#s10-3">10.3</a>).</p>
+<p>Mentre lavora, sopra l'elenco compare una <b>barra di avanzamento</b> con la fase (copia del database, archivio dei file allegati, copia fuori dalla VPS con il numero della destinazione), la percentuale, i dati già scritti e il tempo trascorso; il pulsante resta disattivato finché il backup non finisce. La percentuale è una stima basata sulle dimensioni del backup precedente dello stesso branch (al primo backup, su quelle del database) e non arriva al 100% finché il backup non è davvero completo. Se cambi pagina e torni, la barra riprende da dove è; un riavvio di Forgia interrompe il backup in corso.</p>
+<p>Su uno stesso branch gira un backup alla volta: se ne chiedi un altro mentre il primo è in corso, la console risponde che c'è già un backup in corso su quel branch.</p>
+<p>Fallo prima di un'operazione delicata — un cambio di versione, un import, un reset — e aspetta che compaia come completato: finché è in corso non è ripristinabile.</p>
+<h2 id="s7-4">7.4 Backup prima di ogni deploy</h2>
+<p>Ogni build di produzione su un database esistente fa un backup prima di aggiornare i moduli. Se l'aggiornamento fallisce, Forgia ripristina quel backup e il codice precedente, e la build finisce fallita: l'istanza torna com'era prima del deploy.</p>
+<p>Il ripristino automatico è la rete di sicurezza, non una scusa per non provare: un aggiornamento che fallisce lascia comunque un'interruzione di servizio. Prova prima in staging.</p>
+<h2 id="s7-5">7.5 Copie fuori sede</h2>
+<p>Un backup sulla stessa macchina non protegge dal guasto del disco. Forgia copia ogni backup su destinazioni esterne tramite rclone: NAS o server via SFTP, oppure storage compatibili S3. Le destinazioni non hanno un numero massimo: puoi aggiungerne quante vuoi, anche miste, per esempio il NAS dell'ufficio, un secondo NAS a casa e un bucket S3 in un altro paese.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Destinazione</th><th scope="col">Campi</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr><td>Tutte</td><td>Nome, Attiva, cartella</td><td>Il nome compare nell'esito dei backup e nei log; senza la spunta Attiva la destinazione resta salvata ma non riceve copie</td></tr>
+<tr><td>SFTP (NAS o server)</td><td>Indirizzo, porta, utente, password</td><td>La password viene conservata sul server e non viene mai restituita dalla API</td></tr>
+<tr><td>S3 (Aruba, Backblaze, AWS)</td><td>Endpoint, bucket, regione, access key, secret key</td><td>Va bene qualsiasi storage compatibile S3</td></tr>
+</tbody>
+</table></div>
+<p>Si configura nella scheda <b>Progetto</b>, sezione <b>Copie fuori dalla VPS</b>: <b>+ Aggiungi destinazione</b> aggiunge una scheda, <b>Rimuovi</b> la toglie, la casella <b>Attiva</b> la sospende senza perdere le credenziali. Aggiunte, modifiche e rimozioni valgono dopo <b>Salva</b>. Prima di salvare premi <b>Prova connessione</b> sulla destinazione, oppure <b>Prova tutte</b>: Forgia crea la cartella e legge l'elenco, così scopri subito una credenziale sbagliata.</p>
+<p>Dopo ogni backup Forgia copia i file su ogni destinazione attiva, una dopo l'altra, e la barra di avanzamento mostra a quale è arrivata (per esempio 2/3). Se una destinazione non risponde, le altre ricevono comunque la copia. L'elenco della scheda <b>Backup</b> mostra l'esito: <i>copiato fuori dalla VPS</i> (con il numero di destinazioni, se sono più di una), <i>copiato solo su alcune destinazioni</i> oppure <i>copia esterna non riuscita</i>; al passaggio del mouse vedi l'esito di ogni destinazione e il motivo degli errori.</p>
+<p>Anche sulle destinazioni esterne vale la conservazione: su ognuna i backup più vecchi dei giorni configurati vengono cancellati, esclusi quelli manuali, che restano.</p>
+<div class="man-box man-note"><strong>Se avevi già una destinazione</strong><p>La destinazione configurata con le versioni precedenti diventa la prima dell'elenco, con le stesse credenziali: non devi riscrivere nulla.</p></div>
+<div class="man-box man-warn"><strong>Prova il ripristino, non solo il backup</strong><p>Un backup che non hai mai ripristinato è un'ipotesi. Una volta ogni tanto scarica il dump e prova a importarlo in locale, oppure ripristina in un branch di sviluppo: scoprirai subito se manca un pezzo.</p></div>
+<h2 id="s7-6">7.6 Ripristinare un backup</h2>
+<ol>
+<li>Nella barra a sinistra scegli il branch di destinazione: lo stesso del backup o un altro branch dello stesso progetto.</li>
+<li>Apri la scheda <b>Backup</b>: l'elenco contiene i backup di tutto il progetto.</li>
+<li>Premi <b>Ripristina qui</b> accanto al backup (compare solo sui backup completati) e conferma.</li>
+<li>Forgia mette in coda una build che rimpiazza database e file della destinazione, aggiorna i moduli al codice del branch e riavvia il servizio; la console apre il suo log.</li>
+</ol>
+<p>Ripristinare su un altro branch è il modo sicuro per controllare un backup senza toccare la produzione: per esempio ripristini il backup di ieri in sviluppo, guardi se i dati sono quelli giusti, poi decidi.</p>
+<p>Quando ripristini su un branch di staging o di sviluppo, Forgia neutralizza il database prima di avviarlo: niente email, cron o pagamenti. Su un ripristino in produzione la neutralizzazione non viene applicata. Il pulsante <b>Elimina</b> cancella i file di un backup dal server, dopo una conferma.</p>
+<h2 id="s7-7">7.7 Scaricare un backup</h2>
+<p>Ogni backup completato si può scaricare dall'API (la console non ha un pulsante per farlo) in due parti: il <b>database</b> (file <code>.dump</code>, formato custom di Postgres) e i <b>file</b> (archivio <code>.tgz</code>). Serve per lavorare su una copia locale, per archiviare fuori sede o per consegnare i dati a un cliente.</p>
+<div class="code-wrap"><pre class="code" id="code1"><code># esempio: scaricare il dump del backup 42
+curl -H "Authorization: Bearer IL-TOKEN" \
+     -o backup-42.dump \
+     https://console.tuodominio.it/api/backups/42/download?part=db</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copiato" data-copy-fail="Premi Ctrl+C">Copia</button></div>
+<p>Un dump di produzione contiene dati personali veri: trattalo come tale, anche quando lo scarichi solo per una prova.</p>
+<h2 id="s7-8">7.8 Importare da Odoo.sh</h2>
+<p>Forgia legge lo stesso zip che Odoo.sh produce quando scarichi un backup. È la via per portare un'istanza esistente dentro Forgia, o per ripristinare un'istanza Odoo.sh in un branch di prova.</p>
+<ol>
+<li>Su Odoo.sh apri la scheda <b>Backups</b>, scegli un backup e premi <b>Download</b> scegliendo l'opzione per il test (<i>For testing purposes</i>).</li>
+<li>Nella console apri <b>Sistema → Importa da Odoo.sh</b> (ci porta anche il collegamento in fondo alla scheda <b>Backup</b>) e scegli progetto e branch di destinazione.</li>
+<li>Premi <b>Carica uno zip e importa…</b>, seleziona lo zip, controlla destinazione e opzioni e premi <b>Continua</b>; la console riassume cosa verrà sostituito e chiede conferma.</li>
+<li>Il caricamento procede a blocchi da 8 MB con barra, velocità e tempo stimato; se la connessione cade riprova da sola, e <b>Interrompi</b> lo sospende: rilanciandolo con lo stesso file riprende da dove era arrivato.</li>
+<li>Segui la build: Forgia ripristina il dump, copia il filestore, neutralizza il database, aggiorna i moduli al codice del branch e avvia il servizio.</li>
+</ol>
+<p>A caricamento finito Forgia controlla lo zip: deve essere integro e contenere un <code>dump.sql</code> (o un <code>.dump</code>), altrimenti viene rifiutato e rimosso. Prima di cominciare controlla anche lo spazio libero e rifiuta se il disco non basta; la console avvisa se lo spazio è scarso (serve circa due volte e mezzo la dimensione dello zip).</p>
+<p>Gli zip già caricati e non ancora eliminati compaiono in <b>Già caricati sul server</b>: <b>Importa</b> li porta nel branch scelto senza ricaricarli, <b>Elimina</b> li toglie.</p>
+<div class="man-box man-note"><strong>Lo zip viene eliminato dopo l'importazione</strong><p>L'opzione è attiva per impostazione predefinita: dopo l'importazione il file sparisce dal server, così non resta una copia non protetta dei dati di produzione. Toglila solo se devi importare lo stesso file più volte.</p></div>
+<div class="man-box man-warn"><strong>L'importazione sostituisce la destinazione</strong><p>Database e file del branch di destinazione vengono rimpiazzati. Non importare in produzione un backup di prova: usa prima un branch di sviluppo, controlla che l'istanza sia quella giusta, poi eventualmente promuovi.</p></div>
+<h2 id="s7-9">7.9 Regole d'oro</h2>
+<ul>
+<li>Un backup automatico al giorno, conservato almeno due settimane.</li>
+<li>Una copia fuori sede configurata e provata, non solo dichiarata.</li>
+<li>Un backup manuale prima di ogni operazione irreversibile.</li>
+<li>Un ripristino di prova ogni tanto, su un branch che non serve.</li>
+<li>Nessuna cancellazione di backup senza aver guardato cosa c'è dentro.</li>
+</ul>
+        <nav class="man-pager" aria-label="Capitoli del manuale">
+          <a class="man-prev" rel="prev" href="manuale-build-log-shell.html"><small>Precedente</small>6. Build, log e shell</a>
+<a class="man-next" rel="next" href="manuale-monitoraggio-sistema.html"><small>Successivo</small>8. Monitoraggio e sistema</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hosting per Odoo</span></span>
+          </a>
+          <p class="mt-2">Un'alternativa self-hosted a Odoo.sh: il tuo server, i tuoi dati, i tuoi backup.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Prodotto</h4>
+          <ul>
+            <li><a href="funzioni.html">Funzioni</a></li>
+            <li><a href="confronto.html">Confronto</a></li>
+            <li><a href="installazione.html">Installazione</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Risorse</h4>
+          <ul>
+            <li><a href="manuale.html">Manuale online</a></li>
+            <li><a href="manuali/Forgia-Manuale-IT.pdf">Manuale PDF</a></li>
+            <li><a href="installazione.html#api">Panoramica API</a></li>
+            <li><a href="video.html">Video tutorial</a></li>
+            <li><a href="licenza.html">Licenza</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Codice su GitHub</a></li>
+            <li><a href="installazione.html#sicurezza">Checklist di sicurezza</a></li>
+            <li><a href="registrati.html">Registrati per gli aggiornamenti</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Nota</h4>
+          <p class="note">Forgia è un progetto indipendente. Odoo è un marchio registrato di Odoo S.A. Questo sito non è affiliato a Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Costruito con Docker e Odoo.</span></p>
+        <p><span>Lingue</span> · <a href="manuale-backup-ripristino.html" lang="it" hreflang="it" aria-current="true">IT</a> · <a href="en/manual-backup-restore.html" lang="en" hreflang="en">EN</a> · <a href="fr/manuel-sauvegarde-restauration.html" lang="fr" hreflang="fr">FR</a> · <a href="es/manual-copias-restauracion.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

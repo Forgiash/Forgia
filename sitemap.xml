@@ -352,4 +352,532 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/privacidad.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/privacy.html"/>
   </url>
+  <url>
+    <loc>https://forgiash.com/manuale.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-cos-e-forgia.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-cos-e-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-what-is-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-qu-est-ce-que-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-que-es-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-what-is-forgia.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-what-is-forgia.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-cos-e-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-what-is-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-qu-est-ce-que-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-que-es-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-what-is-forgia.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-qu-est-ce-que-forgia.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-cos-e-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-what-is-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-qu-est-ce-que-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-que-es-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-what-is-forgia.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-que-es-forgia.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-cos-e-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-what-is-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-qu-est-ce-que-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-que-es-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-what-is-forgia.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-installazione.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-installazione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-installation.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-installation.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-instalacion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-installation.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-installation.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-installazione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-installation.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-installation.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-instalacion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-installation.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-installation.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-installazione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-installation.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-installation.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-instalacion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-installation.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-instalacion.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-installazione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-installation.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-installation.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-instalacion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-installation.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-configurazione.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-configurazione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-configuration.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-configuration.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-configuracion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-configuration.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-configuration.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-configurazione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-configuration.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-configuration.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-configuracion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-configuration.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-configuration.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-configurazione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-configuration.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-configuration.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-configuracion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-configuration.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-configuracion.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-configurazione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-configuration.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-configuration.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-configuracion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-configuration.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-progetti.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-progetti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-projects.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-projets.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-proyectos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-projects.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-projects.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-progetti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-projects.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-projets.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-proyectos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-projects.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-projets.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-progetti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-projects.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-projets.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-proyectos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-projects.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-proyectos.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-progetti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-projects.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-projets.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-proyectos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-projects.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-branch-ambienti.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-branch-ambienti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-branches-environments.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-branches-environnements.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-branches-entornos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-branches-environments.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-branches-environments.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-branch-ambienti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-branches-environments.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-branches-environnements.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-branches-entornos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-branches-environments.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-branches-environnements.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-branch-ambienti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-branches-environments.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-branches-environnements.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-branches-entornos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-branches-environments.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-branches-entornos.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-branch-ambienti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-branches-environments.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-branches-environnements.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-branches-entornos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-branches-environments.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-build-log-shell.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-build-log-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-builds-logs-shell.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-builds-logs-shell.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-build-log-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-builds-logs-shell.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-builds-logs-shell.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-build-log-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-builds-logs-shell.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-builds-logs-shell.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-build-log-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-builds-logs-shell.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-builds-logs-shell.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-backup-ripristino.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-backup-ripristino.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-backup-restore.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-sauvegarde-restauration.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-copias-restauracion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-backup-restore.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-backup-restore.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-backup-ripristino.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-backup-restore.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-sauvegarde-restauration.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-copias-restauracion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-backup-restore.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-sauvegarde-restauration.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-backup-ripristino.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-backup-restore.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-sauvegarde-restauration.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-copias-restauracion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-backup-restore.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-copias-restauracion.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-backup-ripristino.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-backup-restore.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-sauvegarde-restauration.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-copias-restauracion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-backup-restore.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-monitoraggio-sistema.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-monitoraggio-sistema.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-monitoring-system.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-supervision-systeme.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-monitorizacion-sistema.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-monitoring-system.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-monitoring-system.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-monitoraggio-sistema.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-monitoring-system.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-supervision-systeme.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-monitorizacion-sistema.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-monitoring-system.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-supervision-systeme.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-monitoraggio-sistema.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-monitoring-system.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-supervision-systeme.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-monitorizacion-sistema.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-monitoring-system.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-monitorizacion-sistema.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-monitoraggio-sistema.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-monitoring-system.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-supervision-systeme.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-monitorizacion-sistema.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-monitoring-system.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-sicurezza-manutenzione.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-sicurezza-manutenzione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-security-maintenance.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-securite-maintenance.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-seguridad-mantenimiento.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-security-maintenance.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-security-maintenance.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-sicurezza-manutenzione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-security-maintenance.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-securite-maintenance.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-seguridad-mantenimiento.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-security-maintenance.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-securite-maintenance.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-sicurezza-manutenzione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-security-maintenance.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-securite-maintenance.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-seguridad-mantenimiento.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-security-maintenance.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-seguridad-mantenimiento.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-sicurezza-manutenzione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-security-maintenance.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-securite-maintenance.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-seguridad-mantenimiento.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-security-maintenance.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-api.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-api.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-api.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-api.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-api.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-api.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-api.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-api.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-api.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-api.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-api.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-api.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-api.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-api.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-api.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-api.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-api.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-api.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-api.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-api.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-api.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-api.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-api.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-api.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/manuale-appendici.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-appendici.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-appendices.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-annexes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-apendices.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-appendices.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/manual-appendices.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-appendici.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-appendices.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-annexes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-apendices.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-appendices.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/manuel-annexes.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-appendici.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-appendices.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-annexes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-apendices.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-appendices.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/manual-apendices.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-appendici.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-appendices.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-annexes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-apendices.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-appendices.html"/>
+  </url>
 </urlset>

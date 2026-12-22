@@ -1,0 +1,4332 @@
+{
+ "L": {
+  "appendix": "Appendix",
+  "header_right": "Version 1.1.2 · December 2026"
+ },
+ "blocks": [
+  [
+   "ch",
+   "1",
+   "What Forgia is"
+  ],
+  [
+   "lead",
+   "Forgia installs and governs Odoo instances on a server of your own. You connect a GitHub repository, pick an Odoo version, and Forgia creates the instance, publishes it over HTTPS, rebuilds it on every push and keeps its backups. It is the self-hosted equivalent of Odoo.sh: the same idea of production, staging and development per branch, without the Odoo online service and its per-user fees."
+  ],
+  [
+   "p",
+   "This manual describes version 1.1.2: how the platform is built, how to install it, how to run it from the console and what to do when something goes wrong. The interface labels quoted here are the ones used by the Forgia console."
+  ],
+  [
+   "h2",
+   "1.1 Who it is for"
+  ],
+  [
+   "ul",
+   [
+    "<b>Odoo partners and studios</b> that build modules and need one environment per branch, without assembling containers and databases by hand.",
+    "<b>Companies running Odoo on-premise</b> that want Git-based deployments, test environments and automatic backups on a server they own.",
+    "<b>Anyone leaving Odoo.sh</b> who wants the same way of working on a VPS or a NAS, with the data kept at home."
+   ]
+  ],
+  [
+   "h2",
+   "1.2 The three key concepts"
+  ],
+  [
+   "table",
+   [
+    "Concept",
+    "What it is",
+    "What it maps to"
+   ],
+   [
+    [
+     "<b>Project</b>",
+     "One Odoo application: a module repository, an Odoo version, a domain and its backup settings.",
+     "The customer or the product you host"
+    ],
+    [
+     "<b>Branch</b>",
+     "A branch of the repository, with its own database, files and address. It can be production, staging or development.",
+     "A working environment"
+    ],
+    [
+     "<b>Build</b>",
+     "The operation that brings the branch code into the instance: checkout, module update, service restart.",
+     "A deployment, with its log"
+    ]
+   ],
+   [
+    0.15,
+    0.55,
+    0.3
+   ]
+  ],
+  [
+   "p",
+   "Every project always has a production branch and may have more. The project name and the branch name together make the public address of the instance: change them and the URL changes."
+  ],
+  [
+   "h2",
+   "1.3 How it works"
+  ],
+  [
+   "code",
+   "\nGitHub --push--> /api/webhooks/github --> build --> container Odoo\n                                                          |\n                                         Traefik <--------+\n                                            |\n                                            v\n                                https://project.domain\n\nShared Postgres <-- the database of every branch\n/srv/forgia/backups <-- dump + filestore, every night and before every deploy\n"
+  ],
+  [
+   "p",
+   "The GitHub webhook tells Forgia that a push has arrived. Forgia clones or updates the code, prepares the branch database, updates the modules and starts the Odoo container. Traefik recognises the container from its Docker labels and sends it the traffic of its subdomain, with the HTTPS certificate. Every night, and before every production deploy, a process exports database and files into a backup folder that can also be copied to external storage."
+  ],
+  [
+   "h2",
+   "1.4 The three environments"
+  ],
+  [
+   "table",
+   [
+    "Environment",
+    "Address",
+    "What happens at every build"
+   ],
+   [
+    [
+     "<b>Production</b>",
+     "project.domain",
+     "Database backup, then module update. If the update fails, Forgia restores the backup and the previous code."
+    ],
+    [
+     "<b>Staging</b>",
+     "project-branch.domain",
+     "At the first build, or whenever you ask, it copies the production database and <b>neutralises</b> it: no email, no cron, no real payments. Then it updates the modules."
+    ],
+    [
+     "<b>Development</b>",
+     "project-branch.domain",
+     "A new database with demo data, installation of the repository modules and, if enabled, automated tests."
+    ]
+   ],
+   [
+    0.14,
+    0.26,
+    0.6
+   ]
+  ],
+  [
+   "p",
+   "Neutralisation is the same as on Odoo.sh: the staging database holds the real data, made harmless, so you can try an upgrade without emails going out to customers or payments being taken."
+  ],
+  [
+   "note",
+   "Why staging matters",
+   "An Odoo upgrade changes tables and data. Trying it first on a neutralised copy of production is the cheapest way to discover an incompatible module without putting the instance your customers are using at risk."
+  ],
+  [
+   "h2",
+   "1.5 What is inside"
+  ],
+  [
+   "table",
+   [
+    "Component",
+    "Role"
+   ],
+   [
+    [
+     "<b>Forgia API</b> (FastAPI)",
+     "Receives console commands, schedules builds, talks to Docker and GitHub."
+    ],
+    [
+     "<b>Web console</b>",
+     "The interface you use in the browser: projects, branches, builds, backups, system. It is served by the API itself."
+    ],
+    [
+     "<b>Traefik</b>",
+     "The proxy that publishes the instance subdomains and obtains the HTTPS certificates."
+    ],
+    [
+     "<b>PostgreSQL</b>",
+     "A single Postgres server with one database per branch, plus the service database of Odoo."
+    ],
+    [
+     "<b>Odoo container</b>",
+     "One container per branch, with the file volumes and the repository code mounted."
+    ],
+    [
+     "<b>Platform database</b>",
+     "Projects, branches, builds and backups: SQLite by default, Postgres if you prefer."
+    ],
+    [
+     "<b>Adminer or pgAdmin</b>",
+     "The Postgres database tool chosen at install time (light Adminer or complete pgAdmin), reachable only from the console after signing in (8.9)."
+    ],
+    [
+     "<b>Mail catcher</b>",
+     "Mailpit: collects the emails sent by staging and development, so they never reach the real recipients (6.10)."
+    ]
+   ],
+   [
+    0.3,
+    0.7
+   ]
+  ],
+  [
+   "h2",
+   "1.6 Forgia and Odoo.sh"
+  ],
+  [
+   "table",
+   [
+    "Aspect",
+    "Odoo.sh",
+    "Forgia",
+    "Main differences"
+   ],
+   [
+    [
+     "Infrastructure and data",
+     "Cloud managed by Odoo on Google Cloud; region chosen at creation, cannot be changed.",
+     "Your own server with Docker: Linux VPS, Synology NAS or local machine.",
+     "<b>Forgia pro:</b> control and data sovereignty. <b>Con:</b> server, network, domain and OS are on you."
+    ],
+    [
+     "Cost",
+     "Per-user Odoo licence (Custom plan) plus usage-based hosting: workers, storage, extra staging, dedicated server.",
+     "No hosting, worker or staging fee: you pay for the server, plus a second VPS if you want a standby, and you put in the time to run it. The per-user Enterprise licence remains; Community needs none.",
+     "<b>Forgia pro:</b> fixed hosting cost. <b>Same:</b> the Enterprise licence is paid either way."
+    ],
+    [
+     "Backups",
+     "Production daily: 7 daily, 4 weekly, 3 monthly on 3 servers. Automatic backup before module or Python dependency updates too. Manual ones last 3 days, at most 5 a day. Staging manual only, development never.",
+     "Local (/srv/forgia/backups/) plus off-site copies to as many SFTP or S3 destinations as you like. Scheduled (6 h, 12 h, day, week) and pre-deploy, per-project retention (14 days by default). Manual ones never deleted; pre-rename never deleted locally. Import of Odoo.sh zips.",
+     "<b>Forgia pro:</b> manual backups never expire, your frequency and retention, staging can be backed up, off-site copies to several destinations. <b>Con:</b> geographic redundancy is yours to set up."
+    ],
+    [
+     "Odoo updates",
+     "Automatic every week, production included; development can pin a revision for 3 months. No list of changes.",
+     "Manual or scheduled (day, week; off by default) per version; rebuilds development and staging, never production. What changed window by category. A development branch can use another version and pin the revision for 3 months (5.12).",
+     "<b>Forgia pro:</b> you choose when, and see what changes. <b>Con:</b> security fixes arrive only when you update."
+    ],
+    [
+     "Version upgrade",
+     "Upgrade tab: request to Odoo's service, test on a branch, then production on the chosen day.",
+     "Test the upgrade on a development branch with the new version: the production copy goes to Odoo's service and comes back upgraded, with the report (5.13). Then the guided production switch, with automatic rollback if something goes wrong (5.14).",
+     "<b>Same:</b> same Odoo service and same subscription. <b>Good to know:</b> in Forgia, a complete upgrade has not been tested live yet."
+    ],
+    [
+     "GitHub integration",
+     "Build results on commits and in pull requests; webhook and deploy key checks in the settings.",
+     "Build results on commits with a link to the log; Check the webhook with ping and one-click fix (3.5). No deploy key: the token is enough, private submodules included (4.3). Repository created together with the project, with production branch and webhook (4.1).",
+     "<b>Same:</b> same information on GitHub. <b>Forgia pro:</b> the webhook is fixed from the console."
+    ],
+    [
+     "Enterprise modules",
+     "Provided by the platform; licence not included in the hosting price.",
+     "Downloaded from GitHub (odoo/enterprise) with a token that can access the repository.",
+     "<b>Odoo.sh pro:</b> no setup. <b>Same:</b> an Odoo subscription is needed."
+    ],
+    [
+     "High availability",
+     "Live storage replication, 3 backup servers, 24/7 monitoring.",
+     "Optional standby server on a second VPS: streaming replica of the database, files copied every few minutes, Promote button (8.10). Without a standby: one server and one shared PostgreSQL.",
+     "<b>Same:</b> a copy of the data in another datacenter, if you connect a standby. <b>Odoo.sh pro:</b> managed failover and 24/7 monitoring. <b>Forgia con:</b> you do the promotion and the DNS change."
+    ],
+    [
+     "Environments and deployment",
+     "Production, neutralized staging, development with tests; mail catcher. Extra staging is paid; staging databases deleted after a month, development ones after about 3 days.",
+     "Same stages, neutralization and mail catcher (Mailpit, Email tab); signed GitHub webhook. Free staging with no set number (the server's RAM and disk are the limit), databases never deleted automatically. For each development branch: modules to install, tests and test tags; new, kept or neutralized production copy database (5.10). Custom domains per branch, with a Let's Encrypt certificate (5.11).",
+     "<b>Same:</b> same workflow. <b>Forgia pro:</b> staging at no extra charge, persistent databases."
+    ],
+    [
+     "Sign-in",
+     "GitHub account only (with its two-step verification).",
+     "Username and password with TOTP, optional GitHub sign-in, emergency token.",
+     "<b>Forgia pro:</b> collaborators without a GitHub account."
+    ],
+    [
+     "Tools",
+     "Interactive web shell, SSH per collaborator, online editor (on production the code is read-only), profiler, live and slow-query logs.",
+     "Root SSH to the server (docker exec, psql); SSH per collaborator with their own key, the role's permissions and Odoo commands ready (6.14); console shell one command at a time, logged; Adminer or pgAdmin for Forgia Admins; slow queries per branch with threshold and summary (6.12); JupyterLab online editor on development and staging (6.13).",
+     "<b>Odoo.sh pro:</b> profiler, editor on production too, interactive web shell. <b>Forgia pro:</b> root access, database browser."
+    ],
+    [
+     "Audit, metrics, API",
+     "Audit log for Admins; Monitor with CPU, memory, storage, HTTP, email. No platform API.",
+     "Log of sign-ins, commands and actions for 1 year; CPU and memory per minute for 35 days, hourly for 400; REST and WebSocket API.",
+     "<b>Forgia pro:</b> platform API, long history. <b>Con:</b> metrics are CPU and memory only."
+    ],
+    [
+     "Alerts",
+     "Emails to project Admins, for example about an expiring revision or an IP change.",
+     "Emails through your own SMTP server for failed builds, backups, off-site copies and updates; events, recipients and language of your choice (8.11).",
+     "<b>Forgia pro:</b> alerts on backups and builds. <b>Same:</b> email to whoever runs it."
+    ],
+    [
+     "Roles",
+     "Admin, Tester, Developer per project.",
+     "The same with the same per-stage limits, plus the Forgia Admin for server, projects and users.",
+     "<b>Forgia pro:</b> global user administration."
+    ],
+    [
+     "Language and help",
+     "English interface; documentation on the website.",
+     "Console in Italian, English, Spanish and French; ? button that opens the manual at the right page; dark, light, midnight blue and sky blue themes.",
+     "<b>Forgia pro:</b> contextual help in your language."
+    ],
+    [
+     "Public access and demo links",
+     "Allow public access: visitors open development builds with logs, shell and emails; for production and staging they only see the status.",
+     "Public link for customers on development and staging: opens Odoo as the chosen user, with expiry, rate limits and audit log (6.15). Never on production; logs stay private.",
+     "<b>It depends:</b> different features, builds open to anyone or controlled access for the customer."
+    ],
+    [
+     "Odoo versions",
+     "Security fixes for about 3 years. After 3.5 years +25%; at 6 years databases are blocked.",
+     "No block: keep the version you like, at your own risk, with no security fixes once support ends. With Enterprise, Odoo's +25% applies on your own server too.",
+     "<b>It depends:</b> no forced upgrade, but an unsupported version is left exposed."
+    ]
+   ],
+   [
+    0.14,
+    0.27,
+    0.32,
+    0.27
+   ],
+   null,
+   8.2
+  ],
+  [
+   "h2",
+   "1.7 What Forgia does not do"
+  ],
+  [
+   "ul",
+   [
+    "It is not a managed service: the server, the domain and the system updates remain yours.",
+    "It neither sells nor ships Odoo Enterprise modules: you need an Odoo subscription and access to the Enterprise repository.",
+    "It does not offer automatic high availability: all instances run on one machine and one shared Postgres. You can connect an optional standby server on a second VPS (8.10), but you promote it and change the DNS yourself if the main server goes down.",
+    "It is not a billing system: it does not meter usage or invoice your customers."
+   ]
+  ],
+  [
+   "warn",
+   "Before you use it with real data",
+   "Forgia is meant to be run by people comfortable with Docker and Odoo. An Admin, and the emergency token, control the Docker socket: treat those credentials as the root password of the server and read chapter 9 before exposing the console to the internet."
+  ],
+  [
+   "h2",
+   "1.8 The console"
+  ],
+  [
+   "p",
+   "The console has two working screens, <b>Projects</b> and <b>Project</b>, plus the <b>System</b> page. The top bar always holds the language selector (Italian, English, Spanish or French), the <b>System</b> button (Forgia Admins only), your name, which opens your account (password and two-step verification), and <b>Log out</b>. Everyone sees only the projects, buttons and tabs their role allows (section 3.2). The <b>?</b> button next to each function opens, in a window, the pages of this manual that explain it, in the chosen language."
+  ],
+  [
+   "p",
+   "Next to it is the <b>colour theme</b>: <b>automatic</b> (follows the system's light or dark setting, as before), <b>dark</b>, <b>light</b>, <b>midnight blue</b> or <b>sky blue</b>. The choice applies to the browser you are using and changes the console at once, without reloading; on a phone the selector is in <b>Your account</b> (your name at the top), and it is also on the sign-in page."
+  ],
+  [
+   "p",
+   "The speech bubble button, next to <b>?</b>, opens the <b>manual assistant</b>: ask a question in plain language and it answers using only this manual, citing the sections (8.12). It appears once a Forgia Admin has turned it on."
+  ],
+  [
+   "table",
+   [
+    "Screen",
+    "What it holds"
+   ],
+   [
+    [
+     "<b>Projects</b>",
+     "One card per project with production status, Odoo version, repository, number of branches and date of the last backup. <b>Open</b> enters the project, <b>Odoo</b> opens the production instance in a new tab, the three-dot menu leads to <b>Project settings</b> and <b>Delete project</b>. The dashed card creates a new project; the box at the top filters by name or repository."
+    ],
+    [
+     "<b>Project</b>",
+     "On the left the branch bar, split into Production, Staging and Development, with the status of the last build and the button that opens the instance; <b>+ Branch</b> adds one. On the right the chosen branch, with <b>Open</b>, <b>Rebuild</b>, <b>Deploy to production</b> and the tabs Build, Build log, Server log, Slow queries, Shell, Email (outside production only), Monitoring, Backup, Branch, Project and Collaborators."
+    ],
+    [
+     "<b>System</b>",
+     "The server status and the tabs Status, Trends, Space, Odoo updates, Certificate, Cleanup, Disk, Import from Odoo.sh, Logs, Users and Activity, plus the <b>Open emails</b> and <b>Open database</b> buttons (chapters 8, 6.10 and 3.2)."
+    ]
+   ],
+   [
+    0.18,
+    0.82
+   ]
+  ],
+  [
+   "p",
+   "Status is shown by a coloured dot: green for a successful build, yellow for a build with warnings, red for a failed build or a stopped instance, blinking orange for a running or queued build. The console refreshes itself every five seconds."
+  ],
+  [
+   "ch",
+   "2",
+   "Requirements and installation"
+  ],
+  [
+   "lead",
+   "Forgia can be installed in three ways: with a script on a Linux VPS, by hand with Docker Compose, or on a Synology NAS on a local network. In every case you need a domain or, failing that, a name that resolves to the server IP."
+  ],
+  [
+   "h2",
+   "2.1 Requirements"
+  ],
+  [
+   "table",
+   [
+    "Scenario",
+    "Minimum",
+    "Recommended"
+   ],
+   [
+    [
+     "VPS with a few instances",
+     "2 CPU, 4 GB RAM, 40 GB disk, Ubuntu 24.04, Docker",
+     "4 CPU, 8 GB RAM, 80 GB disk"
+    ],
+    [
+     "Production with several customers",
+     "4 CPU, 8 GB RAM",
+     "8 CPU, 16 GB RAM, SSD"
+    ],
+    [
+     "Synology NAS (local network)",
+     "x86_64 or 64-bit ARM, 4 GB RAM, Container Manager",
+     "8 GB RAM, SSD volumes"
+    ],
+    [
+     "Trying it on your computer",
+     "Python 3.11 or newer, no Docker",
+     "—"
+    ]
+   ],
+   [
+    0.27,
+    0.38,
+    0.35
+   ]
+  ],
+  [
+   "p",
+   "Disk fills up quickly: every branch has a database and a filestore, and every backup is a full copy. A small Odoo instance takes 1–2 GB; automatic backups are kept for 14 days by default. Chapter 8 explains how to measure space and free it."
+  ],
+  [
+   "h2",
+   "2.2 Installing on a VPS in one command"
+  ],
+  [
+   "p",
+   "You need a Linux VPS with a public IP and ports 22, 80 and 443 open. Sign in to the server and run these commands: they download Forgia from GitHub and install it."
+  ],
+  [
+   "code",
+   "\nssh root@VPS-IP\nmkdir -p forgia-backend\ncurl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \\\n  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend\ncd forgia-backend\nsh install-vps.sh you@email.com\n"
+  ],
+  [
+   "p",
+   "The script checks the system, installs Docker if missing, creates the <font name=\"Consolas\">.env</font> file with random token and password, opens the firewall, builds the containers and waits for the console to answer. At the end it prints the console address, the token, the address of the instances and the GitHub webhook URL."
+  ],
+  [
+   "p",
+   "Without a domain of your own, the script uses <font name=\"Consolas\">DASHED-IP.sslip.io</font>, a public name that resolves to the IP written in it: the HTTPS certificate is valid and you have no DNS to configure. To use your own domain, add the <font name=\"Consolas\">--dominio</font> option and create the wildcard DNS record first:"
+  ],
+  [
+   "code",
+   "\nsh install-vps.sh you@email.com --dominio=odoo.example.com\n# or, if 80/443 are taken and you do not want to free them:\nsh install-vps.sh you@email.com --porta=8444\n"
+  ],
+  [
+   "p",
+   "With <font name=\"Consolas\">--porta</font> Forgia leaves ports 80 and 443 alone and publishes everything on a high port, with a certificate signed by a private authority (see 2.6)."
+  ],
+  [
+   "p",
+   "With <font name=\"Consolas\">--db=adminer</font> or <font name=\"Consolas\">--db=pgadmin</font> you choose the tool that opens the databases from the console (8.9); without the option the previous choice stays, Adminer the first time. The password to get in, as the Postgres user <font name=\"Consolas\">forgia</font>, goes in the <font name=\"Consolas\">FORGIA_NEW_DB_PASSWORD</font> variable; empty keeps the previous one, and the first time one is generated. On Windows <font name=\"Consolas\">installa-forgia.cmd</font> asks whether to change them (9.3)."
+  ],
+  [
+   "tip",
+   "A real installation, as an example",
+   "The instance this manual was written on runs on an Aruba VPS with 8 GB of RAM, domain <font name=\"Consolas\">77-81-234-229.sslip.io</font> and console at <font name=\"Consolas\">https://console.77-81-234-229.sslip.io:8444</font>. Port 8444 was picked by the script because 80 and 443 were already taken."
+  ],
+  [
+   "h2",
+   "2.3 Manual installation"
+  ],
+  [
+   "ol",
+   [
+    "<b>DNS:</b> create a wildcard record <font name=\"Consolas\">*.odoo.example.com</font> pointing to the server IP. It is needed because every branch has its own subdomain.",
+    "<b>Download:</b> on the server, download Forgia from GitHub with the <font name=\"Consolas\">mkdir</font>, <font name=\"Consolas\">curl</font> and <font name=\"Consolas\">cd</font> commands of section 2.2.",
+    "<b>Configuration:</b> copy <font name=\"Consolas\">.env.example</font> to <font name=\"Consolas\">.env</font> and change token, domain, password and email.",
+    "<b>Start:</b> <font name=\"Consolas\">docker compose up -d --build</font>.",
+    "<b>Access:</b> open <font name=\"Consolas\">https://console.odoo.example.com</font> and paste the value of <font name=\"Consolas\">FORGIA_API_TOKEN</font>."
+   ]
+  ],
+  [
+   "p",
+   "To try it on your computer without HTTPS, set <font name=\"Consolas\">FORGIA_BASE_DOMAIN=forgia.localhost</font> and leave <font name=\"Consolas\">FORGIA_CERT_RESOLVER</font> empty, then start with the local override file as well:"
+  ],
+  [
+   "code",
+   "\ndocker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build\n# API and console:  http://localhost:8000\n# instances:        http://projectname.forgia.localhost\n"
+  ],
+  [
+   "h2",
+   "2.4 Synology NAS"
+  ],
+  [
+   "p",
+   "On a NAS, ports 80 and 443 stay with DSM: Forgia uses <b>8000</b> for the console and <b>8080</b> for the Odoo instances."
+  ],
+  [
+   "ol",
+   [
+    "From DSM install <b>Container Manager</b> and enable <b>SSH</b> in Control Panel → Terminal and SNMP. The user must be an administrator.",
+    "From a terminal sign in to the NAS with <font name=\"Consolas\">ssh youruser@NAS-IP</font> and run the commands below: they download Forgia into the <font name=\"Consolas\">docker</font> shared folder and install it.",
+    "Open <font name=\"Consolas\">http://NAS-IP:8000</font> and sign in with the token printed by the script."
+   ]
+  ],
+  [
+   "code",
+   "\ncd /volume1/docker\nmkdir -p forgia-backend\ncurl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \\\n  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend\ncd forgia-backend\nsudo sh install-nas.sh\n"
+  ],
+  [
+   "p",
+   "Instances answer on <font name=\"Consolas\">http://project.DASHED-IP.sslip.io:8080</font>. sslip.io is a public DNS that answers with the IP written in the name, so at home you have nothing to configure."
+  ],
+  [
+   "warn",
+   "The NAS is at home: GitHub cannot reach it",
+   "Pushes cannot start builds on their own, because GitHub has no reachable address. After a push press <b>Rebuild</b> in the console: the build starts anyway."
+  ],
+  [
+   "p",
+   "If instances do not open, the router is blocking public names that point to private addresses (DNS rebinding protection). Add <font name=\"Consolas\">sslip.io</font> to the router DNS exceptions, or add one line per instance to the hosts file of the computer."
+  ],
+  [
+   "p",
+   "On a NAS production runs without workers (<font name=\"Consolas\">FORGIA_PROD_WORKERS=0</font>) to save memory: with 4 GB keep two or three instances running and delete development branches you no longer use. If the DSM firewall is on, open ports 8000 and 8080 for the local network."
+  ],
+  [
+   "h2",
+   "2.5 Local trial without Docker"
+  ],
+  [
+   "p",
+   "The simulated mode fakes containers and databases: it is useful to develop the interface or to try the API without touching anything."
+  ],
+  [
+   "code",
+   "\npip install -r requirements-dev.txt\nFORGIA_RUNTIME=fake FORGIA_API_TOKEN=prova FORGIA_DATA_DIR=./data FORGIA_CERT_RESOLVER= \\\n  uvicorn app.main:app --reload\n"
+  ],
+  [
+   "p",
+   "The console opens on <font name=\"Consolas\">http://localhost:8000</font> with the token <font name=\"Consolas\">prova</font>; the API documentation on <font name=\"Consolas\">/docs</font>. Tests run with <font name=\"Consolas\">pytest -q</font>. Opened as a file, without a server, the console starts in <b>demo mode</b> with invented data: handy for a walkthrough."
+  ],
+  [
+   "note",
+   "Demo mode touches nothing",
+   "In demo the console draws fake projects and builds and answers actions with simulated data. No command reaches a server: you can click anywhere without consequences."
+  ],
+  [
+   "h2",
+   "2.6 Ports, HTTPS and certificates"
+  ],
+  [
+   "p",
+   "Behaviour depends on two variables: <font name=\"Consolas\">FORGIA_CERT_RESOLVER</font> and <font name=\"Consolas\">FORGIA_PUBLIC_PORT</font>."
+  ],
+  [
+   "table",
+   [
+    "Configuration",
+    "What you get",
+    "When to use it"
+   ],
+   [
+    [
+     "resolver <b>le</b>, empty port",
+     "HTTPS with a Let's Encrypt certificate on 80/443",
+     "VPS with a public IP and free ports"
+    ],
+    [
+     "resolver <b>self</b>, port 8444",
+     "HTTPS with a certificate from a private Forgia authority",
+     "Ports 80/443 taken, or a NAS"
+    ],
+    [
+     "empty resolver",
+     "Plain HTTP",
+     "Local trial only"
+    ]
+   ],
+   [
+    0.24,
+    0.44,
+    0.32
+   ]
+  ],
+  [
+   "p",
+   "With the private authority the browser shows a warning until you install the certificate on the computer. The console serves the file under <b>System → Certificate</b>: download it and install it among the trusted authorities. On Windows there is <font name=\"Consolas\">fidati-forgia.cmd</font>, which downloads the certificate, prints the fingerprint and asks for confirmation."
+  ],
+  [
+   "tip",
+   "The private authority only works for your domain",
+   "Forgia generates a CA constrained to the domain (name constraints): even if the key fell into the wrong hands it could not sign certificates for other sites. The fingerprint shown by the console must match the one of the downloaded certificate: if it does not, do not install it."
+  ],
+  [
+   "p",
+   "With private HTTPS the GitHub webhook must be created with <b>Disable SSL verification</b> on, because GitHub does not know your authority. With Let's Encrypt you do not need it."
+  ],
+  [
+   "h3",
+   "Choosing the ports"
+  ],
+  [
+   "p",
+   "By default Traefik uses the server's ports 80 (HTTP) and 443 (HTTPS). You can choose others with <font name=\"Consolas\">--porta-http</font> and <font name=\"Consolas\">--porta-https</font>: the script remembers them and reuses them in later installations, also from <font name=\"Consolas\">installa-forgia.cmd</font> (9.3). <font name=\"Consolas\">--porta-http=no</font> means no HTTP port."
+  ],
+  [
+   "code",
+   "\nsh install-vps.sh you@email.com --porta-http=80 --porta-https=8444\nsh install-vps.sh you@email.com --porta-http=8080 --porta-https=8444\nsh install-vps.sh you@email.com --porta-http=8080 --porta-https=8444 --certificato=le\nsh install-vps.sh you@email.com --porte-auto\n"
+  ],
+  [
+   "table",
+   [
+    "Ports",
+    "Certificate",
+    "Addresses"
+   ],
+   [
+    [
+     "HTTP 80, HTTPS 443 (default)",
+     "Let's Encrypt",
+     "<font name=\"Consolas\">https://console.domain</font>"
+    ],
+    [
+     "HTTP 80, HTTPS 8444",
+     "Let's Encrypt: the check goes through port 80, then the certificate also works on 8444",
+     "<font name=\"Consolas\">https://console.domain:8444</font>"
+    ],
+    [
+     "HTTP 8080, HTTPS 8444",
+     "Forgia's private authority. With <font name=\"Consolas\">--certificato=le</font> Let's Encrypt, if the public port 80 is forwarded to 8080",
+     "<font name=\"Consolas\">https://console.domain:8444</font>"
+    ],
+    [
+     "<font name=\"Consolas\">--porte-auto</font>",
+     "As before: 80 and 443 if free (Let's Encrypt), otherwise a free HTTPS port with the private authority",
+     ""
+    ]
+   ],
+   [
+    0.26,
+    0.46,
+    0.28
+   ]
+  ],
+  [
+   "warn",
+   "Let's Encrypt always calls port 80",
+   "Let's Encrypt checks each domain by calling port 80 of its public IP (HTTP-01 challenge) and accepts no other port. If the server's port 80 is used by another program, Forgia cannot get Let's Encrypt certificates: free it, or have the public port 80 forwarded to Forgia's HTTP port, by the router, the firewall or the other web server (the <font name=\"Consolas\">/.well-known/acme-challenge/</font> paths are enough). The HTTPS port, instead, can be anything."
+  ],
+  [
+   "p",
+   "The chosen ports are in <font name=\"Consolas\">.env</font>: <font name=\"Consolas\">FORGIA_HTTP_PORT</font> and <font name=\"Consolas\">FORGIA_HTTPS_PORT</font>. If you change the HTTPS port the addresses change: update the GitHub webhook (3.5) and your bookmarks."
+  ],
+  [
+   "h3",
+   "SSH port for collaborators"
+  ],
+  [
+   "p",
+   "SSH for collaborators (6.14) uses one more port: 2222 by default, or the first free one up to 2299. Choose it with <font name=\"Consolas\">--porta-ssh=N</font> and turn it off with <font name=\"Consolas\">--porta-ssh=no</font>; the script remembers it in <font name=\"Consolas\">.env</font> (<font name=\"Consolas\">FORGIA_SSH_PORT</font>) and opens it in the ufw firewall. It has nothing to do with the server's admin SSH on port 22, which stays as it is. On a NAS the port is the same and is in the same file."
+  ],
+  [
+   "h2",
+   "2.7 What install-vps.sh does"
+  ],
+  [
+   "table",
+   [
+    "Step",
+    "Action"
+   ],
+   [
+    [
+     "1/5",
+     "Checks Docker (installs it if missing), RAM and ports; lists the containers already present without touching them."
+    ],
+    [
+     "2/5",
+     "Creates <font name=\"Consolas\">/srv/forgia</font>, generates a random token and password, picks a free Docker subnet, opens the firewall."
+    ],
+    [
+     "3/5",
+     "Builds and starts Traefik, Postgres, the API, the mail catcher and the chosen database tool (stopping the other one); creates or updates the Postgres user <font name=\"Consolas\">forgia</font> with the chosen password."
+    ],
+    [
+     "4/5",
+     "Waits for the console to answer; if it does not, shows the last log lines and stops."
+    ],
+    [
+     "5/5",
+     "Prints disk space, console address, token and webhook URL."
+    ]
+   ],
+   [
+    0.1,
+    0.9
+   ]
+  ],
+  [
+   "warn",
+   "The script may stop services on ports 80 and 443",
+   "If it finds Apache, nginx or a container holding the ports, it stops them so Traefik can be published (the container is only stopped: <font name=\"Consolas\">docker start</font> brings it back). If you do not want anything stopped, use <font name=\"Consolas\">--porta=8444</font>."
+  ],
+  [
+   "ch",
+   "3",
+   "Configuration"
+  ],
+  [
+   "lead",
+   "All Forgia configuration lives in a <font name=\"Consolas\">.env</font> file next to <font name=\"Consolas\">docker-compose.yml</font>. Variables can also come from the environment: those with the <font name=\"Consolas\">FORGIA_</font> prefix win over the file."
+  ],
+  [
+   "h2",
+   "3.1 The variables that matter"
+  ],
+  [
+   "table",
+   [
+    "Variable",
+    "Default",
+    "What it is for"
+   ],
+   [
+    [
+     "FORGIA_API_TOKEN",
+     "change-me",
+     "The emergency token: it counts as a Forgia Admin in the console and the API (3.2). Always change it."
+    ],
+    [
+     "FORGIA_BASE_DOMAIN",
+     "forgia.localhost",
+     "The domain under which instance addresses are born."
+    ],
+    [
+     "FORGIA_CERT_RESOLVER",
+     "le",
+     "<b>le</b> for Let's Encrypt, <b>self</b> for the private authority, empty for HTTP."
+    ],
+    [
+     "FORGIA_PUBLIC_PORT",
+     "(empty)",
+     "Port added to URLs when Traefik is not on 80/443."
+    ],
+    [
+     "FORGIA_HTTP_PORT",
+     "80",
+     "Traefik's HTTP port on the server; empty: none. Written by install-vps.sh (2.6)."
+    ],
+    [
+     "FORGIA_HTTPS_PORT",
+     "443",
+     "Traefik's HTTPS port on the server. Written by install-vps.sh (2.6)."
+    ],
+    [
+     "FORGIA_DATA_DIR",
+     "/srv/forgia",
+     "Folder with backups, sources, certificates and the SQLite database."
+    ],
+    [
+     "FORGIA_DATABASE_URL",
+     "sqlite:///./forgia.db",
+     "Platform database: SQLite or Postgres."
+    ],
+    [
+     "FORGIA_PG_PASSWORD",
+     "odoo",
+     "Password of the shared Postgres user."
+    ],
+    [
+     "FORGIA_DB_TOOL",
+     "adminer",
+     "Database tool: <font name=\"Consolas\">adminer</font> or <font name=\"Consolas\">pgadmin</font> (written by the installation, with <font name=\"Consolas\">COMPOSE_PROFILES</font>)."
+    ],
+    [
+     "FORGIA_DB_PASSWORD",
+     "(empty)",
+     "Password of the Postgres user <font name=\"Consolas\">forgia</font> the tool signs in with; empty: Odoo's user signs in."
+    ],
+    [
+     "FORGIA_PROD_WORKERS",
+     "2",
+     "Odoo workers in production; 0 on machines with little RAM."
+    ],
+    [
+     "FORGIA_LANGUAGES",
+     "it_IT",
+     "Languages loaded into every new database."
+    ],
+    [
+     "FORGIA_ENTERPRISE_DIR",
+     "(empty)",
+     "Folder with the Enterprise modules, if you have them."
+    ],
+    [
+     "FORGIA_GITHUB_CLIENT_ID / _SECRET",
+     "(empty)",
+     "GitHub OAuth App for the Sign in with GitHub button (section 3.2)."
+    ]
+   ],
+   [
+    0.3,
+    0.22,
+    0.48
+   ]
+  ],
+  [
+   "p",
+   "The full list, with defaults, is in appendix A. After changing the <font name=\"Consolas\">.env</font> file, restart the containers with <font name=\"Consolas\">docker compose up -d</font>: variables are read at startup."
+  ],
+  [
+   "h2",
+   "3.2 Sign-in: users, roles, collaborators and emergency token"
+  ],
+  [
+   "p",
+   "Each person signs in to the console with their own <b>username</b> and <b>password</b>, optionally with <b>two-step verification</b>, or with the <b>Sign in with GitHub</b> button. A sign-in lasts 12 hours. Passwords are stored hashed; after 5 wrong attempts on the same name you have to wait 10 minutes."
+  ],
+  [
+   "h3",
+   "Two kinds of user"
+  ],
+  [
+   "ul",
+   [
+    "<b>Forgia Admin</b>: sees every project with full powers, the System page, the database (Adminer or pgAdmin), the users and the activity log. Creates and deletes projects.",
+    "<b>User</b>: sees only the projects they <b>collaborate</b> on; the others do not exist for them. In each one they have the role they were given."
+   ]
+  ],
+  [
+   "h3",
+   "Roles in a project (Collaborators tab)"
+  ],
+  [
+   "table",
+   [
+    "Role",
+    "What it can do in the project"
+   ],
+   [
+    [
+     "Admin",
+     "Everything: project settings, collaborators, deploy to production, backups (create, download, restore, delete), and every action on every branch."
+    ],
+    [
+     "Tester",
+     "On development and staging branches: rebuild, recreate the database, logs, shell, online editor, caught emails, monitoring, branch settings, new branches. Never on production."
+    ],
+    [
+     "Developer",
+     "The same as a Tester, but on development branches only."
+    ]
+   ],
+   [
+    0.18,
+    0.82
+   ]
+  ],
+  [
+   "p",
+   "All collaborators see the project, its branches and the build history with its logs. These are the same roles as on Odoo.sh. Buttons and tabs the role does not allow are hidden, and the API refuses them anyway."
+  ],
+  [
+   "p",
+   "In the project's <b>Collaborators</b> tab, an Admin of the project (or of Forgia) adds a person from the list of users, changes their role or removes them. Someone who is removed stops seeing the project at once."
+  ],
+  [
+   "h3",
+   "Users (System → Users)"
+  ],
+  [
+   "p",
+   "At the top is the <b>Forgia users</b> list: for each person the username (with <i>you</i> next to yours), the last sign-in, <i>deactivated</i> if blocked, <i>2FA</i> if two-step verification is on, the linked GitHub name and, for Users, how many projects they collaborate on. The commands are on the same row:"
+  ],
+  [
+   "table",
+   [
+    "Command",
+    "What it does"
+   ],
+   [
+    [
+     "<b>Type</b>",
+     "Forgia Admin or User. It applies from the next sign-in."
+    ],
+    [
+     "<b>GitHub…</b>",
+     "Links or unlinks the GitHub username the person can use with <b>Sign in with GitHub</b>."
+    ],
+    [
+     "<b>Reset 2FA</b>",
+     "Only when two-step verification is on: for someone who lost their phone. At the next sign-in the password is enough."
+    ],
+    [
+     "<b>New password</b>",
+     "Generates a random one and shows it only once: pass it on yourself."
+    ],
+    [
+     "<b>Deactivate</b> / <b>Reactivate</b>",
+     "Blocks access without deleting the person or their collaborations."
+    ],
+    [
+     "<b>Delete</b>",
+     "Deletes the user, after a confirmation. You cannot delete yourself."
+    ]
+   ],
+   [
+    0.26,
+    0.74
+   ]
+  ],
+  [
+   "p",
+   "The last row recalls the <b>emergency token</b>, which is not editable here. Below the list, <b>Add a user</b> creates a person with a username (3-40 characters: lowercase letters, digits, dot, hyphen), a password of at least 10 characters, a type and, optionally, their GitHub username. A type change, a deactivation or a new password signs that person's browsers out at once."
+  ],
+  [
+   "h3",
+   "Your account and two-step verification"
+  ],
+  [
+   "p",
+   "By clicking their name at the top, next to <b>Log out</b>, everyone changes their own password and turns on two-step verification: scan the QR code with an app such as Google Authenticator, Microsoft Authenticator or 1Password and confirm with the 6-digit code. From then on, after the password the console also asks for the code from the app. Each code works once only. Turning it off needs the password and a code."
+  ],
+  [
+   "h3",
+   "Sign in with GitHub"
+  ],
+  [
+   "p",
+   "Optional, as on Odoo.sh: the person signs in with their own GitHub account, and so with GitHub's two-step verification. To turn it on:"
+  ],
+  [
+   "ol",
+   [
+    "On GitHub: <b>Settings → Developer settings → OAuth Apps → New OAuth App</b>. Homepage URL: the console address. Authorization callback URL: <font name=\"Consolas\">https://console.&lt;domain&gt;/api/auth/github/callback</font> (with the port, if the console uses one).",
+    "Copy the Client ID and a new Client secret into the <font name=\"Consolas\">.env</font> as <font name=\"Consolas\">FORGIA_GITHUB_CLIENT_ID</font> and <font name=\"Consolas\">FORGIA_GITHUB_CLIENT_SECRET</font>, then restart the API (or run <font name=\"Consolas\">installa-forgia.cmd</font> again).",
+    "In System → Users, link each person to their GitHub username. The sign-in window then shows <b>Sign in with GitHub</b>; a GitHub account that is not linked is refused."
+   ]
+  ],
+  [
+   "warn",
+   "GitHub uses the account already open in the browser",
+   "<b>Sign in with GitHub</b> does not ask which account to use: if the browser is already signed in to github.com, GitHub authorizes that account (the first time it only asks to confirm). To sign in with another GitHub account, for example to try a colleague's user, use an incognito (or private) window or sign out of github.com first. If the account is not linked to any active user, the console says so and does not let you in."
+  ],
+  [
+   "h3",
+   "Activity (System → Activity)"
+  ],
+  [
+   "p",
+   "Every action that changes something is recorded with date, person, role, target and IP address: successful and failed sign-ins (password, code or GitHub), builds, database recreations, backups and restores, downloads, settings, users and collaborators, every shell command, opening the database. You can filter by person; entries are kept for one year."
+  ],
+  [
+   "h3",
+   "Emergency token"
+  ],
+  [
+   "ul",
+   [
+    "<font name=\"Consolas\">FORGIA_API_TOKEN</font> in the <font name=\"Consolas\">.env</font> stays valid and counts as a Forgia Admin: use it for the first sign-in, when there are no users yet, if every Admin has lost access, and for scripts that call the API.",
+    "Use it with the <b>Use the emergency token</b> link in the sign-in window. In the activity log its actions show up as <i>emergency token</i>.",
+    "To change it, edit the variable and restart the API. Never put it in a repository, a screenshot or a message: if it has circulated, change it immediately.",
+    "The <b>Log out</b> button ends the session in the browser. The sign-in window also lets you choose the console language."
+   ]
+  ],
+  [
+   "note",
+   "Passwords and tokens travel over HTTPS",
+   "In calls it goes in <font name=\"Consolas\">Authorization: Bearer ...</font>; in WebSockets in <font name=\"Consolas\">?token=</font>. If you leave Forgia on HTTP, anyone listening on the network can read passwords and tokens: always use HTTPS, even with the private authority."
+  ],
+  [
+   "h2",
+   "3.3 Domain and instance addresses"
+  ],
+  [
+   "p",
+   "The address is built from three parts: base domain, project name and branch name. Production sits on the project domain, the other branches add their own name."
+  ],
+  [
+   "table",
+   [
+    "Environment",
+    "Rule",
+    "Example"
+   ],
+   [
+    [
+     "Production",
+     "project.domain",
+     "acme.odoo.example.com"
+    ],
+    [
+     "Staging or development",
+     "project-branch.domain",
+     "acme-hotfix.odoo.example.com"
+    ],
+    [
+     "With a public port",
+     "...:port",
+     "acme.odoo.example.com:8444"
+    ]
+   ],
+   [
+    0.24,
+    0.36,
+    0.4
+   ]
+  ],
+  [
+   "p",
+   "Besides this address, every branch can also answer on domains of your own, for example www.mycompany.com: see 5.11."
+  ],
+  [
+   "p",
+   "The branch name is normalised: uppercase letters become lowercase, spaces and symbols become hyphens. A branch called <font name=\"Consolas\">Feature/New-Stock</font> becomes <font name=\"Consolas\">acme-feature-new-stock</font>. The project name, on the other hand, is chosen once: 3–40 characters, lowercase, digits and hyphens, and it never changes, because it is sewn into container, database and volume names."
+  ],
+  [
+   "h2",
+   "3.4 Docker network"
+  ],
+  [
+   "p",
+   "All containers sit on a dedicated internal network (<font name=\"Consolas\">forgia</font>). The installation script picks a subnet that does not overlap the ones already present on the server, because a network collision is one of the most annoying failures to diagnose. If you add a service yourself, put it on the same network and declare it as external in your compose file."
+  ],
+  [
+   "warn",
+   "Do not change the subnet with containers running",
+   "Changing <font name=\"Consolas\">FORGIA_SUBNET</font> requires recreating the network and the containers: instances stop for a few minutes. Do it in a maintenance window."
+  ],
+  [
+   "h2",
+   "3.5 GitHub"
+  ],
+  [
+   "p",
+   "Forgia talks to GitHub in two ways: it reads the code (clone and fetch) and, if you allow it, merges into production. Private repositories need a token."
+  ],
+  [
+   "ol",
+   [
+    "Create a <b>fine-grained</b> token on GitHub with <b>Contents: read and write</b>, limited to the project repository. Read is needed to clone, write to merge. For the features described below add <b>Commit statuses: read and write</b> and <b>Webhooks: read and write</b>.",
+    "Paste it when you create the project, or later in <b>Project → New GitHub token</b>. Leaving the field empty keeps the existing token.",
+    "Open the repository on GitHub: <b>Settings → Webhooks → Add webhook</b>.",
+    "Paste the <b>Payload URL</b> and <b>Secret</b> the console shows in <b>Project → Webhook</b>, choose <b>application/json</b> and the <b>push</b> event only."
+   ]
+  ],
+  [
+   "table",
+   [
+    "Webhook field",
+    "Value"
+   ],
+   [
+    [
+     "Payload URL",
+     "https://console.yourdomain.com/api/webhooks/github"
+    ],
+    [
+     "Content type",
+     "application/json"
+    ],
+    [
+     "Secret",
+     "The value the console shows for that project"
+    ],
+    [
+     "Events",
+     "<b>push</b> only"
+    ]
+   ],
+   [
+    0.3,
+    0.7
+   ]
+  ],
+  [
+   "p",
+   "The HMAC signature of the webhook stops anyone else from starting builds. If the webhook answers 403 the secret does not match, or the repository of the push is not the one set in the project; if it answers 404 the URL is wrong or the container is unreachable. The <i>ping</i> GitHub sends when the webhook is created answers with the projects it matched: it proves the configuration is right."
+  ],
+  [
+   "h3",
+   "Build results on GitHub"
+  ],
+  [
+   "p",
+   "Like Odoo.sh, Forgia writes the result of every build on GitHub next to its commit: <b>pending</b> when it starts, then <b>success</b> or <b>failure</b>, named <b>forgia/&lt;branch&gt;</b> and linked to the build log in the console. You see it in the commit list and in pull requests. It needs the <b>Commit statuses</b> permission; without it, the build log says so and the build goes on normally. It is switched off in <b>Project → Write each build's result on GitHub</b>. Descriptions are in the language chosen for notifications (8.11)."
+  ],
+  [
+   "h3",
+   "Webhook check"
+  ],
+  [
+   "p",
+   "The <b>Check the webhook</b> button in <b>Project → GitHub webhook</b> reads from GitHub the webhook pointing to Forgia and checks address, secret, push event, content type, SSL verification suited to Forgia's certificate and the result of the last delivery. It also shows when Forgia received the last event."
+  ],
+  [
+   "ul",
+   [
+    "<b>Send a ping</b>: GitHub sends a test event at once; after a few seconds the check shows whether it arrived.",
+    "<b>Fix the webhook</b> (or <b>Create the webhook</b> if missing): sets this Forgia's address, the project's secret, only the push event and application/json. Useful after a domain or port change.",
+    "It needs the <b>Webhooks</b> permission; without it, the console says so and you check the webhook by hand on GitHub with the values in the table."
+   ]
+  ],
+  [
+   "h2",
+   "3.6 Languages of new databases"
+  ],
+  [
+   "p",
+   "<font name=\"Consolas\">FORGIA_LANGUAGES</font> lists the languages loaded into every new database (comma separated, for example <font name=\"Consolas\">it_IT,en_US</font>). It is needed because many modules and themes install translated data and fail with <i>Invalid language code</i> when the language is missing. Adding it later is possible, but databases already created must be updated separately."
+  ],
+  [
+   "h2",
+   "3.7 Where the data lives"
+  ],
+  [
+   "table",
+   [
+    "Path",
+    "Content"
+   ],
+   [
+    [
+     "/srv/forgia/forgia.db",
+     "Platform database (when using SQLite)"
+    ],
+    [
+     "/srv/forgia/backups/&lt;project&gt;/",
+     "Backups: database dump and file archive"
+    ],
+    [
+     "/srv/forgia/src/&lt;project&gt;/&lt;branch&gt;/",
+     "Working copy of the repository"
+    ],
+    [
+     "/srv/forgia/tls/",
+     "Keys and certificates of the private authority"
+    ],
+    [
+     "/srv/forgia/backups/imports/",
+     "Uploaded Odoo.sh zips not imported yet"
+    ],
+    [
+     "/srv/forgia/enterprise/",
+     "Enterprise modules, one folder per version (if enabled)"
+    ],
+    [
+     "Volume <font name=\"Consolas\">forgia-...-data</font>",
+     "Filestore of each instance"
+    ]
+   ],
+   [
+    0.4,
+    0.6
+   ]
+  ],
+  [
+   "p",
+   "With <font name=\"Consolas\">/srv/forgia</font> on its own disk, saving that whole folder means saving Forgia. The Odoo databases are not there, though: they live in the Postgres volume and must be exported through backups."
+  ],
+  [
+   "ch",
+   "4",
+   "Projects"
+  ],
+  [
+   "lead",
+   "A project is an Odoo application that Forgia hosts. Creating it starts the production build straight away: there is no separate \"publish\" step."
+  ],
+  [
+   "h2",
+   "4.1 Creating a project"
+  ],
+  [
+   "ol",
+   [
+    "On the <b>Projects</b> page press the dashed <b>New project</b> card.",
+    "Choose the <b>name</b>: it becomes the subdomain and the container name. It cannot be changed.",
+    "Choose the <b>Odoo version</b> (16.0–20.0; 19.0 is preselected).",
+    "Choose the <b>edition</b>: Community or Enterprise (Enterprise needs the modules, see 4.4).",
+    "Enter the <b>GitHub repository</b> as <font name=\"Consolas\">user/name</font>: it can be left empty and added later.",
+    "Enter the <b>production branch</b>: usually <font name=\"Consolas\">main</font>.",
+    "Paste the <b>GitHub token</b> if the repository is private, then press <b>Create and start</b>."
+   ]
+  ],
+  [
+   "p",
+   "Forgia creates the project with its production branch, queues the build and opens the project on the <b>Build log</b> tab: the first installation can take a few minutes, because it creates the database and installs the modules."
+  ],
+  [
+   "table",
+   [
+    "Field",
+    "Required",
+    "Notes"
+   ],
+   [
+    [
+     "Project name",
+     "Yes",
+     "3–40 characters: lowercase, digits and hyphens, starts with a letter; console, www, api and traefik are reserved"
+    ],
+    [
+     "Odoo version",
+     "Yes",
+     "16.0, 17.0, 18.0, 19.0 or 20.0"
+    ],
+    [
+     "Edition",
+     "Yes",
+     "Community or Enterprise"
+    ],
+    [
+     "GitHub repository",
+     "No",
+     "<font name=\"Consolas\">user/name</font>; full URLs are normalised too"
+    ],
+    [
+     "Production branch",
+     "Yes",
+     "Must exist on GitHub; defaults to <font name=\"Consolas\">main</font>"
+    ],
+    [
+     "GitHub token",
+     "No",
+     "Needed for private repositories and for merges"
+    ]
+   ],
+   [
+    0.26,
+    0.16,
+    0.58
+   ]
+  ],
+  [
+   "h3",
+   "Creating the repository on GitHub"
+  ],
+  [
+   "p",
+   "If the repository does not exist yet, Forgia can create it together with the project. In <b>GitHub repository</b> type the name you want, as owner/name (your GitHub user or one of its organizations), paste the <b>GitHub token</b>, tick <b>Create the repository on GitHub</b> and keep or clear <b>Private</b> (private by default)."
+  ],
+  [
+   "ul",
+   [
+    "Forgia creates the repository with a first commit: a README and the Python .gitignore.",
+    "If the production branch is not the one GitHub creates (<font name=\"Consolas\">main</font>), it creates it from the same commit and makes it the default branch.",
+    "It creates the push webhook with the project's secret, like <b>Create the webhook</b> in 3.5: every push starts a build straight away. If the token cannot create webhooks, the project is created anyway and the webhook is fixed later with <b>Check the webhook</b>.",
+    "The first build installs Odoo without repository modules: you add them with a push."
+   ]
+  ],
+  [
+   "p",
+   "If the creation fails, nothing is saved and the console says why: a repository with that name already exists, the token is not valid or lacks the permissions. In the activity log the creation appears as <b>GitHub repository created</b>."
+  ],
+  [
+   "note",
+   "Token permissions",
+   "Classic token: the <b>repo</b> scope. Fine-grained token: token owner equal to the repository owner, access to <i>All repositories</i>, with <b>Administration: write</b> (creation), <b>Contents: write</b> (production branch) and <b>Webhooks: write</b> (webhook). For an organization, the organization must also let members create repositories."
+  ],
+  [
+   "h2",
+   "4.2 Name, address and uniqueness"
+  ],
+  [
+   "p",
+   "The project name is also the instance name: <font name=\"Consolas\">acme-erp</font> answers on <font name=\"Consolas\">acme-erp.yourdomain.com</font>. It cannot contain uppercase letters, spaces or underscores, and it must be unique: two projects with the same name would collide on container, database and subdomain."
+  ],
+  [
+   "warn",
+   "The name cannot be changed",
+   "Renaming a project would mean renaming containers, databases, volumes and the address. If you picked the wrong name, delete the project and create it again: the backups survive, unless you delete them together with the project."
+  ],
+  [
+   "h2",
+   "4.3 Repository and modules folder"
+  ],
+  [
+   "p",
+   "Forgia expects a repository of Odoo modules, not an application to compile. If the modules live in a subfolder, set it in <b>Modules folder in the repository</b> (for example <font name=\"Consolas\">addons</font>): otherwise Forgia looks for modules in the root and finds none."
+  ],
+  [
+   "p",
+   "The repository may also contain a <font name=\"Consolas\">requirements.txt</font>: Forgia installs it into a project image, as Odoo.sh does, so the Python dependencies of your modules are available without touching the base Odoo image."
+  ],
+  [
+   "h3",
+   "Submodules"
+  ],
+  [
+   "p",
+   "If the repository uses Git submodules (a <font name=\"Consolas\">.gitmodules</font> file), Forgia fetches them at every build, nested ones too. Public ones, like OCA modules, need nothing. Private ones on GitHub are fetched with the project's token, like Odoo.sh's deploy key: the addresses <font name=\"Consolas\">https://github.com/...</font>, <font name=\"Consolas\">git@github.com:...</font> and <font name=\"Consolas\">ssh://git@github.com/...</font> go through the token only during the download, without staying in the working copy. The token must also reach those repositories (<b>Contents: read</b>): with a fine-grained token select them together with the project's one. Without access the build stops and the log says so."
+  ],
+  [
+   "note",
+   "No repository? That works too",
+   "You can create a project without a repository: the instance starts with the standard Odoo modules only. It is handy for a trial, but without a repository there are no automatic builds and no modules of your own."
+  ],
+  [
+   "h2",
+   "4.4 Odoo version and edition"
+  ],
+  [
+   "table",
+   [
+    "Choice",
+    "Effect"
+   ],
+   [
+    [
+     "Version 16.0, 17.0, 18.0, 19.0, 20.0",
+     "Determines the Odoo image and the available modules. Changing it requires a build and, often, a module upgrade."
+    ],
+    [
+     "Community",
+     "Open source modules only: the official <font name=\"Consolas\">odoo</font> image."
+    ],
+    [
+     "Enterprise",
+     "Adds the Enterprise modules found in <font name=\"Consolas\">FORGIA_ENTERPRISE_DIR</font>, in the folder of that version."
+    ]
+   ],
+   [
+    0.32,
+    0.68
+   ]
+  ],
+  [
+   "p",
+   "Enterprise modules are not included in Forgia: you need an Odoo subscription and a GitHub account with access to the <font name=\"Consolas\">odoo/enterprise</font> repository. Set <font name=\"Consolas\">FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise</font>, create the project with the Enterprise edition and save a GitHub token of that account in the project; then in <b>System → Odoo updates</b> press <b>Update now</b> on the version, and schedule automatic updates if you like (8.7). Alternatively the <font name=\"Consolas\">enterprise-setup.sh</font> script on the VPS puts the modules in <font name=\"Consolas\">/srv/forgia/enterprise/&lt;version&gt;/</font>."
+  ],
+  [
+   "p",
+   "If you change the version of an existing project the database stays: Odoo will run a module upgrade to the new version. Do it through staging and with a recent backup, not directly in production."
+  ],
+  [
+   "h2",
+   "4.5 Project settings"
+  ],
+  [
+   "p",
+   "The <b>Project</b> tab collects everything that applies to the whole application; it can also be reached from the three-dot menu of the project card, item <b>Project settings</b>. Changes apply after <b>Save</b>. The <b>Project</b>, <b>Backup</b> and <b>Collaborators</b> tabs are shown only to the project's Admins and to Forgia Admins; creating and deleting a project is up to Forgia Admins."
+  ],
+  [
+   "table",
+   [
+    "Setting",
+    "Effect"
+   ],
+   [
+    [
+     "Repository, modules folder, token",
+     "Where the code comes from and how to reach it."
+    ],
+    [
+     "Odoo version",
+     "The image used by all following builds."
+    ],
+    [
+     "Create a development branch on every push to a new branch",
+     "When on, a push to a new branch creates the development environment by itself."
+    ],
+    [
+     "Run tests on development branches",
+     "Enables the repository tests in development builds."
+    ],
+    [
+     "GitHub webhook",
+     "Payload URL and secret to paste into GitHub, with the <b>Copy</b> button."
+    ],
+    [
+     "Automatic backups: frequency, time, days",
+     "When and how long to keep automatic backups."
+    ],
+    [
+     "Back up staging branches too",
+     "Extends automatic backups to staging branches."
+    ],
+    [
+     "Copies off the VPS",
+     "SFTP or S3 destinations, as many as you like, where every backup is copied (7.5)."
+    ]
+   ],
+   [
+    0.4,
+    0.6
+   ]
+  ],
+  [
+   "h2",
+   "4.6 Changing a project"
+  ],
+  [
+   "p",
+   "Settings changes apply from the next build; backup changes apply from the next run of the scheduler. Changing repository or token does not rewrite the code already in place: you need a build, which redoes the checkout."
+  ],
+  [
+   "p",
+   "If you change the Odoo version, Forgia does not rebuild by itself: queue a build and watch it to the end. A version upgrade is the riskiest change you can make to a project."
+  ],
+  [
+   "h2",
+   "4.7 Deleting a project"
+  ],
+  [
+   "p",
+   "On the <b>Projects</b> page open the three-dot menu of the project and choose <b>Delete project…</b>. The window lists the instances that will be deleted and asks you to type the exact project name: it is the most destructive operation in the console. Forgia stops running builds, deletes the record and then, in the background, removes containers, databases, volumes and sources of every branch. A second pass a minute later cleans up whatever the first one could not remove."
+  ],
+  [
+   "warn",
+   "Backups survive unless you ask",
+   "By default the project backups stay on disk and can be removed later from <b>System → Cleanup</b>. If you tick <b>Also delete the backups</b>, there is no way to get them back."
+  ],
+  [
+   "p",
+   "If a project is recreated with the same name, the background cleanup notices that the name is in use again and leaves the new containers alone."
+  ],
+  [
+   "h2",
+   "4.8 Several projects on one server"
+  ],
+  [
+   "p",
+   "Every active project consumes RAM even when idle: Postgres and the Odoo containers stay in memory. As a rule of thumb a small instance takes 300–600 MB; production with two workers a bit more. On 8 GB three or four projects fit comfortably, provided you stop the development branches you do not need."
+  ],
+  [
+   "p",
+   "Staging and development have two workers too, like production (at most two; none if production has none, as on the NAS): menus, icons and interface files arrive in parallel and pages open sooner. Each of their workers is capped at 768 MB; to change the values use <font name=\"Consolas\">FORGIA_STAGING_WORKERS</font>, <font name=\"Consolas\">FORGIA_DEV_WORKERS</font> (0 = a single process) and <font name=\"Consolas\">FORGIA_WORKER_MEMORY_MB</font> in the .env file. The change applies from the next build of each branch."
+  ],
+  [
+   "tip",
+   "Measure, do not guess",
+   "The <b>System → Trends</b> tab shows CPU and memory of the server and of each instance, and <b>Space</b> says how much databases, volumes and images take. Those are the two numbers to look at before adding a project."
+  ],
+  [
+   "ch",
+   "5",
+   "Branches and environments"
+  ],
+  [
+   "lead",
+   "Every branch is a complete instance: container, database, filestore and address. That is how Forgia keeps production, staging and development apart without duplicating configuration."
+  ],
+  [
+   "h2",
+   "5.1 The model"
+  ],
+  [
+   "table",
+   [
+    "Type",
+    "Who creates it",
+    "Database",
+    "What it is for"
+   ],
+   [
+    [
+     "Production",
+     "The project, at creation",
+     "Real data",
+     "The service your customers use"
+    ],
+    [
+     "Staging",
+     "You, from the console",
+     "Neutralised copy of production",
+     "Trying an upgrade or a change on real data"
+    ],
+    [
+     "Development",
+     "You, or a push to a new branch",
+     "New database with demo data",
+     "Developing and running tests"
+    ]
+   ],
+   [
+    0.16,
+    0.26,
+    0.3,
+    0.28
+   ]
+  ],
+  [
+   "p",
+   "A project always has exactly one production. The production branch cannot be deleted or moved: to change what runs in production you merge (5.6)."
+  ],
+  [
+   "h2",
+   "5.2 Creating a branch"
+  ],
+  [
+   "ol",
+   [
+    "In the left bar of the project open the <b>Staging</b> or <b>Development</b> section and press <b>+ Branch</b>.",
+    "Type the name <b>exactly as it exists on GitHub</b>: Forgia does not create it, it looks for it.",
+    "Check the type: <b>Development</b> (new database) or <b>Staging</b> (copy of production).",
+    "Press <b>Create</b>: the console moves to the <b>Build log</b> tab of the new branch."
+   ]
+  ],
+  [
+   "p",
+   "If the branch does not exist on GitHub, the build fails at the checkout with a reference error. Create it first, or push: with <b>Create a development branch on every push to a new branch</b> on, Forgia creates it by itself when the webhook arrives."
+  ],
+  [
+   "note",
+   "The branch name decides the address",
+   "The name is normalised to lowercase and hyphens. Two branches that normalise to the same name would clash: avoid names that differ only by case or symbols."
+  ],
+  [
+   "h2",
+   "5.3 Staging: the production copy"
+  ],
+  [
+   "p",
+   "At the first build, or while <b>Copy the production database again at the next build</b> is on, Forgia copies database and filestore from production and neutralises them before updating the modules. The copy is taken while production is running: no need to stop it. If production is building at that moment, staging waits for it to finish; if the last production build failed, staging stops with an error, because it would copy a broken database."
+  ],
+  [
+   "ul",
+   [
+    "Outgoing email reaches nobody: the mail servers copied from production are off and Odoo sends to the mail catcher, where you read it in the <b>Email</b> tab (6.10).",
+    "Cron jobs are off: no scheduled action starts by itself.",
+    "Payments and real providers are disabled.",
+    "The staging branch code is updated and its modules upgraded."
+   ]
+  ],
+  [
+   "warn",
+   "Neutralisation is not anonymisation",
+   "The personal data is still the real one: staging is an internal environment and must be protected like production. Do not use it for demos with customers and do not copy it to unprotected computers."
+  ],
+  [
+   "h2",
+   "5.4 Development: a new database"
+  ],
+  [
+   "p",
+   "A development branch starts with an empty database and demo data, installs the repository modules and, if the option is on, runs the tests. At every build the database is recreated: it is the right place for a new module, not for data you want to keep."
+  ],
+  [
+   "p",
+   "Tests run through the standard Odoo mechanism, limited to the repository modules. A failing test does not stop the service: the build ends <b>with warnings</b>, so you can see the instance and read the log."
+  ],
+  [
+   "p",
+   "Which modules to install and which tests to run is chosen for each development branch: see 5.10."
+  ],
+  [
+   "h2",
+   "5.5 Automatic build per branch"
+  ],
+  [
+   "p",
+   "Every branch, production included, has in its <b>Branch</b> tab the <b>Automatic build on every GitHub push</b> checkbox, confirmed with <b>Save</b>. Turn it off for a branch you want to keep still: the webhook is received and ignored for that branch, while the others keep building. It is useful when a branch is shared and you do not want every change to interrupt what you are testing."
+  ],
+  [
+   "p",
+   "With automatic builds off you can always start one by hand with <b>Rebuild</b>."
+  ],
+  [
+   "h2",
+   "5.6 Promoting a branch to production"
+  ],
+  [
+   "p",
+   "The merge is the equivalent of the Odoo.sh button: it joins the branch into production on GitHub and then starts the production build."
+  ],
+  [
+   "ol",
+   [
+    "Open the staging or development branch you want to promote, press <b>Deploy to production</b> at the top right and confirm.",
+    "Forgia asks GitHub to merge the branch into production.",
+    "If GitHub says the merge is possible, Forgia queues the production build with the resulting commit.",
+    "The build takes a backup, updates the modules and restarts the service."
+   ]
+  ],
+  [
+   "warn",
+   "Conflicts and permissions",
+   "If GitHub reports a conflict the merge does not start: resolve it on GitHub and try again. If the token has no write permission, Forgia refuses the operation before touching production. In no case does the merge force the branch: the history stays GitHub's."
+  ],
+  [
+   "p",
+   "The merge joins the branch as it is. If the branch is behind production, GitHub will use a three-way merge: the result may contain changes you have not seen. Check the diff before promoting."
+  ],
+  [
+   "h2",
+   "5.7 Renaming a branch"
+  ],
+  [
+   "p",
+   "If you rename a branch on GitHub, the Forgia instance stays attached to the old name. The <b>Rename</b> function moves the instance to the new name: database, files, build history and backups follow."
+  ],
+  [
+   "ol",
+   [
+    "Rename the branch on GitHub: Forgia checks that the new name exists there.",
+    "In the console open the branch, <b>Branch</b> tab, <b>Rename</b> section.",
+    "Type the new name, press <b>Rename</b> and confirm: Forgia takes a safety backup first, stops the instance, moves database and files and starts it again with a new build. The downtime lasts a few minutes."
+   ]
+  ],
+  [
+   "p",
+   "Production can be renamed too: its address does not change, because it depends only on the project name. If Forgia already has a development or staging branch with the new name (usually created by the push to GitHub), the console asks for confirmation before replacing it, deleting its database and files. Nothing can be renamed while a build is running on that branch: wait for it to finish."
+  ],
+  [
+   "h2",
+   "5.8 Deleting a branch"
+  ],
+  [
+   "p",
+   "The <b>Delete branch</b> button of the <b>Branch</b> tab removes container, database, file volume and sources. It does not touch the GitHub repository, which stays as it is, nor the backups already taken (which you can delete separately or from the cleanup)."
+  ],
+  [
+   "p",
+   "Production cannot be deleted: if you want to close everything, delete the project (4.7). Before deleting a staging or development branch, ask yourself whether you need a backup: afterwards the database is gone."
+  ],
+  [
+   "h2",
+   "5.9 Technical names"
+  ],
+  [
+   "p",
+   "Every branch generates objects with derived names, useful when you look at Docker or at the database. The hexadecimal suffix avoids collisions between branches that normalise the same way."
+  ],
+  [
+   "table",
+   [
+    "Object",
+    "Shape",
+    "Example"
+   ],
+   [
+    [
+     "Container",
+     "forgia-project-branch-hash",
+     "forgia-acme-main-3f9c21"
+    ],
+    [
+     "Database",
+     "project__branch_hash",
+     "acme__main_3f9c21"
+    ],
+    [
+     "File volume",
+     "container-data",
+     "forgia-acme-main-3f9c21-data"
+    ],
+    [
+     "Sources",
+     "/srv/forgia/src/project/branch-hash",
+     "/srv/forgia/src/acme/main-3f9c21"
+    ]
+   ],
+   [
+    0.2,
+    0.44,
+    0.36
+   ]
+  ],
+  [
+   "p",
+   "The database name is truncated to 63 characters, the Postgres limit. If the branch has a very long name, truncation is normal and not an error."
+  ],
+  [
+   "h2",
+   "5.10 Development build options"
+  ],
+  [
+   "p",
+   "As in the Odoo.sh branch settings, each development branch can choose which modules to install and which tests to run. The options are in the <b>Branch</b> tab, in the <b>Development builds</b> box, and apply from the next build: after <b>Save</b> press <b>Rebuild</b> to try them now."
+  ],
+  [
+   "table",
+   [
+    "Option",
+    "What it does"
+   ],
+   [
+    [
+     "<b>Modules to install</b>: <b>All the repository's modules</b>",
+     "The usual behaviour: every installable module in the repository, submodules included, plus the Odoo and Enterprise modules they depend on."
+    ],
+    [
+     "<b>Modules to install</b>: <b>Only a list of modules</b>",
+     "Type the technical names separated by commas, for example <font name=\"Consolas\">sale_management,website,my_module</font>. Forgia installs those modules and the ones they depend on, from the repository or from Odoo; the other repository modules stay out. Useful to try one module on its own, or to get a database with the standard apps you use in production."
+    ],
+    [
+     "<b>Tests</b>",
+     "<b>As in the project</b> follows the tests box in the project settings (4.5); <b>Always</b> and <b>Never</b> apply to this branch only."
+    ],
+    [
+     "<b>Test tags</b>",
+     "Empty: the tests of the installed repository modules (<font name=\"Consolas\">/module</font> for each). Otherwise the same syntax as Odoo's <font name=\"Consolas\">--test-tags</font>, for example <font name=\"Consolas\">/my_module,-at_install</font> or <font name=\"Consolas\">custom_tags</font>."
+    ]
+   ],
+   [
+    0.34,
+    0.66
+   ]
+  ],
+  [
+   "p",
+   "The build log says which modules it chose and why: \"Moduli scelti per questo branch\" (modules chosen for this branch), how many come from the repository and how many from Odoo, and any listed module that cannot be installed because of missing dependencies. The options do not affect staging and production, which always update the repository modules and run no tests."
+  ],
+  [
+   "note",
+   "Full installation",
+   "Odoo.sh also offers installing every standard Odoo module. Forgia does not: many modules exclude each other and the build would take hours. List the apps you need."
+  ],
+  [
+   "h3",
+   "Database between builds"
+  ],
+  [
+   "p",
+   "On Odoo.sh a development branch always starts again from a new database with demo data: data entered by hand is lost at every push. In Forgia you choose it per branch, in <b>Development builds › Database between builds</b>:"
+  ],
+  [
+   "ul",
+   [
+    "<b>New at every build</b>, with demo data: as on Odoo.sh, the initial value. Tests run at every build.",
+    "<b>Keep the database and update the modules</b>: the first build creates it with demo data, then it stays; at every push only the changed modules are updated, as on staging.",
+    "<b>Start from a neutralized copy of production, then keep it</b>: at the next build the database becomes a copy of production, with its files, neutralized like staging (no emails, scheduled actions, payments); then it stays. The <b>Copy the production database again at the next build</b> tick asks for a new copy. Only those who can manage the project's production can choose it, because the copy holds production data; it does not apply if the branch uses another Odoo version (5.12)."
+   ]
+  ],
+  [
+   "p",
+   "With a kept database tests do not run: they run only on a new database. <b>Recreate database from scratch</b> (6.4) creates a new one once (with the production copy: it makes it again), then builds keep it again. To always have the same test data even with a new database, put it in the module as demo data (XML or CSV files in the manifest, demo key)."
+  ],
+  [
+   "h2",
+   "5.11 Custom domains"
+  ],
+  [
+   "p",
+   "As on Odoo.sh, a branch can also answer on domains of your own, besides its Forgia address: usually production, for example <font name=\"Consolas\">www.mycompany.com</font>, but any branch can. The domains are in the <b>Branch</b> tab, in the <b>Custom domains</b> box: one per line, without <font name=\"Consolas\">https://</font> and without a path. Only project Admins can change them."
+  ],
+  [
+   "ol",
+   [
+    "In the domain's DNS create a <b>CNAME</b> record to the branch's Forgia address (for production <font name=\"Consolas\">project.yourdomain.com</font>) or an <b>A</b> record to the server's IP. The box shows both values. For the bare domain (<font name=\"Consolas\">mycompany.com</font>) many DNS providers accept only the A record.",
+    "Type the domains and press <b>Save domains</b>. Forgia recreates the instance's container with the new Traefik rules: a few seconds of downtime, database and files stay where they are.",
+    "Press <b>Check DNS</b>: for each domain you see whether it <b>points here</b>, points to another server or is not in the DNS yet. DNS changes can take from a few minutes to a few hours."
+   ]
+  ],
+  [
+   "table",
+   [
+    "Installation certificate",
+    "What happens on custom domains"
+   ],
+   [
+    [
+     "Let's Encrypt (<font name=\"Consolas\">FORGIA_CERT_RESOLVER=le</font>)",
+     "Traefik requests a certificate for each domain by itself, a few minutes after the domain points here, and renews it. The public port 80 must reach Forgia (2.6); the HTTPS port can be anything."
+    ],
+    [
+     "Private authority (<font name=\"Consolas\">self</font>, 2.6)",
+     "The private certificate covers only Forgia's domain: on custom domains the browser shows a security warning. For a valid certificate switch to Let's Encrypt, which needs the public port 80 (2.6)."
+    ],
+    [
+     "None (HTTP only)",
+     "The domains answer over http, without a certificate."
+    ]
+   ],
+   [
+    0.34,
+    0.66
+   ]
+  ],
+  [
+   "p",
+   "Each domain belongs to one branch only, and subdomains of Forgia's domain cannot be used (Forgia assigns those). The domains follow the branch in later builds. Inside Odoo, set the <font name=\"Consolas\">web.base.url</font> system parameter to the main domain if email links should use it."
+  ],
+  [
+   "h2",
+   "5.12 Odoo version per branch"
+  ],
+  [
+   "p",
+   "As on Odoo.sh, a development branch can run an Odoo version other than the project's, for example to prepare the migration to a new version while production stays on the current one. It is chosen in the <b>Branch</b> tab, <b>Development builds</b> box, <b>Odoo version</b> field; <b>As the project</b> goes back to the project's version."
+  ],
+  [
+   "warn",
+   "The database starts again from scratch",
+   "An Odoo database does not run on another version: when you change version Forgia asks for confirmation, deletes the branch's database and files and recreates them empty with the chosen modules (5.10). To migrate real data you first need the database upgrade done by Odoo (upgrade.odoo.com): Forgia tests it with the button described in 5.13."
+  ],
+  [
+   "p",
+   "If the project is Enterprise, the Enterprise modules of that version are needed: download them in <b>System › Odoo updates</b> (8.7), otherwise the build stops and says so. Staging and production always follow the project's version: if a development branch becomes staging, it goes back to the project's version. When the migration is ready, change the version in the project settings."
+  ],
+  [
+   "h3",
+   "Pinning the revision"
+  ],
+  [
+   "p",
+   "With <b>Pin the Odoo revision for 3 months</b> the branch keeps using the Odoo image and Enterprise modules on the server today: Forgia gives the image a local name (<font name=\"Consolas\">forgia-odoo-pin:...</font>) and remembers the Enterprise release, so an update (8.7) does not replace them and does not rebuild the branch. The box shows until when it lasts and the branch header says <b>pinned revision</b>."
+  ],
+  [
+   "p",
+   "After 3 months the pin expires by itself and later builds use the updated revision, as on Odoo.sh; unticking it ends it at once. While it lasts, <b>Cleanup</b> (8.4) does not offer the pinned image and release."
+  ],
+  [
+   "h2",
+   "5.13 Database upgrade"
+  ],
+  [
+   "p",
+   "Like the Upgrade tab of Odoo.sh, Forgia tests the upgrade of the real data with Odoo's official service (upgrade.odoo.com). On a development branch set to a version newer than production's (5.12), the <b>Branch</b> tab shows the <b>Database upgrade</b> box with the <b>Test the upgrade</b> button."
+  ],
+  [
+   "ul",
+   [
+    "Forgia makes a copy of the production database and sends it to Odoo's service with the official script, downloaded each time from upgrade.odoo.com, in <b>test</b> mode.",
+    "When the service has finished, the upgraded database comes back on the branch in place of its own; the attached files are production's plus the ones the upgrade created.",
+    "The copy is neutralized like staging (no emails, scheduled actions or payments), then the repository modules are updated on the new version.",
+    "The build log shows the steps (<b>upgrade:</b> lines); at the end the <b>Download the report</b> button saves the upgrade report prepared by Odoo."
+   ]
+  ],
+  [
+   "p",
+   "Production is not touched. Later builds of the branch keep the upgraded database and only update the modules, so you can fix the code and push until everything works; <b>Recreate database from scratch</b> goes back to demo data and <b>Test the upgrade</b> asks for a new copy."
+  ],
+  [
+   "warn",
+   "What it needs",
+   "Odoo's service requires an Enterprise subscription: Forgia uses the code registered in the production database (parameter <font name=\"Consolas\">database.enterprise_code</font>) or the one typed in the <b>Subscription code</b> field. The copy of the production data leaves the server for Odoo; the server must be able to open outgoing SSH connections to Odoo on ports 32768-60999. If the upgraded database was saved with a PostgreSQL version newer than the server's, the restore fails and the log says so."
+  ],
+  [
+   "p",
+   "When the test is good, production moves to the new version with the button described in 5.14. Only those who can manage the project's production can start the test, because the copy contains production data."
+  ],
+  [
+   "h2",
+   "5.14 Upgrading production"
+  ],
+  [
+   "p",
+   "Like moving production on Odoo.sh: once the test upgrade (5.13) and the branch's last build have succeeded, the <b>Database upgrade</b> box shows the project's Admins <b>Upgrade production</b>. To confirm, you type the project name. Then Forgia does everything by itself:"
+  ],
+  [
+   "ol",
+   [
+    "it stops production: from here the site does not answer;",
+    "it takes a full backup, of type <b>Before upgrade</b>, which the scheduler never deletes;",
+    "it sends the database as it is at that moment to Odoo's service in <b>production</b> mode (not neutralized) and receives it upgraded next to the current one, which stays untouched;",
+    "it puts the upgraded database in its place, adds the attachments created by the upgrade and updates the repository modules on the new version, with the code tested on the branch;",
+    "it starts production again on the new version, changes the project's version and on GitHub moves the production branch to the tested commit."
+   ]
+  ],
+  [
+   "p",
+   "If a step fails (Odoo's service, restore, module update, start), Forgia goes back by itself: production starts again with the database, the Odoo version and the code it had before, and nothing changes on GitHub. The build log, on the production branch, says where it stopped; Odoo's report is downloaded as for the test."
+  ],
+  [
+   "p",
+   "After the upgrade:"
+  ],
+  [
+   "ul",
+   [
+    "staging copies the upgraded production again at its next build;",
+    "the tested branch follows the project's version again and keeps its database;",
+    "development branches with a kept database (5.10) are still on the old version: press <b>Recreate database from scratch</b> or test again; those that start from a production copy copy it again by themselves."
+   ]
+  ],
+  [
+   "warn",
+   "Before you press it",
+   "The site stays down the whole time, from a few minutes to a few hours depending on the database: pick a moment without users and warn them. The tested branch must contain all of production's commits: if production has commits on GitHub that the branch lacks, Forgia stops and asks you to merge them and test again. The project token must be able to write to the repository (Contents: read and write) to move the production branch."
+  ],
+  [
+   "ch",
+   "6",
+   "Builds, logs and shell"
+  ],
+  [
+   "lead",
+   "The build is the heart of Forgia: it takes the code, puts it into the right instance and leaves a readable log of what happened. This chapter explains what it does, how to follow it and what to do when it fails."
+  ],
+  [
+   "h2",
+   "6.1 What happens in a build"
+  ],
+  [
+   "p",
+   "The sequence changes with the environment, but the first steps are shared: Forgia takes the code from the repository at the right commit, prepares the volumes, checks that the repository modules can be installed and then performs the expected operation."
+  ],
+  [
+   "h3",
+   "Production"
+  ],
+  [
+   "ol",
+   [
+    "Checkout of the commit (push, merge or manual build).",
+    "Backup of database and files before touching anything.",
+    "Update of the repository modules with <font name=\"Consolas\">-u</font>.",
+    "If the update fails: restore of the backup and of the previous code, then the build ends failed.",
+    "Service start and check that it answers within the timeout."
+   ]
+  ],
+  [
+   "h3",
+   "Staging"
+  ],
+  [
+   "ol",
+   [
+    "If requested, copy of the production database and filestore, then neutralisation.",
+    "Update of the repository modules.",
+    "Service start."
+   ]
+  ],
+  [
+   "h3",
+   "Development"
+  ],
+  [
+   "ol",
+   [
+    "New database with demo data.",
+    "Installation of the repository modules (those that cannot be installed are skipped and listed in the summary).",
+    "Module tests, if enabled.",
+    "Service start."
+   ]
+  ],
+  [
+   "p",
+   "A module that depends on another repository module is installed after its dependency. If a module fails, Forgia tries to install the others and writes in the log which ones it skipped and because of what: it is the quickest way to know where to look."
+  ],
+  [
+   "h2",
+   "6.2 Build states"
+  ],
+  [
+   "table",
+   [
+    "State",
+    "Meaning",
+    "What to do"
+   ],
+   [
+    [
+     "Queued",
+     "The build is planned but has not started yet.",
+     "Wait: another build is running on the same branch."
+    ],
+    [
+     "Running",
+     "It is in progress.",
+     "Follow the log live."
+    ],
+    [
+     "Succeeded",
+     "Service started, no errors in the log.",
+     "Nothing."
+    ],
+    [
+     "With warnings",
+     "The service started, but the log contains errors: for example failed tests or a skipped module.",
+     "Read the log: the instance works, the module does not."
+    ],
+    [
+     "Failed",
+     "The build did not reach the service.",
+     "Read the last log lines and see 6.8."
+    ]
+   ],
+   [
+    0.16,
+    0.52,
+    0.32
+   ]
+  ],
+  [
+   "p",
+   "If Forgia restarts while a build is running or queued, for example while an update is being installed, that build shows as <b>Failed</b> with the line \"Interrotta da un riavvio\" (cut short by a restart). Forgia then queues again by itself the newest one of each branch, if it is a plain build of the code (a push or <b>Rebuild</b>), and says so in the log. It does this once only: if the new build is cut short too, it waits for the next push or <b>Rebuild</b>. Restores, imports, upgrades and databases recreated from scratch do not start again by themselves."
+  ],
+  [
+   "note",
+   "Why \"with warnings\" is not an error",
+   "In a development environment a red test must not stop you from seeing the instance: Forgia starts the service anyway and tells you something went wrong. In production the same error is a failure and the build is rolled back."
+  ],
+  [
+   "h2",
+   "6.3 Following a build"
+  ],
+  [
+   "p",
+   "The <b>Build</b> tab lists the last thirty builds of the branch, newest first: commit message, short commit hash, author, when and with which outcome. Every build has a trigger (creation, push, manual, merge, restore, import, reset, rename) that says why it started."
+  ],
+  [
+   "p",
+   "Clicking a build opens the <b>Build log</b> tab, which shows the coloured log and, while the build runs, adds the new lines every second and a half. With no build chosen, the tab shows the latest one. If you leave the tab and come back, the log is reloaded from the server: nothing is lost."
+  ],
+  [
+   "p",
+   "When a build ends, the log stays available: it is the first thing to attach if you ask for help."
+  ],
+  [
+   "p",
+   "To get it on the clipboard without selecting it by hand, every build in the <b>Build</b> tab has a <b>Copy log</b> button, and the <b>Build log</b> tab has <b>Copy the whole log</b> next to its header. Both copy the full log from the server, including the older lines the screen no longer shows; a message tells you how many lines were copied. It also works when you open the console over plain http."
+  ],
+  [
+   "h2",
+   "6.4 Rebuilding and recreating the database"
+  ],
+  [
+   "p",
+   "<b>Rebuild</b>, at the top right, redoes the build with the current code: it is the operation to use after a push that did not arrive, after a settings change, or when the service does not answer."
+  ],
+  [
+   "p",
+   "<b>Recreate database from scratch</b>, in the <b>Branch</b> tab, is more radical: it drops the branch database and creates it again empty, with the repository modules. In production Forgia takes a backup first, then proceeds; in the other environments it does not. It is for a corrupted database, or when you want to start clean."
+  ],
+  [
+   "warn",
+   "Recreating the database destroys the data",
+   "On staging and development there is no automatic backup before a reset: what was there does not come back. If you need the data, take a manual backup and wait until it is complete."
+  ],
+  [
+   "h2",
+   "6.5 Shell in the container"
+  ],
+  [
+   "p",
+   "The <b>Shell</b> tab runs commands inside the branch container, like the Odoo.sh shell. Type a command and press <b>Send</b>: it runs with bash as the odoo user, and when it finishes the output appears, with the exit code when it is not zero. One command at a time and no interactive programs (editors, <font name=\"Consolas\">top</font>, <font name=\"Consolas\">psql</font> without <font name=\"Consolas\">-c</font>): for those there is the online editor's terminal (6.13). The container must be running."
+  ],
+  [
+   "p",
+   "The Postgres client is already configured: <font name=\"Consolas\">psql</font> connects to the branch database without credentials to type."
+  ],
+  [
+   "code",
+   "\npsql -c \"select name, state from ir_module_module where state = 'installed' order by name limit 5\"\nls /mnt/extra-addons\nodoo --version\n"
+  ],
+  [
+   "warn",
+   "The shell is absolute power over the instance",
+   "A wrong command can delete data or stop the service. Do not use it for structural changes: those belong in modules and travel with a build. And never paste commands found on the internet without reading them."
+  ],
+  [
+   "h2",
+   "6.6 Odoo server log"
+  ],
+  [
+   "p",
+   "The <b>Server log</b> tab shows the last four hundred lines of the Odoo process; <b>Refresh</b> reads them again. Through the API you can ask for up to five thousand. It is where a runtime error shows up: a Python traceback, a database timeout, a module that does not load. <b>Copy the whole log</b>, next to <b>Refresh</b>, puts the lines shown on the clipboard."
+  ],
+  [
+   "p",
+   "The build log and the server log answer different questions: the build says whether the code got in, the server says whether the application is working."
+  ],
+  [
+   "h2",
+   "6.7 Python dependencies of modules"
+  ],
+  [
+   "p",
+   "If a module imports a Python library missing from the Odoo image, the build fails with an import error. The fix is a <font name=\"Consolas\">requirements.txt</font> in the repository root: Forgia installs it into an image derived from the project, reused by later builds. It also adds by itself the libraries the modules declare in the <font name=\"Consolas\">external_dependencies</font> of their manifest."
+  ],
+  [
+   "code",
+   "\n# requirements.txt in the repository root\npython-stdnum==1.20\nopenpyxl==3.1.5\n"
+  ],
+  [
+   "p",
+   "The image is named <font name=\"Consolas\">forgia-&lt;project&gt;:&lt;version&gt;-&lt;fingerprint&gt;</font> and is rebuilt when the list of libraries changes. Old images stay on disk until you remove them with the cleanup (8.4)."
+  ],
+  [
+   "h2",
+   "6.8 When a build fails"
+  ],
+  [
+   "table",
+   [
+    "Log message",
+    "Likely cause",
+    "Fix"
+   ],
+   [
+    [
+     "<i>Remote branch ... not found</i>, <i>couldn't find remote ref</i> or <i>git clone fallito</i>",
+     "The branch does not exist on GitHub, or the token cannot see it.",
+     "Create the branch, check the name, verify the token permissions."
+    ],
+    [
+     "<i>No module named ...</i>",
+     "Missing Python dependency.",
+     "Add the library to <font name=\"Consolas\">requirements.txt</font>."
+    ],
+    [
+     "<i>unable to install module</i> with the module name",
+     "Missing Odoo dependency or module incompatible with the version.",
+     "Read the final summary: it names the module that caused the skip."
+    ],
+    [
+     "<i>Invalid language code</i>",
+     "A module installs data for a language not loaded.",
+     "Add the language to <font name=\"Consolas\">FORGIA_LANGUAGES</font> and recreate the database."
+    ],
+    [
+     "<i>port is already allocated</i>",
+     "Port conflict on the server.",
+     "It should not happen with Traefik: look for foreign containers on the network."
+    ],
+    [
+     "<i>Odoo non risponde entro il tempo limite</i> (Odoo does not answer in time)",
+     "The service does not answer within the timeout (180 seconds).",
+     "Check the server log: it is often a runtime error, not a build error."
+    ]
+   ],
+   [
+    0.3,
+    0.34,
+    0.36
+   ]
+  ],
+  [
+   "tip",
+   "The log rule",
+   "The build log is written to be read top to bottom, but when something fails the line that matters is almost always the last one, or the one just before the summary. Search for <b>ERRORE</b>, <b>CRITICAL</b> or <b>Traceback</b> and start there. Error lines are red, warnings yellow, commands light blue."
+  ],
+  [
+   "h2",
+   "6.9 Instance monitoring"
+  ],
+  [
+   "p",
+   "The <b>Monitoring</b> tab shows CPU and memory of the branch container, read every three seconds, with a small chart of the last two minutes. CPU is expressed as in <font name=\"Consolas\">docker stats</font> (100% = one full processor), memory in MB with the available limit. If the container is stopped, the tab says so."
+  ],
+  [
+   "p",
+   "Below is the <b>History</b>: choose the last 24 hours, last week, last month or a date range. The chart draws the average as a line and the peaks as a light band; hovering shows the value of each point. Forgia records the data every minute and only while the instance is running. For the whole server see <b>System → Trends</b> (8.2)."
+  ],
+  [
+   "h2",
+   "6.10 Caught emails (mail catcher)"
+  ],
+  [
+   "p",
+   "As on Odoo.sh, emails sent by <b>staging</b> and <b>development</b> branches never reach their recipients: Forgia's mail catcher collects them (Mailpit, a small container with at most 96 MB of memory). You can try quotations, invoices, portal invitations and notifications and see exactly what the customer would get, while nobody gets anything. <b>Production</b> uses its own mail servers and really sends: it has no such tab."
+  ],
+  [
+   "p",
+   "How it works: outside production Forgia starts Odoo with the mail catcher as its default mail server. Neutralization turns off the mail servers copied from production, so everything falls back to it. Each branch signs in to the catcher with its own name, and the console shows only the emails of the chosen branch."
+  ],
+  [
+   "h3",
+   "The Email tab"
+  ],
+  [
+   "ul",
+   [
+    "The list shows subject, sender, recipients, when it was sent and how many attachments it has; unread ones are in bold. <b>Refresh</b> reads the list again.",
+    "A click opens the email: headers, attachments (a click downloads them) and the content as the customer would see it. The content runs in an isolated frame, with no scripts and no access to the console.",
+    "<b>Empty</b> deletes that branch's emails; the other branches keep theirs. The catcher keeps at most 5000 emails in all and deletes them by itself after 30 days."
+   ]
+  ],
+  [
+   "p",
+   "The tab is open to whoever can work on that branch: project Admins, Testers on staging and development, Developers on development only. Every opened email and every emptying goes into the <b>Activity</b> log (3.2). A Forgia Admin also has the <b>Open emails</b> button at the top of the <b>System</b> page: it opens Mailpit's own page with the emails of every branch in a new tab, at <font name=\"Consolas\">https://console.&lt;domain&gt;/mail/</font>, protected like the database (8.9) by an eight-hour permission that only the console grants."
+  ],
+  [
+   "note",
+   "If the tab asks for a rebuild",
+   "An instance started before Forgia had the mail catcher does not have the new mail server yet: the tab says so. Until its next build it sends no email (the copied servers are off); press <b>Rebuild</b> and from then on its emails land here."
+  ],
+  [
+   "warn",
+   "A mail server added by hand wins",
+   "If you turn on an outgoing mail server by hand in a staging or development database (Settings › Technical › Outgoing Mail Servers), Odoo uses it and emails are really sent, as on Odoo.sh. Do it only for a deliberate test, with test recipients."
+  ],
+  [
+   "h2",
+   "6.11 Signing in to Odoo as administrator (Open)"
+  ],
+  [
+   "p",
+   "Like <b>Connect</b> on Odoo.sh, a branch's <b>Open</b> button (in the branch bar, at the top of the branch page, and <b>Odoo</b> on the project card) opens Odoo in a new tab already signed in as the <b>database administrator</b>. A collaborator needs no Odoo user and no client admin password: their Forgia user is enough."
+  ],
+  [
+   "ul",
+   [
+    "The role rules apply (3.2): project Admin on every branch, Tester on staging and development, Developer on development only. When the role does not allow it, the button opens the usual Odoo login page.",
+    "The user is the database's standard administrator (<i>admin</i>, base.user_admin); if it is archived, the first active user with Settings rights.",
+    "Every sign-in goes to the <b>Audit log</b> (3.2) as <i>Signed in to Odoo as admin</i>, with the person, the branch and the Odoo user.",
+    "The link is valid for one minute, once, and only on that branch's address. Ctrl+click or a middle click opens the Odoo login page instead, to sign in as another user.",
+    "Forgia installs nothing in Odoo and neither reads nor changes passwords: it writes a session like the one of a normal login, which ends with Odoo's <b>Log out</b>."
+   ]
+  ],
+  [
+   "p",
+   "To enter Odoo, Forgia creates an Odoo session for that user. It does so without starting Odoo: it reads the user from the database, writes the session into Odoo's session store and asks the running instance whether it accepts it; this usually takes less than a second. Only if the instance refuses it does Forgia use <i>odoo shell</i>, which loads every module and can take half a minute on a staging branch with many modules. On top of that Forgia prepares a session ahead of time, when you open the branch in the console and after every <b>Open</b>, and at that moment it also loads Odoo's interface, with the menus and the app icons: so even the first opening after a build does not wait for Odoo to start and prepare its files. The session prepared ahead of time never uses <i>odoo shell</i>, so the instance is not slowed down in the background. Forgia computes the session the way the branch's Odoo version does, Odoo 19 included. If the branch's domain is new and Let's Encrypt has not issued its certificate yet, <b>Open</b> does not open a page with a certificate error: the console says the certificate is being prepared and asks you to try again in a few minutes. Each prepared session goes to one browser only and is made again after a build, after 6 hours or if Odoo closed it. The time of each session and the method used are in Forgia's log (<font name=\"Consolas\">docker logs forgia-api</font>)."
+  ],
+  [
+   "h3",
+   "Open as… (another user)"
+  ],
+  [
+   "p",
+   "Like <b>Connect as</b> on Odoo.sh, the <b>Open as…</b> button at the top of the branch page opens Odoo signed in as another user of the database, to see what they see: menus, access rights, record rules, portal. The window lists the active users, internal ones first and then portal ones, tagged <i>administrator</i> or <i>portal</i>; type in the search box to filter them by name or login (the first 300 are shown). Clicking a user opens the new tab."
+  ],
+  [
+   "p",
+   "The same rules as <b>Open</b> apply: roles, the one-minute link, no password read or changed. The <b>Activity</b> log records the login used. A portal user lands in their own area (<i>My account</i>), not in the backend."
+  ],
+  [
+   "note",
+   "If you see \"Link expired or already used\"",
+   "More than a minute went by, or the page was reloaded. Go back to the console and press <b>Open</b> again. Signing in takes a few seconds, because Forgia prepares the session inside the instance: it must be running."
+  ],
+  [
+   "warn",
+   "Admin means admin",
+   "Whoever signs in this way can do anything in the database, production included for project Admins. Give each collaborator the right role and, for people who only need to use Odoo, create a normal Odoo user in the database."
+  ],
+  [
+   "h2",
+   "6.12 Slow queries"
+  ],
+  [
+   "p",
+   "Like the <b>pg_slow_queries</b> log of Odoo.sh, the <b>Slow queries</b> tab shows the queries of the branch's database that took longer than a threshold. It helps when a user says a screen is slow: you see at once which search or report weighs and, often, which table lacks an index."
+  ],
+  [
+   "ul",
+   [
+    "<b>Log queries from</b>: the branch's threshold (100, 250, 500, 1000, 2000 or 5000 ms) or <b>off</b>, the initial value. It applies at once, even to the connections Odoo already has open.",
+    "<b>The heaviest</b>: the same query run with different values is grouped, with how many times, total, average and maximum time; on top the one that weighed most in the period.",
+    "<b>List</b>: every query with time and duration, newest first. The search box filters both parts (for example a table or field name); <b>Copy</b> copies the queries shown.",
+    "<b>Period</b>: the last 1, 6 or 24 hours or the last 7 days."
+   ]
+  ],
+  [
+   "p",
+   "PostgreSQL writes the slow queries in its log (the forgia-postgres container) with the database name: Forgia sets <font name=\"Consolas\">log_min_duration_statement</font> and <font name=\"Consolas\">log_line_prefix</font> and reads only the branch's lines. The Postgres log rotates by itself (5 files of 20 MB): with low thresholds on many branches the available period gets shorter."
+  ],
+  [
+   "warn",
+   "Customer data",
+   "Odoo writes the values inside the queries: the log holds the names, emails and other text users searched for. The tab is visible to whoever can use the branch's Server log; keep the threshold off when you do not need it, above all in production."
+  ],
+  [
+   "h2",
+   "6.13 Online editor"
+  ],
+  [
+   "p",
+   "Like the Odoo.sh editor, the <b>Editor</b> button of a development or staging branch opens JupyterLab in a new tab next to its instance: the branch's code, a terminal and notebooks connected to its database. The same roles that can use the branch's Shell and Logs use it (Developer on development, Tester on staging too, Admin); production has none. The first time Forgia prepares the editor image from the branch's Odoo image, with its Python libraries: this takes a few minutes and the tab opens by itself when it is ready. Afterwards it starts in a few seconds."
+  ],
+  [
+   "ul",
+   [
+    "<b>Code</b>: the branch's modules folder, that is the checkout of the last build, editable. It is the one Odoo reads.",
+    "<b>Terminal</b>: bash in the editor container, as the odoo user, with <font name=\"Consolas\">git</font>, <font name=\"Consolas\">psql</font> and the interactive programs the console Shell does not allow.",
+    "<b>\"Odoo shell\" notebooks</b>: as in <font name=\"Consolas\">odoo shell</font>, the <font name=\"Consolas\">env</font> variable is ready on the branch database, as superuser. Data changes are kept only after <font name=\"Consolas\">env.cr.commit()</font>."
+   ]
+  ],
+  [
+   "p",
+   "To try a code change:"
+  ],
+  [
+   "ol",
+   [
+    "Save the file in the editor.",
+    "If you changed views, data or fields, type <font name=\"Consolas\">odoo-update module_name</font> in the terminal (several modules separated by commas): it updates the database with the code as it is now.",
+    "Press <b>Restart Odoo</b> in the console, next to Editor: Odoo reads the Python code again. It is always needed after an update."
+   ]
+  ],
+  [
+   "warn",
+   "Changes are lost at the next build",
+   "As on Odoo.sh, the editor works on the build's files: <b>Rebuild</b>, a push or any new build puts back the repository's files and closes the editor. To keep a change, commit and push from the terminal. The checkout no longer holds the project token: push with your own GitHub credentials, for example <font name=\"Consolas\">git push https://YOUR-USER@github.com/owner/repo.git HEAD:branch-name</font> with a personal token of yours as the password."
+  ],
+  [
+   "note",
+   "Access and security",
+   "The editor answers at the branch address, under /__forgia/ide/, only to whoever opened it from the console: a link valid once for one minute leaves an 8-hour cookie, and Forgia checks user and role again at least every 30 seconds, so whoever loses access to the project is stopped within half a minute. Every opening goes into the activity log. After 30 minutes without activity the editor stops by itself; it uses at most 2 GB of memory. Terminal and notebooks have full access to the branch database, like the Shell."
+  ],
+  [
+   "h2",
+   "6.14 SSH access"
+  ],
+  [
+   "p",
+   "As on Odoo.sh, every collaborator can enter a branch's container over SSH with <b>their own key</b> and <b>the permissions of their role</b>: a real shell, with interactive programs, tab completion and the Odoo commands ready. The Shell tab's rules apply: Forgia and project Admins everywhere, Testers on development and staging, Developers on development only. Projects you do not collaborate on do not exist over SSH."
+  ],
+  [
+   "h3",
+   "Adding your key"
+  ],
+  [
+   "ol",
+   [
+    "On your PC create a key if you do not have one: <font name=\"Consolas\">ssh-keygen -t ed25519</font> (on Windows it also works from PowerShell).",
+    "In the console open <b>Your account</b> (your name at the top) and in <b>SSH keys</b> paste the content of the file <font name=\"Consolas\">~/.ssh/id_ed25519.pub</font>, then press <b>Add key</b>. If your user is linked to GitHub, <b>Import from GitHub</b> takes the public keys of your GitHub account, as Odoo.sh does.",
+    "In the branch's <b>Shell</b> tab, below the console shell, there is the command to copy, for example <font name=\"Consolas\">ssh -p 2222 forgia-acme-feat-1a2b@console.yourdomain.com</font>. The name before the @ is the technical name of the branch's container (5.9)."
+   ]
+  ],
+  [
+   "p",
+   "A key belongs to one user only and can be on several PCs; each user can have up to 20. ed25519, ecdsa and rsa keys of 2048 bits or more are accepted, not security keys (sk-). For each key the console shows its fingerprint, when it was added and when it was last used; <b>Remove</b> disables it at once. On the first connection the SSH client asks you to confirm the server's fingerprint: it is the one written below the keys."
+  ],
+  [
+   "h3",
+   "Ready commands"
+  ],
+  [
+   "table",
+   [
+    "Command",
+    "What it does"
+   ],
+   [
+    [
+     "<font name=\"Consolas\">odoo-shell</font>",
+     "Odoo's Python shell on the branch's database, with <i>env</i> ready."
+    ],
+    [
+     "<font name=\"Consolas\">odoo-update MODULES</font>",
+     "Updates the modules (comma separated) with the current code, in a separate process."
+    ],
+    [
+     "<font name=\"Consolas\">odoo-install MODULES</font>",
+     "Installs the modules."
+    ],
+    [
+     "<font name=\"Consolas\">odoo-restart</font>",
+     "Restarts the branch's Odoo service to use the updated code: the site is back in a few seconds."
+    ],
+    [
+     "<font name=\"Consolas\">odoo-test MODULES [TAGS]</font>",
+     "Runs the modules' tests (/module by default). Development branches only, because it writes in the database."
+    ],
+    [
+     "<font name=\"Consolas\">odoo-log [LINES]</font>",
+     "As a single command from outside: the last lines of the server log (200 by default)."
+    ],
+    [
+     "<font name=\"Consolas\">psql</font>",
+     "The branch's database, no password."
+    ],
+    [
+     "<font name=\"Consolas\">odoo-help</font>",
+     "The list of commands."
+    ]
+   ],
+   [
+    0.32,
+    0.68
+   ]
+  ],
+  [
+   "p",
+   "You can also send a single command: Forgia returns its output and exit code, handy in scripts. <font name=\"Consolas\">ssh -p 2222 forgia@console.yourdomain.com</font> lists the branches your key can enter. Forgia's messages follow your PC's LANG variable (Italian, English, Spanish or French); without it they are in Italian."
+  ],
+  [
+   "code",
+   "\nssh -p 2222 forgia-acme-feat-1a2b@console.yourdomain.com\nssh -p 2222 forgia-acme-feat-1a2b@console.yourdomain.com odoo-update my_module\nssh -p 2222 forgia-acme-feat-1a2b@console.yourdomain.com odoo-log 500 > log.txt\n"
+  ],
+  [
+   "note",
+   "Access and security",
+   "Keys only, no passwords; no port forwarding and no SFTP (for files use the online editor or Git). Every session and every single command goes in the activity log with user and IP; commands typed inside a session do not, for those there is the console shell. Every 30 seconds Forgia checks user and role again: whoever is removed from the project, deactivated or changes role is disconnected within half a minute. At most 8 sessions per user. Like the console shell, the session has full access to the branch's database."
+  ],
+  [
+   "warn",
+   "Port and file changes",
+   "Forgia answers on port 2222 of the server (2.6). install-vps.sh opens it in the ufw firewall; if the VPS provider has a firewall of its own (for example the one in the Aruba Cloud panel), open it there too. As in the editor, branch files changed over SSH are lost at the next build: code is changed with Git."
+  ],
+  [
+   "h2",
+   "6.15 Public link for clients"
+  ],
+  [
+   "p",
+   "To let a client try a development or staging branch without giving them a Forgia account: a link that opens Odoo already signed in as the Odoo user you choose. Project Admins manage it in the <b>Branch</b> tab, box <b>Public link for clients</b>. Production never has a public link."
+  ],
+  [
+   "ol",
+   [
+    "Open the branch, <b>Branch</b> tab, and tick <b>Public link on</b>.",
+    "In <b>Enter Odoo as</b> type the Odoo user's login: the list offers the database's active users, like <b>Open as…</b> (6.11). Empty means the administrator.",
+    "Choose the <b>Expiry</b>: 1, 7, 30 or 90 days, or none. Press <b>Save</b>.",
+    "Press <b>Copy</b> and send the link to the client. It looks like <font name=\"Consolas\">https://&lt;branch&gt;/__forgia/connect/demo/&lt;code&gt;</font>."
+   ]
+  ],
+  [
+   "p",
+   "At every opening Forgia creates a new Odoo session for that user, as <b>Open</b> does, and takes the visitor to /web. The visitor's browser keeps the session for one day at most, and never past the expiry: after that, opening the link again is enough. In the activity log every opening appears as <b>Demo opened from the public link</b>, with the visitor's IP address; in the branch list, next to the status, <b>public</b> appears."
+  ],
+  [
+   "table",
+   [
+    "Situation",
+    "What the visitor sees"
+   ],
+   [
+    [
+     "Link expired, off or replaced",
+     "A page <i>This link is not valid or has expired</i>, in their browser's language (code 403)."
+    ],
+    [
+     "Instance stopped",
+     "<i>The demo is not running right now</i> (503): start or rebuild the branch."
+    ],
+    [
+     "More than 20 openings in 10 minutes",
+     "<i>Too many openings in a short time</i> (429)."
+    ],
+    [
+     "Odoo user not found or deactivated",
+     "<i>The demo could not be opened</i> (502); the reason is in the activity log."
+    ]
+   ],
+   [
+    0.36,
+    0.64
+   ]
+  ],
+  [
+   "h3",
+   "New link and turning it off"
+  ],
+  [
+   "p",
+   "<b>New link</b> creates a new code: the previous link stops working at once. Clearing the tick and pressing <b>Save</b> turns the link off. Every save restarts the expiry from today. Turning the link off does not close sessions already open in browsers, which last one day at most: to close them at once, change the Odoo user's password or deactivate it."
+  ],
+  [
+   "warn",
+   "Who gets in and with which data",
+   "The visitor can do in Odoo everything the chosen user can do: make a user with few permissions for the demo, and do not use the administrator if the link leaves the company. Staging, and a development branch that starts from production (5.10), hold a neutralized copy of real data: customers, prices, invoices. For a public demo use a development branch with demo data. The link alone is enough to get in: treat it like a password."
+  ],
+  [
+   "ch",
+   "7",
+   "Backup and restore"
+  ],
+  [
+   "lead",
+   "A Forgia backup is a complete copy of the instance: the exported database and the files. Automatic backups protect you from everyday mistakes; off-site copies protect you from a machine failure."
+  ],
+  [
+   "h2",
+   "7.1 What a backup contains"
+  ],
+  [
+   "ul",
+   [
+    "The <b>database dump</b>, in Postgres custom format: restored with <font name=\"Consolas\">pg_restore</font> or from the console.",
+    "The <b>file archive</b> (filestore), that is attachments, images and documents.",
+    "Metadata: project, branch, type (manual, scheduled, before deploy, before rename), date, size, outcome of the copy off the VPS."
+   ]
+  ],
+  [
+   "p",
+   "The dump and the archive are two separate files sharing the same identifier: a backup is valid only when both are there. If one is missing, the restore stops and tells you."
+  ],
+  [
+   "h2",
+   "7.2 Automatic backups"
+  ],
+  [
+   "table",
+   [
+    "Setting",
+    "Default",
+    "Where to change it"
+   ],
+   [
+    [
+     "Frequency",
+     "Every day",
+     "Project → Automatic backups"
+    ],
+    [
+     "Time",
+     "03:00, time of the Forgia container (UTC, unless you set a time zone)",
+     "Project → Automatic backups"
+    ],
+    [
+     "Retention",
+     "14 days",
+     "Project → Automatic backups"
+    ],
+    [
+     "Back up staging",
+     "Off",
+     "Project → Automatic backups"
+    ]
+   ],
+   [
+    0.28,
+    0.34,
+    0.38
+   ]
+  ],
+  [
+   "p",
+   "The available frequencies are: off, every 6 hours, every 12 hours, every day, every Sunday. The time applies to daily and weekly backups. Retention applies to scheduled backups and to those taken before deploys: manual ones and those taken before a rename or an upgrade are never deleted by the scheduler. Automatic backups cover production (and staging, if you ask), not development branches."
+  ],
+  [
+   "note",
+   "One backup a day is the minimum",
+   "With a daily frequency and 14 days of retention you have fourteen restore points. If the instance is in production with data that changes a lot, consider every 6 hours: the cost is disk, not CPU."
+  ],
+  [
+   "h2",
+   "7.3 Manual backup"
+  ],
+  [
+   "p",
+   "In the <b>Backup</b> tab press <b>Back up production now</b>: Forgia exports database and files of production and adds them to the list with type <b>Manual</b>. You can do it while the instance is in use. Through the API you can also back up another branch, giving its identifier (10.3)."
+  ],
+  [
+   "p",
+   "While it works, a <b>progress bar</b> appears above the list with the phase (copying the database, archiving the attachments, copying off the VPS with the destination number), the percentage, the data written so far and the elapsed time; the button stays disabled until the backup ends. The percentage is an estimate based on the size of the previous backup of the same branch (for the first backup, on the size of the database) and does not reach 100% until the backup is really complete. If you leave the page and come back, the bar picks up where it is; a restart of Forgia interrupts the running backup."
+  ],
+  [
+   "p",
+   "One backup at a time runs on the same branch: if you ask for another while the first is running, the console answers that a backup is already running on that branch."
+  ],
+  [
+   "p",
+   "Do it before a delicate operation — a version change, an import, a reset — and wait for it to appear as complete: while it is running it cannot be restored."
+  ],
+  [
+   "h2",
+   "7.4 Backup before every deploy"
+  ],
+  [
+   "p",
+   "Every production build takes a backup before updating the modules. If the update fails, Forgia restores that backup and the previous code, and the build ends failed: the instance goes back to how it was before the deploy."
+  ],
+  [
+   "p",
+   "The automatic restore is the safety net, not an excuse not to test: an upgrade that fails still causes a service interruption. Try it in staging first."
+  ],
+  [
+   "h2",
+   "7.5 Off-site copies"
+  ],
+  [
+   "p",
+   "A backup on the same machine does not protect you from disk failure. Forgia copies every backup to external destinations through rclone: NAS units or servers over SFTP, or S3-compatible storage. There is no maximum number of destinations: add as many as you like, even mixed, for example the office NAS, a second NAS at home and an S3 bucket in another country."
+  ],
+  [
+   "table",
+   [
+    "Destination",
+    "Fields",
+    "Notes"
+   ],
+   [
+    [
+     "All",
+     "Name, Active, folder",
+     "The name appears in the backup outcome and in the logs; without the Active tick the destination stays saved but gets no copies"
+    ],
+    [
+     "SFTP (NAS or server)",
+     "Address, port, user, password",
+     "The password is kept on the server and never returned by the API"
+    ],
+    [
+     "S3 (Aruba, Backblaze, AWS)",
+     "Endpoint, bucket, region, access key, secret key",
+     "Any S3-compatible storage works"
+    ]
+   ],
+   [
+    0.26,
+    0.34,
+    0.4
+   ]
+  ],
+  [
+   "p",
+   "It is set up in the <b>Project</b> tab, <b>Copies off the VPS</b> section: <b>+ Add destination</b> adds a card, <b>Remove</b> takes it away, the <b>Active</b> box pauses it without losing the credentials. Additions, changes and removals take effect after <b>Save</b>. Before saving press <b>Test connection</b> on the destination, or <b>Test all</b>: Forgia creates the folder and lists it, so you discover a wrong credential immediately."
+  ],
+  [
+   "p",
+   "After each backup Forgia copies the files to every active destination, one after the other, and the progress bar shows which one it has reached (for example 2/3). If a destination does not answer, the others still get the copy. The list in the <b>Backup</b> tab shows the outcome: <i>copied off the VPS</i> (with the number of destinations, if more than one), <i>copied to some destinations only</i> or <i>off-site copy failed</i>; on mouse hover you see the outcome of each destination and the reason for any error."
+  ],
+  [
+   "p",
+   "Retention applies to the external destinations too: on each one, backups older than the configured days are deleted, except the manual ones, which stay."
+  ],
+  [
+   "note",
+   "If you already had a destination",
+   "The destination set up with earlier versions becomes the first in the list, with the same credentials: there is nothing to type again."
+  ],
+  [
+   "warn",
+   "Test the restore, not just the backup",
+   "A backup you have never restored is a hypothesis. Once in a while download the dump and try to import it locally, or restore into a development branch: you will find out immediately if a piece is missing."
+  ],
+  [
+   "h2",
+   "7.6 Restoring a backup"
+  ],
+  [
+   "ol",
+   [
+    "In the left bar choose the target branch: the same one as the backup or another branch of the same project.",
+    "Open the <b>Backup</b> tab: the list holds the backups of the whole project.",
+    "Press <b>Restore here</b> next to the backup (it appears only on complete backups) and confirm.",
+    "Forgia queues a build that replaces database and files of the target, updates the modules to the branch code and restarts the service; the console opens its log."
+   ]
+  ],
+  [
+   "p",
+   "Restoring into another branch is the safe way to check a backup without touching production: for example you restore yesterday's backup into development, look whether the data is the right one, then decide."
+  ],
+  [
+   "p",
+   "When you restore into a staging or development branch, Forgia neutralises the database before starting it: no email, cron or payments. On a production restore neutralisation is not applied. The <b>Delete</b> button removes the files of a backup from the server, after a confirmation."
+  ],
+  [
+   "h2",
+   "7.7 Downloading a backup"
+  ],
+  [
+   "p",
+   "Every complete backup can be downloaded through the API (the console has no button for it) in two parts: the <b>database</b> (a <font name=\"Consolas\">.dump</font> file, Postgres custom format) and the <b>files</b> (a <font name=\"Consolas\">.tgz</font> archive). It is for working on a local copy, for archiving off-site or for handing the data to a customer."
+  ],
+  [
+   "code",
+   "\n# example: download the dump of backup 42\ncurl -H \"Authorization: Bearer YOUR-TOKEN\" \\\n     -o backup-42.dump \\\n     https://console.yourdomain.com/api/backups/42/download?part=db\n"
+  ],
+  [
+   "p",
+   "A production dump contains real personal data: treat it as such, even when you download it only for a test."
+  ],
+  [
+   "h2",
+   "7.8 Importing from Odoo.sh"
+  ],
+  [
+   "p",
+   "Forgia reads the same zip Odoo.sh produces when you download a backup. It is the way to bring an existing instance into Forgia, or to restore an Odoo.sh instance into a test branch."
+  ],
+  [
+   "ol",
+   [
+    "On Odoo.sh open the <b>Backups</b> tab, pick a backup and press <b>Download</b>, choosing the testing option (<i>For testing purposes</i>).",
+    "In the console open <b>System → Import from Odoo.sh</b> (the link at the bottom of the <b>Backup</b> tab leads there too) and choose target project and branch.",
+    "Press <b>Upload a zip and import…</b>, select the zip, check target and options and press <b>Continue</b>; the console sums up what will be replaced and asks for confirmation.",
+    "The upload goes in 8 MB chunks with a bar, speed and estimated time; if the connection drops it retries by itself, and <b>Stop</b> pauses it: starting again with the same file resumes where it got to.",
+    "Follow the build: Forgia restores the dump, copies the filestore, neutralises the database, updates the modules to the branch code and starts the service."
+   ]
+  ],
+  [
+   "p",
+   "When the upload ends Forgia checks the zip: it must be intact and contain a <font name=\"Consolas\">dump.sql</font> (or a <font name=\"Consolas\">.dump</font>), otherwise it is refused and removed. Before starting it also checks free space and refuses when the disk is not enough; the console warns when space is tight (about two and a half times the zip size is needed)."
+  ],
+  [
+   "p",
+   "Zips already uploaded and not yet deleted appear under <b>Already on the server</b>: <b>Import</b> brings them into the chosen branch without uploading them again, <b>Delete</b> removes them."
+  ],
+  [
+   "note",
+   "The zip is deleted after the import",
+   "The option is on by default: after the import the file disappears from the server, so no unprotected copy of production data is left behind. Turn it off only if you must import the same file more than once."
+  ],
+  [
+   "warn",
+   "The import replaces the target",
+   "Database and files of the target branch are replaced. Do not import a test backup into production: use a development branch first, check the instance is the right one, then promote if needed."
+  ],
+  [
+   "h2",
+   "7.9 Golden rules"
+  ],
+  [
+   "ul",
+   [
+    "One automatic backup a day, kept for at least two weeks.",
+    "An off-site copy configured and tested, not just declared.",
+    "A manual backup before any irreversible operation.",
+    "A trial restore now and then, into a branch you do not need.",
+    "No backup deleted before looking at what is inside."
+   ]
+  ],
+  [
+   "ch",
+   "8",
+   "Monitoring and system"
+  ],
+  [
+   "lead",
+   "The <b>System</b> section of the console answers three questions: how the server is doing, how much space is left, and what can be thrown away safely. Only Forgia Admins see it; its Users and Activity tabs are described in section 3.2."
+  ],
+  [
+   "p",
+   "At the top left, next to <b>← Projects</b>, the <b>← project · branch</b> link takes you back to the last project you opened, and to the branch you had selected, without going through the list. It shows only if that project still exists; the console remembers it in this browser."
+  ],
+  [
+   "h2",
+   "8.1 Status"
+  ],
+  [
+   "p",
+   "At the top of the <b>System</b> page four tiles sum up free disk, free memory, load and running containers, in red or yellow when they get close to the limit; under the title, how long the VPS and Forgia have been up. <b>Refresh</b> reads everything again."
+  ],
+  [
+   "p",
+   "The <b>Status</b> tab lists the Forgia containers (API, Postgres, Traefik, Adminer or pgAdmin and the Odoo instances) with image, state, restarts and out-of-memory kills; <b>Log</b> opens the log of that container. It is the first screen to look at when something does not answer: a full disk or a stopped container is visible at once."
+  ],
+  [
+   "p",
+   "Load is expressed as on Linux (1, 5 and 15 minute averages): a value close to the number of CPUs means a saturated machine. Available memory is what the system can really grant, not the theoretical sum."
+  ],
+  [
+   "h2",
+   "8.2 Trends"
+  ],
+  [
+   "p",
+   "Forgia samples CPU and memory every minute and keeps these data for 35 days; it also keeps the hourly average for 400 days. The <b>Trends</b> tab shows the whole VPS (Forgia, the instances and the other programs on the server): choose the last 24 hours, last week, last month or a date range. The line is the average, the light band the peaks; CPU is a percentage of the whole VPS."
+  ],
+  [
+   "p",
+   "At the bottom, <b>Biggest consumers</b> lists the containers sorted by CPU or by memory, with averages and peaks for the period, plus the rest of the system outside Docker. The trend of a single branch is in its <b>Monitoring</b> tab (6.9)."
+  ],
+  [
+   "p",
+   "It answers concrete questions: did the nightly upgrade saturate the CPU? Has memory grown since I installed that module? Is the 6 pm peak the backup or the traffic?"
+  ],
+  [
+   "h2",
+   "8.3 Space"
+  ],
+  [
+   "p",
+   "The <b>Space</b> tab measures what takes disk (with large disks it takes a few tens of seconds): databases, instance attachments, folders of <font name=\"Consolas\">/srv/forgia</font>, Docker images and build cache. Recognised databases and volumes show the project and branch they belong to; those tagged <b>orphan</b> are cleanup candidates."
+  ],
+  [
+   "p",
+   "Look especially at the backup entry: on an installation with several projects they are often the largest part, and also the one that can be moved off-site."
+  ],
+  [
+   "h2",
+   "8.4 Cleanup"
+  ],
+  [
+   "p",
+   "The <b>Cleanup</b> tab only proposes objects Forgia created and that are no longer needed, with the reason and the size. Tick the ones to remove and press <b>Free</b>: the button shows the space you get back. The plan is recalculated every time: if something changes while the page is open, deletion refuses that item instead of removing it."
+  ],
+  [
+   "table",
+   [
+    "What it proposes",
+    "Why it is safe"
+   ],
+   [
+    [
+     "Unused <font name=\"Consolas\">forgia-*</font> images",
+     "They are the images with the Python libraries of a previous version: recreated if needed."
+    ],
+    [
+     "<font name=\"Consolas\">odoo:*</font> images of unused versions",
+     "No project uses that version."
+    ],
+    [
+     "Replaced <font name=\"Consolas\">odoo</font> images",
+     "Older versions of an updated Odoo image (8.7), no longer used by any instance."
+    ],
+    [
+     "Orphan volumes",
+     "They belonged to an instance that no longer exists."
+    ],
+    [
+     "Orphan databases",
+     "No branch uses them; temporary copies of interrupted builds end with <font name=\"Consolas\">_pass1</font>."
+    ],
+    [
+     "Unused Enterprise releases",
+     "Modules of a previous upgrade, not mounted by any instance."
+    ],
+    [
+     "Backup folders of deleted projects",
+     "The project is gone: those backups cannot be restored from here."
+    ],
+    [
+     "Unfinished uploads",
+     "Odoo.sh zips uploaded half-way. Those idle for more than two days are also removed by themselves at the next upload."
+    ]
+   ],
+   [
+    0.36,
+    0.64
+   ]
+  ],
+  [
+   "warn",
+   "Backups are the only unticked box",
+   "In the cleanup, backups of deleted projects are excluded by default, because deleting them is final. If you tick them, check first that you do not need them: there is no bin."
+  ],
+  [
+   "h2",
+   "8.5 Certificate"
+  ],
+  [
+   "p",
+   "When Forgia uses the private authority, the <b>Certificate</b> tab shows the expiry of the certificate in use and of the authority, the SHA-256 fingerprint, the <b>Download the authority</b> button and the instructions for Windows, iPhone/iPad and Android. The authority is constrained to the domain: it is valid only for its subdomains. With Let's Encrypt the tab says there is nothing to install."
+  ],
+  [
+   "p",
+   "The site certificate is renewed automatically before it expires. If the domain changes, Forgia creates a new authority: the old certificate installed on the computers must be replaced."
+  ],
+  [
+   "tip",
+   "Installing the authority on Windows",
+   "Run <font name=\"Consolas\">fidati-forgia.cmd</font>: it downloads the certificate, prints the fingerprint and opens the Windows confirmation window. Check that the name is that of your installation and that the fingerprint matches the one shown by the console. Then close and reopen the browser."
+  ],
+  [
+   "h2",
+   "8.6 Disk"
+  ],
+  [
+   "p",
+   "If you grew the disk from the provider panel, the operating system does not notice by itself. In the <b>Disk</b> tab the <b>Check</b> button runs a check (<i>dry run</i>: it changes nothing) and shows the outcome and the PIANO (plan) of the steps; when there is space to add, <b>Grow the disk</b> appears and runs them after a confirmation."
+  ],
+  [
+   "p",
+   "It works when the root partition is on LVM: it grows the partition and the physical volume, or adds a new, completely empty disk to the group, then grows the logical volume and the filesystem, all live. If root is not on LVM it stops without touching anything and says so. If there is no space to add, it answers that the disk already uses all the available space: if you have just enlarged the disk in the panel, restart the VPS and check again."
+  ],
+  [
+   "warn",
+   "A filesystem operation",
+   "It is the only Forgia function that modifies the server disk. The check is cautious and skips disks it does not recognise as empty, but an operation interrupted half-way can leave the filesystem to be repaired: do it with a recent backup and with no other operation running."
+  ],
+  [
+   "h2",
+   "8.7 Odoo updates (Enterprise and Community)"
+  ],
+  [
+   "p",
+   "Odoo publishes fixes all the time, both for the Enterprise modules and for Odoo itself. The <b>Odoo updates</b> tab shows a box for each Odoo version used by the projects (or already downloaded), with the projects using it, the result of the last update and the date of the next one. For each version you choose:"
+  ],
+  [
+   "table",
+   [
+    "Setting",
+    "What it does"
+   ],
+   [
+    [
+     "Schedule",
+     "<b>Off</b> (manual only), <b>Every day</b> or <b>Every week</b>, with day and time. The time is the server's (usually UTC, shown next to the field). If you turn it on after the chosen time, the first run is at the next occasion, not right away; if the server was off at the right time, it catches up as soon as it is back."
+    ],
+    [
+     "Enterprise modules",
+     "Downloads from GitHub the latest <font name=\"Consolas\">odoo/enterprise</font> for that version (a few minutes, about 650 MB). Only needed when there are Enterprise projects and <font name=\"Consolas\">FORGIA_ENTERPRISE_DIR</font> is configured."
+    ],
+    [
+     "Odoo Community",
+     "Downloads from Docker Hub the latest <font name=\"Consolas\">odoo:&lt;version&gt;</font> image: it holds Odoo itself and applies to every project, Community and Enterprise. The images with the projects' Python libraries are redone on their own at the next build."
+    ],
+    [
+     "When a new version arrives",
+     "<b>Rebuild nothing</b> (default), <b>Rebuild development branches</b> or <b>Rebuild development and staging branches</b> of the projects on that version. Only when something is really new, and skipping branches with automatic build turned off."
+    ],
+    [
+     "List what changed",
+     "On by default. At each update that brings something new, Forgia collects the Odoo commits that arrived and shows them in the <b>What changed</b> window (see below)."
+    ]
+   ],
+   [
+    0.28,
+    0.72
+   ]
+  ],
+  [
+   "p",
+   "<b>Save schedule</b> stores the choices. <b>Update now</b> does right away what the schedule would do, with the saved settings, and shows the log while it works; the log of the last update stays available under each version. One update runs at a time: if two are due at the same hour, the second starts as soon as the first ends."
+  ],
+  [
+   "h3",
+   "What changed"
+  ],
+  [
+   "p",
+   "After an update with something new, the <b>What changed</b> button appears under the version with the counts (in red when there are security or important fixes); after <b>Update now</b> the window opens on its own. It lists the new commits by importance: <b>Security</b>, <b>Bug fixes</b> (those marked <b>IMPORTANT</b> first), <b>Improvements</b> and <b>Other changes</b>, each with the module, the commit title and the link to GitHub. The last list stays available after updates with nothing new."
+  ],
+  [
+   "table",
+   [
+    "Group",
+    "Commits it holds"
+   ],
+   [
+    [
+     "Security",
+     "The <font name=\"Consolas\">[SEC]</font> tag, or fixes and improvements that mention security, XSS, CSRF, injection, CVE, privileges."
+    ],
+    [
+     "Bug fixes",
+     "<font name=\"Consolas\">[FIX]</font> and <font name=\"Consolas\">[REV]</font>. IMPORTANT when the title mentions a traceback, crash, lost or corrupted data, permissions, wrong amounts or totals, duplicate entries."
+    ],
+    [
+     "Improvements",
+     "<font name=\"Consolas\">[IMP]</font>, <font name=\"Consolas\">[ADD]</font>, <font name=\"Consolas\">[PERF]</font>."
+    ],
+    [
+     "Other changes",
+     "Code refactoring, translations, merges and untagged commits."
+    ]
+   ],
+   [
+    0.28,
+    0.72
+   ]
+  ],
+  [
+   "note",
+   "Where the list comes from",
+   "Odoo publishes no severity: the groups come from the tag Odoo puts on each commit and “important” is an estimate based on the title. For Enterprise Forgia downloads the history back to the version in use (a few MB more) and the list is exact. For Community the image only carries the date of its nightly build: the list is the commits of <font name=\"Consolas\">odoo/odoo</font> between the two dates, asked to the GitHub API. Past 500 commits the list stops and points to GitHub."
+  ],
+  [
+   "warn",
+   "Production is never updated on its own",
+   "Running instances are not touched: they keep the modules and the image they were started with. Production gets the new version only when you press <b>Rebuild</b> (the usual backup is taken first). Try the update in staging, then rebuild production. Rebuilding staging refreshes it with production data, if it is set that way."
+  ],
+  [
+   "p",
+   "The Enterprise download uses the GitHub token of an Enterprise project: the token needs the <i>repo</i> scope and the account access to <font name=\"Consolas\">odoo/enterprise</font>. If a download fails, the previous version stays in place. Replaced Enterprise modules and Odoo images show up in <b>Cleanup</b> (8.4) once no instance uses them."
+  ],
+  [
+   "p",
+   "Development branches with a pinned revision (5.12) are not rebuilt; those on another version follow that version's updates."
+  ],
+  [
+   "h2",
+   "8.8 System log"
+  ],
+  [
+   "p",
+   "The <b>Logs</b> tab shows the last lines of one Forgia container, chosen from the list (API, Traefik, Postgres, Adminer, pgAdmin or an instance), with 200, 500 or 2000 lines and the <b>Refresh</b> button; <b>Copy the whole log</b> puts the lines shown on the clipboard. It is where you look when the console does not answer, when a certificate is not issued or when Postgres refuses a connection."
+  ],
+  [
+   "p",
+   "Forgia shows only its own containers: other services on the same server do not appear, so as not to suggest they can be administered from here."
+  ],
+  [
+   "h2",
+   "8.9 Database (Adminer or pgAdmin)"
+  ],
+  [
+   "p",
+   "The <b>Open database</b> button, at the top of the <b>System</b> page, opens in a new tab the database tool chosen at install time: tables, data and SQL queries on all the Forgia Postgres databases."
+  ],
+  [
+   "table",
+   [
+    "Tool",
+    "RAM",
+    "How you get in"
+   ],
+   [
+    [
+     "<b>Adminer</b> (default)",
+     "about 20 MB",
+     "Login with server and user already filled in: the console copies the password to the clipboard and you paste it. It is the one chosen at install time."
+    ],
+    [
+     "<b>pgAdmin</b>",
+     "250-400 MB (capped at 512 MB)",
+     "Opens already connected to the <b>Forgia</b> server: no password to type. More complete: object tree, SQL editor with query plans, statistics, backup and restore."
+    ]
+   ],
+   [
+    0.22,
+    0.2,
+    0.58
+   ]
+  ],
+  [
+   "p",
+   "Both use the Postgres user <font name=\"Consolas\">forgia</font>, created by the installation with the password you chose. It works as Odoo's user: same permissions, and databases created there belong to Odoo. Odoo's internal password (<font name=\"Consolas\">FORGIA_PG_PASSWORD</font>) does not change, so instances already running are not affected. You change tool and password by running <font name=\"Consolas\">installa-forgia.cmd</font> again (9.3): the other tool is stopped and its RAM freed. Installations made before this choice sign in as <font name=\"Consolas\">odoo</font> with <font name=\"Consolas\">FORGIA_PG_PASSWORD</font>."
+  ],
+  [
+   "p",
+   "The tool has no port of its own: it answers only on <font name=\"Consolas\">https://console.&lt;domain&gt;/db/</font> and only to a browser that opened the database from the console, with a permission lasting eight hours. Postgres stays unreachable from outside."
+  ],
+  [
+   "warn",
+   "Adminer and pgAdmin write to the real database",
+   "Changing queries take effect at once, production included, and bypass the checks of Odoo. To read the data of an instance the Shell tab with <font name=\"Consolas\">psql -c</font> is often enough; to change them, take a backup first."
+  ],
+  [
+   "h2",
+   "8.10 Standby server"
+  ],
+  [
+   "p",
+   "A second VPS, ideally in another datacenter, ready to take over from the primary server. It sits between off-site copies (7.5), which get you running again in an hour or two and lose the data since the last backup, and a high-availability cluster, far more complex and expensive."
+  ],
+  [
+   "table",
+   [
+    "",
+    "Off-site copies only",
+    "Standby server"
+   ],
+   [
+    [
+     "Data lost",
+     "Everything after the last backup (hours)",
+     "Database: a few seconds. Attachments: those added after the last file copy (minutes)"
+    ],
+    [
+     "Time to recover",
+     "1-2 hours: new VPS, installation, restore",
+     "A few minutes: Promote and change the DNS"
+    ],
+    [
+     "Cost",
+     "Storage for the copies",
+     "A second VPS like the first one"
+    ]
+   ],
+   [
+    0.22,
+    0.32,
+    0.46
+   ]
+  ],
+  [
+   "h3",
+   "How it works"
+  ],
+  [
+   "ul",
+   [
+    "<b>Database</b>: the standby keeps a streaming replica of Postgres. It connects to the primary through an SSH tunnel, so the Postgres port stays closed to the Internet. The primary keeps the changes the standby has not received yet, up to 8 GB (<font name=\"Consolas\">FORGIA_STANDBY_WAL_KEEP</font>): if the standby stays off longer, it has to be reinstalled.",
+    "<b>Files</b>: every few minutes (2 to 60, chosen in the console) the standby copies with rsync the Forgia folder (sources, Enterprise modules, backups, certificate authority), the console's database and the attachments of every instance.",
+    "<b>Restricted SSH key</b>: the standby signs in to the primary with its own key, which can only read those folders, open the tunnel to Postgres and report its status. It can neither write nor run anything else.",
+    "<b>Waiting</b>: until it is promoted, the standby starts no instance. It only shows its status and the Promote button at <font name=\"Consolas\">https://&lt;standby IP&gt;[:port]/</font> (the browser warns about the certificate: go ahead). Sign in with the emergency token, the same as the primary's."
+   ]
+  ],
+  [
+   "h3",
+   "Before you start: a domain of your own"
+  ],
+  [
+   "p",
+   "Users reach the standby once the DNS name points to its IP. With a domain of your own (for example <font name=\"Consolas\">erp.yourdomain.com</font> with the record <font name=\"Consolas\">*.erp.yourdomain.com</font>) and a low TTL, 60-300 seconds, the change reaches clients within minutes and addresses stay the same. It can also be automated with a DNS that has an API, or with the DNS failover of Cloudflare or Route 53. With <font name=\"Consolas\">&lt;ip&gt;.sslip.io</font> the IP is part of the name: after a promotion Forgia switches on its own to <font name=\"Consolas\">&lt;standby ip&gt;.sslip.io</font>, but addresses change for everyone and the private certificate authority must be installed again. The tab warns about it."
+  ],
+  [
+   "h3",
+   "Connecting a standby"
+  ],
+  [
+   "ol",
+   [
+    "Get a new VPS (Ubuntu 24.04) with at least the RAM and disk of the primary, ideally in another datacenter. All you need is its IP and the root password (or a root SSH key).",
+    "In the primary's console: <b>System</b> → <b>Standby server</b>. Enter the new VPS's IP, the SSH port (usually 22) and the <b>root password</b>, or choose <b>Private SSH key</b> and paste the key (OpenSSH or PEM format, no passphrase).",
+    "Press <b>Install the standby</b>. The console logs in once with the password, adds its own SSH key and from then on uses only that: the password is not saved anywhere. Then it sends Forgia over, installs Docker, connects it to the primary, copies the files and the database (pg_basebackup) and starts the replication and the automatic copy. The steps and the log scroll in the tab: it usually takes 10-30 minutes, depending on the size of the data.",
+    "At the end the tab shows replication <b>streaming</b> and the result of the file copy. If something goes wrong the tab says what (wrong password, VPS unreachable, host key changed...) and the full log stays visible: fix it and press Install again."
+   ]
+  ],
+  [
+   "p",
+   "After a Forgia update press <b>Update the standby</b> in the same tab: the console sends the same version to the standby with its key and updates it without copying the database again. To reinstall it from scratch (for example if it stayed off too long) press <b>Disconnect the standby</b> and then <b>Install the standby</b> again. The PC script is still available: below the form open <b>Or install it from the PC</b>, create the connection code (valid for 24 hours and only once) and run <b>installa-riserva.cmd</b> from C:\\odoo\\Forgia, which asks for the IP, the code and the root password; to update a standby installed that way run the script again and press Enter when it asks for the code."
+  ],
+  [
+   "h3",
+   "The Standby server tab"
+  ],
+  [
+   "table",
+   [
+    "Row",
+    "What it says"
+   ],
+   [
+    [
+     "Database replication",
+     "<b>streaming</b> if the standby receives the changes, with the lag and the data still to apply, and how much space the primary keeps for it."
+    ],
+    [
+     "File copy",
+     "When the last copy arrived, whether it worked, how many instances, how long it took and how much disk is left on the standby."
+    ],
+    [
+     "Warnings",
+     "Replication not connected or behind, copy failed or old, domain containing the IP."
+    ],
+    [
+     "Buttons",
+     "File copy interval, <b>Open the standby's console</b>, <b>Update the standby</b> (only if installed from the console), <b>New code (reinstall the standby)</b> for the PC script, <b>Disconnect the standby</b>: its key stops working and the primary stops keeping changes for it."
+    ]
+   ],
+   [
+    0.26,
+    0.74
+   ]
+  ],
+  [
+   "h3",
+   "Promoting the standby"
+  ],
+  [
+   "p",
+   "When the primary is down and will not come back soon, open the standby's console and press <b>Promote</b> (type PROMOTE to confirm), or run <b>promuovi-riserva.cmd</b> from the PC (type PROMUOVI). Within a few minutes the standby:"
+  ],
+  [
+   "ol",
+   [
+    "stops the automatic copy and, if the primary still answers, makes a last copy of the files;",
+    "<b>isolates</b> the old primary, if it answers: it stops its instances and its console, so the two never write at the same time;",
+    "promotes Postgres, which stops following the primary and accepts writes;",
+    "writes Forgia's settings the same as the primary's (same tokens and passwords); with sslip.io it switches to the name with its own IP;",
+    "starts the full Forgia, which restarts every instance with the replicated data, production first. Each one shows up in the history as a <b>failover</b> build: no module updated, no data touched."
+   ]
+  ],
+  [
+   "p",
+   "Then move the DNS record to the standby's IP. With Let's Encrypt (ports 80/443) the new certificate arrives on its own as soon as the DNS points to the standby. With Forgia's private authority the authority is the same as the primary's, so the PCs where you installed it see no warning."
+  ],
+  [
+   "warn",
+   "There is no going back",
+   "After a promotion the old primary must not be started again as the primary: its data has fallen behind. Reinstall it as the standby of the new primary (from the console of the new primary: <b>Install the standby</b> with the “replace its data” box ticked, or installa-riserva.cmd with a new code, answering S to the question about an existing Forgia): its data is replaced. If it was unreachable during the promotion it was not isolated, and when it comes back its instances restart: stop it at once and do not point the DNS back to it."
+  ],
+  [
+   "note",
+   "What you lose",
+   "From the database, the last transactions not yet received by the standby: usually less than a second, at most the lag shown in the tab. From the attachments, those added after the last file copy. Emails caught by Mailpit in staging and development are not copied."
+  ],
+  [
+   "h2",
+   "8.11 Email notifications"
+  ],
+  [
+   "p",
+   "Forgia writes to you when something goes wrong and nobody is watching the console. It is set in <b>System</b> → <b>Notifications</b> (Forgia Admins only) and needs an SMTP server: your mail provider's or a sending service such as Brevo, Mailgun or Amazon SES."
+  ],
+  [
+   "table",
+   [
+    "Event",
+    "When the email arrives"
+   ],
+   [
+    [
+     "<b>Failed builds</b>",
+     "Your choice: <b>Never</b>, <b>Production only</b> (default), <b>Production and staging</b> or <b>Every branch, development too</b>. The email gives project, branch, commit and the most useful error line of the log. A build stopped because you delete the branch sends nothing."
+    ],
+    [
+     "<b>Failed backups</b>",
+     "Automatic, manual and pre-rename backups. A pre-deploy backup fails its build, which already reports it."
+    ],
+    [
+     "<b>Failed off-site copies</b>",
+     "The backup is there, but at least one destination (7.5) did not get it: the email says which one and why."
+    ],
+    [
+     "<b>Failed Odoo updates</b>",
+     "Download of the Enterprise modules or of the Community image failed (8.7)."
+    ]
+   ],
+   [
+    0.3,
+    0.7
+   ]
+  ],
+  [
+   "ol",
+   [
+    "Tick <b>Send email notifications</b> and type the <b>Recipients</b>, separated by commas.",
+    "Choose the <b>Email language</b> (Italian, English, Spanish or French) and the events.",
+    "Under <b>SMTP server</b> type server, port and security (STARTTLS on 587, SSL/TLS on 465), user and password if the server asks for them and, if you like, the <b>Sender</b> (for example <font name=\"Consolas\">Forgia &lt;forgia@yourdomain.com&gt;</font>; empty: the SMTP user).",
+    "Press <b>Save and send a test email</b>: if it does not arrive, the message at the bottom says what the server answered."
+   ]
+  ],
+  [
+   "p",
+   "The password is never shown: leaving the field empty keeps the saved one. The same alert for the same branch arrives at most once every 6 hours, so a scheduled backup that keeps failing does not flood the mailbox; failed builds always arrive. The link in the emails leads to the console, to the project concerned. If sending fails, Forgia writes it in its own log (8.8) and the reported operation is not affected."
+  ],
+  [
+   "h2",
+   "8.12 Manual assistant"
+  ],
+  [
+   "p",
+   "The assistant answers questions about Forgia using <b>only this manual</b>. It opens with the speech bubble button at the top, next to <b>?</b>, and every console user can use it. It answers in the language chosen for the console and, after each sentence, cites the section the information comes from, for example <b>[7.6]</b>: one click on the citation, or on the <b>In the manual</b> buttons under the answer, opens the PDF at the right page."
+  ],
+  [
+   "p",
+   "Forgia looks for the manual sections closest to the question, in the console's language, and sends the model only the question, the last turns of the conversation and those sections, with the instruction to use nothing else. If the manual does not cover the topic, the assistant says so instead of making something up. It cannot see projects, branches, logs or databases. <b>New conversation</b> starts over; Enter sends the question, Shift+Enter starts a new line."
+  ],
+  [
+   "p",
+   "The model is provided by an external service of your choice. It is set up in <b>System</b> → <b>Assistant</b> (Forgia Admins only), where the <b>Provider</b> list offers:"
+  ],
+  [
+   "ul",
+   [
+    "<b>OpenRouter</b>: one key for hundreds of models from every provider (Claude, OpenAI, Gemini, Llama, DeepSeek, Mistral, Qwen…). Free models have <font name=\"Consolas\">:free</font> in their name.",
+    "<b>Anthropic (Claude)</b>, <b>OpenAI (ChatGPT)</b>, <b>Google Gemini</b> and <b>DeepSeek</b>: each provider's native API, with the key created on its website. Gemini also has a free tier with usage limits.",
+    "<b>OpenCode Zen</b> and <b>OpenCode Go</b>: OpenCode's aggregators, pay-as-you-go (Zen) or by subscription (Go). According to OpenCode, its free models work only from its own apps.",
+    "<b>Other OpenAI-compatible service</b>: any service with an OpenAI-compatible API, at an address of your choice: Groq, Mistral, Together, Fireworks, or an Ollama or LM Studio on your network, even without a key."
+   ]
+  ],
+  [
+   "ol",
+   [
+    "Choose the provider. Under the description, <b>Create the key</b> opens the provider's page where you create it (often you can also set a spending limit there); paste it into <b>Key</b>.",
+    "OpenAI-compatible services also have <b>API address (base URL)</b>: it is already filled in and only needs changing for <b>Other service</b> or if the provider changes its address; empty it to go back to the default.",
+    "In <b>Model</b> type the model's name, or pick it from the <b>provider's catalogue</b>, with a filter by name (type <i>free</i> for OpenRouter's free ones) and, where the provider publishes them, prices per million tokens. For providers other than OpenRouter the catalogue appears once the key is saved. Defaults: <font name=\"Consolas\">~anthropic/claude-sonnet-latest</font> on OpenRouter, <font name=\"Consolas\">claude-opus-5-5</font> on Anthropic. For reliable answers pick a model that follows instructions well: small ones cost less but cite sections less well.",
+    "Press <b>Save and use this provider</b>, or <b>Save and test</b>: Forgia sends a one-word request and tells you whether the key, the address and the model work."
+   ]
+  ],
+  [
+   "p",
+   "Each provider keeps its own key, model and address: you can save several and switch between them without typing them again. The provider in use answers, and is marked in the list. Everything can be changed at any time, without touching the code, and applies from the next question. Keys are never shown (only their last four characters); <b>Remove this provider's saved key</b>, on the provider in use, turns the assistant off and hides the button. Each user can ask at most 30 questions every 10 minutes."
+  ],
+  [
+   "note",
+   "Costs",
+   "Each question sends a few pages of the manual to the model: with a large model it usually costs a few cents, with a small one much less; free ones cost nothing but have usage limits and are sometimes slower. Spending is tracked on the provider's website."
+  ],
+  [
+   "h2",
+   "8.13 Registration for updates"
+  ],
+  [
+   "p",
+   "The first time a Forgia Admin signs in to the console, Forgia offers once <b>Register to receive updates</b>: leave your email and you hear when a new version of Forgia, an important fix or a new feature comes out. It is entirely <b>optional</b> and Forgia works the same without it."
+  ],
+  [
+   "table",
+   [
+    "Choice",
+    "What happens"
+   ],
+   [
+    [
+     "<b>Register</b>",
+     "Type your email (required) and, if you like, name and company, tick the consent to the processing of your data and press <b>Register</b>. Without the consent ticked nothing is sent."
+    ],
+    [
+     "<b>Later</b>",
+     "Nothing is sent; Forgia asks again after 30 days."
+    ],
+    [
+     "<b>Don't ask again</b>",
+     "Nothing is sent and the window never comes back. You can still register from <b>System</b> → <b>Registration</b>."
+    ]
+   ],
+   [
+    0.3,
+    0.7
+   ]
+  ],
+  [
+   "p",
+   "Forgia sends <b>a single request</b>, when you press Register, with exactly what you see in the form: email, name, company, console language and date of consent. It sends nothing about the server, the projects, the users or how the console is used, and nothing is sent in the background. The data goes to Maurizio Girometti, the author of Forgia, through the Formspree service (formspree.io), is used only for emails about Forgia and is never passed on to anyone."
+  ],
+  [
+   "p",
+   "In <b>System</b> → <b>Registration</b> (Admins only) you see the status: registered, with date and email, or not registered. From there you can register later, or press <b>Withdraw consent and delete the data</b>: Forgia sends the author the deletion request and removes the data from this server. Every choice is recorded in the activity log."
+  ],
+  [
+   "note",
+   "For whoever installs Forgia",
+   "The address that receives the registrations is <font name=\"Consolas\">FORGIA_REGISTER_URL</font> in the .env file. Empty: Forgia does not offer registration and sends nothing."
+  ],
+  [
+   "h2",
+   "8.14 Forgia version and what's new"
+  ],
+  [
+   "p",
+   "The version number, for example <b>v1.1.2</b>, is next to the logo in the top bar, for everyone signed in to the console. On the <b>System</b> page it also appears under the title: on a phone, read it there. Click the number to open <b>What's new in Forgia</b>, with the changes of each version in the console language."
+  ],
+  [
+   "p",
+   "The same notes are in the <font name=\"Consolas\">CHANGELOG</font> files of the repository and in the GitHub releases (github.com/Forgiash/Forgia/releases). From the API, read the number with <font name=\"Consolas\">GET /api/auth/me</font>, field <font name=\"Consolas\">version</font>."
+  ],
+  [
+   "table",
+   [
+    "What changes",
+    "When",
+    "Example"
+   ],
+   [
+    [
+     "Third digit",
+     "Fixes",
+     "1.1.3"
+    ],
+    [
+     "Second digit",
+     "New features",
+     "1.2.0"
+    ],
+    [
+     "First digit",
+     "Changes that require action when upgrading: read the notes before installing",
+     "2.0.0"
+    ]
+   ],
+   [
+    0.22,
+    0.6,
+    0.18
+   ]
+  ],
+  [
+   "note",
+   "Always quote the version",
+   "When you ask for help or report a problem, include the version number: it says at once which code you are running."
+  ],
+  [
+   "ch",
+   "9",
+   "Security and maintenance"
+  ],
+  [
+   "lead",
+   "Forgia administers Docker: whoever gets into the console can do anything on the server. Security is not a feature to switch on, it is how you install and protect the machine."
+  ],
+  [
+   "h2",
+   "9.1 The security model"
+  ],
+  [
+   "ul",
+   [
+    "<b>Users, collaborators and roles</b>: everyone has their own sign-in (password, two-step verification or GitHub) and sees only the projects they collaborate on, with the Admin, Tester or Developer role. The emergency token has full powers.",
+    "<b>Activity log</b>: who did what and when, including shell commands.",
+    "<b>Access to the Docker socket</b>: the API can create and destroy containers, so it has the same powers as root on the machine.",
+    "<b>Shell inside containers</b>: whoever can open it (Admins everywhere, Testers and Developers on their branches) runs commands inside the Odoo instances.",
+    "<b>SSH for collaborators</b>: only those with a key registered in the console get in, with the shell's rules; every session goes in the log and access is checked again every 30 seconds (6.14).",
+    "<b>Secrets on the server</b>: off-site backup passwords and GitHub tokens are never returned by the API; the console only shows whether they are stored.",
+    "<b>Signed webhook</b>: only GitHub, with the project secret, can start a build."
+   ]
+  ],
+  [
+   "warn",
+   "Never expose the console without HTTPS",
+   "Admin passwords and the emergency token give control of the server. If you send them in clear text, anyone on the network can read them and take over the server. Use Let's Encrypt or the private authority, and consider limiting the IP addresses that can reach the console."
+  ],
+  [
+   "h2",
+   "9.2 Hardening the installation"
+  ],
+  [
+   "ol",
+   [
+    "A long random token, generated by the script: do not invent one by hand.",
+    "HTTPS always on; if you use the private authority, install it on the computers you administer.",
+    "Provider or system firewall with only the necessary ports open.",
+    "SSH with a key, no password, and limited root access.",
+    "System and Odoo updates done regularly, not only when something breaks.",
+    "Off-site backups, because the most likely failure is the disk, not an attack."
+   ]
+  ],
+  [
+   "h2",
+   "9.3 Updating Forgia"
+  ],
+  [
+   "p",
+   "Forgia is downloaded from GitHub. To update, replace the project files and rebuild the containers: the platform database and the data folder stay."
+  ],
+  [
+   "code",
+   "\n# on the VPS, in the Forgia folder\ncd /path/forgia-backend\ncurl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \\\n  | tar xz --strip-components=1 --exclude='*/video'\ndocker compose up -d --build\n"
+  ],
+  [
+   "p",
+   "On Windows <font name=\"Consolas\">installa-forgia.cmd</font> does it all in one go: it copies <font name=\"Consolas\">forgia.tar.gz</font> to the VPS, reruns <font name=\"Consolas\">install-vps.sh --porta=auto</font> (which keeps the <font name=\"Consolas\">.env</font> and the port already in use) and, if the installation succeeds, calls <font name=\"Consolas\">github-forgia.cmd</font>, which copies the same version into the GitHub repository. On a NAS you rerun <font name=\"Consolas\">install-nas.sh</font>."
+  ],
+  [
+   "p",
+   "Before copying, <font name=\"Consolas\">installa-forgia.cmd</font> shows the database tool in use (read from the last installation) and asks whether you want to change it: <b>S/N</b>, Enter = N, and then everything stays as it is. Only with <b>S</b> does it ask for the tool (<b>A</b> Adminer or <b>P</b> pgAdmin) and the password to get in, typed twice (8-64 characters among letters, digits and <font name=\"Consolas\">. _ - + ! ? @ * % , = ~ ^</font>); there too Enter keeps the current value."
+  ],
+  [
+   "p",
+   "Then it shows the ports in use and asks whether to change them. With <b>S</b> it asks for the HTTP port (Enter = 80, <font name=\"Consolas\">no</font> = none, <b>A</b> = back to the automatic choice) and the HTTPS port (Enter = 443). If the HTTP port is not 80 it also asks whether the public port 80 is forwarded there: with <b>S</b> it uses Let's Encrypt, otherwise the private authority (2.6)."
+  ],
+  [
+   "p",
+   "Before updating, read the release notes and back up <font name=\"Consolas\">/srv/forgia/forgia.db</font>: it is the only file holding the history of projects, builds and backups."
+  ],
+  [
+   "h2",
+   "9.4 Users, roles and current limits"
+  ],
+  [
+   "p",
+   "Give each person their own user with the lowest role that is enough, and deactivate it when they stop working on the project: there is no need to change the token for everybody any more. Ask at least the Admins to use two-step verification or GitHub sign-in. Not there yet: making two-step verification mandatory for everyone, and sign-in with other providers (Google, Microsoft)."
+  ],
+  [
+   "p",
+   "Isolation between customers is also what Docker offers on a single machine: it is not a security barrier against a hostile user with shell access. If you host different customers, keep that in mind."
+  ],
+  [
+   "h2",
+   "9.5 Limits and growth"
+  ],
+  [
+   "table",
+   [
+    "Limit",
+    "Consequence",
+    "When to address it"
+   ],
+   [
+    [
+     "One server",
+     "One failure stops every instance.",
+     "When an instance becomes critical: a second server and DNS to move traffic."
+    ],
+    [
+     "One shared Postgres",
+     "The load of one instance weighs on the others.",
+     "Beyond 10–15 active instances: dedicated Postgres or more nodes."
+    ],
+    [
+     "Local backups",
+     "They do not cover disk failure.",
+     "Always: configure the off-site copy from the first project."
+    ],
+    [
+     "Optional two-step verification",
+     "A user can sign in with a password alone.",
+     "When more people use the console: ask for 2FA or GitHub."
+    ]
+   ],
+   [
+    0.24,
+    0.4,
+    0.36
+   ]
+  ],
+  [
+   "h2",
+   "9.6 Checklist before production"
+  ],
+  [
+   "ul",
+   [
+    "Email notifications on (8.11), with a test email received.",
+    "Emergency token changed from the default and stored in a safe place; a personal Admin user, with two-step verification, for each administrator.",
+    "HTTPS working, certificate valid and renewable.",
+    "Domain with a wildcard record, GitHub webhook configured and verified with a test push.",
+    "Automatic backups on, and an off-site copy configured and tested.",
+    "A trial restore performed at least once.",
+    "Disk monitored: the System tab says how much space is left.",
+    "Useless development branches stopped or deleted.",
+    "A written procedure for whoever steps in when the console does not answer."
+   ]
+  ],
+  [
+   "ch",
+   "10",
+   "API"
+  ],
+  [
+   "lead",
+   "Everything the console does goes through a REST API. You can use it to automate a deploy, connect Forgia to another system or script a backup."
+  ],
+  [
+   "h2",
+   "10.1 Authentication"
+  ],
+  [
+   "p",
+   "Every request is authenticated in an <font name=\"Consolas\">Authorization</font> header: with the emergency token (it counts as an Admin) or with the session token that <font name=\"Consolas\">POST /api/auth/login</font> returns for a username and password, which lasts 12 hours and has the permissions of the role (with two-step verification on, add the <font name=\"Consolas\">code</font> field). Users are managed with <font name=\"Consolas\">/api/users</font>, collaborators with <font name=\"Consolas\">/api/projects/{id}/members</font> and the log is read with <font name=\"Consolas\">GET /api/audit</font>. The interactive documentation is on <font name=\"Consolas\">/docs</font> of your installation."
+  ],
+  [
+   "code",
+   "\nTOKEN=your-token\nAPI=https://console.yourdomain.com/api\n\ncurl -s $API/projects -H \"Authorization: Bearer $TOKEN\"\n"
+  ],
+  [
+   "h2",
+   "10.2 Endpoints"
+  ],
+  [
+   "table",
+   [
+    "Method",
+    "Path",
+    "Use"
+   ],
+   [
+    [
+     "POST",
+     "/auth/login",
+     "Sign in with username, password and, if needed, code; returns the session token"
+    ],
+    [
+     "GET / POST",
+     "/auth/me, /auth/logout, /auth/password",
+     "Who you are and Forgia version, sign out, change your own password"
+    ],
+    [
+     "POST",
+     "/auth/2fa/setup, /auth/2fa/enable, /auth/2fa/disable",
+     "Two-step verification of your own account"
+    ],
+    [
+     "GET",
+     "/ssh",
+     "SSH for collaborators: on or off, port, server fingerprint"
+    ],
+    [
+     "GET / POST / DELETE",
+     "/auth/ssh-keys, /auth/ssh-keys/{id}",
+     "Your own account's SSH keys"
+    ],
+    [
+     "POST",
+     "/auth/ssh-keys/github",
+     "Imports the public keys of the linked GitHub account"
+    ],
+    [
+     "GET / POST / PATCH / DELETE",
+     "/users, /users/{id}",
+     "Users (Forgia Admins)"
+    ],
+    [
+     "GET / PUT / DELETE",
+     "/projects/{id}/members, /projects/{id}/members/{user}",
+     "Project collaborators and their role (project Admins)"
+    ],
+    [
+     "GET",
+     "/audit",
+     "Activity log (limit, before, user)"
+    ],
+    [
+     "GET / POST",
+     "/projects",
+     "List and create projects; with create_repo it also creates the GitHub repository (4.1)"
+    ],
+    [
+     "GET / PATCH / DELETE",
+     "/projects/{id}",
+     "Detail, change, delete"
+    ],
+    [
+     "POST",
+     "/projects/{id}/offsite/test",
+     "Test one off-site backup destination (no body: all of them)"
+    ],
+    [
+     "GET",
+     "/projects/{id}/webhook",
+     "Check of the project's GitHub webhook (3.5)"
+    ],
+    [
+     "POST",
+     "/projects/{id}/webhook/ping, /projects/{id}/webhook/fix",
+     "Webhook ping; fix or creation with Forgia's address and secret ({\"hook_id\": ...})"
+    ],
+    [
+     "POST",
+     "/projects/{id}/branches",
+     "New branch (development or staging)"
+    ],
+    [
+     "PATCH / DELETE",
+     "/branches/{id}",
+     "Type, automatic build, copy from production, development modules and tests (5.10), development database (5.10), custom domains (5.11), Odoo version and revision (5.12), delete"
+    ],
+    [
+     "POST",
+     "/branches/{id}/builds",
+     "Rebuild"
+    ],
+    [
+     "GET",
+     "/branches/{id}/domains/check",
+     "Where the branch's custom domains point in the DNS (5.11)"
+    ],
+    [
+     "POST",
+     "/branches/{id}/reset",
+     "Recreate the database from scratch"
+    ],
+    [
+     "POST",
+     "/branches/{id}/upgrade",
+     "Test the upgrade of production with Odoo's service (5.13); optional body: contract"
+    ],
+    [
+     "GET",
+     "/builds/{id}/upgrade-report",
+     "Upgrade report of a build (5.13)"
+    ],
+    [
+     "POST",
+     "/branches/{id}/upgrade-production",
+     "Upgrades production with the code and version of the tested development branch (5.14); body: confirm (project name), optional contract"
+    ],
+    [
+     "POST",
+     "/branches/{id}/rename",
+     "Follow a branch rename on GitHub"
+    ],
+    [
+     "POST",
+     "/branches/{id}/merge",
+     "Deploy the branch to production"
+    ],
+    [
+     "GET",
+     "/branches/{id}/builds",
+     "Build history (30 by default)"
+    ],
+    [
+     "GET",
+     "/builds/{id}",
+     "Detail and log of one build"
+    ],
+    [
+     "GET",
+     "/branches/{id}/logs",
+     "Odoo server log"
+    ],
+    [
+     "GET",
+     "/branches/{id}/slow-queries",
+     "Slow queries of the branch and summary (hours, 1 to 168); the threshold is changed with PATCH /branches/{id} and slow_ms (6.12)"
+    ],
+    [
+     "POST",
+     "/branches/{id}/connect",
+     "Open Odoo already signed in as administrator, or as the user with the given login (6.11)"
+    ],
+    [
+     "POST",
+     "/branches/{id}/connect/warm",
+     "Prepares the session for Open in the background, so Open is immediate (6.11)"
+    ],
+    [
+     "GET",
+     "/branches/{id}/odoo-users",
+     "Active users of the database, for Open as… (6.11)"
+    ],
+    [
+     "GET / PUT",
+     "/branches/{id}/public",
+     "Public link for clients: status, turning on, Odoo user, expiry, new link (6.15)"
+    ],
+    [
+     "POST",
+     "/branches/{id}/ide",
+     "Starts the online editor of a development or staging branch; once it runs, returns the link that opens JupyterLab (6.13)"
+    ],
+    [
+     "GET",
+     "/branches/{id}/ide",
+     "Online editor state: absent, preparing, running or error (6.13)"
+    ],
+    [
+     "DELETE",
+     "/branches/{id}/ide",
+     "Closes the branch's online editor (6.13)"
+    ],
+    [
+     "POST",
+     "/branches/{id}/restart",
+     "Restarts the branch's Odoo as it is, to read the Python code again (6.13)"
+    ],
+    [
+     "GET",
+     "/branches/{id}/metrics",
+     "Instance CPU and memory right now"
+    ],
+    [
+     "GET",
+     "/branches/{id}/metrics/history",
+     "CPU and memory history (frm, to)"
+    ],
+    [
+     "GET",
+     "/projects/{id}/backups",
+     "List backups"
+    ],
+    [
+     "POST",
+     "/projects/{id}/backups",
+     "Manual backup"
+    ],
+    [
+     "POST",
+     "/backups/{id}/restore",
+     "Restore, also into another branch"
+    ],
+    [
+     "GET",
+     "/backups/{id}/download",
+     "Download the dump (part=db) or the files (part=files)"
+    ],
+    [
+     "GET / POST",
+     "/imports, /imports/upload",
+     "Odoo.sh zips: list and chunked upload"
+    ],
+    [
+     "POST",
+     "/branches/{id}/import",
+     "Import an Odoo.sh zip into the branch"
+    ],
+    [
+     "GET",
+     "/system, /system/space, /system/logs",
+     "Status, space and container logs"
+    ],
+    [
+     "GET",
+     "/system/metrics, /system/metrics/top",
+     "VPS trends and biggest consumers"
+    ],
+    [
+     "GET / POST",
+     "/system/cleanup",
+     "Cleanup plan and execution"
+    ],
+    [
+     "GET / POST",
+     "/system/disk, /system/disk/grow",
+     "Disk check and growth"
+    ],
+    [
+     "GET / POST",
+     "/system/enterprise, /system/enterprise/{version}/update",
+     "Enterprise modules: status and download"
+    ],
+    [
+     "GET",
+     "/system/updates",
+     "Odoo updates: versions, schedule, last result"
+    ],
+    [
+     "PUT / POST",
+     "/system/updates/{version}, /system/updates/{version}/run",
+     "Save the schedule / update now"
+    ],
+    [
+     "GET",
+     "/system/updates/{version}/changes",
+     "What changed in the last update with something new"
+    ],
+    [
+     "GET / PUT",
+     "/system/notify",
+     "Email notifications: settings (the password is never returned)"
+    ],
+    [
+     "POST",
+     "/system/notify/test",
+     "Send a test email to the recipients"
+    ],
+    [
+     "GET",
+     "/assistant",
+     "Manual assistant: on or off, model"
+    ],
+    [
+     "POST",
+     "/assistant/ask",
+     "Question to the assistant: answer and cited manual sections"
+    ],
+    [
+     "GET / PUT",
+     "/system/assistant",
+     "Assistant: provider in use, keys, addresses and models (keys are not returned)"
+    ],
+    [
+     "GET",
+     "/system/assistant/models",
+     "A provider's model catalogue (provider=…)"
+    ],
+    [
+     "POST",
+     "/system/assistant/test",
+     "Test the key and the model"
+    ]
+   ],
+   [
+    0.16,
+    0.36,
+    0.48
+   ]
+  ],
+  [
+   "h2",
+   "10.3 Examples"
+  ],
+  [
+   "p",
+   "Creating a project and reading the webhook to configure on GitHub:"
+  ],
+  [
+   "code",
+   "\ncurl -X POST $API/projects \\\n  -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"acme-erp\",\"repo\":\"acme/odoo-addons\",\n       \"odoo_version\":\"18.0\",\"git_token\":\"github_pat_...\"}'\n"
+  ],
+  [
+   "p",
+   "Rebuilding a branch, taking a backup and restoring it elsewhere:"
+  ],
+  [
+   "code",
+   "\ncurl -X POST $API/branches/12/builds  -H \"Authorization: Bearer $TOKEN\"\n\ncurl -X POST $API/projects/3/backups \\\n  -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \\\n  -d '{\"branch_id\": 12}'\n\ncurl -X POST $API/backups/42/restore \\\n  -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \\\n  -d '{\"branch_id\": 15}'\n"
+  ],
+  [
+   "p",
+   "Long operations answer at once with a queued build: the result is read from the build identifier, not from the immediate response."
+  ],
+  [
+   "h2",
+   "10.4 WebSocket"
+  ],
+  [
+   "table",
+   [
+    "Path",
+    "What it does"
+   ],
+   [
+    [
+     "/api/ws/builds/{id}?token=...",
+     "Sends the log produced so far, then the new lines live; closes when the build ends."
+    ],
+    [
+     "/api/ws/branches/{id}/shell?token=...",
+     "A shell in the branch container: one command per message, answer with exit code and output."
+    ]
+   ],
+   [
+    0.42,
+    0.58
+   ]
+  ],
+  [
+   "h2",
+   "10.5 Common errors"
+  ],
+  [
+   "table",
+   [
+    "Code",
+    "Meaning",
+    "What to check"
+   ],
+   [
+    [
+     "400",
+     "Request not accepted: confirmation name differs, merge without repository or token, backup not complete.",
+     "The message says which condition is missing."
+    ],
+    [
+     "401",
+     "Missing or wrong token.",
+     "Authorization header, token value."
+    ],
+    [
+     "403",
+     "Webhook with an invalid signature or an unknown repository.",
+     "Webhook secret and project repository."
+    ],
+    [
+     "404",
+     "Object does not exist, or invalid file name.",
+     "Identifier, name of the uploaded file."
+    ],
+    [
+     "409",
+     "Conflict: name already in use, branch already present, build running, merge impossible.",
+     "The message says which condition fired."
+    ],
+    [
+     "422",
+     "Invalid data: project or branch name, version, repository format.",
+     "Characters such as <font name=\"Consolas\">..</font> or a trailing slash; the detail names the field."
+    ],
+    [
+     "507",
+     "Not enough space for the upload.",
+     "Free space from System → Cleanup."
+    ]
+   ],
+   [
+    0.1,
+    0.44,
+    0.46
+   ]
+  ],
+  [
+   "p",
+   "API error messages are in Italian, with the detail of the condition (the console translates the known ones into English, Spanish and French): reading them is almost always faster than looking at the logs."
+  ],
+  [
+   "app",
+   "A",
+   "Environment variables"
+  ],
+  [
+   "p",
+   "They all have the <font name=\"Consolas\">FORGIA_</font> prefix and can be put in <font name=\"Consolas\">.env</font> or passed to the container environment."
+  ],
+  [
+   "table",
+   [
+    "Variable",
+    "Default",
+    "Meaning"
+   ],
+   [
+    [
+     "RUNTIME",
+     "docker",
+     "<b>docker</b> for real containers, <b>fake</b> for simulated mode"
+    ],
+    [
+     "DATABASE_URL",
+     "sqlite:///./forgia.db",
+     "Platform database"
+    ],
+    [
+     "API_TOKEN",
+     "change-me",
+     "Administrator token"
+    ],
+    [
+     "BASE_DOMAIN",
+     "forgia.localhost",
+     "Base domain of the addresses"
+    ],
+    [
+     "CERT_RESOLVER",
+     "le",
+     "<b>le</b>, <b>self</b> or empty for HTTP"
+    ],
+    [
+     "PUBLIC_PORT",
+     "(empty)",
+     "Port in URLs when not 80/443"
+    ],
+    [
+     "DATA_DIR",
+     "/srv/forgia",
+     "Data folder (must be mounted at the same path in the API)"
+    ],
+    [
+     "NETWORK",
+     "forgia",
+     "Shared Docker network"
+    ],
+    [
+     "SUBNET",
+     "(auto)",
+     "Subnet of the internal network"
+    ],
+    [
+     "PG_CONTAINER",
+     "forgia-postgres",
+     "Postgres container name"
+    ],
+    [
+     "PG_USER",
+     "odoo",
+     "Postgres user"
+    ],
+    [
+     "PG_PASSWORD",
+     "odoo",
+     "Postgres password"
+    ],
+    [
+     "DB_TOOL",
+     "adminer",
+     "Database tool: adminer or pgadmin"
+    ],
+    [
+     "DB_USER",
+     "forgia",
+     "Postgres user of the database tool"
+    ],
+    [
+     "DB_PASSWORD",
+     "(empty)",
+     "Its password; empty = Odoo's user and password"
+    ],
+    [
+     "PG_BACKUP_MOUNT",
+     "/backups",
+     "Backup path inside the Postgres container"
+    ],
+    [
+     "LANGUAGES",
+     "it_IT",
+     "Languages loaded into new databases"
+    ],
+    [
+     "ODOO_IMAGE",
+     "odoo",
+     "Base image (the tag is the version)"
+    ],
+    [
+     "HELPER_IMAGE",
+     "alpine:3.20",
+     "Image used to copy or archive filestores"
+    ],
+    [
+     "ENTERPRISE_DIR",
+     "(empty)",
+     "Enterprise modules folder"
+    ],
+    [
+     "PROD_WORKERS",
+     "2",
+     "Odoo workers in production (0 on a NAS)"
+    ],
+    [
+     "BACKUP_HOUR",
+     "3",
+     "Hour of the daily backups"
+    ],
+    [
+     "BACKUP_RETENTION_DAYS",
+     "14",
+     "Default retention in days"
+    ],
+    [
+     "HEALTHCHECK_TIMEOUT",
+     "180",
+     "Seconds to wait for a service to answer"
+    ],
+    [
+     "MAIL_CATCHER",
+     "forgia-mailpit",
+     "Mail catcher of staging and development; empty = none"
+    ],
+    [
+     "MAIL_CATCHER_SMTP_PORT",
+     "1025",
+     "SMTP port of the mail catcher"
+    ],
+    [
+     "MAIL_CATCHER_API",
+     "http://forgia-mailpit:8025/mail",
+     "Mail catcher API read by the console"
+    ],
+    [
+     "ROLE",
+     "primary",
+     "<b>standby</b> on the standby VPS until it is promoted"
+    ],
+    [
+     "STANDBY_DIR",
+     "/srv/forgia-riserva",
+     "Standby only: key, settings and status"
+    ],
+    [
+     "PG_LOCAL_PORT",
+     "55432",
+     "Postgres port on the server's 127.0.0.1, for the standby's tunnel"
+    ],
+    [
+     "STANDBY_WAL_KEEP",
+     "8GB",
+     "Changes kept at most for a standby that is behind"
+    ]
+   ],
+   [
+    0.26,
+    0.22,
+    0.52
+   ],
+   null,
+   8.7
+  ],
+  [
+   "app",
+   "B",
+   "Useful commands"
+  ],
+  [
+   "p",
+   "To be run on the machine hosting Forgia, in the project folder."
+  ],
+  [
+   "table",
+   [
+    "Task",
+    "Command"
+   ],
+   [
+    [
+     "Container status",
+     "docker compose ps"
+    ],
+    [
+     "API log",
+     "docker compose logs -f api"
+    ],
+    [
+     "Traefik log",
+     "docker compose logs -f traefik"
+    ],
+    [
+     "Restart after a .env change",
+     "docker compose up -d"
+    ],
+    [
+     "Stop everything",
+     "docker compose down"
+    ],
+    [
+     "Enter an Odoo container",
+     "docker exec -it forgia-acme-main-3f9c21 bash"
+    ],
+    [
+     "List databases",
+     "docker exec forgia-postgres psql -U odoo -l"
+    ],
+    [
+     "Database sizes",
+     "docker exec forgia-postgres psql -U odoo -c \"select datname, pg_size_pretty(pg_database_size(datname)) from pg_database order by 2 desc\""
+    ],
+    [
+     "Folder sizes",
+     "du -sh /srv/forgia/*"
+    ],
+    [
+     "Back up the platform",
+     "cp /srv/forgia/forgia.db /srv/forgia/forgia.db.bak"
+    ],
+    [
+     "Standby status (on the standby)",
+     "sh /root/forgia-backend/riserva.sh stato"
+    ]
+   ],
+   [
+    0.3,
+    0.7
+   ],
+   null,
+   8.7
+  ],
+  [
+   "app",
+   "C",
+   "Troubleshooting"
+  ],
+  [
+   "table",
+   [
+    "Symptom",
+    "Likely cause",
+    "What to do"
+   ],
+   [
+    [
+     "The console does not open",
+     "Containers stopped, certificate not issued yet, wrong port.",
+     "Check <font name=\"Consolas\">docker compose ps</font> and the Traefik log; try again after a minute if the certificate is new."
+    ],
+    [
+     "The browser warns about the certificate",
+     "Private authority not installed.",
+     "Download the certificate from System → Certificate and install it, then reopen the browser."
+    ],
+    [
+     "The webhook does not start builds",
+     "Wrong secret, event not <i>push</i>, URL not reachable, automatic build off on the branch.",
+     "Check the webhook delivery on GitHub: the response code and body say which cause it is."
+    ],
+    [
+     "Build fails at checkout",
+     "Branch missing or token without permissions.",
+     "Create the branch on GitHub and verify the fine-grained token."
+    ],
+    [
+     "Build fails on modules",
+     "Missing Odoo or Python dependency.",
+     "Read the final summary and add the dependency to requirements.txt."
+    ],
+    [
+     "The instance answers 502",
+     "The container started but Odoo is not ready or is in error.",
+     "Check the server log: it is often a traceback at startup."
+    ],
+    [
+     "Disk full",
+     "Backups, images or databases accumulated.",
+     "System → Cleanup, then move backups off-site and consider growing the disk."
+    ],
+    [
+     "Off-site backups fail",
+     "Credentials, network or space on the remote side.",
+     "Use Test connection and read the message: rclone reports the exact cause."
+    ],
+    [
+     "The merge does not start",
+     "Conflict or token without write access.",
+     "Resolve the conflict on GitHub, or update the token with Contents: read and write."
+    ],
+    [
+     "The Odoo.sh import stalls",
+     "Dropped connection or insufficient space.",
+     "Restart the upload: it resumes where it got to."
+    ],
+    [
+     "Instances do not open from the NAS",
+     "Router DNS rebinding protection.",
+     "Add sslip.io to the DNS exceptions, or use the hosts file."
+    ],
+    [
+     "The production database is gone",
+     "The database disappeared even though production had worked before.",
+     "Forgia stops without creating an empty database: check Postgres and space, then try again. If you really want to start over, use Recreate database from scratch."
+    ],
+    [
+     "Postgres refuses connections",
+     "Too many connections or out of memory.",
+     "Restart the Postgres container and reduce production workers."
+    ]
+   ],
+   [
+    0.24,
+    0.28,
+    0.48
+   ],
+   null,
+   8.7
+  ],
+  [
+   "app",
+   "D",
+   "Glossary"
+  ],
+  [
+   "table",
+   [
+    "Term",
+    "Meaning"
+   ],
+   [
+    [
+     "Backup",
+     "Copy of the database (dump) and files (filestore) of an instance, with identifier, type and date."
+    ],
+    [
+     "Branch",
+     "A branch of the GitHub repository; in Forgia it is also the instance with its own database, files and address."
+    ],
+    [
+     "Build",
+     "The run that brings branch code into the instance: checkout, backup, update, restart."
+    ],
+    [
+     "Console",
+     "The Forgia web interface, served by the API itself."
+    ],
+    [
+     "Container",
+     "An isolated Docker process running an Odoo instance or a service."
+    ],
+    [
+     "Dump",
+     "Export of the database in Postgres custom format, restorable."
+    ],
+    [
+     "Filestore",
+     "The Odoo files: attachments, images, documents. In Forgia it lives in a Docker volume."
+    ],
+    [
+     "Merge",
+     "Join of a branch into production on GitHub, followed by a build."
+    ],
+    [
+     "Neutralisation",
+     "Disabling email, cron and payments on a copy of production data."
+    ],
+    [
+     "Project",
+     "A hosted Odoo application: repository, version, domain and settings."
+    ],
+    [
+     "Production",
+     "The environment serving real users, on <font name=\"Consolas\">project.domain</font>."
+    ],
+    [
+     "Push",
+     "A GitHub event: a push starts a build when the webhook is configured."
+    ],
+    [
+     "sslip.io",
+     "A public DNS that resolves a name to its IP: avoids configuring a domain."
+    ],
+    [
+     "Staging",
+     "Neutralised copy of production, to try changes and upgrades."
+    ],
+    [
+     "Development",
+     "Environment with a new database and demo data, recreated at every build."
+    ],
+    [
+     "Token",
+     "The single Forgia credential, used by the console and the API."
+    ],
+    [
+     "Traefik",
+     "The proxy that publishes subdomains and manages HTTPS certificates."
+    ],
+    [
+     "Webhook",
+     "The call GitHub makes to Forgia on every push, signed with a secret."
+    ]
+   ],
+   [
+    0.22,
+    0.78
+   ]
+  ],
+  [
+   "app",
+   "E",
+   "File layout"
+  ],
+  [
+   "code",
+   "\nforgia-backend/\n  app/\n    main.py       startup, tables, backup scheduler\n    api.py        REST API and WebSocket\n    webhooks.py   GitHub webhook (HMAC signature, push -> build)\n    builder.py    build pipeline for production, staging, development\n    odoo.py       Odoo commands, volumes, Traefik labels\n    backups.py    dump, filestore, restore, off-site copy\n    system.py     status, space, cleanup, logs, disk\n    metrics.py    CPU and memory samples, history\n    enterprise.py download of the Enterprise modules\n    updates.py    scheduled Odoo updates\n    changelog.py  what an update changed (Odoo commits)\n    tls.py        private authority and certificate\n    dbadmin.py    Adminer or pgAdmin access from the console\n    mailcatcher.py  caught emails of staging and development (Mailpit)\n    runtime.py    real or simulated Docker\n    gitops.py     clone, fetch, checkout\n    standby.py    standby server: install, code, status, promotion\n    assistant.py  manual assistant: section search, model providers\n    sshgate.py    SSH for collaborators: keys, roles, ready Odoo commands\n  web/\n    index.html    the console (it also works in demo mode)\n    manual/       the PDF manuals opened by the ? button of the console\n  docker-compose.yml             Traefik, Postgres, API\n  docker-compose.local.yml       local trial without HTTPS\n  docker-compose.nas.yml         Synology NAS\n  docker-compose.vps-porta.yml   VPS with 80/443 taken\n  install-vps.sh                 installation on a VPS\n  install-nas.sh                 installation on a NAS\n  docker-compose.riserva.yml     additions for the standby VPS (tunnel)\n  install-riserva.sh             standby installation\n  riserva.sh                     file copy, status, promotion\n  .env.example                   variables to copy and change\n"
+  ],
+  [
+   "p",
+   "The <font name=\"Consolas\">tests/</font> folder holds the end-to-end tests in simulated mode: they are the executable documentation of the platform behaviour."
+  ]
+ ]
+}

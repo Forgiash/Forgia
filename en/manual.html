@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forgia manual: self-hosted Odoo hosting, the complete guide</title>
+  <meta name="description" content="The complete manual of Forgia, the open-source alternative to Odoo.sh: installation, configuration, projects, branches, builds, backups, monitoring, security and API.">
+    <link rel="canonical" href="https://forgiash.com/en/manual.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Forgia manual, Odoo hosting guide, Odoo.sh alternative, self-hosted Odoo">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Forgia manual: self-hosted Odoo hosting, the complete guide">
+  <meta property="og:description" content="The complete manual of Forgia, the open-source alternative to Odoo.sh: installation, configuration, projects, branches, builds, backups, monitoring, security and API.">
+  <meta property="og:url" content="https://forgiash.com/en/manual.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Forgia manual: self-hosted Odoo hosting, the complete guide">
+  <meta name="twitter:description" content="The complete manual of Forgia, the open-source alternative to Odoo.sh: installation, configuration, projects, branches, builds, backups, monitoring, security and API.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/en/manual.html#webpage",
+    "url": "https://forgiash.com/en/manual.html",
+    "name": "Forgia manual: self-hosted Odoo hosting, the complete guide",
+    "description": "The complete manual of Forgia, the open-source alternative to Odoo.sh: installation, configuration, projects, branches, builds, backups, monitoring, security and API.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/manual.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/manual.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manual",
+        "item": "https://forgiash.com/en/manual.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../manuale.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="manual.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/manuel.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/manual.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Manual</span></div>
+        <span class="kicker">Version 1.1.2 · December 2026</span>
+        <h1>Forgia manual.</h1>
+        <p>Install, configure and use Forgia on your own server: projects, branches, builds, backups, monitoring, security and the API. The same text as the PDF manual, one chapter per page.</p>
+        <div class="page-hero-actions">
+          <a class="btn btn-primary" href="install.html#installa">Install Forgia</a>
+          <a class="btn btn-ghost" href="../manuali/Forgia-Manual-EN.pdf">Download the PDF</a>
+        </div>
+      </div>
+    </section>
+    <div class="wrap man-index">
+<section class="man-card">
+<h2><a href="manual-what-is-forgia.html">1. What Forgia is</a></h2>
+<ul>
+<li><a href="manual-what-is-forgia.html#s1-1">1.1 Who it is for</a></li>
+<li><a href="manual-what-is-forgia.html#s1-2">1.2 The three key concepts</a></li>
+<li><a href="manual-what-is-forgia.html#s1-3">1.3 How it works</a></li>
+<li><a href="manual-what-is-forgia.html#s1-4">1.4 The three environments</a></li>
+<li><a href="manual-what-is-forgia.html#s1-5">1.5 What is inside</a></li>
+<li><a href="manual-what-is-forgia.html#s1-6">1.6 Forgia and Odoo.sh</a></li>
+<li><a href="manual-what-is-forgia.html#s1-7">1.7 What Forgia does not do</a></li>
+<li><a href="manual-what-is-forgia.html#s1-8">1.8 The console</a></li>
+</ul>
+</section>
+<section class="man-card">
+<h2><a href="manual-installation.html">2. Requirements and installation</a></h2>
+<ul>
+<li><a href="manual-installation.html#s2-1">2.1 Requirements</a></li>
+<li><a href="manual-installation.html#s2-2">2.2 Installing on a VPS in one command</a></li>
+<li><a href="manual-installation.html#s2-3">2.3 Manual installation</a></li>
+<li><a href="manual-installation.html#s2-4">2.4 Synology NAS</a></li>
+<li><a href="manual-installation.html#s2-5">2.5 Local trial without Docker</a></li>
+<li><a href="manual-installation.html#s2-6">2.6 Ports, HTTPS and certificates</a></li>
+<li><a href="manual-installation.html#s2-7">2.7 What install-vps.sh does</a></li>
+</ul>
+</section>
+<section class="man-card">
+<h2><a href="manual-configuration.html">3. Configuration</a></h2>
+<ul>
+<li><a href="manual-configuration.html#s3-1">3.1 The variables that matter</a></li>
+<li><a href="manual-configuration.html#s3-2">3.2 Sign-in: users, roles, collaborators and emergency token</a></li>
+<li><a href="manual-configuration.html#s3-3">3.3 Domain and instance addresses</a></li>
+<li><a href="manual-configuration.html#s3-4">3.4 Docker network</a></li>
+<li><a href="manual-configuration.html#s3-5">3.5 GitHub</a></li>
+<li><a href="manual-configuration.html#s3-6">3.6 Languages of new databases</a></li>
+<li><a href="manual-configuration.html#s3-7">3.7 Where the data lives</a></li>
+</ul>
+</section>
+<section class="man-card">
+<h2><a href="manual-projects.html">4. Projects</a></h2>
+<ul>
+<li><a href="manual-projects.html#s4-1">4.1 Creating a project</a></li>
+<li><a href="manual-projects.html#s4-2">4.2 Name, address and uniqueness</a></li>
+<li><a href="manual-projects.html#s4-3">4.3 Repository and modules folder</a></li>
+<li><a href="manual-projects.html#s4-4">4.4 Odoo version and edition</a></li>
+<li><a href="manual-projects.html#s4-5">4.5 Project settings</a></li>
+<li><a href="manual-projects.html#s4-6">4.6 Changing a project</a></li>
+<li><a href="manual-projects.html#s4-7">4.7 Deleting a project</a></li>
+<li><a href="manual-projects.html#s4-8">4.8 Several projects on one server</a></li>
+</ul>
+</section>
+<section class="man-card">
+<h2><a href="manual-branches-environments.html">5. Branches and environments</a></h2>
+<ul>
+<li><a href="manual-branches-environments.html#s5-1">5.1 The model</a></li>
+<li><a href="manual-branches-environments.html#s5-2">5.2 Creating a branch</a></li>
+<li><a href="manual-branches-environments.html#s5-3">5.3 Staging: the production copy</a></li>
+<li><a href="manual-branches-environments.html#s5-4">5.4 Development: a new database</a></li>
+<li><a href="manual-branches-environments.html#s5-5">5.5 Automatic build per branch</a></li>
+<li><a href="manual-branches-environments.html#s5-6">5.6 Promoting a branch to production</a></li>
+<li><a href="manual-branches-environments.html#s5-7">5.7 Renaming a branch</a></li>
+<li><a href="manual-branches-environments.html#s5-8">5.8 Deleting a branch</a></li>
+<li><a href="manual-branches-environments.html#s5-9">5.9 Technical names</a></li>
+<li><a href="manual-branches-environments.html#s5-10">5.10 Development build options</a></li>
+<li><a href="manual-branches-environments.html#s5-11">5.11 Custom domains</a></li>
+<li><a href="manual-branches-environments.html#s5-12">5.12 Odoo version per branch</a></li>
+<li><a href="manual-branches-environments.html#s5-13">5.13 Database upgrade</a></li>
+<li><a href="manual-branches-environments.html#s5-14">5.14 Upgrading production</a></li>
+</ul>
+</section>
+<section class="man-card">
+<h2><a href="manual-builds-logs-shell.html">6. Builds, logs and shell</a></h2>
+<ul>
+<li><a href="manual-builds-logs-shell.html#s6-1">6.1 What happens in a build</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-2">6.2 Build states</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-3">6.3 Following a build</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-4">6.4 Rebuilding and recreating the database</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-5">6.5 Shell in the container</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-6">6.6 Odoo server log</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-7">6.7 Python dependencies of modules</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-8">6.8 When a build fails</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-9">6.9 Instance monitoring</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-10">6.10 Caught emails (mail catcher)</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-11">6.11 Signing in to Odoo as administrator (Open)</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-12">6.12 Slow queries</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-13">6.13 Online editor</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-14">6.14 SSH access</a></li>
+<li><a href="manual-builds-logs-shell.html#s6-15">6.15 Public link for clients</a></li>
+</ul>
+</section>
+<section class="man-card">
+<h2><a href="manual-backup-restore.html">7. Backup and restore</a></h2>
+<ul>
+<li><a href="manual-backup-restore.html#s7-1">7.1 What a backup contains</a></li>
+<li><a href="manual-backup-restore.html#s7-2">7.2 Automatic backups</a></li>
+<li><a href="manual-backup-restore.html#s7-3">7.3 Manual backup</a></li>
+<li><a href="manual-backup-restore.html#s7-4">7.4 Backup before every deploy</a></li>
+<li><a href="manual-backup-restore.html#s7-5">7.5 Off-site copies</a></li>
+<li><a href="manual-backup-restore.html#s7-6">7.6 Restoring a backup</a></li>
+<li><a href="manual-backup-restore.html#s7-7">7.7 Downloading a backup</a></li>
+<li><a href="manual-backup-restore.html#s7-8">7.8 Importing from Odoo.sh</a></li>
+<li><a href="manual-backup-restore.html#s7-9">7.9 Golden rules</a></li>
+</ul>
+</section>
+<section class="man-card">
+<h2><a href="manual-monitoring-system.html">8. Monitoring and system</a></h2>
+<ul>
+<li><a href="manual-monitoring-system.html#s8-1">8.1 Status</a></li>
+<li><a href="manual-monitoring-system.html#s8-2">8.2 Trends</a></li>
+<li><a href="manual-monitoring-system.html#s8-3">8.3 Space</a></li>
+<li><a href="manual-monitoring-system.html#s8-4">8.4 Cleanup</a></li>
+<li><a href="manual-monitoring-system.html#s8-5">8.5 Certificate</a></li>
+<li><a href="manual-monitoring-system.html#s8-6">8.6 Disk</a></li>
+<li><a href="manual-monitoring-system.html#s8-7">8.7 Odoo updates (Enterprise and Community)</a></li>
+<li><a href="manual-monitoring-system.html#s8-8">8.8 System log</a></li>
+<li><a href="manual-monitoring-system.html#s8-9">8.9 Database (Adminer or pgAdmin)</a></li>
+<li><a href="manual-monitoring-system.html#s8-10">8.10 Standby server</a></li>
+<li><a href="manual-monitoring-system.html#s8-11">8.11 Email notifications</a></li>
+<li><a href="manual-monitoring-system.html#s8-12">8.12 Manual assistant</a></li>
+<li><a href="manual-monitoring-system.html#s8-13">8.13 Registration for updates</a></li>
+<li><a href="manual-monitoring-system.html#s8-14">8.14 Forgia version and what's new</a></li>
+</ul>
+</section>
+<section class="man-card">
+<h2><a href="manual-security-maintenance.html">9. Security and maintenance</a></h2>
+<ul>
+<li><a href="manual-security-maintenance.html#s9-1">9.1 The security model</a></li>
+<li><a href="manual-security-maintenance.html#s9-2">9.2 Hardening the installation</a></li>
+<li><a href="manual-security-maintenance.html#s9-3">9.3 Updating Forgia</a></li>
+<li><a href="manual-security-maintenance.html#s9-4">9.4 Users, roles and current limits</a></li>
+<li><a href="manual-security-maintenance.html#s9-5">9.5 Limits and growth</a></li>
+<li><a href="manual-security-maintenance.html#s9-6">9.6 Checklist before production</a></li>
+</ul>
+</section>
+<section class="man-card">
+<h2><a href="manual-api.html">10. API</a></h2>
+<ul>
+<li><a href="manual-api.html#s10-1">10.1 Authentication</a></li>
+<li><a href="manual-api.html#s10-2">10.2 Endpoints</a></li>
+<li><a href="manual-api.html#s10-3">10.3 Examples</a></li>
+<li><a href="manual-api.html#s10-4">10.4 WebSocket</a></li>
+<li><a href="manual-api.html#s10-5">10.5 Common errors</a></li>
+</ul>
+</section>
+<section class="man-card">
+<h2><a href="manual-appendices.html">Appendices</a></h2>
+<ul>
+<li><a href="manual-appendices.html#app-a">Appendix A. Environment variables</a></li>
+<li><a href="manual-appendices.html#app-b">Appendix B. Useful commands</a></li>
+<li><a href="manual-appendices.html#app-c">Appendix C. Troubleshooting</a></li>
+<li><a href="manual-appendices.html#app-d">Appendix D. Glossary</a></li>
+<li><a href="manual-appendices.html#app-e">Appendix E. File layout</a></li>
+</ul>
+</section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../manuale.html" lang="it" hreflang="it">IT</a> · <a href="manual.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/manuel.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/manual.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

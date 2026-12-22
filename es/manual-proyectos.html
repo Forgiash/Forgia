@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crear un proyecto Odoo desde GitHub | Manual de Forgia</title>
+  <meta name="description" content="Crear y gestionar proyectos Odoo en Forgia: repositorio de GitHub, versión de Odoo, webhook, dominios y ajustes del proyecto.">
+    <link rel="canonical" href="https://forgiash.com/es/manual-proyectos.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-progetti.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-projects.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-projets.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-proyectos.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-projects.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="manual Forgia, guía hosting Odoo, alternativa a Odoo.sh, Odoo self-hosted">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:title" content="Crear un proyecto Odoo desde GitHub | Manual de Forgia">
+  <meta property="og:description" content="Crear y gestionar proyectos Odoo en Forgia: repositorio de GitHub, versión de Odoo, webhook, dominios y ajustes del proyecto.">
+  <meta property="og:url" content="https://forgiash.com/es/manual-proyectos.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hosting Odoo autoalojado · alternativa a Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Crear un proyecto Odoo desde GitHub | Manual de Forgia">
+  <meta name="twitter:description" content="Crear y gestionar proyectos Odoo en Forgia: repositorio de GitHub, versión de Odoo, webhook, dominios y ajustes del proyecto.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "es",
+    "description": "Forgia es la alternativa open source y 100 % gratuita a Odoo.sh: código en GitHub, instancias Odoo en Docker, producción, staging y desarrollo, copias de seguridad, enlace público de demostración y API REST. En tu servidor o NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/es/manual-proyectos.html#webpage",
+    "url": "https://forgiash.com/es/manual-proyectos.html",
+    "name": "Crear un proyecto Odoo desde GitHub | Manual de Forgia",
+    "description": "Crear y gestionar proyectos Odoo en Forgia: repositorio de GitHub, versión de Odoo, webhook, dominios y ajustes del proyecto.",
+    "inLanguage": "es",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/es/manual-proyectos.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Proyectos",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/es/manual-proyectos.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Inicio",
+        "item": "https://forgiash.com/es/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manual",
+        "item": "https://forgiash.com/es/manual.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Proyectos",
+        "item": "https://forgiash.com/es/manual-proyectos.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hosting para Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navegación">
+        <a href="index.html">Inicio</a>
+        <a href="funciones.html">Funciones</a>
+        <a href="comparacion.html">Comparación</a>
+        <a href="instalacion.html">Instalación</a>
+        <a href="videos.html">Vídeos</a>
+        <a href="licencia.html">Licencia</a>
+        <a href="registro.html">Registrarse</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <a class="lang-btn" href="../manuale-progetti.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/manual-projects.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn" href="../fr/manuel-projets.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn is-active" href="manual-proyectos.html" lang="es" hreflang="es" aria-current="true">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir el menú">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Inicio</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Proyectos</span></div>
+        <span class="kicker">Capítulo 4 · Versión 1.1.2 · Diciembre 2026</span>
+        <h1>Proyectos</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Capítulos del manual">
+        <a class="man-side-title" href="manual.html">Índice</a>
+        <ul>
+<li><a href="manual-que-es-forgia.html">1. Qué es Forgia</a></li>
+<li><a href="manual-instalacion.html">2. Requisitos e instalación</a></li>
+<li><a href="manual-configuracion.html">3. Configuración</a></li>
+<li><a href="manual-proyectos.html" aria-current="page">4. Proyectos</a></li>
+<li><a href="manual-branches-entornos.html">5. Branches y entornos</a></li>
+<li><a href="manual-builds-logs-shell.html">6. Builds, logs y shell</a></li>
+<li><a href="manual-copias-restauracion.html">7. Copias de seguridad y restauración</a></li>
+<li><a href="manual-monitorizacion-sistema.html">8. Monitorización y sistema</a></li>
+<li><a href="manual-seguridad-mantenimiento.html">9. Seguridad y mantenimiento</a></li>
+<li><a href="manual-api.html">10. API</a></li>
+<li><a href="manual-apendices.html">Apéndices</a></li>
+        </ul>
+        <a class="man-side-pdf" href="../manuali/Forgia-Manual-ES.pdf">Descargar el PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="En esta página">
+          <strong>En esta página</strong>
+          <ul>
+<li><a href="#s4-1">4.1 Crear un proyecto</a></li>
+<li><a href="#s4-2">4.2 Nombre, dirección y unicidad</a></li>
+<li><a href="#s4-3">4.3 Repositorio y carpeta de los módulos</a></li>
+<li><a href="#s4-4">4.4 Versión y edición de Odoo</a></li>
+<li><a href="#s4-5">4.5 Ajustes del proyecto</a></li>
+<li><a href="#s4-6">4.6 Modificar un proyecto</a></li>
+<li><a href="#s4-7">4.7 Eliminar un proyecto</a></li>
+<li><a href="#s4-8">4.8 Varios proyectos en un servidor</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">Un proyecto es una aplicación Odoo que Forgia aloja. Al crearlo arranca enseguida la build de producción: no hay un paso de "publicación" aparte.</p>
+<h2 id="s4-1">4.1 Crear un proyecto</h2>
+<ol>
+<li>En la página <b>Proyectos</b> pulsa la tarjeta discontinua <b>Nuevo proyecto</b>.</li>
+<li>Elige el <b>nombre</b>: se convierte en el subdominio y en el nombre del contenedor. No se puede cambiar.</li>
+<li>Elige la <b>versión de Odoo</b> (16.0–20.0; 19.0 viene preseleccionada).</li>
+<li>Elige la <b>edición</b>: Community o Enterprise (Enterprise necesita los módulos, ver <a href="#s4-4">4.4</a>).</li>
+<li>Escribe el <b>repositorio de GitHub</b> como <code>usuario/nombre</code>: se puede dejar vacío y añadir después.</li>
+<li>Escribe el <b>branch de producción</b>: normalmente <code>main</code>.</li>
+<li>Pega el <b>token de GitHub</b> si el repositorio es privado y pulsa <b>Crear e iniciar</b>.</li>
+</ol>
+<p>Forgia crea el proyecto con su branch de producción, pone la build en cola y abre el proyecto en la pestaña <b>Log de la build</b>: la primera instalación puede tardar unos minutos, porque crea la base de datos e instala los módulos.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Campo</th><th scope="col">Obligatorio</th><th scope="col">Notas</th></tr></thead>
+<tbody>
+<tr><td>Nombre del proyecto</td><td>Sí</td><td>3–40 caracteres: minúsculas, cifras y guiones, empieza por una letra; console, www, api y traefik están reservados</td></tr>
+<tr><td>Versión de Odoo</td><td>Sí</td><td>16.0, 17.0, 18.0, 19.0 o 20.0</td></tr>
+<tr><td>Edición</td><td>Sí</td><td>Community o Enterprise</td></tr>
+<tr><td>Repositorio de GitHub</td><td>No</td><td><code>usuario/nombre</code>; las URL completas también se normalizan</td></tr>
+<tr><td>Branch de producción</td><td>Sí</td><td>Debe existir en GitHub; por defecto <code>main</code></td></tr>
+<tr><td>Token de GitHub</td><td>No</td><td>Necesario para repositorios privados y para los merges</td></tr>
+</tbody>
+</table></div>
+<h3>Crear el repositorio en GitHub</h3>
+<p>Si el repositorio todavía no existe, Forgia puede crearlo junto con el proyecto. En <b>Repositorio de GitHub</b> escribe el nombre que quieras, como propietario/nombre (tu usuario de GitHub o una de sus organizaciones), pega el <b>token de GitHub</b>, marca <b>Crear el repositorio en GitHub</b> y deja o quita <b>Privado</b> (por defecto es privado).</p>
+<ul>
+<li>Forgia crea el repositorio con un primer commit: un README y el .gitignore de Python.</li>
+<li>Si el branch de producción no es el que crea GitHub (<code>main</code>), lo crea desde el mismo commit y lo convierte en el branch predeterminado.</li>
+<li>Crea el webhook de push con el secret del proyecto, como <b>Crear el webhook</b> en <a href="manual-configuracion.html#s3-5">3.5</a>: cada push inicia enseguida una build. Si el token no puede crear webhooks, el proyecto se crea igualmente y el webhook se arregla después con <b>Comprobar el webhook</b>.</li>
+<li>La primera build instala Odoo sin módulos del repositorio: los añades con un push.</li>
+</ul>
+<p>Si la creación falla, no se guarda nada y la consola dice el motivo: ya existe un repositorio con ese nombre, el token no es válido o no tiene los permisos. En el registro de actividad la creación aparece como <b>Repositorio de GitHub creado</b>.</p>
+<div class="man-box man-note"><strong>Permisos del token</strong><p>Token clásico: el permiso <b>repo</b>. Token fine-grained: propietario del token igual al propietario del repositorio, acceso a <i>All repositories</i>, con <b>Administration: write</b> (creación), <b>Contents: write</b> (branch de producción) y <b>Webhooks: write</b> (webhook). Para una organización, además, la organización debe permitir a los miembros crear repositorios.</p></div>
+<h2 id="s4-2">4.2 Nombre, dirección y unicidad</h2>
+<p>El nombre del proyecto es también el nombre de la instancia: <code>acme-erp</code> responde en <code>acme-erp.tudominio.com</code>. No puede contener mayúsculas, espacios ni guiones bajos, y debe ser único: dos proyectos con el mismo nombre chocarían en contenedor, base de datos y subdominio.</p>
+<div class="man-box man-warn"><strong>El nombre no se puede cambiar</strong><p>Renombrar un proyecto supondría renombrar contenedores, bases de datos, volúmenes y la dirección. Si te has equivocado de nombre, elimina el proyecto y vuelve a crearlo: las copias de seguridad sobreviven, salvo que las elimines junto con el proyecto.</p></div>
+<h2 id="s4-3">4.3 Repositorio y carpeta de los módulos</h2>
+<p>Forgia espera un repositorio de módulos de Odoo, no una aplicación que compilar. Si los módulos están en una subcarpeta, indícala en <b>Carpeta de los módulos en el repositorio</b> (por ejemplo <code>addons</code>): si no, Forgia busca los módulos en la raíz y no encuentra ninguno.</p>
+<p>El repositorio también puede contener un <code>requirements.txt</code>: Forgia lo instala en una imagen del proyecto, como hace Odoo.sh, para que las dependencias Python de tus módulos estén disponibles sin tocar la imagen base de Odoo.</p>
+<h3>Submódulos</h3>
+<p>Si el repositorio usa submódulos de Git (archivo <code>.gitmodules</code>), Forgia los descarga en cada build, también los anidados. Los públicos, como los módulos OCA, no piden nada. Los privados en GitHub se descargan con el token del proyecto, como la deploy key de Odoo.sh: las direcciones <code>https://github.com/...</code>, <code>git@github.com:...</code> y <code>ssh://git@github.com/...</code> pasan por el token solo durante la descarga, sin quedarse en la copia de trabajo. El token debe tener acceso también a esos repositorios (<b>Contents: read</b>): con un token fine-grained selecciónalos junto al del proyecto. Sin acceso, la build se detiene y el log lo dice.</p>
+<div class="man-box man-note"><strong>¿Sin repositorio? También funciona</strong><p>Puedes crear un proyecto sin repositorio: la instancia arranca solo con los módulos estándar de Odoo. Es práctico para una prueba, pero sin repositorio no hay builds automáticas ni módulos propios.</p></div>
+<h2 id="s4-4">4.4 Versión y edición de Odoo</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Elección</th><th scope="col">Efecto</th></tr></thead>
+<tbody>
+<tr><td>Versión 16.0, 17.0, 18.0, 19.0, 20.0</td><td>Determina la imagen de Odoo y los módulos disponibles. Cambiarla requiere una build y, a menudo, una actualización de módulos.</td></tr>
+<tr><td>Community</td><td>Solo módulos open source: la imagen oficial <code>odoo</code>.</td></tr>
+<tr><td>Enterprise</td><td>Añade los módulos Enterprise que encuentra en <code>FORGIA_ENTERPRISE_DIR</code>, en la carpeta de esa versión.</td></tr>
+</tbody>
+</table></div>
+<p>Los módulos Enterprise no están incluidos en Forgia: hace falta una suscripción de Odoo y una cuenta de GitHub con acceso al repositorio <code>odoo/enterprise</code>. Pon <code>FORGIA_ENTERPRISE_DIR=/srv/forgia/enterprise</code>, crea el proyecto con la edición Enterprise y guarda en el proyecto un token de GitHub de esa cuenta; después en <b>Sistema → Actualizaciones de Odoo</b> pulsa <b>Actualizar ahora</b> en la versión, y programa las actualizaciones automáticas si quieres (<a href="manual-monitorizacion-sistema.html#s8-7">8.7</a>). Como alternativa, el script <code>enterprise-setup.sh</code> en la VPS pone los módulos en <code>/srv/forgia/enterprise/&lt;versión&gt;/</code>.</p>
+<p>Si cambias la versión de un proyecto existente la base de datos se queda: Odoo ejecutará una actualización de módulos a la nueva versión. Hazlo pasando por staging y con una copia reciente, no directamente en producción.</p>
+<h2 id="s4-5">4.5 Ajustes del proyecto</h2>
+<p>La pestaña <b>Proyecto</b> reúne todo lo que vale para toda la aplicación; también se llega desde el menú de tres puntos de la tarjeta del proyecto, opción <b>Ajustes del proyecto</b>. Los cambios se aplican tras <b>Guardar</b>. Las pestañas <b>Proyecto</b>, <b>Backup</b> y <b>Colaboradores</b> solo las ven los Admin del proyecto y los Admin de Forgia; crear y eliminar un proyecto corresponde a los Admin de Forgia.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Ajuste</th><th scope="col">Efecto</th></tr></thead>
+<tbody>
+<tr><td>Repositorio, carpeta de los módulos, token</td><td>De dónde viene el código y cómo llegar a él.</td></tr>
+<tr><td>Versión de Odoo</td><td>La imagen que usan todas las builds siguientes.</td></tr>
+<tr><td>Crear un branch de desarrollo en cada push a un branch nuevo</td><td>Si está activo, un push a un branch nuevo crea el entorno de desarrollo por sí solo.</td></tr>
+<tr><td>Ejecutar los tests en los branches de desarrollo</td><td>Activa los tests del repositorio en las builds de desarrollo.</td></tr>
+<tr><td>Webhook de GitHub</td><td>Payload URL y secreto para pegar en GitHub, con el botón <b>Copiar</b>.</td></tr>
+<tr><td>Copias de seguridad automáticas: frecuencia, hora, días</td><td>Cuándo y cuánto tiempo conservar las copias automáticas.</td></tr>
+<tr><td>Hacer copia también de los branches de staging</td><td>Extiende las copias automáticas a los branches de staging.</td></tr>
+<tr><td>Copias fuera de la VPS</td><td>Destinos SFTP o S3, tantos como quieras, a los que se copia cada copia de seguridad (<a href="manual-copias-restauracion.html#s7-5">7.5</a>).</td></tr>
+</tbody>
+</table></div>
+<h2 id="s4-6">4.6 Modificar un proyecto</h2>
+<p>Los cambios de ajustes se aplican desde la siguiente build; los de copias de seguridad desde la siguiente ejecución del programador. Cambiar repositorio o token no reescribe el código ya presente: hace falta una build, que vuelve a hacer el checkout.</p>
+<p>Si cambias la versión de Odoo, Forgia no reconstruye por sí solo: pon una build en cola y síguela hasta el final. Un cambio de versión es el cambio más arriesgado que puedes hacer a un proyecto.</p>
+<h2 id="s4-7">4.7 Eliminar un proyecto</h2>
+<p>En la página <b>Proyectos</b> abre el menú de tres puntos del proyecto y elige <b>Eliminar proyecto…</b>. La ventana enumera las instancias que se eliminarán y pide escribir el nombre exacto del proyecto: es la operación más destructiva de la consola. Forgia detiene las builds en curso, elimina el registro y después, en segundo plano, quita contenedores, bases de datos, volúmenes y fuentes de cada branch. Una segunda pasada un minuto después limpia lo que la primera no pudo quitar.</p>
+<div class="man-box man-warn"><strong>Las copias sobreviven salvo que lo pidas</strong><p>Por defecto las copias de seguridad del proyecto se quedan en el disco y se pueden quitar después desde <b>Sistema → Limpieza</b>. Si marcas <b>Eliminar también las copias de seguridad</b>, no hay forma de recuperarlas.</p></div>
+<p>Si se vuelve a crear un proyecto con el mismo nombre, la limpieza en segundo plano se da cuenta de que el nombre vuelve a estar en uso y deja en paz los contenedores nuevos.</p>
+<h2 id="s4-8">4.8 Varios proyectos en un servidor</h2>
+<p>Cada proyecto activo consume RAM aunque esté inactivo: Postgres y los contenedores de Odoo se quedan en memoria. Como orientación, una instancia pequeña ocupa 300–600 MB; producción con dos workers algo más. En 8 GB caben cómodamente tres o cuatro proyectos, siempre que detengas los branches de desarrollo que no necesitas.</p>
+<p>También staging y desarrollo tienen dos workers, como producción (como máximo dos; ninguno si producción no tiene, como en el NAS): menús, iconos y archivos de la interfaz llegan en paralelo y las páginas se abren antes. Cada uno de sus workers está limitado a 768 MB; para cambiar los valores usa <code>FORGIA_STAGING_WORKERS</code>, <code>FORGIA_DEV_WORKERS</code> (0 = un solo proceso) y <code>FORGIA_WORKER_MEMORY_MB</code> en el archivo .env. El cambio vale desde la siguiente build de cada branch.</p>
+<div class="man-box man-tip"><strong>Mide, no adivines</strong><p>La pestaña <b>Sistema → Tendencia</b> muestra CPU y memoria del servidor y de cada instancia, y <b>Espacio</b> dice cuánto ocupan bases de datos, volúmenes e imágenes. Son los dos números que hay que mirar antes de añadir un proyecto.</p></div>
+        <nav class="man-pager" aria-label="Capítulos del manual">
+          <a class="man-prev" rel="prev" href="manual-configuracion.html"><small>Anterior</small>3. Configuración</a>
+<a class="man-next" rel="next" href="manual-branches-entornos.html"><small>Siguiente</small>5. Branches y entornos</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hosting para Odoo</span></span>
+          </a>
+          <p class="mt-2">Una alternativa autoalojada a Odoo.sh: tu servidor, tus datos, tus copias de seguridad.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Producto</h4>
+          <ul>
+            <li><a href="funciones.html">Funciones</a></li>
+            <li><a href="comparacion.html">Comparación</a></li>
+            <li><a href="instalacion.html">Instalación</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Recursos</h4>
+          <ul>
+            <li><a href="manual.html">Manual en línea</a></li>
+            <li><a href="../manuali/Forgia-Manual-ES.pdf">Manual PDF</a></li>
+            <li><a href="instalacion.html#api">Resumen de la API</a></li>
+            <li><a href="videos.html">Vídeo tutorial</a></li>
+            <li><a href="licencia.html">Licencia</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Código en GitHub</a></li>
+            <li><a href="instalacion.html#sicurezza">Lista de seguridad</a></li>
+            <li><a href="registro.html">Registrarse para las actualizaciones</a></li>
+            <li><a href="privacidad.html">Privacidad</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Nota</h4>
+          <p class="note">Forgia es un proyecto independiente. Odoo es una marca registrada de Odoo S.A. Este sitio no está afiliado a Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construido con Docker y Odoo.</span></p>
+        <p><span>Idiomas</span> · <a href="../manuale-progetti.html" lang="it" hreflang="it">IT</a> · <a href="../en/manual-projects.html" lang="en" hreflang="en">EN</a> · <a href="../fr/manuel-projets.html" lang="fr" hreflang="fr">FR</a> · <a href="manual-proyectos.html" lang="es" hreflang="es" aria-current="true">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

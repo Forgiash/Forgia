@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install Odoo on a VPS or NAS with Forgia | Manual</title>
+  <meta name="description" content="Requirements and installation of Forgia to host Odoo on a Linux VPS, a Synology NAS or locally: commands, ports, HTTPS and certificates.">
+    <link rel="canonical" href="https://forgiash.com/en/manual-installation.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-installazione.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-installation.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-installation.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-instalacion.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-installation.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Forgia manual, Odoo hosting guide, Odoo.sh alternative, self-hosted Odoo">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Install Odoo on a VPS or NAS with Forgia | Manual">
+  <meta property="og:description" content="Requirements and installation of Forgia to host Odoo on a Linux VPS, a Synology NAS or locally: commands, ports, HTTPS and certificates.">
+  <meta property="og:url" content="https://forgiash.com/en/manual-installation.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Install Odoo on a VPS or NAS with Forgia | Manual">
+  <meta name="twitter:description" content="Requirements and installation of Forgia to host Odoo on a Linux VPS, a Synology NAS or locally: commands, ports, HTTPS and certificates.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/en/manual-installation.html#webpage",
+    "url": "https://forgiash.com/en/manual-installation.html",
+    "name": "Install Odoo on a VPS or NAS with Forgia | Manual",
+    "description": "Requirements and installation of Forgia to host Odoo on a Linux VPS, a Synology NAS or locally: commands, ports, HTTPS and certificates.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/manual-installation.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Requirements and installation",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/manual-installation.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manual",
+        "item": "https://forgiash.com/en/manual.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Requirements and installation",
+        "item": "https://forgiash.com/en/manual-installation.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../manuale-installazione.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="manual-installation.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/manuel-installation.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/manual-instalacion.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Requirements and installation</span></div>
+        <span class="kicker">Chapter 2 · Version 1.1.2 · December 2026</span>
+        <h1>Requirements and installation</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Manual chapters">
+        <a class="man-side-title" href="manual.html">Contents</a>
+        <ul>
+<li><a href="manual-what-is-forgia.html">1. What Forgia is</a></li>
+<li><a href="manual-installation.html" aria-current="page">2. Requirements and installation</a></li>
+<li><a href="manual-configuration.html">3. Configuration</a></li>
+<li><a href="manual-projects.html">4. Projects</a></li>
+<li><a href="manual-branches-environments.html">5. Branches and environments</a></li>
+<li><a href="manual-builds-logs-shell.html">6. Builds, logs and shell</a></li>
+<li><a href="manual-backup-restore.html">7. Backup and restore</a></li>
+<li><a href="manual-monitoring-system.html">8. Monitoring and system</a></li>
+<li><a href="manual-security-maintenance.html">9. Security and maintenance</a></li>
+<li><a href="manual-api.html">10. API</a></li>
+<li><a href="manual-appendices.html">Appendices</a></li>
+        </ul>
+        <a class="man-side-pdf" href="../manuali/Forgia-Manual-EN.pdf">Download the PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="On this page">
+          <strong>On this page</strong>
+          <ul>
+<li><a href="#s2-1">2.1 Requirements</a></li>
+<li><a href="#s2-2">2.2 Installing on a VPS in one command</a></li>
+<li><a href="#s2-3">2.3 Manual installation</a></li>
+<li><a href="#s2-4">2.4 Synology NAS</a></li>
+<li><a href="#s2-5">2.5 Local trial without Docker</a></li>
+<li><a href="#s2-6">2.6 Ports, HTTPS and certificates</a></li>
+<li><a href="#s2-7">2.7 What install-vps.sh does</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">Forgia can be installed in three ways: with a script on a Linux VPS, by hand with Docker Compose, or on a Synology NAS on a local network. In every case you need a domain or, failing that, a name that resolves to the server IP.</p>
+<h2 id="s2-1">2.1 Requirements</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Scenario</th><th scope="col">Minimum</th><th scope="col">Recommended</th></tr></thead>
+<tbody>
+<tr><td>VPS with a few instances</td><td>2 CPU, 4 GB RAM, 40 GB disk, Ubuntu 24.04, Docker</td><td>4 CPU, 8 GB RAM, 80 GB disk</td></tr>
+<tr><td>Production with several customers</td><td>4 CPU, 8 GB RAM</td><td>8 CPU, 16 GB RAM, SSD</td></tr>
+<tr><td>Synology NAS (local network)</td><td>x86_64 or 64-bit ARM, 4 GB RAM, Container Manager</td><td>8 GB RAM, SSD volumes</td></tr>
+<tr><td>Trying it on your computer</td><td>Python 3.11 or newer, no Docker</td><td>—</td></tr>
+</tbody>
+</table></div>
+<p>Disk fills up quickly: every branch has a database and a filestore, and every backup is a full copy. A small Odoo instance takes 1–2 GB; automatic backups are kept for 14 days by default. Chapter 8 explains how to measure space and free it.</p>
+<h2 id="s2-2">2.2 Installing on a VPS in one command</h2>
+<p>You need a Linux VPS with a public IP and ports 22, 80 and 443 open. Sign in to the server and run these commands: they download Forgia from GitHub and install it.</p>
+<div class="code-wrap"><pre class="code" id="code1"><code>ssh root@VPS-IP
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
+sh install-vps.sh you@email.com</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<p>The script checks the system, installs Docker if missing, creates the <code>.env</code> file with random token and password, opens the firewall, builds the containers and waits for the console to answer. At the end it prints the console address, the token, the address of the instances and the GitHub webhook URL.</p>
+<p>Without a domain of your own, the script uses <code>DASHED-IP.sslip.io</code>, a public name that resolves to the IP written in it: the HTTPS certificate is valid and you have no DNS to configure. To use your own domain, add the <code>--dominio</code> option and create the wildcard DNS record first:</p>
+<div class="code-wrap"><pre class="code" id="code2"><code>sh install-vps.sh you@email.com --dominio=odoo.example.com
+# or, if 80/443 are taken and you do not want to free them:
+sh install-vps.sh you@email.com --porta=8444</code></pre><button class="copy-btn" type="button" data-copy="#code2" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<p>With <code>--porta</code> Forgia leaves ports 80 and 443 alone and publishes everything on a high port, with a certificate signed by a private authority (see <a href="#s2-6">2.6</a>).</p>
+<p>With <code>--db=adminer</code> or <code>--db=pgadmin</code> you choose the tool that opens the databases from the console (<a href="manual-monitoring-system.html#s8-9">8.9</a>); without the option the previous choice stays, Adminer the first time. The password to get in, as the Postgres user <code>forgia</code>, goes in the <code>FORGIA_NEW_DB_PASSWORD</code> variable; empty keeps the previous one, and the first time one is generated. On Windows <code>installa-forgia.cmd</code> asks whether to change them (<a href="manual-security-maintenance.html#s9-3">9.3</a>).</p>
+<div class="man-box man-tip"><strong>A real installation, as an example</strong><p>The instance this manual was written on runs on an Aruba VPS with 8 GB of RAM, domain <code>77-81-234-229.sslip.io</code> and console at <code>https://console.77-81-234-229.sslip.io:8444</code>. Port 8444 was picked by the script because 80 and 443 were already taken.</p></div>
+<h2 id="s2-3">2.3 Manual installation</h2>
+<ol>
+<li><b>DNS:</b> create a wildcard record <code>*.odoo.example.com</code> pointing to the server IP. It is needed because every branch has its own subdomain.</li>
+<li><b>Download:</b> on the server, download Forgia from GitHub with the <code>mkdir</code>, <code>curl</code> and <code>cd</code> commands of section <a href="#s2-2">2.2</a>.</li>
+<li><b>Configuration:</b> copy <code>.env.example</code> to <code>.env</code> and change token, domain, password and email.</li>
+<li><b>Start:</b> <code>docker compose up -d --build</code>.</li>
+<li><b>Access:</b> open <code>https://console.odoo.example.com</code> and paste the value of <code>FORGIA_API_TOKEN</code>.</li>
+</ol>
+<p>To try it on your computer without HTTPS, set <code>FORGIA_BASE_DOMAIN=forgia.localhost</code> and leave <code>FORGIA_CERT_RESOLVER</code> empty, then start with the local override file as well:</p>
+<div class="code-wrap"><pre class="code" id="code3"><code>docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+# API and console:  http://localhost:8000
+# instances:        http://projectname.forgia.localhost</code></pre><button class="copy-btn" type="button" data-copy="#code3" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<h2 id="s2-4">2.4 Synology NAS</h2>
+<p>On a NAS, ports 80 and 443 stay with DSM: Forgia uses <b>8000</b> for the console and <b>8080</b> for the Odoo instances.</p>
+<ol>
+<li>From DSM install <b>Container Manager</b> and enable <b>SSH</b> in Control Panel → Terminal and SNMP. The user must be an administrator.</li>
+<li>From a terminal sign in to the NAS with <code>ssh youruser@NAS-IP</code> and run the commands below: they download Forgia into the <code>docker</code> shared folder and install it.</li>
+<li>Open <code>http://NAS-IP:8000</code> and sign in with the token printed by the script.</li>
+</ol>
+<div class="code-wrap"><pre class="code" id="code4"><code>cd /volume1/docker
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
+sudo sh install-nas.sh</code></pre><button class="copy-btn" type="button" data-copy="#code4" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<p>Instances answer on <code>http://project.DASHED-IP.sslip.io:8080</code>. sslip.io is a public DNS that answers with the IP written in the name, so at home you have nothing to configure.</p>
+<div class="man-box man-warn"><strong>The NAS is at home: GitHub cannot reach it</strong><p>Pushes cannot start builds on their own, because GitHub has no reachable address. After a push press <b>Rebuild</b> in the console: the build starts anyway.</p></div>
+<p>If instances do not open, the router is blocking public names that point to private addresses (DNS rebinding protection). Add <code>sslip.io</code> to the router DNS exceptions, or add one line per instance to the hosts file of the computer.</p>
+<p>On a NAS production runs without workers (<code>FORGIA_PROD_WORKERS=0</code>) to save memory: with 4 GB keep two or three instances running and delete development branches you no longer use. If the DSM firewall is on, open ports 8000 and 8080 for the local network.</p>
+<h2 id="s2-5">2.5 Local trial without Docker</h2>
+<p>The simulated mode fakes containers and databases: it is useful to develop the interface or to try the API without touching anything.</p>
+<div class="code-wrap"><pre class="code" id="code5"><code>pip install -r requirements-dev.txt
+FORGIA_RUNTIME=fake FORGIA_API_TOKEN=prova FORGIA_DATA_DIR=./data FORGIA_CERT_RESOLVER= \
+  uvicorn app.main:app --reload</code></pre><button class="copy-btn" type="button" data-copy="#code5" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<p>The console opens on <code>http://localhost:8000</code> with the token <code>prova</code>; the API documentation on <code>/docs</code>. Tests run with <code>pytest -q</code>. Opened as a file, without a server, the console starts in <b>demo mode</b> with invented data: handy for a walkthrough.</p>
+<div class="man-box man-note"><strong>Demo mode touches nothing</strong><p>In demo the console draws fake projects and builds and answers actions with simulated data. No command reaches a server: you can click anywhere without consequences.</p></div>
+<h2 id="s2-6">2.6 Ports, HTTPS and certificates</h2>
+<p>Behaviour depends on two variables: <code>FORGIA_CERT_RESOLVER</code> and <code>FORGIA_PUBLIC_PORT</code>.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Configuration</th><th scope="col">What you get</th><th scope="col">When to use it</th></tr></thead>
+<tbody>
+<tr><td>resolver <b>le</b>, empty port</td><td>HTTPS with a Let's Encrypt certificate on 80/443</td><td>VPS with a public IP and free ports</td></tr>
+<tr><td>resolver <b>self</b>, port 8444</td><td>HTTPS with a certificate from a private Forgia authority</td><td>Ports 80/443 taken, or a NAS</td></tr>
+<tr><td>empty resolver</td><td>Plain HTTP</td><td>Local trial only</td></tr>
+</tbody>
+</table></div>
+<p>With the private authority the browser shows a warning until you install the certificate on the computer. The console serves the file under <b>System → Certificate</b>: download it and install it among the trusted authorities. On Windows there is <code>fidati-forgia.cmd</code>, which downloads the certificate, prints the fingerprint and asks for confirmation.</p>
+<div class="man-box man-tip"><strong>The private authority only works for your domain</strong><p>Forgia generates a CA constrained to the domain (name constraints): even if the key fell into the wrong hands it could not sign certificates for other sites. The fingerprint shown by the console must match the one of the downloaded certificate: if it does not, do not install it.</p></div>
+<p>With private HTTPS the GitHub webhook must be created with <b>Disable SSL verification</b> on, because GitHub does not know your authority. With Let's Encrypt you do not need it.</p>
+<h3>Choosing the ports</h3>
+<p>By default Traefik uses the server's ports 80 (HTTP) and 443 (HTTPS). You can choose others with <code>--porta-http</code> and <code>--porta-https</code>: the script remembers them and reuses them in later installations, also from <code>installa-forgia.cmd</code> (<a href="manual-security-maintenance.html#s9-3">9.3</a>). <code>--porta-http=no</code> means no HTTP port.</p>
+<div class="code-wrap"><pre class="code" id="code6"><code>sh install-vps.sh you@email.com --porta-http=80 --porta-https=8444
+sh install-vps.sh you@email.com --porta-http=8080 --porta-https=8444
+sh install-vps.sh you@email.com --porta-http=8080 --porta-https=8444 --certificato=le
+sh install-vps.sh you@email.com --porte-auto</code></pre><button class="copy-btn" type="button" data-copy="#code6" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Ports</th><th scope="col">Certificate</th><th scope="col">Addresses</th></tr></thead>
+<tbody>
+<tr><td>HTTP 80, HTTPS 443 (default)</td><td>Let's Encrypt</td><td><code>https://console.domain</code></td></tr>
+<tr><td>HTTP 80, HTTPS 8444</td><td>Let's Encrypt: the check goes through port 80, then the certificate also works on 8444</td><td><code>https://console.domain:8444</code></td></tr>
+<tr><td>HTTP 8080, HTTPS 8444</td><td>Forgia's private authority. With <code>--certificato=le</code> Let's Encrypt, if the public port 80 is forwarded to 8080</td><td><code>https://console.domain:8444</code></td></tr>
+<tr><td><code>--porte-auto</code></td><td>As before: 80 and 443 if free (Let's Encrypt), otherwise a free HTTPS port with the private authority</td><td></td></tr>
+</tbody>
+</table></div>
+<div class="man-box man-warn"><strong>Let's Encrypt always calls port 80</strong><p>Let's Encrypt checks each domain by calling port 80 of its public IP (HTTP-01 challenge) and accepts no other port. If the server's port 80 is used by another program, Forgia cannot get Let's Encrypt certificates: free it, or have the public port 80 forwarded to Forgia's HTTP port, by the router, the firewall or the other web server (the <code>/.well-known/acme-challenge/</code> paths are enough). The HTTPS port, instead, can be anything.</p></div>
+<p>The chosen ports are in <code>.env</code>: <code>FORGIA_HTTP_PORT</code> and <code>FORGIA_HTTPS_PORT</code>. If you change the HTTPS port the addresses change: update the GitHub webhook (<a href="manual-configuration.html#s3-5">3.5</a>) and your bookmarks.</p>
+<h3>SSH port for collaborators</h3>
+<p>SSH for collaborators (<a href="manual-builds-logs-shell.html#s6-14">6.14</a>) uses one more port: 2222 by default, or the first free one up to 2299. Choose it with <code>--porta-ssh=N</code> and turn it off with <code>--porta-ssh=no</code>; the script remembers it in <code>.env</code> (<code>FORGIA_SSH_PORT</code>) and opens it in the ufw firewall. It has nothing to do with the server's admin SSH on port 22, which stays as it is. On a NAS the port is the same and is in the same file.</p>
+<h2 id="s2-7">2.7 What install-vps.sh does</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Step</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>1/5</td><td>Checks Docker (installs it if missing), RAM and ports; lists the containers already present without touching them.</td></tr>
+<tr><td>2/5</td><td>Creates <code>/srv/forgia</code>, generates a random token and password, picks a free Docker subnet, opens the firewall.</td></tr>
+<tr><td>3/5</td><td>Builds and starts Traefik, Postgres, the API, the mail catcher and the chosen database tool (stopping the other one); creates or updates the Postgres user <code>forgia</code> with the chosen password.</td></tr>
+<tr><td>4/5</td><td>Waits for the console to answer; if it does not, shows the last log lines and stops.</td></tr>
+<tr><td>5/5</td><td>Prints disk space, console address, token and webhook URL.</td></tr>
+</tbody>
+</table></div>
+<div class="man-box man-warn"><strong>The script may stop services on ports 80 and 443</strong><p>If it finds Apache, nginx or a container holding the ports, it stops them so Traefik can be published (the container is only stopped: <code>docker start</code> brings it back). If you do not want anything stopped, use <code>--porta=8444</code>.</p></div>
+        <nav class="man-pager" aria-label="Manual chapters">
+          <a class="man-prev" rel="prev" href="manual-what-is-forgia.html"><small>Previous</small>1. What Forgia is</a>
+<a class="man-next" rel="next" href="manual-configuration.html"><small>Next</small>3. Configuration</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../manuale-installazione.html" lang="it" hreflang="it">IT</a> · <a href="manual-installation.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/manuel-installation.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/manual-instalacion.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

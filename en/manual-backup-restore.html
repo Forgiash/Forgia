@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odoo backup and restore | Forgia manual</title>
+  <meta name="description" content="Automatic and manual Odoo backups, off-site copies over SFTP and S3, restore and import from Odoo.sh: protect databases and files with Forgia.">
+    <link rel="canonical" href="https://forgiash.com/en/manual-backup-restore.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-backup-ripristino.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-backup-restore.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-sauvegarde-restauration.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-copias-restauracion.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-backup-restore.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Forgia manual, Odoo hosting guide, Odoo.sh alternative, self-hosted Odoo">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Odoo backup and restore | Forgia manual">
+  <meta property="og:description" content="Automatic and manual Odoo backups, off-site copies over SFTP and S3, restore and import from Odoo.sh: protect databases and files with Forgia.">
+  <meta property="og:url" content="https://forgiash.com/en/manual-backup-restore.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Odoo backup and restore | Forgia manual">
+  <meta name="twitter:description" content="Automatic and manual Odoo backups, off-site copies over SFTP and S3, restore and import from Odoo.sh: protect databases and files with Forgia.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/en/manual-backup-restore.html#webpage",
+    "url": "https://forgiash.com/en/manual-backup-restore.html",
+    "name": "Odoo backup and restore | Forgia manual",
+    "description": "Automatic and manual Odoo backups, off-site copies over SFTP and S3, restore and import from Odoo.sh: protect databases and files with Forgia.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/manual-backup-restore.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Backup and restore",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/manual-backup-restore.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manual",
+        "item": "https://forgiash.com/en/manual.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Backup and restore",
+        "item": "https://forgiash.com/en/manual-backup-restore.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../manuale-backup-ripristino.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="manual-backup-restore.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/manuel-sauvegarde-restauration.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/manual-copias-restauracion.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Backup and restore</span></div>
+        <span class="kicker">Chapter 7 · Version 1.1.2 · December 2026</span>
+        <h1>Backup and restore</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Manual chapters">
+        <a class="man-side-title" href="manual.html">Contents</a>
+        <ul>
+<li><a href="manual-what-is-forgia.html">1. What Forgia is</a></li>
+<li><a href="manual-installation.html">2. Requirements and installation</a></li>
+<li><a href="manual-configuration.html">3. Configuration</a></li>
+<li><a href="manual-projects.html">4. Projects</a></li>
+<li><a href="manual-branches-environments.html">5. Branches and environments</a></li>
+<li><a href="manual-builds-logs-shell.html">6. Builds, logs and shell</a></li>
+<li><a href="manual-backup-restore.html" aria-current="page">7. Backup and restore</a></li>
+<li><a href="manual-monitoring-system.html">8. Monitoring and system</a></li>
+<li><a href="manual-security-maintenance.html">9. Security and maintenance</a></li>
+<li><a href="manual-api.html">10. API</a></li>
+<li><a href="manual-appendices.html">Appendices</a></li>
+        </ul>
+        <a class="man-side-pdf" href="../manuali/Forgia-Manual-EN.pdf">Download the PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="On this page">
+          <strong>On this page</strong>
+          <ul>
+<li><a href="#s7-1">7.1 What a backup contains</a></li>
+<li><a href="#s7-2">7.2 Automatic backups</a></li>
+<li><a href="#s7-3">7.3 Manual backup</a></li>
+<li><a href="#s7-4">7.4 Backup before every deploy</a></li>
+<li><a href="#s7-5">7.5 Off-site copies</a></li>
+<li><a href="#s7-6">7.6 Restoring a backup</a></li>
+<li><a href="#s7-7">7.7 Downloading a backup</a></li>
+<li><a href="#s7-8">7.8 Importing from Odoo.sh</a></li>
+<li><a href="#s7-9">7.9 Golden rules</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">A Forgia backup is a complete copy of the instance: the exported database and the files. Automatic backups protect you from everyday mistakes; off-site copies protect you from a machine failure.</p>
+<h2 id="s7-1">7.1 What a backup contains</h2>
+<ul>
+<li>The <b>database dump</b>, in Postgres custom format: restored with <code>pg_restore</code> or from the console.</li>
+<li>The <b>file archive</b> (filestore), that is attachments, images and documents.</li>
+<li>Metadata: project, branch, type (manual, scheduled, before deploy, before rename), date, size, outcome of the copy off the VPS.</li>
+</ul>
+<p>The dump and the archive are two separate files sharing the same identifier: a backup is valid only when both are there. If one is missing, the restore stops and tells you.</p>
+<h2 id="s7-2">7.2 Automatic backups</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Where to change it</th></tr></thead>
+<tbody>
+<tr><td>Frequency</td><td>Every day</td><td>Project → Automatic backups</td></tr>
+<tr><td>Time</td><td>03:00, time of the Forgia container (UTC, unless you set a time zone)</td><td>Project → Automatic backups</td></tr>
+<tr><td>Retention</td><td>14 days</td><td>Project → Automatic backups</td></tr>
+<tr><td>Back up staging</td><td>Off</td><td>Project → Automatic backups</td></tr>
+</tbody>
+</table></div>
+<p>The available frequencies are: off, every 6 hours, every 12 hours, every day, every Sunday. The time applies to daily and weekly backups. Retention applies to scheduled backups and to those taken before deploys: manual ones and those taken before a rename or an upgrade are never deleted by the scheduler. Automatic backups cover production (and staging, if you ask), not development branches.</p>
+<div class="man-box man-note"><strong>One backup a day is the minimum</strong><p>With a daily frequency and 14 days of retention you have fourteen restore points. If the instance is in production with data that changes a lot, consider every 6 hours: the cost is disk, not CPU.</p></div>
+<h2 id="s7-3">7.3 Manual backup</h2>
+<p>In the <b>Backup</b> tab press <b>Back up production now</b>: Forgia exports database and files of production and adds them to the list with type <b>Manual</b>. You can do it while the instance is in use. Through the API you can also back up another branch, giving its identifier (<a href="manual-api.html#s10-3">10.3</a>).</p>
+<p>While it works, a <b>progress bar</b> appears above the list with the phase (copying the database, archiving the attachments, copying off the VPS with the destination number), the percentage, the data written so far and the elapsed time; the button stays disabled until the backup ends. The percentage is an estimate based on the size of the previous backup of the same branch (for the first backup, on the size of the database) and does not reach 100% until the backup is really complete. If you leave the page and come back, the bar picks up where it is; a restart of Forgia interrupts the running backup.</p>
+<p>One backup at a time runs on the same branch: if you ask for another while the first is running, the console answers that a backup is already running on that branch.</p>
+<p>Do it before a delicate operation — a version change, an import, a reset — and wait for it to appear as complete: while it is running it cannot be restored.</p>
+<h2 id="s7-4">7.4 Backup before every deploy</h2>
+<p>Every production build takes a backup before updating the modules. If the update fails, Forgia restores that backup and the previous code, and the build ends failed: the instance goes back to how it was before the deploy.</p>
+<p>The automatic restore is the safety net, not an excuse not to test: an upgrade that fails still causes a service interruption. Try it in staging first.</p>
+<h2 id="s7-5">7.5 Off-site copies</h2>
+<p>A backup on the same machine does not protect you from disk failure. Forgia copies every backup to external destinations through rclone: NAS units or servers over SFTP, or S3-compatible storage. There is no maximum number of destinations: add as many as you like, even mixed, for example the office NAS, a second NAS at home and an S3 bucket in another country.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Destination</th><th scope="col">Fields</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><td>All</td><td>Name, Active, folder</td><td>The name appears in the backup outcome and in the logs; without the Active tick the destination stays saved but gets no copies</td></tr>
+<tr><td>SFTP (NAS or server)</td><td>Address, port, user, password</td><td>The password is kept on the server and never returned by the API</td></tr>
+<tr><td>S3 (Aruba, Backblaze, AWS)</td><td>Endpoint, bucket, region, access key, secret key</td><td>Any S3-compatible storage works</td></tr>
+</tbody>
+</table></div>
+<p>It is set up in the <b>Project</b> tab, <b>Copies off the VPS</b> section: <b>+ Add destination</b> adds a card, <b>Remove</b> takes it away, the <b>Active</b> box pauses it without losing the credentials. Additions, changes and removals take effect after <b>Save</b>. Before saving press <b>Test connection</b> on the destination, or <b>Test all</b>: Forgia creates the folder and lists it, so you discover a wrong credential immediately.</p>
+<p>After each backup Forgia copies the files to every active destination, one after the other, and the progress bar shows which one it has reached (for example 2/3). If a destination does not answer, the others still get the copy. The list in the <b>Backup</b> tab shows the outcome: <i>copied off the VPS</i> (with the number of destinations, if more than one), <i>copied to some destinations only</i> or <i>off-site copy failed</i>; on mouse hover you see the outcome of each destination and the reason for any error.</p>
+<p>Retention applies to the external destinations too: on each one, backups older than the configured days are deleted, except the manual ones, which stay.</p>
+<div class="man-box man-note"><strong>If you already had a destination</strong><p>The destination set up with earlier versions becomes the first in the list, with the same credentials: there is nothing to type again.</p></div>
+<div class="man-box man-warn"><strong>Test the restore, not just the backup</strong><p>A backup you have never restored is a hypothesis. Once in a while download the dump and try to import it locally, or restore into a development branch: you will find out immediately if a piece is missing.</p></div>
+<h2 id="s7-6">7.6 Restoring a backup</h2>
+<ol>
+<li>In the left bar choose the target branch: the same one as the backup or another branch of the same project.</li>
+<li>Open the <b>Backup</b> tab: the list holds the backups of the whole project.</li>
+<li>Press <b>Restore here</b> next to the backup (it appears only on complete backups) and confirm.</li>
+<li>Forgia queues a build that replaces database and files of the target, updates the modules to the branch code and restarts the service; the console opens its log.</li>
+</ol>
+<p>Restoring into another branch is the safe way to check a backup without touching production: for example you restore yesterday's backup into development, look whether the data is the right one, then decide.</p>
+<p>When you restore into a staging or development branch, Forgia neutralises the database before starting it: no email, cron or payments. On a production restore neutralisation is not applied. The <b>Delete</b> button removes the files of a backup from the server, after a confirmation.</p>
+<h2 id="s7-7">7.7 Downloading a backup</h2>
+<p>Every complete backup can be downloaded through the API (the console has no button for it) in two parts: the <b>database</b> (a <code>.dump</code> file, Postgres custom format) and the <b>files</b> (a <code>.tgz</code> archive). It is for working on a local copy, for archiving off-site or for handing the data to a customer.</p>
+<div class="code-wrap"><pre class="code" id="code1"><code># example: download the dump of backup 42
+curl -H "Authorization: Bearer YOUR-TOKEN" \
+     -o backup-42.dump \
+     https://console.yourdomain.com/api/backups/42/download?part=db</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<p>A production dump contains real personal data: treat it as such, even when you download it only for a test.</p>
+<h2 id="s7-8">7.8 Importing from Odoo.sh</h2>
+<p>Forgia reads the same zip Odoo.sh produces when you download a backup. It is the way to bring an existing instance into Forgia, or to restore an Odoo.sh instance into a test branch.</p>
+<ol>
+<li>On Odoo.sh open the <b>Backups</b> tab, pick a backup and press <b>Download</b>, choosing the testing option (<i>For testing purposes</i>).</li>
+<li>In the console open <b>System → Import from Odoo.sh</b> (the link at the bottom of the <b>Backup</b> tab leads there too) and choose target project and branch.</li>
+<li>Press <b>Upload a zip and import…</b>, select the zip, check target and options and press <b>Continue</b>; the console sums up what will be replaced and asks for confirmation.</li>
+<li>The upload goes in 8 MB chunks with a bar, speed and estimated time; if the connection drops it retries by itself, and <b>Stop</b> pauses it: starting again with the same file resumes where it got to.</li>
+<li>Follow the build: Forgia restores the dump, copies the filestore, neutralises the database, updates the modules to the branch code and starts the service.</li>
+</ol>
+<p>When the upload ends Forgia checks the zip: it must be intact and contain a <code>dump.sql</code> (or a <code>.dump</code>), otherwise it is refused and removed. Before starting it also checks free space and refuses when the disk is not enough; the console warns when space is tight (about two and a half times the zip size is needed).</p>
+<p>Zips already uploaded and not yet deleted appear under <b>Already on the server</b>: <b>Import</b> brings them into the chosen branch without uploading them again, <b>Delete</b> removes them.</p>
+<div class="man-box man-note"><strong>The zip is deleted after the import</strong><p>The option is on by default: after the import the file disappears from the server, so no unprotected copy of production data is left behind. Turn it off only if you must import the same file more than once.</p></div>
+<div class="man-box man-warn"><strong>The import replaces the target</strong><p>Database and files of the target branch are replaced. Do not import a test backup into production: use a development branch first, check the instance is the right one, then promote if needed.</p></div>
+<h2 id="s7-9">7.9 Golden rules</h2>
+<ul>
+<li>One automatic backup a day, kept for at least two weeks.</li>
+<li>An off-site copy configured and tested, not just declared.</li>
+<li>A manual backup before any irreversible operation.</li>
+<li>A trial restore now and then, into a branch you do not need.</li>
+<li>No backup deleted before looking at what is inside.</li>
+</ul>
+        <nav class="man-pager" aria-label="Manual chapters">
+          <a class="man-prev" rel="prev" href="manual-builds-logs-shell.html"><small>Previous</small>6. Builds, logs and shell</a>
+<a class="man-next" rel="next" href="manual-monitoring-system.html"><small>Next</small>8. Monitoring and system</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../manuale-backup-ripristino.html" lang="it" hreflang="it">IT</a> · <a href="manual-backup-restore.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/manuel-sauvegarde-restauration.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/manual-copias-restauracion.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

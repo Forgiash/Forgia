@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supervision d'Odoo et mises à jour | Manuel Forgia</title>
+  <meta name="description" content="Surveiller les serveurs et les instances Odoo depuis Forgia : supervision, notifications, mises à jour, serveur de secours, outils de base de données et assistant.">
+    <link rel="canonical" href="https://forgiash.com/fr/manuel-supervision-systeme.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/manuale-monitoraggio-sistema.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/manual-monitoring-system.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/manuel-supervision-systeme.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/manual-monitorizacion-sistema.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/manual-monitoring-system.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="manuel Forgia, guide hébergement Odoo, alternative à Odoo.sh, Odoo auto-hébergé">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Supervision d'Odoo et mises à jour | Manuel Forgia">
+  <meta property="og:description" content="Surveiller les serveurs et les instances Odoo depuis Forgia : supervision, notifications, mises à jour, serveur de secours, outils de base de données et assistant.">
+  <meta property="og:url" content="https://forgiash.com/fr/manuel-supervision-systeme.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hébergement Odoo auto-hébergé · alternative à Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Supervision d'Odoo et mises à jour | Manuel Forgia">
+  <meta name="twitter:description" content="Surveiller les serveurs et les instances Odoo depuis Forgia : supervision, notifications, mises à jour, serveur de secours, outils de base de données et assistant.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "fr",
+    "description": "Forgia est l'alternative open source et 100 % gratuite à Odoo.sh : code source sur GitHub, instances Odoo en Docker, production, staging et développement, sauvegardes, lien de démonstration public et API REST. Sur votre serveur ou NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/fr/manuel-supervision-systeme.html#webpage",
+    "url": "https://forgiash.com/fr/manuel-supervision-systeme.html",
+    "name": "Supervision d'Odoo et mises à jour | Manuel Forgia",
+    "description": "Surveiller les serveurs et les instances Odoo depuis Forgia : supervision, notifications, mises à jour, serveur de secours, outils de base de données et assistant.",
+    "inLanguage": "fr",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/fr/manuel-supervision-systeme.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Supervision et système",
+    "image": "https://forgiash.com/assets/og-image.png"
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/fr/manuel-supervision-systeme.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Accueil",
+        "item": "https://forgiash.com/fr/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Manuel",
+        "item": "https://forgiash.com/fr/manuel.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Supervision et système",
+        "item": "https://forgiash.com/fr/manuel-supervision-systeme.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hébergement Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Accueil</a>
+        <a href="fonctionnalites.html">Fonctionnalités</a>
+        <a href="comparaison.html">Comparaison</a>
+        <a href="installation.html">Installation</a>
+        <a href="videos.html">Vidéos</a>
+        <a href="licence.html">Licence</a>
+        <a href="inscription.html">S'inscrire</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Langue">
+          <a class="lang-btn" href="../manuale-monitoraggio-sistema.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/manual-monitoring-system.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn is-active" href="manuel-supervision-systeme.html" lang="fr" hreflang="fr" aria-current="true">FR</a>
+          <a class="lang-btn" href="../es/manual-monitorizacion-sistema.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Ouvrir le menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Accueil</a><span>/</span><a href="manuel.html">Manuel</a><span>/</span><span>Supervision et système</span></div>
+        <span class="kicker">Chapitre 8 · Version 1.1.2 · Décembre 2026</span>
+        <h1>Supervision et système</h1>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Chapitres du manuel">
+        <a class="man-side-title" href="manuel.html">Sommaire</a>
+        <ul>
+<li><a href="manuel-qu-est-ce-que-forgia.html">1. Qu'est-ce que Forgia</a></li>
+<li><a href="manuel-installation.html">2. Prérequis et installation</a></li>
+<li><a href="manuel-configuration.html">3. Configuration</a></li>
+<li><a href="manuel-projets.html">4. Projets</a></li>
+<li><a href="manuel-branches-environnements.html">5. Branches et environnements</a></li>
+<li><a href="manuel-builds-logs-shell.html">6. Builds, logs et shell</a></li>
+<li><a href="manuel-sauvegarde-restauration.html">7. Sauvegarde et restauration</a></li>
+<li><a href="manuel-supervision-systeme.html" aria-current="page">8. Supervision et système</a></li>
+<li><a href="manuel-securite-maintenance.html">9. Sécurité et maintenance</a></li>
+<li><a href="manuel-api.html">10. API</a></li>
+<li><a href="manuel-annexes.html">Annexes</a></li>
+        </ul>
+        <a class="man-side-pdf" href="../manuali/Forgia-Manuel-FR.pdf">Télécharger le PDF</a>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="Sur cette page">
+          <strong>Sur cette page</strong>
+          <ul>
+<li><a href="#s8-1">8.1 État</a></li>
+<li><a href="#s8-2">8.2 Tendances</a></li>
+<li><a href="#s8-3">8.3 Espace</a></li>
+<li><a href="#s8-4">8.4 Nettoyage</a></li>
+<li><a href="#s8-5">8.5 Certificat</a></li>
+<li><a href="#s8-6">8.6 Disque</a></li>
+<li><a href="#s8-7">8.7 Mises à jour d'Odoo (Enterprise et Community)</a></li>
+<li><a href="#s8-8">8.8 Log du système</a></li>
+<li><a href="#s8-9">8.9 Base de données (Adminer ou pgAdmin)</a></li>
+<li><a href="#s8-10">8.10 Serveur de secours</a></li>
+<li><a href="#s8-11">8.11 Notifications par e-mail</a></li>
+<li><a href="#s8-12">8.12 Assistant du manuel</a></li>
+<li><a href="#s8-13">8.13 Inscription pour recevoir les mises à jour</a></li>
+<li><a href="#s8-14">8.14 Version de Forgia et nouveautés</a></li>
+          </ul>
+        </nav>
+<p class="man-lead">La section <b>Système</b> de la console répond à trois questions : comment va le serveur, combien d'espace reste-t-il, et que peut-on jeter sans risque. Seuls les Admin Forgia la voient ; ses onglets Utilisateurs et Activité sont décrits à la section <a href="manuel-configuration.html#s3-2">3.2</a>.</p>
+<p>En haut à gauche, à côté de <b>← Projets</b>, le lien <b>← projet · branche</b> vous ramène au dernier projet ouvert, et à la branche que vous aviez sélectionnée, sans passer par la liste. Il n'apparaît que si ce projet existe encore ; la console le mémorise dans ce navigateur.</p>
+<h2 id="s8-1">8.1 État</h2>
+<p>En haut de la page <b>Système</b>, quatre tuiles résument disque libre, mémoire libre, charge et conteneurs en marche, en rouge ou jaune à l'approche de la limite ; sous le titre, depuis combien de temps le VPS et Forgia tournent. <b>Actualiser</b> relit tout.</p>
+<p>L'onglet <b>État</b> liste les conteneurs Forgia (API, Postgres, Traefik, Adminer ou pgAdmin et les instances Odoo) avec image, état, redémarrages et arrêts pour mémoire épuisée ; <b>Log</b> ouvre le log de ce conteneur. C'est le premier écran à regarder quand quelque chose ne répond pas : un disque plein ou un conteneur arrêté se voient tout de suite.</p>
+<p>La charge s'exprime comme sous Linux (moyennes sur 1, 5 et 15 minutes) : une valeur proche du nombre de CPU signale une machine saturée. La mémoire disponible est celle que le système peut vraiment accorder, pas la somme théorique.</p>
+<h2 id="s8-2">8.2 Tendances</h2>
+<p>Forgia échantillonne CPU et mémoire chaque minute et garde ces données 35 jours ; il garde aussi la moyenne horaire pendant 400 jours. L'onglet <b>Tendances</b> montre tout le VPS (Forgia, les instances et les autres programmes du serveur) : choisissez les dernières 24 heures, la dernière semaine, le dernier mois ou une période. La ligne est la moyenne, la bande claire les pics ; le CPU est un pourcentage de tout le VPS.</p>
+<p>En bas, <b>Plus gros consommateurs</b> liste les conteneurs triés par CPU ou par mémoire, avec moyennes et pics de la période, plus le reste du système hors Docker. La tendance d'une seule branche est dans son onglet <b>Supervision</b> (<a href="manuel-builds-logs-shell.html#s6-9">6.9</a>).</p>
+<p>Il répond à des questions concrètes : la mise à jour nocturne a-t-elle saturé le CPU ? La mémoire a-t-elle augmenté depuis que j'ai installé ce module ? Le pic de 18 h, c'est la sauvegarde ou le trafic ?</p>
+<h2 id="s8-3">8.3 Espace</h2>
+<p>L'onglet <b>Espace</b> mesure ce qui occupe le disque (avec de gros disques, cela prend quelques dizaines de secondes) : bases de données, pièces jointes des instances, dossiers de <code>/srv/forgia</code>, images Docker et cache de build. Les bases et volumes reconnus indiquent le projet et la branche auxquels ils appartiennent ; ceux marqués <b>orphelin</b> sont candidats au nettoyage.</p>
+<p>Regardez surtout la ligne des sauvegardes : sur une installation avec plusieurs projets, elles sont souvent la plus grosse part, et aussi celle qu'on peut déplacer ailleurs.</p>
+<h2 id="s8-4">8.4 Nettoyage</h2>
+<p>L'onglet <b>Nettoyage</b> ne propose que des objets créés par Forgia et qui ne servent plus, avec la raison et la taille. Cochez ceux à retirer et cliquez sur <b>Libérer</b> : le bouton affiche l'espace récupéré. Le plan est recalculé à chaque fois : si quelque chose change pendant que la page est ouverte, la suppression refuse cet élément au lieu de le retirer.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Ce qu'il propose</th><th scope="col">Pourquoi c'est sûr</th></tr></thead>
+<tbody>
+<tr><td>Images <code>forgia-*</code> inutilisées</td><td>Ce sont les images avec les bibliothèques Python d'une version précédente : recréées si besoin.</td></tr>
+<tr><td>Images <code>odoo:*</code> de versions inutilisées</td><td>Aucun projet n'utilise cette version.</td></tr>
+<tr><td>Images <code>odoo</code> remplacées</td><td>Versions précédentes d'une image Odoo mise à jour (<a href="#s8-7">8.7</a>), plus utilisées par aucune instance.</td></tr>
+<tr><td>Volumes orphelins</td><td>Ils appartenaient à une instance qui n'existe plus.</td></tr>
+<tr><td>Bases orphelines</td><td>Aucune branche ne les utilise ; les copies temporaires des builds interrompus se terminent par <code>_pass1</code>.</td></tr>
+<tr><td>Versions Enterprise inutilisées</td><td>Modules d'une mise à jour précédente, montés par aucune instance.</td></tr>
+<tr><td>Dossiers de sauvegarde de projets supprimés</td><td>Le projet n'existe plus : ces sauvegardes ne peuvent pas être restaurées d'ici.</td></tr>
+<tr><td>Envois inachevés</td><td>Zips Odoo.sh envoyés à moitié. Ceux inactifs depuis plus de deux jours sont aussi retirés automatiquement au prochain envoi.</td></tr>
+</tbody>
+</table></div>
+<div class="man-box man-warn"><strong>Les sauvegardes sont la seule case non cochée</strong><p>Dans le nettoyage, les sauvegardes des projets supprimés sont exclues par défaut, car les supprimer est définitif. Si vous les cochez, vérifiez d'abord que vous n'en avez pas besoin : il n'y a pas de corbeille.</p></div>
+<h2 id="s8-5">8.5 Certificat</h2>
+<p>Quand Forgia utilise l'autorité privée, l'onglet <b>Certificat</b> affiche l'expiration du certificat utilisé et de l'autorité, l'empreinte SHA-256, le bouton <b>Télécharger l'autorité</b> et les instructions pour Windows, iPhone/iPad et Android. L'autorité est limitée au domaine : elle ne vaut que pour ses sous-domaines. Avec Let's Encrypt, l'onglet indique qu'il n'y a rien à installer.</p>
+<p>Le certificat du site est renouvelé automatiquement avant son expiration. Si le domaine change, Forgia crée une nouvelle autorité : l'ancien certificat installé sur les ordinateurs doit être remplacé.</p>
+<div class="man-box man-tip"><strong>Installer l'autorité sous Windows</strong><p>Lancez <code>fidati-forgia.cmd</code> : il télécharge le certificat, affiche l'empreinte et ouvre la fenêtre de confirmation de Windows. Vérifiez que le nom est celui de votre installation et que l'empreinte correspond à celle affichée par la console. Puis fermez et rouvrez le navigateur.</p></div>
+<h2 id="s8-6">8.6 Disque</h2>
+<p>Si vous avez agrandi le disque depuis le panneau du fournisseur, le système d'exploitation ne s'en aperçoit pas tout seul. Dans l'onglet <b>Disque</b>, le bouton <b>Vérifier</b> lance une vérification (<i>dry run</i> : elle ne change rien) et affiche le résultat et le PIANO (plan) des étapes ; quand il y a de l'espace à ajouter, <b>Agrandir le disque</b> apparaît et les exécute après confirmation.</p>
+<p>Cela fonctionne quand la partition racine est sur LVM : il agrandit la partition et le volume physique, ou ajoute au groupe un nouveau disque entièrement vide, puis agrandit le volume logique et le système de fichiers, le tout à chaud. Si la racine n'est pas sur LVM, il s'arrête sans rien toucher et le dit. S'il n'y a pas d'espace à ajouter, il répond que le disque utilise déjà tout l'espace disponible : si vous venez d'agrandir le disque dans le panneau, redémarrez le VPS et vérifiez à nouveau.</p>
+<div class="man-box man-warn"><strong>Une opération sur le système de fichiers</strong><p>C'est la seule fonction de Forgia qui modifie le disque du serveur. La vérification est prudente et ignore les disques qu'elle ne reconnaît pas comme vides, mais une opération interrompue en cours de route peut laisser le système de fichiers à réparer : faites-la avec une sauvegarde récente et sans autre opération en cours.</p></div>
+<h2 id="s8-7">8.7 Mises à jour d'Odoo (Enterprise et Community)</h2>
+<p>Odoo publie sans cesse des correctifs, tant pour les modules Enterprise que pour Odoo lui-même. L'onglet <b>Mises à jour Odoo</b> affiche un encadré pour chaque version d'Odoo utilisée par les projets (ou déjà téléchargée), avec les projets qui l'utilisent, le résultat de la dernière mise à jour et la date de la suivante. Pour chaque version vous choisissez :</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Paramètre</th><th scope="col">Ce qu'il fait</th></tr></thead>
+<tbody>
+<tr><td>Planification</td><td><b>Désactivée</b> (manuel uniquement), <b>Tous les jours</b> ou <b>Toutes les semaines</b>, avec jour et heure. L'heure est celle du serveur (en général UTC, indiquée à côté du champ). Si vous l'activez après l'heure choisie, la première exécution a lieu à l'occasion suivante, pas tout de suite ; si le serveur était éteint à l'heure prévue, il rattrape dès son retour.</td></tr>
+<tr><td>Modules Enterprise</td><td>Télécharge depuis GitHub la dernière version de <code>odoo/enterprise</code> pour cette version (quelques minutes, environ 650 Mo). Utile seulement s'il y a des projets Enterprise et que <code>FORGIA_ENTERPRISE_DIR</code> est configuré.</td></tr>
+<tr><td>Odoo Community</td><td>Télécharge depuis Docker Hub la dernière image <code>odoo:&lt;version&gt;</code> : elle contient Odoo lui-même et vaut pour tous les projets, Community et Enterprise. Les images avec les bibliothèques Python des projets sont refaites toutes seules au build suivant.</td></tr>
+<tr><td>Quand une nouvelle version arrive</td><td><b>Ne rien reconstruire</b> (par défaut), <b>Reconstruire les branches de développement</b> ou <b>Reconstruire les branches de développement et de staging</b> des projets de cette version. Seulement quand il y a vraiment du nouveau, et en ignorant les branches au build automatique désactivé.</td></tr>
+<tr><td>Lister ce qui a changé</td><td>Activé par défaut. À chaque mise à jour qui apporte du nouveau, Forgia rassemble les commits Odoo arrivés et les affiche dans la fenêtre <b>Ce qui a changé</b> (voir ci-dessous).</td></tr>
+</tbody>
+</table></div>
+<p><b>Enregistrer la planification</b> mémorise les choix. <b>Mettre à jour maintenant</b> fait aussitôt ce que ferait la planification, avec les paramètres enregistrés, et affiche le log pendant le travail ; le log de la dernière mise à jour reste disponible sous chaque version. Une seule mise à jour tourne à la fois : si deux tombent à la même heure, la seconde démarre dès la fin de la première.</p>
+<h3>Ce qui a changé</h3>
+<p>Après une mise à jour avec du nouveau, le bouton <b>Ce qui a changé</b> apparaît sous la version avec les décomptes (en rouge s'il y a des correctifs de sécurité ou importants) ; après <b>Mettre à jour maintenant</b>, la fenêtre s'ouvre toute seule. Elle liste les nouveaux commits par importance : <b>Sécurité</b>, <b>Corrections de bugs</b> (celles marquées <b>IMPORTANT</b> d'abord), <b>Améliorations</b> et <b>Autres modifications</b>, chacun avec le module, le titre du commit et le lien vers GitHub. La dernière liste reste disponible après des mises à jour sans nouveauté.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Groupe</th><th scope="col">Commits qu'il contient</th></tr></thead>
+<tbody>
+<tr><td>Sécurité</td><td>L'étiquette <code>[SEC]</code>, ou corrections et améliorations qui mentionnent sécurité, XSS, CSRF, injection, CVE, privilèges.</td></tr>
+<tr><td>Corrections de bugs</td><td><code>[FIX]</code> et <code>[REV]</code>. IMPORTANT quand le titre mentionne un traceback, un crash, des données perdues ou corrompues, des droits, des montants ou totaux erronés, des doublons.</td></tr>
+<tr><td>Améliorations</td><td><code>[IMP]</code>, <code>[ADD]</code>, <code>[PERF]</code>.</td></tr>
+<tr><td>Autres modifications</td><td>Refactorisation du code, traductions, merges et commits sans étiquette.</td></tr>
+</tbody>
+</table></div>
+<div class="man-box man-note"><strong>D'où vient la liste</strong><p>Odoo ne publie pas de gravité : les groupes viennent de l'étiquette qu'Odoo met sur chaque commit et « important » est une estimation fondée sur le titre. Pour Enterprise, Forgia télécharge l'historique jusqu'à la version utilisée (quelques Mo de plus) et la liste est exacte. Pour Community, l'image ne porte que la date de son build nocturne : la liste est celle des commits de <code>odoo/odoo</code> entre les deux dates, demandés à l'API GitHub. Au-delà de 500 commits, la liste s'arrête et renvoie à GitHub.</p></div>
+<div class="man-box man-warn"><strong>La production n'est jamais mise à jour toute seule</strong><p>Les instances en marche ne sont pas touchées : elles gardent les modules et l'image avec lesquels elles ont démarré. La production ne reçoit la nouvelle version que lorsque vous cliquez sur <b>Reconstruire</b> (la sauvegarde habituelle est faite avant). Essayez la mise à jour en staging, puis reconstruisez la production. Reconstruire le staging le rafraîchit avec les données de production, s'il est configuré ainsi.</p></div>
+<p>Le téléchargement d'Enterprise utilise le jeton GitHub d'un projet Enterprise : le jeton a besoin du scope <i>repo</i> et le compte d'un accès à <code>odoo/enterprise</code>. Si un téléchargement échoue, la version précédente reste en place. Les modules Enterprise et images Odoo remplacés apparaissent dans <b>Nettoyage</b> (<a href="#s8-4">8.4</a>) dès qu'aucune instance ne les utilise.</p>
+<p>Les branches de développement à révision bloquée (<a href="manuel-branches-environnements.html#s5-12">5.12</a>) ne sont pas reconstruites ; celles sur une autre version suivent les mises à jour de cette version.</p>
+<h2 id="s8-8">8.8 Log du système</h2>
+<p>L'onglet <b>Logs</b> montre les dernières lignes d'un conteneur Forgia, choisi dans la liste (API, Traefik, Postgres, Adminer, pgAdmin ou une instance), avec 200, 500 ou 2000 lignes et le bouton <b>Actualiser</b> ; <b>Copier tout le log</b> met les lignes affichées dans le presse-papiers. C'est là qu'il faut regarder quand la console ne répond pas, quand un certificat n'est pas délivré ou quand Postgres refuse une connexion.</p>
+<p>Forgia n'affiche que ses propres conteneurs : les autres services du même serveur n'apparaissent pas, pour ne pas laisser croire qu'on peut les administrer d'ici.</p>
+<h2 id="s8-9">8.9 Base de données (Adminer ou pgAdmin)</h2>
+<p>Le bouton <b>Ouvrir la base de données</b>, en haut de la page <b>Système</b>, ouvre dans un nouvel onglet l'outil de base de données choisi à l'installation : tables, données et requêtes SQL sur toutes les bases Postgres de Forgia.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Outil</th><th scope="col">RAM</th><th scope="col">Comment on entre</th></tr></thead>
+<tbody>
+<tr><td><b>Adminer</b> (par défaut)</td><td>environ 20 Mo</td><td>Connexion avec serveur et utilisateur déjà remplis : la console copie le mot de passe dans le presse-papiers et vous le collez. C'est l'outil choisi à l'installation.</td></tr>
+<tr><td><b>pgAdmin</b></td><td>250-400 Mo (plafonné à 512 Mo)</td><td>S'ouvre déjà connecté au serveur <b>Forgia</b> : aucun mot de passe à saisir. Plus complet : arborescence des objets, éditeur SQL avec plans de requête, statistiques, sauvegarde et restauration.</td></tr>
+</tbody>
+</table></div>
+<p>Les deux utilisent l'utilisateur Postgres <code>forgia</code>, créé par l'installation avec le mot de passe que vous avez choisi. Il fonctionne comme l'utilisateur d'Odoo : mêmes droits, et les bases créées là appartiennent à Odoo. Le mot de passe interne d'Odoo (<code>FORGIA_PG_PASSWORD</code>) ne change pas, donc les instances déjà en marche ne sont pas affectées. Vous changez d'outil et de mot de passe en relançant <code>installa-forgia.cmd</code> (<a href="manuel-securite-maintenance.html#s9-3">9.3</a>) : l'autre outil est arrêté et sa RAM libérée. Les installations faites avant ce choix se connectent en tant que <code>odoo</code> avec <code>FORGIA_PG_PASSWORD</code>.</p>
+<p>L'outil n'a pas de port à lui : il ne répond que sur <code>https://console.&lt;domaine&gt;/db/</code> et seulement à un navigateur qui a ouvert la base depuis la console, avec une autorisation de huit heures. Postgres reste injoignable de l'extérieur.</p>
+<div class="man-box man-warn"><strong>Adminer et pgAdmin écrivent dans la vraie base</strong><p>Les requêtes de modification prennent effet aussitôt, production comprise, et contournent les contrôles d'Odoo. Pour lire les données d'une instance, l'onglet Shell avec <code>psql -c</code> suffit souvent ; pour les modifier, faites d'abord une sauvegarde.</p></div>
+<h2 id="s8-10">8.10 Serveur de secours</h2>
+<p>Un second VPS, idéalement dans un autre datacenter, prêt à prendre la place du serveur principal. Il se situe entre les copies externes (<a href="manuel-sauvegarde-restauration.html#s7-5">7.5</a>), qui permettent de repartir en une ou deux heures en perdant les données depuis la dernière sauvegarde, et un cluster haute disponibilité, bien plus complexe et coûteux.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col"></th><th scope="col">Copies externes seules</th><th scope="col">Serveur de secours</th></tr></thead>
+<tbody>
+<tr><td>Données perdues</td><td>Tout ce qui suit la dernière sauvegarde (heures)</td><td>Base : quelques secondes. Pièces jointes : celles arrivées après la dernière copie des fichiers (minutes)</td></tr>
+<tr><td>Temps pour repartir</td><td>1-2 heures : nouveau VPS, installation, restauration</td><td>Quelques minutes : Promouvoir et changement de DNS</td></tr>
+<tr><td>Coût</td><td>L'espace des copies</td><td>Un second VPS comme le premier</td></tr>
+</tbody>
+</table></div>
+<h3>Comment ça marche</h3>
+<ul>
+<li><b>Base de données</b> : le secours garde une réplique en streaming de Postgres. Il se connecte au principal par un tunnel SSH, donc le port de Postgres reste fermé vers Internet. Le principal conserve les modifications que le secours n'a pas encore reçues jusqu'à 8 Go (<code>FORGIA_STANDBY_WAL_KEEP</code>) : si le secours reste éteint plus longtemps, il faut le réinstaller.</li>
+<li><b>Fichiers</b> : toutes les quelques minutes (de 2 à 60, au choix dans la console) le secours copie avec rsync le dossier de Forgia (sources, modules Enterprise, sauvegardes, autorité du certificat), la base de la console et les pièces jointes de chaque instance.</li>
+<li><b>Clé SSH limitée</b> : le secours se connecte au principal avec sa propre clé, qui peut seulement lire ces dossiers, ouvrir le tunnel vers Postgres et envoyer son état. Elle ne peut ni écrire ni exécuter autre chose.</li>
+<li><b>En attente</b> : tant qu'il n'est pas promu, le secours ne démarre aucune instance. Il montre seulement son état et le bouton Promouvoir sur <code>https://&lt;IP du secours&gt;[:port]/</code> (le navigateur avertit pour le certificat : continuez). Connexion avec le jeton d'urgence, le même que celui du principal.</li>
+</ul>
+<h3>Avant de commencer : votre propre domaine</h3>
+<p>Les utilisateurs atteignent le secours quand le nom DNS pointe vers son IP. Avec votre propre domaine (par exemple <code>erp.votredomaine.fr</code> avec l'enregistrement <code>*.erp.votredomaine.fr</code>) et un TTL bas, 60-300 secondes, le changement atteint les clients en quelques minutes et les adresses restent les mêmes. On peut aussi l'automatiser avec un DNS doté d'une API, ou avec le failover DNS de Cloudflare ou Route 53. Avec <code>&lt;ip&gt;.sslip.io</code> l'IP fait partie du nom : après une promotion Forgia passe tout seul à <code>&lt;ip du secours&gt;.sslip.io</code>, mais les adresses changent pour tout le monde et l'autorité privée du certificat doit être réinstallée. L'onglet le signale.</p>
+<h3>Connecter un serveur de secours</h3>
+<ol>
+<li>Prenez un nouveau VPS (Ubuntu 24.04) avec au moins la RAM et le disque du principal, idéalement dans un autre datacenter. Il suffit de son IP et du mot de passe root (ou d'une clé SSH root).</li>
+<li>Dans la console du principal : <b>Système</b> → <b>Serveur de secours</b>. Saisissez l'IP du nouveau VPS, le port SSH (en général 22) et le <b>mot de passe root</b>, ou choisissez <b>Clé SSH privée</b> et collez la clé (format OpenSSH ou PEM, sans phrase secrète).</li>
+<li>Appuyez sur <b>Installer le serveur de secours</b>. La console se connecte une seule fois avec le mot de passe, y dépose sa propre clé SSH et n'utilise ensuite que celle-ci : le mot de passe n'est enregistré nulle part. Elle y envoie ensuite Forgia, installe Docker, le relie au principal, copie les fichiers et la base (pg_basebackup), puis lance la réplication et la copie automatique. Les étapes et le journal défilent dans l'onglet : comptez en général 10 à 30 minutes, selon la taille des données.</li>
+<li>À la fin, l'onglet montre la réplication <b>en streaming</b> et le résultat de la copie des fichiers. En cas de problème, l'onglet indique la cause (mot de passe erroné, VPS injoignable, clé de l'hôte changée...) et le journal complet reste visible : corrigez et appuyez à nouveau sur Installer.</li>
+</ol>
+<p>Après une mise à jour de Forgia, appuyez sur <b>Mettre à jour le secours</b> dans le même onglet : la console envoie la même version au secours avec sa clé et le met à jour sans recopier la base. Pour le réinstaller de zéro (par exemple s'il est resté éteint trop longtemps), appuyez sur <b>Déconnecter le secours</b> puis à nouveau sur <b>Installer le serveur de secours</b>. Le script du PC reste disponible : sous le formulaire, ouvrez <b>Ou installez-le depuis le PC</b>, créez le code de connexion (valable 24 heures et une seule fois) et lancez <b>installa-riserva.cmd</b> depuis C:\odoo\Forgia, qui demande l'IP, le code et le mot de passe root ; pour mettre à jour un secours installé ainsi, relancez le script et appuyez sur Entrée quand il demande le code.</p>
+<h3>L'onglet Serveur de secours</h3>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Ligne</th><th scope="col">Ce qu'elle indique</th></tr></thead>
+<tbody>
+<tr><td>Réplication de la base</td><td><b>en streaming</b> si le secours reçoit les modifications, avec le retard et les données encore à appliquer, et l'espace que le principal conserve pour lui.</td></tr>
+<tr><td>Copie des fichiers</td><td>Quand la dernière copie est arrivée, si elle a réussi, combien d'instances, combien de temps et combien de disque reste sur le secours.</td></tr>
+<tr><td>Avertissements</td><td>Réplication non connectée ou en retard, copie échouée ou ancienne, domaine contenant l'IP.</td></tr>
+<tr><td>Boutons</td><td>Intervalle de la copie des fichiers, <b>Ouvrir la console du secours</b>, <b>Mettre à jour le secours</b> (uniquement pour un secours installé depuis la console), <b>Nouveau code (réinstaller le secours)</b> pour le script du PC, <b>Déconnecter le secours</b> : sa clé cesse de fonctionner et le principal cesse de conserver les modifications pour lui.</td></tr>
+</tbody>
+</table></div>
+<h3>Promouvoir le serveur de secours</h3>
+<p>Quand le principal est arrêté et ne reviendra pas bientôt, ouvrez la console du secours et cliquez sur <b>Promouvoir</b> (tapez PROMOUVOIR pour confirmer), ou lancez <b>promuovi-riserva.cmd</b> depuis le PC (tapez PROMUOVI). En quelques minutes le secours :</p>
+<ol>
+<li>arrête la copie automatique et, si le principal répond encore, fait une dernière copie des fichiers ;</li>
+<li><b>isole</b> l'ancien principal, s'il répond : il arrête ses instances et sa console, pour que les deux n'écrivent jamais en même temps ;</li>
+<li>promeut Postgres, qui cesse de suivre le principal et accepte les écritures ;</li>
+<li>écrit la configuration de Forgia identique à celle du principal (mêmes jetons et mots de passe) ; avec sslip.io il passe au nom avec sa propre IP ;</li>
+<li>démarre Forgia au complet, qui redémarre toutes les instances avec les données répliquées, la production d'abord. Chacune apparaît dans l'historique comme build <b>failover</b> : aucun module mis à jour, aucune donnée touchée.</li>
+</ol>
+<p>Déplacez ensuite l'enregistrement DNS vers l'IP du secours. Avec Let's Encrypt (ports 80/443) le nouveau certificat arrive tout seul dès que le DNS pointe vers le secours. Avec l'autorité privée de Forgia, l'autorité est la même que celle du principal : les PC où vous l'avez installée ne voient aucun avertissement.</p>
+<div class="man-box man-warn"><strong>Pas de retour en arrière</strong><p>Après une promotion, l'ancien principal ne doit pas être rallumé comme principal : ses données sont en retard. Réinstallez-le comme secours du nouveau principal (depuis la console du nouveau principal : <b>Installer le serveur de secours</b> avec la case « remplacer ses données » cochée, ou installa-riserva.cmd avec un nouveau code, en répondant S à la question sur le Forgia existant) : ses données sont remplacées. S'il était injoignable pendant la promotion, il n'a pas été isolé, et quand il revient ses instances redémarrent : arrêtez-le tout de suite et ne remettez pas le DNS sur lui.</p></div>
+<div class="man-box man-note"><strong>Ce que vous perdez</strong><p>De la base, les dernières transactions pas encore reçues par le secours : en général moins d'une seconde, au plus le retard affiché dans l'onglet. Des pièces jointes, celles arrivées après la dernière copie des fichiers. Les e-mails capturés par Mailpit en staging et en développement ne sont pas copiés.</p></div>
+<h2 id="s8-11">8.11 Notifications par e-mail</h2>
+<p>Forgia vous écrit quand quelque chose ne va pas et que personne ne regarde la console. Cela se règle dans <b>Système</b> → <b>Notifications</b> (Admin Forgia uniquement) et il faut un serveur SMTP : celui de votre messagerie ou un service d'envoi comme Brevo, Mailgun ou Amazon SES.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Événement</th><th scope="col">Quand l'e-mail arrive</th></tr></thead>
+<tbody>
+<tr><td><b>Builds échoués</b></td><td>Au choix : <b>Jamais</b>, <b>Production seulement</b> (par défaut), <b>Production et staging</b> ou <b>Toutes les branches, développement compris</b>. L'e-mail indique projet, branche, commit et la ligne d'erreur la plus utile du log. Un build arrêté parce que vous supprimez la branche n'envoie rien.</td></tr>
+<tr><td><b>Sauvegardes échouées</b></td><td>Sauvegardes automatiques, manuelles et avant renommage. Celle d'avant un déploiement fait échouer son build, qui le signale déjà.</td></tr>
+<tr><td><b>Copies externes échouées</b></td><td>La sauvegarde existe, mais au moins une destination (<a href="manuel-sauvegarde-restauration.html#s7-5">7.5</a>) ne l'a pas reçue : l'e-mail dit laquelle et pourquoi.</td></tr>
+<tr><td><b>Mises à jour d'Odoo échouées</b></td><td>Le téléchargement des modules Enterprise ou de l'image Community a échoué (<a href="#s8-7">8.7</a>).</td></tr>
+</tbody>
+</table></div>
+<ol>
+<li>Cochez <b>Envoyer les notifications par e-mail</b> et saisissez les <b>Destinataires</b>, séparés par des virgules.</li>
+<li>Choisissez la <b>Langue des e-mails</b> (italien, anglais, espagnol ou français) et les événements.</li>
+<li>Dans <b>Serveur SMTP</b>, saisissez serveur, port et sécurité (STARTTLS sur le 587, SSL/TLS sur le 465), utilisateur et mot de passe si le serveur les demande et, si vous voulez, l'<b>Expéditeur</b> (par exemple <code>Forgia &lt;forgia@votredomaine.fr&gt;</code> ; vide : l'utilisateur SMTP).</li>
+<li>Cliquez sur <b>Enregistrer et envoyer un e-mail de test</b> : s'il n'arrive pas, le message en bas indique ce que le serveur a répondu.</li>
+</ol>
+<p>Le mot de passe n'est jamais affiché : laisser le champ vide garde celui enregistré. La même alerte pour la même branche arrive au plus une fois toutes les 6 heures, pour qu'une sauvegarde planifiée qui échoue sans cesse ne remplisse pas la boîte ; les builds échoués arrivent toujours. Le lien des e-mails mène à la console, au projet concerné. Si l'envoi échoue, Forgia l'écrit dans son propre log (<a href="#s8-8">8.8</a>) et l'opération signalée n'en souffre pas.</p>
+<h2 id="s8-12">8.12 Assistant du manuel</h2>
+<p>L'assistant répond aux questions sur Forgia en utilisant <b>uniquement ce manuel</b>. Il s'ouvre avec le bouton en forme de bulle en haut, à côté de <b>?</b>, et tous les utilisateurs de la console peuvent s'en servir. Il répond dans la langue choisie pour la console et, après chaque phrase, cite la section d'où vient l'information, par exemple <b>[<a href="manuel-sauvegarde-restauration.html#s7-6">7.6</a>]</b> : un clic sur la citation, ou sur les boutons <b>Dans le manuel</b> sous la réponse, ouvre le PDF à la bonne page.</p>
+<p>Forgia cherche les sections du manuel les plus proches de la question, dans la langue de la console, et n'envoie au modèle que la question, les derniers échanges de la conversation et ces sections, avec la consigne de ne rien utiliser d'autre. Si le manuel ne traite pas le sujet, l'assistant le dit au lieu d'inventer. Il ne voit ni projets, ni branches, ni logs, ni bases de données. <b>Nouvelle conversation</b> repart de zéro ; Entrée envoie la question, Maj+Entrée passe à la ligne.</p>
+<p>Le modèle est fourni par un service externe, au choix. Il se configure dans <b>Système</b> → <b>Assistant</b> (Admins Forgia uniquement), où la liste <b>Fournisseur</b> propose :</p>
+<ul>
+<li><b>OpenRouter</b> : une seule clé pour des centaines de modèles de tous les fournisseurs (Claude, OpenAI, Gemini, Llama, DeepSeek, Mistral, Qwen…). Les modèles gratuits ont <code>:free</code> dans leur nom.</li>
+<li><b>Anthropic (Claude)</b>, <b>OpenAI (ChatGPT)</b>, <b>Google Gemini</b> et <b>DeepSeek</b> : l'API native de chaque fournisseur, avec la clé créée sur son site. Gemini a aussi un niveau gratuit avec des limites d'usage.</li>
+<li><b>OpenCode Zen</b> et <b>OpenCode Go</b> : les agrégateurs d'OpenCode, à l'usage (Zen) ou par abonnement (Go). Selon OpenCode, ses modèles gratuits ne fonctionnent que depuis ses applis.</li>
+<li><b>Autre service compatible OpenAI</b> : tout service avec une API compatible OpenAI, à l'adresse de votre choix : Groq, Mistral, Together, Fireworks, ou un Ollama ou LM Studio sur votre réseau, même sans clé.</li>
+</ul>
+<ol>
+<li>Choisissez le fournisseur. Sous la description, <b>Créer la clé</b> ouvre la page du fournisseur où la créer (on peut souvent y fixer aussi une limite de dépenses) ; collez-la dans <b>Clé</b>.</li>
+<li>Les services compatibles OpenAI ont aussi <b>Adresse de l'API (URL de base)</b> : elle est déjà remplie et ne se change que pour <b>Autre service</b> ou si le fournisseur change d'adresse ; videz-la pour revenir à celle par défaut.</li>
+<li>Dans <b>Modèle</b>, saisissez le nom du modèle, ou choisissez-le dans le <b>catalogue du fournisseur</b>, avec un filtre par nom (tapez <i>free</i> pour les gratuits d'OpenRouter) et, quand le fournisseur les publie, les prix par million de tokens. Pour les fournisseurs autres qu'OpenRouter, le catalogue apparaît une fois la clé enregistrée. Par défaut : <code>~anthropic/claude-sonnet-latest</code> sur OpenRouter, <code>claude-opus-5-5</code> sur Anthropic. Pour des réponses fiables, choisissez un modèle qui suit bien les consignes : les petits coûtent moins cher mais citent moins bien les sections.</li>
+<li>Appuyez sur <b>Enregistrer et utiliser ce fournisseur</b>, ou <b>Enregistrer et tester</b> : Forgia envoie une requête d'un mot et vous dit si la clé, l'adresse et le modèle fonctionnent.</li>
+</ol>
+<p>Chaque fournisseur garde sa clé, son modèle et son adresse : vous pouvez en enregistrer plusieurs et passer de l'un à l'autre sans les ressaisir. C'est le fournisseur utilisé, signalé dans la liste, qui répond. Tout se change quand vous voulez, sans toucher au code, et s'applique dès la question suivante. Les clés ne sont jamais affichées (seulement leurs quatre derniers caractères) ; <b>Retirer la clé enregistrée de ce fournisseur</b>, sur le fournisseur utilisé, désactive l'assistant et masque le bouton. Chaque utilisateur peut poser au maximum 30 questions toutes les 10 minutes.</p>
+<div class="man-box man-note"><strong>Coûts</strong><p>Chaque question envoie quelques pages du manuel au modèle : avec un grand modèle, cela coûte en général quelques centimes, avec un petit beaucoup moins ; les gratuits ne coûtent rien mais ont des limites d'usage et sont parfois plus lents. Les dépenses se suivent sur le site du fournisseur.</p></div>
+<h2 id="s8-13">8.13 Inscription pour recevoir les mises à jour</h2>
+<p>La première fois qu'un Admin de Forgia se connecte à la console, Forgia propose une seule fois <b>Inscrivez-vous pour recevoir les mises à jour</b> : en laissant votre e-mail, vous êtes averti quand sort une nouvelle version de Forgia, une correction importante ou une nouvelle fonction. Elle est entièrement <b>facultative</b> et Forgia fonctionne de la même façon sans elle.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Choix</th><th scope="col">Ce qui se passe</th></tr></thead>
+<tbody>
+<tr><td><b>S'inscrire</b></td><td>Saisissez l'e-mail (obligatoire) et, si vous le souhaitez, le nom et l'entreprise, cochez le consentement au traitement des données et appuyez sur <b>S'inscrire</b>. Sans le consentement coché, rien n'est envoyé.</td></tr>
+<tr><td><b>Plus tard</b></td><td>Rien n'est envoyé ; Forgia redemande après 30 jours.</td></tr>
+<tr><td><b>Ne plus demander</b></td><td>Rien n'est envoyé et la fenêtre ne réapparaît plus. Vous pouvez toujours vous inscrire depuis <b>Système</b> → <b>Inscription</b>.</td></tr>
+</tbody>
+</table></div>
+<p>Forgia envoie <b>une seule requête</b>, au moment où vous appuyez sur S'inscrire, avec exactement ce que vous voyez dans le formulaire : e-mail, nom, entreprise, langue de la console et date du consentement. Elle n'envoie rien sur le serveur, les projets, les utilisateurs ou l'usage de la console, et ne fait aucun envoi caché en arrière-plan. Les données parviennent à Maurizio Girometti, auteur de Forgia, via le service Formspree (formspree.io), servent uniquement aux e-mails sur Forgia et ne sont cédées à personne.</p>
+<p>Dans <b>Système</b> → <b>Inscription</b> (Admins seulement), vous voyez l'état : inscrite, avec la date et l'e-mail, ou non inscrite. De là, vous pouvez vous inscrire plus tard ou appuyer sur <b>Retirer le consentement et supprimer les données</b> : Forgia envoie à l'auteur la demande de suppression et retire les données de ce serveur. Chaque choix est noté dans le journal d'activité.</p>
+<div class="man-box man-note"><strong>Pour qui installe Forgia</strong><p>L'adresse qui reçoit les inscriptions est <code>FORGIA_REGISTER_URL</code> dans le fichier .env. Vide : Forgia ne propose pas l'inscription et n'envoie rien.</p></div>
+<h2 id="s8-14">8.14 Version de Forgia et nouveautés</h2>
+<p>Le numéro de version, par exemple <b>v1.1.2</b>, se trouve à côté du logo dans la barre du haut, pour toute personne connectée à la console. Sur la page <b>Système</b>, il apparaît aussi sous le titre : sur téléphone, c'est là qu'il se lit. Un clic sur le numéro ouvre <b>Nouveautés de Forgia</b>, avec les changements de chaque version dans la langue de la console.</p>
+<p>Les mêmes nouveautés figurent dans les fichiers <code>CHANGELOG</code> du dépôt et dans les releases GitHub (github.com/Forgiash/Forgia/releases). Depuis l'API, le numéro se lit avec <code>GET /api/auth/me</code>, champ <code>version</code>.</p>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Ce qui change</th><th scope="col">Quand</th><th scope="col">Exemple</th></tr></thead>
+<tbody>
+<tr><td>Troisième chiffre</td><td>Corrections</td><td>1.1.3</td></tr>
+<tr><td>Deuxième chiffre</td><td>Nouvelles fonctions</td><td>1.2.0</td></tr>
+<tr><td>Premier chiffre</td><td>Changements qui demandent une intervention lors de la mise à jour : lisez les nouveautés avant d'installer</td><td>2.0.0</td></tr>
+</tbody>
+</table></div>
+<div class="man-box man-note"><strong>Indiquez toujours la version</strong><p>Quand vous demandez de l'aide ou signalez un problème, donnez le numéro de version : il dit tout de suite quel code vous utilisez.</p></div>
+        <nav class="man-pager" aria-label="Chapitres du manuel">
+          <a class="man-prev" rel="prev" href="manuel-sauvegarde-restauration.html"><small>Précédent</small>7. Sauvegarde et restauration</a>
+<a class="man-next" rel="next" href="manuel-securite-maintenance.html"><small>Suivant</small>9. Sécurité et maintenance</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hébergement Odoo</span></span>
+          </a>
+          <p class="mt-2">Une alternative auto-hébergée à Odoo.sh : votre serveur, vos données, vos sauvegardes.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Produit</h4>
+          <ul>
+            <li><a href="fonctionnalites.html">Fonctionnalités</a></li>
+            <li><a href="comparaison.html">Comparaison</a></li>
+            <li><a href="installation.html">Installation</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Ressources</h4>
+          <ul>
+            <li><a href="manuel.html">Manuel en ligne</a></li>
+            <li><a href="../manuali/Forgia-Manuel-FR.pdf">Manuel PDF</a></li>
+            <li><a href="installation.html#api">Aperçu de l'API</a></li>
+            <li><a href="videos.html">Tutoriel vidéo</a></li>
+            <li><a href="licence.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Code source sur GitHub</a></li>
+            <li><a href="installation.html#sicurezza">Liste de sécurité</a></li>
+            <li><a href="inscription.html">S'inscrire aux mises à jour</a></li>
+            <li><a href="confidentialite.html">Confidentialité</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Remarque</h4>
+          <p class="note">Forgia est un projet indépendant. Odoo est une marque déposée d'Odoo S.A. Ce site n'est pas affilié à Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construit avec Docker et Odoo.</span></p>
+        <p><span>Langues</span> · <a href="../manuale-monitoraggio-sistema.html" lang="it" hreflang="it">IT</a> · <a href="../en/manual-monitoring-system.html" lang="en" hreflang="en">EN</a> · <a href="manuel-supervision-systeme.html" lang="fr" hreflang="fr" aria-current="true">FR</a> · <a href="../es/manual-monitorizacion-sistema.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>
