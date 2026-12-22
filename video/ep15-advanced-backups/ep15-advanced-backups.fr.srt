@@ -1,0 +1,70 @@
+1
+00:00:00,350 --> 00:00:06,230
+Dans cet épisode : sauvegardes avancées, copies hors site,
+rétention et un test de restauration, sur Forgia.
+
+2
+00:00:06,510 --> 00:00:13,950
+Nous configurons les sauvegardes automatiques, ajoutons un NAS via SFTP et un bucket S3,
+lançons une sauvegarde et la restaurons dans staging.
+
+3
+00:00:15,100 --> 00:00:24,892
+Dans l'onglet Project, Sauvegardes automatiques règle la fréquence : toutes les 6 ou 12 heures,
+tous les jours ou tous les dimanches, avec l'heure et le nombre de jours de conservation.
+
+4
+00:00:25,172 --> 00:00:30,572
+Les sauvegardes manuelles ne sont jamais supprimées,
+et chaque déploiement en production fait toujours une sauvegarde d'abord.
+
+5
+00:00:30,852 --> 00:00:41,364
+Dans Copies hors du VPS, ajoutez des destinations : un NAS via SFTP avec adresse,
+utilisateur et mot de passe, ou un stockage S3 avec endpoint, bucket et clés.
+
+6
+00:00:41,644 --> 00:00:49,444
+Testez chaque destination avant d'enregistrer ; chaque sauvegarde va vers toutes les destinations actives,
+et si l'une ne répond pas, les autres reçoivent quand même la copie.
+
+7
+00:00:50,594 --> 00:00:58,202
+Appuyez sur Sauvegarder la production maintenant : la barre montre la base de données,
+les pièces jointes, puis la copie hors du VPS, destination par destination.
+
+8
+00:00:58,482 --> 00:01:06,810
+La nouvelle sauvegarde manuelle apparaît dans la liste, copiée hors du VPS vers les deux destinations ;
+une plus ancienne indique quand seules certaines destinations l'ont reçue.
+
+9
+00:01:07,090 --> 00:01:14,218
+La rétention supprime les sauvegardes automatiques plus anciennes que les jours configurés,
+aussi sur les destinations externes ; les manuelles restent.
+
+10
+00:01:15,368 --> 00:01:21,152
+Pour tester une restauration sans toucher la production,
+sélectionnez une autre branche, comme staging, et ouvrez son onglet Backup.
+
+11
+00:01:21,432 --> 00:01:29,304
+À côté d'une sauvegarde, cliquez sur Restaurer ici et confirmez :
+Forgia remplace la base de données et les fichiers de staging, puis met à jour les modules et le redémarre.
+
+12
+00:01:29,584 --> 00:01:37,480
+Hors production, la base restaurée est neutralisée : pas d'e-mails,
+d'actions planifiées ni de paiements ; le journal du build montre le résultat.
+
+13
+00:01:38,630 --> 00:01:45,038
+Une sauvegarde que vous n'avez jamais restaurée n'est qu'une hypothèse :
+planifiez-la, copiez-la hors site et testez une restauration de temps en temps.
+
+14
+00:01:45,318 --> 00:01:52,950
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

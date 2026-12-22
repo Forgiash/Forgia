@@ -1,0 +1,70 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:06.230
+In this episode: advanced backups, off-site copies, retention and a restore test, on Forgia.
+
+2
+00:00:06.510 --> 00:00:13.950
+We'll configure automatic backups, add an SFTP NAS and an S3 bucket,
+run a backup and restore it into staging.
+
+3
+00:00:15.100 --> 00:00:24.892
+In the Project tab, Automatic backups sets the frequency: every 6 or 12 hours,
+every day, or every Sunday, with the time and how many days to keep automatic backups.
+
+4
+00:00:25.172 --> 00:00:30.572
+Manual backups are never deleted, and every production deploy always takes a backup first.
+
+5
+00:00:30.852 --> 00:00:41.364
+Under Copies off the VPS, add destinations: a NAS over SFTP with address,
+user and password, or S3 storage with endpoint, bucket and keys.
+
+6
+00:00:41.644 --> 00:00:49.444
+Test each destination before saving; every backup goes to all active destinations,
+and if one does not answer the others still get the copy.
+
+7
+00:00:50.594 --> 00:00:58.202
+Now Back up production now: the bar shows the database, the attachments,
+then the copy off the VPS, destination by destination.
+
+8
+00:00:58.482 --> 00:01:06.810
+The new manual backup appears in the list, copied off the VPS to both destinations;
+an older one shows when only some destinations received it.
+
+9
+00:01:07.090 --> 00:01:14.218
+Retention deletes automatic backups older than the configured days,
+on the external destinations too; manual backups stay.
+
+10
+00:01:15.368 --> 00:01:21.152
+To test a restore without touching production,
+select another branch, like staging, and open its Backup tab.
+
+11
+00:01:21.432 --> 00:01:29.304
+Next to a backup, press Restore here and confirm:
+Forgia replaces database and files of staging, then updates the modules and restarts it.
+
+12
+00:01:29.584 --> 00:01:37.480
+Outside production the restored database is neutralized: no emails,
+scheduled actions or payments; the build log shows the result.
+
+13
+00:01:38.630 --> 00:01:45.038
+A backup you never restored is only a hypothesis: schedule it,
+copy it off-site, and try a restore now and then.
+
+14
+00:01:45.318 --> 00:01:52.950
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+

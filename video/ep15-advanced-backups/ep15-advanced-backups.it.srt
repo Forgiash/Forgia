@@ -1,0 +1,69 @@
+1
+00:00:00,350 --> 00:00:06,230
+In questo episodio: backup avanzati, copie fuori sede,
+retention e una prova di ripristino, su Forgia.
+
+2
+00:00:06,510 --> 00:00:13,950
+Configuriamo i backup automatici, aggiungiamo un NAS via SFTP e un bucket S3,
+eseguiamo un backup e lo ripristiniamo su staging.
+
+3
+00:00:15,100 --> 00:00:24,892
+Nella scheda Project, Backup automatici imposta la frequenza: ogni 6 o 12 ore,
+ogni giorno o ogni domenica, con l'orario e per quanti giorni conservare i backup automatici.
+
+4
+00:00:25,172 --> 00:00:30,572
+I backup manuali non vengono mai cancellati, e ogni deploy in produzione fa sempre prima un backup.
+
+5
+00:00:30,852 --> 00:00:41,364
+In Copie fuori dalla VPS aggiungi destinazioni: un NAS via SFTP con indirizzo,
+utente e password, oppure uno storage S3 con endpoint, bucket e chiavi.
+
+6
+00:00:41,644 --> 00:00:49,444
+Prova ogni destinazione prima di salvare; ogni backup va a tutte le destinazioni attive,
+e se una non risponde le altre ricevono comunque la copia.
+
+7
+00:00:50,594 --> 00:00:58,202
+Premi Backup della produzione ora: la barra mostra il database,
+gli allegati, poi la copia fuori dalla VPS, destinazione per destinazione.
+
+8
+00:00:58,482 --> 00:01:06,810
+Il nuovo backup manuale compare nell'elenco, copiato fuori dalla VPS su entrambe le destinazioni;
+uno più vecchio mostra quando solo alcune destinazioni l'hanno ricevuto.
+
+9
+00:01:07,090 --> 00:01:14,218
+La retention elimina i backup automatici più vecchi dei giorni configurati,
+anche sulle destinazioni esterne; i manuali restano.
+
+10
+00:01:15,368 --> 00:01:21,152
+Per provare un ripristino senza toccare la produzione,
+seleziona un altro branch, come staging, e apri la sua scheda Backup.
+
+11
+00:01:21,432 --> 00:01:29,304
+Accanto a un backup, premi Ripristina qui e conferma:
+Forgia sostituisce database e file di staging, poi aggiorna i moduli e lo riavvia.
+
+12
+00:01:29,584 --> 00:01:37,480
+Fuori dalla produzione il database ripristinato viene neutralizzato: niente email,
+azioni pianificate o pagamenti; il log della build mostra il risultato.
+
+13
+00:01:38,630 --> 00:01:45,038
+Un backup che non hai mai ripristinato è solo un'ipotesi:
+pianificalo, copialo fuori sede e prova ogni tanto un ripristino.
+
+14
+00:01:45,318 --> 00:01:52,950
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+

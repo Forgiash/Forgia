@@ -1,0 +1,69 @@
+1
+00:00:00,350 --> 00:00:06,230
+En este episodio: copias de seguridad avanzadas, copias fuera de la VPS,
+retención y una prueba de restauración, en Forgia.
+
+2
+00:00:06,510 --> 00:00:13,950
+Configuramos las copias automáticas, añadimos un NAS por SFTP y un bucket S3,
+hacemos una copia y la restauramos en staging.
+
+3
+00:00:15,100 --> 00:00:24,892
+En la pestaña Project, Copias de seguridad automáticas fija la frecuencia: cada 6 o 12 horas,
+cada día o cada domingo, con la hora y cuántos días conservar las copias automáticas.
+
+4
+00:00:25,172 --> 00:00:30,572
+Las copias manuales nunca se borran, y cada despliegue en producción hace siempre una copia antes.
+
+5
+00:00:30,852 --> 00:00:41,364
+En Copias fuera de la VPS añade destinos: un NAS por SFTP con dirección,
+usuario y contraseña, o un almacenamiento S3 con endpoint, bucket y claves.
+
+6
+00:00:41,644 --> 00:00:49,444
+Prueba cada destino antes de guardar; cada copia va a todos los destinos activos,
+y si uno no responde los demás reciben igualmente la copia.
+
+7
+00:00:50,594 --> 00:00:58,202
+Pulsa Hacer copia de producción ahora: la barra muestra la base de datos,
+los adjuntos y después la copia fuera de la VPS, destino por destino.
+
+8
+00:00:58,482 --> 00:01:06,810
+La nueva copia manual aparece en la lista, copiada fuera de la VPS a los dos destinos;
+una más antigua muestra cuándo solo algunos destinos la recibieron.
+
+9
+00:01:07,090 --> 00:01:14,218
+La retención elimina las copias automáticas más antiguas que los días configurados,
+también en los destinos externos; las manuales se quedan.
+
+10
+00:01:15,368 --> 00:01:21,152
+Para probar una restauración sin tocar la producción,
+selecciona otra rama, como staging, y abre su pestaña Backup.
+
+11
+00:01:21,432 --> 00:01:29,304
+Junto a una copia, pulsa Restaurar aquí y confirma:
+Forgia sustituye la base de datos y los archivos de staging, actualiza los módulos y lo reinicia.
+
+12
+00:01:29,584 --> 00:01:37,480
+Fuera de producción la base restaurada se neutraliza: sin correos,
+acciones programadas ni pagos; el log de la build muestra el resultado.
+
+13
+00:01:38,630 --> 00:01:45,038
+Una copia que nunca has restaurado es solo una hipótesis: planifícala,
+cópiala fuera de la VPS y prueba una restauración de vez en cuando.
+
+14
+00:01:45,318 --> 00:01:52,950
+Forgia es open source y gratuito: el código está en GitHub,
+en Forgiash/Forgia, y la guía en forgiash.com.
+
