@@ -1,0 +1,83 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.654
+La build ha fallado. ¿Y ahora?
+Lee el log, cópialo, corrige el código y vuelve a construir.
+
+2
+00:00:05.934 --> 00:00:12.822
+Tres errores típicos en una rama de desarrollo: una librería Python que falta,
+un campo equivocado en una vista, una dependencia de Odoo que falta.
+
+3
+00:00:13.972 --> 00:00:18.700
+Abre el log de la build fallida: los errores son rojos,
+los avisos amarillos, los comandos azul claro.
+
+4
+00:00:18.980 --> 00:00:24.668
+Lee desde abajo: ModuleNotFoundError, no module named stdnum: falta una librería Python.
+
+5
+00:00:24.948 --> 00:00:29.748
+Pulsa Copiar todo el log: todo va al portapapeles, listo para un ticket o un correo.
+
+6
+00:00:30.898 --> 00:00:37.882
+Añádela a requirements.txt, en la raíz del repositorio: python-stdnum.
+Forgia la instala una vez y la reutiliza.
+
+7
+00:00:38.162 --> 00:00:43.178
+Commit, push, reconstruye: en GitHub un push lanza la build solo, o pulsa Reconstruir aquí.
+
+8
+00:00:44.328 --> 00:00:49.128
+Esta vez la librería está y Odoo sigue adelante: un ParseError cerca de la línea 12.
+
+9
+00:00:49.408 --> 00:00:54.904
+El campo acme_prioriti no existe en el modelo: la vista tiene una letra de más.
+
+10
+00:00:56.054 --> 00:01:00.926
+El campo del modelo es acme_priority: corrige la vista, commit y push.
+
+11
+00:01:01.206 --> 00:01:05.166
+Pulsa Reconstruir: Forgia vuelve a probar el módulo en una base de datos nueva.
+
+12
+00:01:06.316 --> 00:01:10.780
+Módulo no instalable, omitido: falta la dependencia acme_core.
+
+13
+00:01:11.060 --> 00:01:16.916
+El manifest depende de acme_core, que no está en el repositorio ni en Odoo Community.
+
+14
+00:01:18.066 --> 00:01:22.914
+Quita acme_core de depends en el manifest, commit, push y reconstruye.
+
+15
+00:01:24.064 --> 00:01:28.384
+Esta vez: Modules loaded, Service started, Build finished: success.
+
+16
+00:01:28.664 --> 00:01:32.864
+La pestaña Build conserva los tres intentos fallidos, cada uno con su botón Copiar log.
+
+17
+00:01:33.144 --> 00:01:37.464
+Producción no se toca, y en una rama de desarrollo no sale ningún correo.
+
+18
+00:01:38.614 --> 00:01:42.334
+Lee las últimas líneas, copia el log, corrige la causa, reconstruye.
+
+19
+00:01:42.614 --> 00:01:50.246
+Forgia es open source y gratuito: el código está en GitHub,
+en Forgiash/Forgia, y la guía en forgiash.com.
+

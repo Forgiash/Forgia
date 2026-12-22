@@ -1,0 +1,84 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.654
+La build è fallita.
+E adesso?
+Leggi il log, copialo, correggi il codice e ricostruisci.
+
+2
+00:00:05.934 --> 00:00:12.822
+Tre errori tipici su un branch di sviluppo: una libreria Python mancante,
+un campo sbagliato in una vista, una dipendenza Odoo mancante.
+
+3
+00:00:13.972 --> 00:00:18.700
+Apri il log della build fallita: gli errori sono rossi, i warning gialli, i comandi azzurri.
+
+4
+00:00:18.980 --> 00:00:24.668
+Leggi dal fondo: ModuleNotFoundError, no module named stdnum: manca una libreria Python.
+
+5
+00:00:24.948 --> 00:00:29.748
+Premi Copia tutto il log: finisce tutto negli appunti, pronto per un ticket o un'email.
+
+6
+00:00:30.898 --> 00:00:37.882
+Aggiungila a requirements.txt, nella radice del repository: python-stdnum.
+Forgia la installa una volta e la riusa.
+
+7
+00:00:38.162 --> 00:00:43.178
+Commit, push, ricostruisci: su GitHub un push fa partire la build da solo,
+oppure premi Ricostruisci qui.
+
+8
+00:00:44.328 --> 00:00:49.128
+Stavolta la libreria c'è e Odoo va avanti: un ParseError vicino alla riga 12.
+
+9
+00:00:49.408 --> 00:00:54.904
+Il campo acme_prioriti non esiste nel modello: la vista ha una lettera di troppo.
+
+10
+00:00:56.054 --> 00:01:00.926
+Il campo nel modello è acme_priority: correggi la vista, commit e push.
+
+11
+00:01:01.206 --> 00:01:05.166
+Premi Ricostruisci: Forgia riprova il modulo su un database nuovo.
+
+12
+00:01:06.316 --> 00:01:10.780
+Modulo non installabile, saltato: manca la dipendenza acme_core.
+
+13
+00:01:11.060 --> 00:01:16.916
+Il manifest dipende da acme_core, che non c'è nel repository né in Odoo Community.
+
+14
+00:01:18.066 --> 00:01:22.914
+Togli acme_core da depends nel manifest, commit, push e ricostruisci.
+
+15
+00:01:24.064 --> 00:01:28.384
+Stavolta: moduli caricati, servizio avviato, build terminata: successo.
+
+16
+00:01:28.664 --> 00:01:32.864
+La scheda Build conserva i tre tentativi falliti, ognuno con il suo pulsante Copia log.
+
+17
+00:01:33.144 --> 00:01:37.464
+La produzione non viene toccata, e su un branch di sviluppo non esce nessuna email.
+
+18
+00:01:38.614 --> 00:01:42.334
+Leggi le ultime righe, copia il log, correggi la causa, ricostruisci.
+
+19
+00:01:42.614 --> 00:01:50.246
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+

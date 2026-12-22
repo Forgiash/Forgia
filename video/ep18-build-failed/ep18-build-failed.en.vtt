@@ -1,0 +1,83 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.654
+The build failed.
+Now what?
+Read the log, copy it, fix the code, and rebuild.
+
+2
+00:00:05.934 --> 00:00:12.822
+Three classic errors on a development branch: a missing Python library,
+a wrong field in a view, a missing Odoo dependency.
+
+3
+00:00:13.972 --> 00:00:18.700
+Open the failed build's log: errors are red, warnings yellow, commands light blue.
+
+4
+00:00:18.980 --> 00:00:24.668
+Read from the bottom: ModuleNotFoundError, no module named stdnum: a Python library is missing.
+
+5
+00:00:24.948 --> 00:00:29.748
+Press Copy the whole log: it all goes to the clipboard, ready for a ticket or an email.
+
+6
+00:00:30.898 --> 00:00:37.882
+Add it to requirements.txt, at the repository root: python-stdnum.
+Forgia installs it once and reuses it.
+
+7
+00:00:38.162 --> 00:00:43.178
+Commit, push, rebuild: on GitHub a push builds by itself, or press Rebuild here.
+
+8
+00:00:44.328 --> 00:00:49.128
+This time the library is there and Odoo goes further: a ParseError near line 12.
+
+9
+00:00:49.408 --> 00:00:54.904
+The field acme_prioriti does not exist in the model: the view has one letter too many.
+
+10
+00:00:56.054 --> 00:01:00.926
+The field in the model is acme_priority: correct the view, commit and push.
+
+11
+00:01:01.206 --> 00:01:05.166
+Press Rebuild: Forgia tries the module again on a new database.
+
+12
+00:01:06.316 --> 00:01:10.780
+Module not installable, skipped: missing dependency acme_core.
+
+13
+00:01:11.060 --> 00:01:16.916
+The manifest depends on acme_core, which is not in the repository or in Odoo Community.
+
+14
+00:01:18.066 --> 00:01:22.914
+Remove acme_core from depends in the manifest, commit, push, and rebuild.
+
+15
+00:01:24.064 --> 00:01:28.384
+This time: Modules loaded, Service started, Build finished: success.
+
+16
+00:01:28.664 --> 00:01:32.864
+The Build tab keeps the three failed attempts, each with its Copy log button.
+
+17
+00:01:33.144 --> 00:01:37.464
+Production is not touched, and on a development branch no email leaves.
+
+18
+00:01:38.614 --> 00:01:42.334
+Read the last lines, copy the log, fix the cause, rebuild.
+
+19
+00:01:42.614 --> 00:01:50.246
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+
