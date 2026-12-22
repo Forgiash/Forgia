@@ -1,0 +1,71 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:06.038
+In this episode: how to turn on the AI assistant in Forgia,
+with the provider and the key you choose.
+
+2
+00:00:06.318 --> 00:00:13.326
+We'll create an API key, save it in System, Assistant,
+test it, ask a question from the console, and switch it off.
+
+3
+00:00:14.476 --> 00:00:20.716
+The assistant is off until a Forgia Admin enables it:
+in the top bar open System, then choose the Assistant tab.
+
+4
+00:00:20.996 --> 00:00:31.916
+Pick the provider: OpenRouter, with one key for hundreds of models, Anthropic,
+OpenAI, Google Gemini, DeepSeek, OpenCode, or any OpenAI-compatible service.
+
+5
+00:00:32.196 --> 00:00:37.740
+Press Create the key to open the provider's website and create yours,
+then paste it into the Key field.
+
+6
+00:00:38.020 --> 00:00:44.452
+Choose the model from the catalogue: type free to see the free ones,
+or keep the default, Claude Sonnet latest on OpenRouter.
+
+7
+00:00:44.732 --> 00:00:54.020
+Press Save and test: Forgia sends a one-word request and tells you if the key,
+the address and the model work; the status turns On and the assistant button appears.
+
+8
+00:00:55.170 --> 00:01:01.482
+Now the speech bubble next to the question mark is there for every user:
+click it and ask a question in plain language.
+
+9
+00:01:01.762 --> 00:01:10.018
+The assistant searches the manual, sends the model only the closest sections,
+and answers in the console's language with a citation after each sentence.
+
+10
+00:01:10.298 --> 00:01:18.290
+Click a citation to open the PDF at the right page:
+it answers only from the manual, and never sees projects, logs or databases.
+
+11
+00:01:19.440 --> 00:01:26.112
+To switch it off, tick Remove this provider's saved key and save:
+the assistant turns off and the bubble disappears.
+
+12
+00:01:26.392 --> 00:01:32.320
+Each provider keeps its own key and model,
+so you can try another one and come back without typing the key again.
+
+13
+00:01:33.470 --> 00:01:38.630
+One key, the manual at hand, and answers you can check: that's the AI assistant in Forgia.
+
+14
+00:01:38.910 --> 00:01:46.542
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+

@@ -1,0 +1,70 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:06.038
+En este episodio: cómo activar el asistente de IA de Forgia, con el proveedor y la clave que elijas.
+
+2
+00:00:06.318 --> 00:00:13.326
+Creamos una clave API, la guardamos en Sistema → Asistente,
+la probamos, hacemos una pregunta desde la consola y lo apagamos.
+
+3
+00:00:14.476 --> 00:00:20.716
+El asistente está apagado hasta que un Admin de Forgia lo activa:
+en la barra superior abre Sistema y elige la pestaña Asistente.
+
+4
+00:00:20.996 --> 00:00:31.916
+Elige el proveedor: OpenRouter, con una clave para cientos de modelos, Anthropic,
+OpenAI, Google Gemini, DeepSeek, OpenCode o cualquier servicio compatible con OpenAI.
+
+5
+00:00:32.196 --> 00:00:37.740
+Pulsa Crear la clave para abrir la web del proveedor y crear la tuya,
+y luego pégala en el campo Clave.
+
+6
+00:00:38.020 --> 00:00:44.452
+Elige el modelo del catálogo: escribe free para ver los gratuitos,
+o deja el predeterminado, Claude Sonnet latest en OpenRouter.
+
+7
+00:00:44.732 --> 00:00:54.020
+Pulsa Guardar y probar: Forgia envía una petición de una palabra y te dice si la clave,
+la dirección y el modelo funcionan; el estado pasa a Activo y aparece el botón del asistente.
+
+8
+00:00:55.170 --> 00:01:01.482
+Ahora la burbuja junto al signo de interrogación está ahí para todos los usuarios:
+púlsala y haz una pregunta en lenguaje natural.
+
+9
+00:01:01.762 --> 00:01:10.018
+El asistente busca en el manual,
+envía al modelo solo las secciones más cercanas y responde en el idioma de la consola con una cita después de cada frase.
+
+10
+00:01:10.298 --> 00:01:18.290
+Pulsa una cita para abrir el PDF en la página correcta:
+responde solo desde el manual y nunca ve proyectos, logs ni bases de datos.
+
+11
+00:01:19.440 --> 00:01:26.112
+Para apagarlo, marca Quitar la clave guardada de este proveedor y guarda:
+el asistente se apaga y la burbuja desaparece.
+
+12
+00:01:26.392 --> 00:01:32.320
+Cada proveedor guarda su propia clave y su modelo:
+puedes probar otro y volver sin escribir la clave otra vez.
+
+13
+00:01:33.470 --> 00:01:38.630
+Una clave, el manual a mano y respuestas que puedes comprobar: ese es el asistente de IA de Forgia.
+
+14
+00:01:38.910 --> 00:01:46.542
+Forgia es open source y gratuito: el código está en GitHub,
+en Forgiash/Forgia, y la guía en forgiash.com.
+
