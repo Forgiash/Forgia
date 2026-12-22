@@ -66,16 +66,18 @@ La console si apre su http://localhost:8000 (token `prova`); la documentazione d
 
 ## Installazione su una VPS (es. Aruba Cloud) in un comando
 
-Serve una VPS Linux con IP pubblico e le porte 22, 80 e 443 aperte. Dal tuo computer:
+Serve una VPS Linux con IP pubblico e le porte 22, 80 e 443 aperte. Entra nel server e lancia questi comandi, che scaricano Forgia da GitHub e la installano:
 
 ```bash
-scp forgia.tar.gz root@IP-DELLA-VPS:/root/
 ssh root@IP-DELLA-VPS
-tar xzf forgia.tar.gz && cd forgia-backend
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
 sh install-vps.sh tua@email.it
 ```
 
-Senza un tuo dominio, lo script usa `<ip-con-trattini>.sslip.io`, con HTTPS valido. Per usare un tuo dominio, passalo come secondo argomento e crea prima il record DNS jolly (vedi sotto). Alla fine lo script mostra l'indirizzo della console e il token.
+Senza un tuo dominio, lo script usa `<ip-con-trattini>.sslip.io`, con HTTPS valido. Per usare un tuo dominio, aggiungi `--dominio=odoo.tuodominio.it` dopo l'email e crea prima il record DNS jolly (vedi sotto). Alla fine lo script mostra l'indirizzo della console e il token.
 
 Le porte sono 80 e 443 di default; altre si scelgono con `--porta-http=` e `--porta-https=` (lo script le ricorda). Let's Encrypt chiama sempre la porta 80 pubblica: con un'altra porta HTTP il certificato è quello privato di Forgia, a meno che la porta 80 sia inoltrata a quella (`--certificato=le`). Vedi il manuale, 2.6.
 
@@ -84,12 +86,19 @@ Le porte sono 80 e 443 di default; altre si scelgono con `--porta-http=` e `--po
 Requisiti: un server Linux con Docker (almeno 4 GB di RAM per qualche istanza) e un dominio.
 
 1. **DNS:** crea un record jolly `*.odoo.tuodominio.it` che punta all'IP del server.
-2. **Configurazione:**
+2. **Download:** scarica Forgia da GitHub:
+   ```bash
+   mkdir -p forgia-backend
+   curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+     | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+   cd forgia-backend
+   ```
+3. **Configurazione:**
    ```bash
    sudo mkdir -p /srv/forgia/backups
    cp .env.example .env   # poi modifica token, dominio, password ed email
    ```
-3. **Avvio:**
+4. **Avvio:**
    ```bash
    docker compose up -d --build
    ```
@@ -105,15 +114,18 @@ Funziona su Synology con processore x86_64 o ARM a 64 bit e almeno 4 GB di RAM. 
 
 1. In DSM, installa **Container Manager** dal Centro pacchetti.
 2. Sempre in DSM, apri Pannello di controllo → Terminale e SNMP e attiva **SSH**. L'utente con cui entri deve essere amministratore.
-3. Con File Station carica `forgia.tar.gz` nella cartella condivisa `docker`.
-4. Dal computer apri un terminale ed esegui:
+3. Dal computer apri un terminale ed esegui:
    ```bash
    ssh tuoutente@IP-DEL-NAS
-   cd /volume1/docker && tar xzf forgia.tar.gz && cd forgia-backend
+   cd /volume1/docker
+   mkdir -p forgia-backend
+   curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+     | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+   cd forgia-backend
    sudo sh install-nas.sh
    ```
    Lo script controlla il NAS, crea `.env` con token e password casuali, costruisce e avvia i container e alla fine stampa l'indirizzo della console e il token.
-5. Apri `http://IP-DEL-NAS:8000` e accedi con il token.
+4. Apri `http://IP-DEL-NAS:8000` e accedi con il token.
 
 Le istanze rispondono su `http://<progetto>.<ip-con-trattini>.sslip.io:8080`, per esempio `http://acme.192-168-1-10.sslip.io:8080`. sslip.io è un DNS pubblico che risponde con l'IP scritto nel nome, così non serve configurare nulla.
 

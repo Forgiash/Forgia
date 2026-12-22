@@ -75,17 +75,20 @@ http://localhost:8000/docs. Para ejecutar los tests: `pytest -q`.
 
 ## Instalación con un solo comando en un VPS (por ejemplo Aruba Cloud)
 
-Necesitas un VPS Linux con IP pública y los puertos 22, 80 y 443 abiertos. Desde tu ordenador:
+Necesitas un VPS Linux con IP pública y los puertos 22, 80 y 443 abiertos. Entra en el
+servidor y ejecuta estos comandos, que descargan Forgia desde GitHub y la instalan:
 
 ```bash
-scp forgia.tar.gz root@IP-DEL-VPS:/root/
 ssh root@IP-DEL-VPS
-tar xzf forgia.tar.gz && cd forgia-backend
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
 sh install-vps.sh tu@correo.com
 ```
 
 Sin un dominio propio, el script usa `<ip-con-guiones>.sslip.io`, con un certificado HTTPS
-válido. Para usar tu dominio, pásalo como segundo argumento y crea antes el registro DNS comodín
+válido. Para usar tu dominio, añade `--dominio=odoo.tudominio.com` después del correo y crea antes el registro DNS comodín
 (ver más abajo). Al final el script muestra la dirección de la consola y el token.
 
 Los puertos son 80 y 443 por defecto; otros se eligen con `--porta-http=` y `--porta-https=` (el script los recuerda). Let's Encrypt llama siempre al puerto 80 público: con otro puerto HTTP el certificado es el privado de Forgia, salvo que el puerto 80 se reenvíe a ese (`--certificato=le`). Ver el manual, 2.6.
@@ -96,12 +99,19 @@ Requisitos: un servidor Linux con Docker (al menos 4 GB de RAM para unas pocas i
 dominio.
 
 1. **DNS:** crea un registro comodín `*.odoo.tudominio.com` que apunte a la IP del servidor.
-2. **Configuración:**
+2. **Descarga:** descarga Forgia desde GitHub:
+   ```bash
+   mkdir -p forgia-backend
+   curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+     | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+   cd forgia-backend
+   ```
+3. **Configuración:**
    ```bash
    sudo mkdir -p /srv/forgia/backups
    cp .env.example .env   # luego cambia token, dominio, contraseña y correo
    ```
-3. **Arranque:**
+4. **Arranque:**
    ```bash
    docker compose up -d --build
    ```
@@ -122,16 +132,19 @@ instancias de Odoo.
 1. En DSM, instala **Container Manager** desde el Centro de paquetes.
 2. También en DSM, abre Panel de control → Terminal y SNMP y activa **SSH**. El usuario con el que
    entras debe ser administrador.
-3. Con File Station sube `forgia.tar.gz` a la carpeta compartida `docker`.
-4. Desde tu ordenador abre un terminal y ejecuta:
+3. Desde tu ordenador abre un terminal y ejecuta:
    ```bash
    ssh tuusuario@IP-DEL-NAS
-   cd /volume1/docker && tar xzf forgia.tar.gz && cd forgia-backend
+   cd /volume1/docker
+   mkdir -p forgia-backend
+   curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+     | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+   cd forgia-backend
    sudo sh install-nas.sh
    ```
    El script comprueba el NAS, crea `.env` con un token y una contraseña aleatorios, construye y
    arranca los contenedores y al final muestra la dirección de la consola y el token.
-5. Abre `http://IP-DEL-NAS:8000` e inicia sesión con el token.
+4. Abre `http://IP-DEL-NAS:8000` e inicia sesión con el token.
 
 Las instancias responden en `http://<proyecto>.<ip-con-guiones>.sslip.io:8080`, por ejemplo
 `http://acme.192-168-1-10.sslip.io:8080`. sslip.io es un DNS público que responde con la IP

@@ -75,18 +75,20 @@ http://localhost:8000/docs. Pour lancer les tests : `pytest -q`.
 
 ## Installation en une commande sur un VPS (par exemple Aruba Cloud)
 
-Il vous faut un VPS Linux avec une IP publique et les ports 22, 80 et 443 ouverts. Depuis votre
-ordinateur :
+Il vous faut un VPS Linux avec une IP publique et les ports 22, 80 et 443 ouverts. Connectez-vous
+au serveur et lancez ces commandes, qui téléchargent Forgia depuis GitHub et l'installent :
 
 ```bash
-scp forgia.tar.gz root@IP-DU-VPS:/root/
 ssh root@IP-DU-VPS
-tar xzf forgia.tar.gz && cd forgia-backend
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
 sh install-vps.sh vous@email.com
 ```
 
 Sans domaine à vous, le script utilise `<ip-avec-tirets>.sslip.io`, avec un certificat HTTPS
-valide. Pour utiliser votre domaine, passez-le en deuxième argument et créez d'abord
+valide. Pour utiliser votre domaine, ajoutez `--dominio=odoo.votredomaine.com` après l'e-mail et créez d'abord
 l'enregistrement DNS générique (voir plus bas). À la fin, le script affiche l'adresse de la console
 et le jeton.
 
@@ -99,12 +101,19 @@ domaine.
 
 1. **DNS :** créez un enregistrement générique `*.odoo.votredomaine.com` qui pointe vers l'IP du
    serveur.
-2. **Configuration :**
+2. **Téléchargement :** téléchargez Forgia depuis GitHub :
+   ```bash
+   mkdir -p forgia-backend
+   curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+     | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+   cd forgia-backend
+   ```
+3. **Configuration :**
    ```bash
    sudo mkdir -p /srv/forgia/backups
    cp .env.example .env   # puis changez jeton, domaine, mot de passe et e-mail
    ```
-3. **Démarrage :**
+4. **Démarrage :**
    ```bash
    docker compose up -d --build
    ```
@@ -126,16 +135,19 @@ instances Odoo.
 1. Dans DSM, installez **Container Manager** depuis le Centre de paquets.
 2. Toujours dans DSM, ouvrez Panneau de configuration → Terminal & SNMP et activez **SSH**.
    L'utilisateur avec lequel vous vous connectez doit être administrateur.
-3. Avec File Station, envoyez `forgia.tar.gz` dans le dossier partagé `docker`.
-4. Depuis votre ordinateur, ouvrez un terminal et lancez :
+3. Depuis votre ordinateur, ouvrez un terminal et lancez :
    ```bash
    ssh votreutilisateur@IP-DU-NAS
-   cd /volume1/docker && tar xzf forgia.tar.gz && cd forgia-backend
+   cd /volume1/docker
+   mkdir -p forgia-backend
+   curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+     | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+   cd forgia-backend
    sudo sh install-nas.sh
    ```
    Le script vérifie le NAS, crée `.env` avec un jeton et un mot de passe aléatoires, construit et
    démarre les conteneurs, puis affiche l'adresse de la console et le jeton.
-5. Ouvrez `http://IP-DU-NAS:8000` et connectez-vous avec le jeton.
+4. Ouvrez `http://IP-DU-NAS:8000` et connectez-vous avec le jeton.
 
 Les instances répondent sur `http://<projet>.<ip-avec-tirets>.sslip.io:8080`, par exemple
 `http://acme.192-168-1-10.sslip.io:8080`. sslip.io est un DNS public qui répond avec l'IP écrite

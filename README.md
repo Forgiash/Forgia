@@ -75,18 +75,21 @@ http://localhost:8000/docs. To run the tests: `pytest -q`.
 
 ## One-command install on a VPS (e.g. Aruba Cloud)
 
-You need a Linux VPS with a public IP and ports 22, 80 and 443 open. From your computer:
+You need a Linux VPS with a public IP and ports 22, 80 and 443 open. Sign in to the
+server and run these commands, which download Forgia from GitHub and install it:
 
 ```bash
-scp forgia.tar.gz root@VPS-IP:/root/
 ssh root@VPS-IP
-tar xzf forgia.tar.gz && cd forgia-backend
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
 sh install-vps.sh you@email.com
 ```
 
 Without a domain of your own, the script uses `<dashed-ip>.sslip.io`, with a valid HTTPS
-certificate. To use your own domain, pass it as the second argument and create the wildcard DNS
-record first (see below). At the end the script prints the console address and the token.
+certificate. To use your own domain, add `--dominio=odoo.yourdomain.com` after the email and
+create the wildcard DNS record first (see below). At the end the script prints the console address and the token.
 
 The ports are 80 and 443 by default; choose others with `--porta-http=` and `--porta-https=` (the script remembers them). Let's Encrypt always calls the public port 80: with another HTTP port the certificate is Forgia's private one, unless port 80 is forwarded to it (`--certificato=le`). See the manual, 2.6.
 
@@ -95,12 +98,19 @@ The ports are 80 and 443 by default; choose others with `--porta-http=` and `--p
 Requirements: a Linux server with Docker (at least 4 GB of RAM for a few instances) and a domain.
 
 1. **DNS:** create a wildcard record `*.odoo.yourdomain.com` pointing to the server IP.
-2. **Configuration:**
+2. **Download:** download Forgia from GitHub:
+   ```bash
+   mkdir -p forgia-backend
+   curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+     | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+   cd forgia-backend
+   ```
+3. **Configuration:**
    ```bash
    sudo mkdir -p /srv/forgia/backups
    cp .env.example .env   # then change token, domain, password and email
    ```
-3. **Start:**
+4. **Start:**
    ```bash
    docker compose up -d --build
    ```
@@ -120,16 +130,19 @@ and 443 stay with DSM: Forgia uses **8000** for the console and **8080** for the
 1. In DSM, install **Container Manager** from Package Center.
 2. Still in DSM, open Control Panel → Terminal and SNMP and enable **SSH**. The user you sign in
    with must be an administrator.
-3. With File Station upload `forgia.tar.gz` into the `docker` shared folder.
-4. From your computer open a terminal and run:
+3. From your computer open a terminal and run:
    ```bash
    ssh youruser@NAS-IP
-   cd /volume1/docker && tar xzf forgia.tar.gz && cd forgia-backend
+   cd /volume1/docker
+   mkdir -p forgia-backend
+   curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+     | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+   cd forgia-backend
    sudo sh install-nas.sh
    ```
    The script checks the NAS, creates `.env` with a random token and password, builds and starts
    the containers and at the end prints the console address and the token.
-5. Open `http://NAS-IP:8000` and sign in with the token.
+4. Open `http://NAS-IP:8000` and sign in with the token.
 
 Instances answer on `http://<project>.<dashed-ip>.sslip.io:8080`, for example
 `http://acme.192-168-1-10.sslip.io:8080`. sslip.io is a public DNS that answers with the IP
