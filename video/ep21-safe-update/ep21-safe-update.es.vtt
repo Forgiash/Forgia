@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:07.646
+En este episodio: actualizar Forgia sin riesgos: primero una copia de seguridad,
+luego la actualización y después las comprobaciones para ver que todo sigue funcionando.
+
+2
+00:00:07.926 --> 00:00:12.822
+Proyectos, datos y la base de datos de la consola se quedan donde están: protejámoslos con cuidado.
+
+3
+00:00:13.972 --> 00:00:19.492
+Antes de actualizar, haz una copia: en producción,
+abre la pestaña Backup y pulsa Hacer copia de producción ahora.
+
+4
+00:00:19.772 --> 00:00:28.124
+Forgia exporta la base de datos y los archivos de producción mientras la instancia sigue trabajando,
+y la barra muestra la fase, los datos escritos y el tiempo transcurrido.
+
+5
+00:00:28.404 --> 00:00:36.876
+Cuando termina, la copia está en la lista, completa, con fecha y tamaño:
+las copias programadas siguen ahí, y Restaurar aquí devuelve producción a como estaba si hace falta.
+
+6
+00:00:38.026 --> 00:00:43.258
+Luego lee las notas de la versión:
+pulsa el número de versión junto al logo para abrir Novedades de Forgia.
+
+7
+00:00:43.538 --> 00:00:51.290
+Cada versión lista qué ha cambiado, qué hay nuevo y qué hacer antes de actualizar;
+las mismas notas están en GitHub, en el changelog y en las releases.
+
+8
+00:00:52.440 --> 00:01:05.040
+La actualización en sí es sencilla: primero copia la base de datos de la consola, /srv/forgia/forgia.db,
+luego descomprime forgia.tar.gz y copia los archivos nuevos sobre los antiguos.
+
+9
+00:01:05.320 --> 00:01:12.904
+En la carpeta de Forgia ejecuta docker compose up -d --build;
+en Windows, installa-forgia.cmd lo hace todo de una vez.
+
+10
+00:01:13.184 --> 00:01:18.320
+La base de datos de la plataforma y la carpeta de datos se quedan donde están:
+solo se sustituye el código.
+
+11
+00:01:19.470 --> 00:01:26.238
+Después de actualizar, vuelve a entrar y comprueba: en Sistema,
+Estado muestra todos los contenedores en ejecución, el espacio libre y la versión.
+
+12
+00:01:26.518 --> 00:01:33.262
+Luego abre el proyecto: producción responde, las ramas están en verde,
+la última build se completó y la copia está en la lista.
+
+13
+00:01:33.542 --> 00:01:37.694
+Si quieres volver atrás, Restaurar aquí devuelve producción a como estaba antes.
+
+14
+00:01:38.844 --> 00:01:42.420
+Copia de seguridad, actualización, comprobaciones: actualizar Forgia sin riesgos.
+
+15
+00:01:42.700 --> 00:01:50.332
+Forgia es open source y gratuito: el código está en GitHub,
+en Forgiash/Forgia, y la guía en forgiash.com.
+

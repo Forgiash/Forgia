@@ -1,0 +1,69 @@
+1
+00:00:00,350 --> 00:00:07,646
+In this episode: updating Forgia without risks: a backup first,
+then the update, then the checks to see that everything still works.
+
+2
+00:00:07,926 --> 00:00:12,822
+Projects, data and the console database stay where they are: let's protect them with care.
+
+3
+00:00:13,972 --> 00:00:19,492
+Before updating, take a backup: on production, open the Backup tab and press Back up production now.
+
+4
+00:00:19,772 --> 00:00:28,124
+Forgia exports the database and the files of production while the instance keeps working,
+and the bar shows the phase, the data written and the elapsed time.
+
+5
+00:00:28,404 --> 00:00:36,876
+When it finishes, the backup is in the list, complete, with date and size:
+the scheduled backups stay there, and Restore here brings production back if needed.
+
+6
+00:00:38,026 --> 00:00:43,258
+Then read the release notes: click the version number next to the logo to open What's new in Forgia.
+
+7
+00:00:43,538 --> 00:00:51,290
+Every version lists what changed, what is new and what to do before upgrading;
+the same notes are on GitHub, in the changelog and releases.
+
+8
+00:00:52,440 --> 00:01:05,040
+The update itself is simple: first copy the console database, /srv/forgia/forgia.db,
+then unpack forgia.tar.gz and copy the new files over the old ones.
+
+9
+00:01:05,320 --> 00:01:12,904
+In the Forgia folder run docker compose up -d --build;
+on Windows, installa-forgia.cmd does everything in one go.
+
+10
+00:01:13,184 --> 00:01:18,320
+The platform database and the data folder stay where they are: only the code is replaced.
+
+11
+00:01:19,470 --> 00:01:26,238
+After the update, sign in again and check: System,
+Status shows every container running, the free space and the version.
+
+12
+00:01:26,518 --> 00:01:33,262
+Then open the project: production answers, the branches are green,
+the last build succeeded and the backup is in the list.
+
+13
+00:01:33,542 --> 00:01:37,694
+If you want to go back, Restore here brings production back to how it was before.
+
+14
+00:01:38,844 --> 00:01:42,420
+Backup, update, check: updating Forgia without risks.
+
+15
+00:01:42,700 --> 00:01:50,332
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+

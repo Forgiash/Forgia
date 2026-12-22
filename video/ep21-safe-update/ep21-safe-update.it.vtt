@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:07.646
+In questo episodio: aggiornare Forgia senza rischi: prima un backup,
+poi l'aggiornamento, poi i controlli per vedere che tutto funzioni ancora.
+
+2
+00:00:07.926 --> 00:00:12.822
+Progetti, dati e database della console restano dove sono: proteggiamoli con cura.
+
+3
+00:00:13.972 --> 00:00:19.492
+Prima di aggiornare, fai un backup: sulla produzione,
+apri la scheda Backup e premi Backup della produzione ora.
+
+4
+00:00:19.772 --> 00:00:28.124
+Forgia esporta il database e i file della produzione mentre l'istanza continua a lavorare,
+e la barra mostra la fase, i dati scritti e il tempo trascorso.
+
+5
+00:00:28.404 --> 00:00:36.876
+Quando finisce, il backup è nell'elenco, completo, con data e dimensione:
+i backup pianificati restano lì, e Ripristina qui riporta la produzione com'era se serve.
+
+6
+00:00:38.026 --> 00:00:43.258
+Poi leggi le note di rilascio:
+clicca il numero di versione accanto al logo per aprire Novità di Forgia.
+
+7
+00:00:43.538 --> 00:00:51.290
+Ogni versione elenca cosa è cambiato, cosa c'è di nuovo e cosa fare prima di aggiornare;
+le stesse note sono su GitHub, nel changelog e nelle release.
+
+8
+00:00:52.440 --> 00:01:05.040
+L'aggiornamento in sé è semplice: prima copia il database della console,
+/srv/forgia/forgia.db, poi decomprimi forgia.tar.gz e copia i nuovi file sopra i vecchi.
+
+9
+00:01:05.320 --> 00:01:12.904
+Nella cartella di Forgia esegui docker compose up -d --build;
+su Windows installa-forgia.cmd fa tutto in un colpo solo.
+
+10
+00:01:13.184 --> 00:01:18.320
+Il database della piattaforma e la cartella dati restano dove sono: viene sostituito solo il codice.
+
+11
+00:01:19.470 --> 00:01:26.238
+Dopo l'aggiornamento, entra di nuovo e controlla: in Sistema,
+Stato mostra tutti i container in esecuzione, lo spazio libero e la versione.
+
+12
+00:01:26.518 --> 00:01:33.262
+Poi apri il progetto: la produzione risponde, i branch sono verdi,
+l'ultima build è riuscita e il backup è nell'elenco.
+
+13
+00:01:33.542 --> 00:01:37.694
+Se vuoi tornare indietro, Ripristina qui riporta la produzione a com'era prima.
+
+14
+00:01:38.844 --> 00:01:42.420
+Backup, aggiornamento, controlli: aggiornare Forgia senza rischi.
+
+15
+00:01:42.700 --> 00:01:50.332
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+
