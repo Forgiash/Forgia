@@ -87,10 +87,10 @@ forgia-site/
 │       ├── covers/epNN-{it,en,fr,es}.jpg  Copertine delle schede della pagina Video, una per lingua (960×540)
 │       └── ep21-safe-update.{it,en,fr,es}.vtt  Sottotitoli selezionabili Ep. 21 (WebVTT)
 ├── manuali/
-│   ├── Forgia-Manuale-IT.pdf      Italiano, 64 pagine
-│   ├── Forgia-Manual-EN.pdf       Inglese, 64 pagine
-│   ├── Forgia-Manual-ES.pdf       Spagnolo, 66 pagine
-│   └── Forgia-Manuel-FR.pdf       Francese, 68 pagine
+│   ├── Forgia-Manuale-IT.pdf      Italiano, 65 pagine
+│   ├── Forgia-Manual-EN.pdf       Inglese, 65 pagine
+│   ├── Forgia-Manual-ES.pdf       Spagnolo, 68 pagine
+│   └── Forgia-Manuel-FR.pdf       Francese, 70 pagine
 ├── src/                           Sorgenti italiani modificabili (con data-en="...")
 └── tools/
     ├── build.py                   Genera le 24 pagine + sitemap.xml + robots.txt
@@ -181,7 +181,7 @@ In alternativa carica l'intera cartella su Netlify, Cloudflare Pages, un bucket 
 ## Manutenzione dei contenuti
 
 - I dati del confronto con Odoo.sh derivano dalla documentazione Odoo.sh 20.0 e dal README/manuale di Forgia (dicembre 2026). Se Odoo.sh cambia prezzi o funzioni, aggiorna la tabella in `src/confronto.html`.
-- I manuali PDF in `manuali/` sono copie di `c:\odoo\forgia\docs\Forgia-Manuale-IT.pdf`, `Forgia-Manual-EN.pdf`, `Forgia-Manual-ES.pdf`, `Forgia-Manuel-FR.pdf`: se rigeneri i manuali, ricopia i quattro PDF qui e aggiorna i conteggi pagine nelle schede in `src/installazione.html` (64, 64, 66, 68).
+- I manuali PDF in `manuali/` sono copie di `c:\odoo\forgia\docs\Forgia-Manuale-IT.pdf`, `Forgia-Manual-EN.pdf`, `Forgia-Manual-ES.pdf`, `Forgia-Manuel-FR.pdf`: se rigeneri i manuali, ricopia i quattro PDF qui e aggiorna i conteggi pagine nelle schede in `src/installazione.html` (65, 65, 68, 70).
 - Se cambi logo o colori, modifica `assets/logo.svg` e le variabili in cima a `assets/style.css`; per l'immagine social rilancia `python tools/make_og.py`.
 - Il trailer «Forgia in 60 secondi» (`forgia-in-60-seconds.*`, prodotto da `c:\odoo\forgia\video\tools\assemble_trailer.py` e `make_srt_trailer.py`) è il video della home (sezione `#video`: `#trailerVideo` con `#trailerSubs`, quattro `<track>` IT/EN/FR/ES, default = lingua del sito) e la prima scheda della pagina Video (`#trailer`, copertina `covers/trailer-{lingua}.jpg`, player condiviso `#epPlayer`); i dati strutturati `#trailer` sono generati da `tools/build.py` per home e pagina Video. La versione per LinkedIn con sottotitoli inglesi incisi (`forgia-in-60-seconds-linkedin.mp4`) resta in `c:\odoo\forgia\video\trailer-forgia-in-60-seconds\`.
 - Il video tutorial Ep. 01 è incorporato in `src/installazione.html` (sezione `#video`) con `<video>` e quattro `<track>` (IT/EN/FR/ES); il selettore `#ep01Subs` sotto il player sceglie la lingua dei sottotitoli e `assets/app.js` attiva di default quella del sito. I file (MP4, poster, VTT) stanno in `assets/video/` e sono prodotti da `c:\odoo\forgia\video` (`tools/make_srt.py` genera SRT per YouTube e VTT per il sito). Il video è in inglese con audio inglese; i sottotitoli sono nelle quattro lingue.

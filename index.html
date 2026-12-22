@@ -698,10 +698,11 @@
         <h2>Pronto a forgiare la tua istanza?</h2>
         <p>Una VPS Linux con Docker, un dominio e un comando. La console ti guida dal primo progetto al primo backup.</p>
         <div class="code-wrap">
-          <pre class="code" id="homeInstall"><code><span class="c"># on the VPS</span>
-scp forgia.tar.gz root@IP-DELLA-VPS:/root/
-ssh root@IP-DELLA-VPS
-tar xzf forgia.tar.gz &amp;&amp; cd forgia-backend
+          <pre class="code" id="homeInstall"><code>ssh root@IP-DELLA-VPS
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
 sh install-vps.sh <span class="a">tua@email.it</span></code></pre>
           <button class="copy-btn" type="button" data-copy="#homeInstall" data-copied="Copiato" data-copy-fail="Premi Ctrl+C">Copia</button>
         </div>

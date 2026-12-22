@@ -188,6 +188,11 @@
         <div class="section-head reveal">
           <span class="kicker">Installation</span>
           <h2>Choose your path.</h2>
+          <p>Forgia is downloaded from GitHub: the commands below do it for you. If you prefer, download the archive or browse the published versions.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz">Download Forgia</a>
+            <a class="btn btn-ghost" href="https://github.com/Forgiash/Forgia/releases" target="_blank" rel="noopener">Published versions</a>
+          </div>
         </div>
 
         <div class="tabs reveal" data-tabs role="tablist" aria-label="Installation">
@@ -198,16 +203,21 @@
         </div>
 
         <div class="tab-panel reveal" data-panel="vps">
-          <p>On a Linux VPS with a public IP and ports 22, 80 and 443 open, from your computer:</p>
+          <p>On a Linux VPS with a public IP and ports 22, 80 and 443 open, connect over SSH, then download Forgia from GitHub and run the installer:</p>
           <div class="code-wrap">
-            <pre class="code" id="codeVps"><code><span class="c"># copy the archive and run the installer</span>
-scp forgia.tar.gz root@IP-DELLA-VPS:/root/
-ssh root@IP-DELLA-VPS
-tar xzf forgia.tar.gz &amp;&amp; cd forgia-backend
+            <pre class="code" id="codeVps"><code>ssh root@IP-DELLA-VPS
+
+<span class="c"># download Forgia from GitHub</span>
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
+
+<span class="c"># run the installer</span>
 sh install-vps.sh <span class="a">tua@email.it</span>
 
 <span class="c"># with your own domain (create the wildcard DNS record first)</span>
-sh install-vps.sh <span class="a">tua@email.it</span> <span class="g">odoo.tuodominio.it</span></code></pre>
+sh install-vps.sh <span class="a">tua@email.it</span> <span class="g">--dominio=odoo.tuodominio.it</span></code></pre>
             <button class="copy-btn" type="button" data-copy="#codeVps" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button>
           </div>
           <p class="note">Without a domain, the installer uses your-ip.sslip.io with a valid HTTPS certificate. At the end it prints the console address and the admin token.</p>
@@ -217,6 +227,10 @@ sh install-vps.sh <span class="a">tua@email.it</span> <span class="g">odoo.tuodo
           <p>On any Linux server with Docker and a domain, create the folders, edit the settings and start the stack:</p>
           <div class="code-wrap">
             <pre class="code" id="codeManual"><code><span class="c"># DNS: a wildcard record *.odoo.tuodominio.it -> your server IP</span>
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
 sudo mkdir -p /srv/forgia/backups
 cp .env.example .env      <span class="c"># set token, domain, password, email</span>
 docker compose up -d --build</code></pre>
@@ -229,9 +243,14 @@ docker compose up -d --build</code></pre>
         <div class="tab-panel" data-panel="nas" hidden>
           <p>Synology with Container Manager, an x86_64 or arm64 processor and at least 4 GB of RAM. Ports 80 and 443 stay with DSM: Forgia uses 8000 for the console and 8080 for Odoo instances.</p>
           <div class="code-wrap">
-            <pre class="code" id="codeNas"><code><span class="c"># upload forgia.tar.gz to the docker shared folder first</span>
-ssh tuoutente@IP-DEL-NAS
-cd /volume1/docker &amp;&amp; tar xzf forgia.tar.gz &amp;&amp; cd forgia-backend
+            <pre class="code" id="codeNas"><code>ssh tuoutente@IP-DEL-NAS
+cd /volume1/docker
+
+<span class="c"># download Forgia from GitHub</span>
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
 sudo sh install-nas.sh</code></pre>
             <button class="copy-btn" type="button" data-copy="#codeNas" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button>
           </div>
@@ -426,25 +445,25 @@ curl -X POST $API/branches/1/builds \
           <a class="card reveal" href="../manuali/Forgia-Manuale-IT.pdf">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h6"/></svg></div>
             <h3>Italian manual</h3>
-            <p>64 pages: from installation to the API reference, with screenshots and troubleshooting.</p>
+            <p>65 pages: from installation to the API reference, with screenshots and troubleshooting.</p>
             <span class="btn btn-ghost btn-sm mt-2">Open the PDF</span>
           </a>
           <a class="card reveal" href="../manuali/Forgia-Manual-EN.pdf">
             <div class="icon icon-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h6"/></svg></div>
             <h3>English manual</h3>
-            <p>64 pages: the same content in English, for international teams.</p>
+            <p>65 pages: the same content in English, for international teams.</p>
             <span class="btn btn-ghost btn-sm mt-2">Open the PDF</span>
           </a>
           <a class="card reveal" href="../manuali/Forgia-Manual-ES.pdf">
             <div class="icon icon-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h6"/></svg></div>
             <h3>Spanish manual</h3>
-            <p>66 pages: the complete manual in Spanish.</p>
+            <p>68 pages: the complete manual in Spanish.</p>
             <span class="btn btn-ghost btn-sm mt-2">Open the PDF</span>
           </a>
           <a class="card reveal" href="../manuali/Forgia-Manuel-FR.pdf">
             <div class="icon icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h6"/></svg></div>
             <h3>French manual</h3>
-            <p>69 pages: the complete manual in French.</p>
+            <p>70 pages: the complete manual in French.</p>
             <span class="btn btn-ghost btn-sm mt-2">Open the PDF</span>
           </a>
         </div>

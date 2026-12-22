@@ -546,6 +546,7 @@ code, pre, kbd { font-family: var(--font-mono); }
   gap: 56px;
   align-items: center;
 }
+.split > * { min-width: 0; }
 .split + .split { margin-top: 78px; }
 .split.reverse .split-text { order: 2; }
 .split-text h2 { margin-bottom: 16px; }
