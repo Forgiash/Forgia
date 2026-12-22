@@ -1,0 +1,75 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:03.806
+Dans cet épisode : l'API de Forgia et comment l'automatiser.
+
+2
+00:00:04.086 --> 00:00:10.734
+Nous listons les projets, créons une branche, lançons une build,
+suivons son journal par WebSocket et exécutons une commande dans le shell de la branche.
+
+3
+00:00:11.884 --> 00:00:21.172
+Tout ce que fait la console passe par une API REST ; chaque requête porte un en-tête Authorization avec le jeton d'urgence,
+ou avec un jeton de session de l'endpoint de connexion.
+
+4
+00:00:21.452 --> 00:00:26.492
+Ici nous listons les projets : un appel GET renvoie acme-erp et ses branches.
+
+5
+00:00:27.642 --> 00:00:33.930
+Maintenant nous créons une branche de développement avec une requête POST :
+Forgia met sa build en file et répond tout de suite avec la nouvelle branche.
+
+6
+00:00:34.210 --> 00:00:39.322
+Les mêmes endpoints peuvent reconstruire une branche,
+faire une sauvegarde, la restaurer ou mettre en production.
+
+7
+00:00:40.472 --> 00:00:45.080
+Et chaque endpoint est documenté sur docs de votre installation, où vous pouvez l'essayer.
+
+8
+00:00:46.230 --> 00:00:52.494
+Pour reconstruire une branche, faites un POST sur son endpoint builds :
+la réponse est une build en file, et le travail continue en arrière-plan.
+
+9
+00:00:52.774 --> 00:01:00.790
+Ouvrir le WebSocket de la build, avec le jeton dans la query string,
+envoie le journal produit jusqu'ici, puis chaque nouvelle ligne en direct, jusqu'à la fin de la build.
+
+10
+00:01:01.070 --> 00:01:04.670
+Aucun polling : c'est le même flux que celui affiché par la console.
+
+11
+00:01:05.820 --> 00:01:12.876
+L'API a aussi un WebSocket pour le shell de la branche :
+envoyez une commande par message et lisez le code de sortie et la sortie.
+
+12
+00:01:13.156 --> 00:01:17.524
+Ici la version d'Odoo et une requête psql s'exécutent dans le conteneur de la branche.
+
+13
+00:01:18.674 --> 00:01:23.330
+De retour dans la console, la nouvelle branche et sa build sont ici,
+avec les mêmes lignes de journal.
+
+14
+00:01:23.610 --> 00:01:27.522
+Les actions du jeton sont dans le journal d'activité, comme tout autre changement.
+
+15
+00:01:28.672 --> 00:01:32.440
+Dans le prochain épisode : Forgia comparée à Odoo.sh.
+
+16
+00:01:32.720 --> 00:01:40.352
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

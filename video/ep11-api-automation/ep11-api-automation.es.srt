@@ -1,0 +1,72 @@
+1
+00:00:00,350 --> 00:00:03,806
+En este episodio: la API de Forgia y cómo automatizarla.
+
+2
+00:00:04,086 --> 00:00:10,734
+Listamos los proyectos, creamos una rama, lanzamos una build,
+seguimos su log por WebSocket y ejecutamos un comando en la shell de la rama.
+
+3
+00:00:11,884 --> 00:00:21,172
+Todo lo que hace la consola pasa por una API REST; cada solicitud lleva una cabecera Authorization con el token de emergencia,
+o con un token de sesión del endpoint de inicio de sesión.
+
+4
+00:00:21,452 --> 00:00:26,492
+Aquí listamos los proyectos: una llamada GET devuelve acme-erp y sus ramas.
+
+5
+00:00:27,642 --> 00:00:33,930
+Ahora creamos una rama de desarrollo con una solicitud POST:
+Forgia pone su build en cola y responde enseguida con la nueva rama.
+
+6
+00:00:34,210 --> 00:00:39,322
+Los mismos endpoints pueden reconstruir una rama,
+hacer una copia de seguridad, restaurarla o pasar a producción.
+
+7
+00:00:40,472 --> 00:00:45,080
+Y cada endpoint está documentado en docs de tu instalación, donde puedes probarlo.
+
+8
+00:00:46,230 --> 00:00:52,494
+Para reconstruir una rama, haz un POST a su endpoint builds:
+la respuesta es una build en cola, y el trabajo sigue en segundo plano.
+
+9
+00:00:52,774 --> 00:01:00,790
+Abrir el WebSocket de la build, con el token en la query string,
+envía el log producido hasta ahora y después cada nueva línea en directo, hasta que termina la build.
+
+10
+00:01:01,070 --> 00:01:04,670
+Sin polling: es el mismo flujo que muestra la consola.
+
+11
+00:01:05,820 --> 00:01:12,876
+La API también tiene un WebSocket para la shell de la rama:
+envía un comando por mensaje y lee el código de salida y la salida.
+
+12
+00:01:13,156 --> 00:01:17,524
+Aquí la versión de Odoo y una consulta psql se ejecutan dentro del contenedor de la rama.
+
+13
+00:01:18,674 --> 00:01:23,330
+De vuelta en la consola, la nueva rama y su build están aquí, con las mismas líneas de log.
+
+14
+00:01:23,610 --> 00:01:27,522
+Las acciones del token están en el registro de actividad, como cualquier otro cambio.
+
+15
+00:01:28,672 --> 00:01:32,440
+En el próximo episodio: Forgia comparada con Odoo.sh.
+
+16
+00:01:32,720 --> 00:01:40,352
+Forgia es open source y gratuito: el código está en GitHub,
+en Forgiash/Forgia, y la guía en forgiash.com.
+

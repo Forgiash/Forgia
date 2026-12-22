@@ -1,0 +1,71 @@
+1
+00:00:00,350 --> 00:00:03,806
+In this episode: the Forgia API, and how to automate it.
+
+2
+00:00:04,086 --> 00:00:10,734
+We'll list projects, create a branch, start a build,
+follow its log over a WebSocket and run a command in the branch shell.
+
+3
+00:00:11,884 --> 00:00:21,172
+Everything the console does goes through a REST API;
+each request carries an Authorization header with the emergency token, or with a session token from the login endpoint.
+
+4
+00:00:21,452 --> 00:00:26,492
+Here we list the projects: one GET call returns acme-erp and its branches.
+
+5
+00:00:27,642 --> 00:00:33,930
+Now we create a development branch with a POST request:
+Forgia queues its build and answers at once with the new branch.
+
+6
+00:00:34,210 --> 00:00:39,322
+The same endpoints can rebuild a branch, take a backup, restore it or promote to production.
+
+7
+00:00:40,472 --> 00:00:45,080
+And every endpoint is documented at docs of your installation, where you can try it out.
+
+8
+00:00:46,230 --> 00:00:52,494
+To rebuild a branch, POST to its builds endpoint:
+the answer is a queued build, and the work goes on in the background.
+
+9
+00:00:52,774 --> 00:01:00,790
+Opening the WebSocket of the build, with the token in the query string,
+sends the log produced so far, then every new line live, until the build ends.
+
+10
+00:01:01,070 --> 00:01:04,670
+No polling needed: it is the same stream the console shows.
+
+11
+00:01:05,820 --> 00:01:12,876
+The API also has a WebSocket for the branch shell:
+send one command per message and read the exit code and the output.
+
+12
+00:01:13,156 --> 00:01:17,524
+Here the Odoo version and a psql query run inside the branch container.
+
+13
+00:01:18,674 --> 00:01:23,330
+Back in the console, the new branch and its build are here, with the same log lines.
+
+14
+00:01:23,610 --> 00:01:27,522
+The token's actions are in the activity log, like every other change.
+
+15
+00:01:28,672 --> 00:01:32,440
+In the next episode: Forgia compared with Odoo.sh.
+
+16
+00:01:32,720 --> 00:01:40,352
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+
