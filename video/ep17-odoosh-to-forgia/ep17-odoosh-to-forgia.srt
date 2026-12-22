@@ -1,0 +1,77 @@
+1
+00:00:00,350 --> 00:00:08,054
+In this episode: moving an Odoo instance from Odoo.sh to Forgia:
+code, database and files, into a new project.
+
+2
+00:00:08,334 --> 00:00:14,742
+We'll create the project from GitHub, import the Odoo.sh zip,
+and check the data in a staging branch.
+
+3
+00:00:15,892 --> 00:00:23,764
+Your Odoo.sh instance already lives in a GitHub repository:
+in Forgia, press New project and connect that repository.
+
+4
+00:00:24,044 --> 00:00:29,540
+Choose a name, the Odoo version, Community or Enterprise, and the production branch, usually main.
+
+5
+00:00:29,820 --> 00:00:37,356
+A GitHub token is enough for private code:
+Forgia builds production from your repository, with staging, backups and domains.
+
+6
+00:00:38,506 --> 00:00:44,914
+Before touching production, create a staging branch:
+it starts from a neutralized copy of the new production database.
+
+7
+00:00:45,194 --> 00:00:48,890
+Then open System, and the Import from Odoo.sh tab.
+
+8
+00:00:50,040 --> 00:00:58,536
+In Odoo.sh open Backups, pick a backup and press Download,
+choosing the testing option: you get a zip with the database and the attachments.
+
+9
+00:00:58,816 --> 00:01:04,984
+Here press Upload a zip and import, select the file,
+and choose the target branch: staging, not production.
+
+10
+00:01:05,264 --> 00:01:12,440
+Press Continue: the console sums up what will be replaced and asks for confirmation;
+the zip is deleted from the server after the import.
+
+11
+00:01:12,720 --> 00:01:19,992
+The upload goes in 8 megabyte chunks, with a bar, speed and time left;
+if the connection drops, it resumes from where it got to.
+
+12
+00:01:20,272 --> 00:01:28,768
+Then Forgia restores the dump, copies the attachments, neutralizes the database,
+updates the modules and starts the service; the log shows every step.
+
+13
+00:01:29,918 --> 00:01:38,510
+When the build is green, open the branch:
+the database and files of your Odoo.sh instance are there, neutralized, so no email leaves.
+
+14
+00:01:38,790 --> 00:01:45,030
+When the data is right,
+import the same zip into production and point your domain to Forgia: the move is done.
+
+15
+00:01:46,180 --> 00:01:51,508
+Code, database and files: from Odoo.sh to Forgia, without starting over.
+
+16
+00:01:51,788 --> 00:01:59,420
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+
