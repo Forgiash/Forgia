@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 Maurizio Girometti
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Publishes the GitHub release of a version, with the notes in four languages and the PDF manuals.
+# To release: set app/version.py, write the CHANGELOG files, push main, then push the tag vX.Y.Z.
+# A push to main only fills in a missing release: without the tag, or if the release exists, it does nothing.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'Forgiash/Forgia'   # not in the copies of the repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version() { sed -n 's/^VERSION = "\([0-9.]*\)"$/\1/p' app/version.py; }
+          if [ "$GITHUB_REF_TYPE" = tag ]; then TAG="$GITHUB_REF_NAME"; else TAG="v$(version)"; fi
+          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "No tag $TAG yet: nothing to publish."; exit 0
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."; exit 0
+          fi
+          git checkout -q --detach "refs/tags/$TAG"
+          V="${TAG#v}"
+          if [ "$(version)" != "$V" ]; then
+            echo "::error::app/version.py says $(version), the tag says $V"; exit 1
+          fi
+          # the section of this version from each CHANGELOG
+          for item in "English:CHANGELOG.md" "Italiano:CHANGELOG.it.md" "Español:CHANGELOG.es.md" "Français:CHANGELOG.fr.md"; do
+            text="$(awk -v v="$V" '/^## /{on = ($2 == v); next} on' "${item#*:}")"
+            if [ -z "$text" ]; then echo "::error::${item#*:} has no notes for $V"; exit 1; fi
+            printf '## %s\n%s\n\n' "${item%%:*}" "$text"
+          done > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --verify-tag --title "Forgia $V" --notes-file "$RUNNER_TEMP/notes.md" docs/Forgia-Man*.pdf
