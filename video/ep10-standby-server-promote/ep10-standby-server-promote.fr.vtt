@@ -1,0 +1,69 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.334
+Dans cet épisode : le serveur de secours et comment le promouvoir, sur Forgia.
+
+2
+00:00:04.614 --> 00:00:12.582
+Nous installons un serveur de secours sur un second VPS,
+le regardons répliquer la base de données et copier les fichiers, puis le promouvons quand le principal est arrêté.
+
+3
+00:00:13.732 --> 00:00:23.716
+Dans System, Standby server, Forgia l'explique : un second VPS, idéalement dans un autre datacenter,
+garde une réplique en streaming de la base de données et une copie des fichiers.
+
+4
+00:00:23.996 --> 00:00:36.668
+Saisissez l'IP du nouveau VPS et son mot de passe root : Forgia se connecte une fois avec le mot de passe, ajoute sa propre clé SSH,
+s'installe comme serveur de secours, copie les fichiers et la base de données et démarre la réplication.
+
+5
+00:00:36.948 --> 00:00:43.932
+Les étapes et le journal défilent dans l'onglet ; une fois terminé,
+le secours affiche la réplication en streaming et la copie des fichiers réussie.
+
+6
+00:00:45.082 --> 00:00:52.762
+De retour dans l'onglet Standby server, vous choisissez la fréquence de copie des fichiers,
+mettez le secours à jour après une mise à jour de Forgia, ou le déconnectez.
+
+7
+00:00:53.042 --> 00:00:59.234
+Si ce serveur s'arrête, ouvrez la console du secours,
+cliquez sur Promote, puis déplacez l'enregistrement DNS vers son IP.
+
+8
+00:01:00.384 --> 00:01:07.920
+Ceci est la console du serveur de secours : jusqu'à sa promotion, il ne démarre aucune instance ;
+il affiche la réplication, la dernière copie des fichiers et le domaine.
+
+9
+00:01:08.200 --> 00:01:10.912
+Pour confirmer, tapez PROMOTE et cliquez sur Promote.
+
+10
+00:01:11.192 --> 00:01:18.656
+Le secours arrête la copie automatique, isole l'ancien principal s'il répond encore,
+promeut Postgres et démarre Forgia complète.
+
+11
+00:01:18.936 --> 00:01:23.976
+Chaque instance redémarre avec les données répliquées,
+la production d'abord, sous forme de build failover.
+
+12
+00:01:24.256 --> 00:01:34.576
+Cela prend quelques minutes : vous perdez au plus quelques secondes de données de la base et les pièces jointes arrivées après la dernière copie,
+puis les utilisateurs reviennent quand le DNS pointe vers la nouvelle IP.
+
+13
+00:01:35.726 --> 00:01:38.846
+Dans le prochain épisode : l'API et l'automatisation.
+
+14
+00:01:39.126 --> 00:01:46.758
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

@@ -1,0 +1,66 @@
+1
+00:00:00,350 --> 00:00:04,334
+In questo episodio: il server di riserva e come promuoverlo, su Forgia.
+
+2
+00:00:04,614 --> 00:00:12,582
+Installiamo una riserva su una seconda VPS, la vediamo replicare il database e copiare i file,
+poi la promuoviamo quando il principale è fermo.
+
+3
+00:00:13,732 --> 00:00:23,716
+In System, Standby server, Forgia lo spiega: una seconda VPS, meglio in un altro datacenter,
+tiene una replica in streaming del database e una copia dei file.
+
+4
+00:00:23,996 --> 00:00:36,668
+Scrivi l'IP della nuova VPS e la sua password di root: Forgia entra una volta con la password,
+aggiunge la propria chiave SSH, si installa come riserva, copia file e database e avvia la replica.
+
+5
+00:00:36,948 --> 00:00:43,932
+I passi e il log scorrono nella scheda;
+a fine installazione la riserva mostra la replica in streaming e la copia dei file riuscita.
+
+6
+00:00:45,082 --> 00:00:52,762
+Tornati nella scheda Standby server scegli ogni quanto copiare i file,
+aggiorni la riserva dopo un aggiornamento di Forgia, oppure la scolleghi.
+
+7
+00:00:53,042 --> 00:00:59,234
+Se questo server si ferma, apri la console della riserva,
+premi Promote e poi sposta il record DNS sul suo IP.
+
+8
+00:01:00,384 --> 00:01:07,920
+Questa è la console della riserva: finché non viene promossa non avvia nessuna istanza;
+mostra la replica, l'ultima copia dei file e il dominio.
+
+9
+00:01:08,200 --> 00:01:10,912
+Per confermare scrivi PROMOTE e premi Promote.
+
+10
+00:01:11,192 --> 00:01:18,656
+La riserva ferma la copia automatica, isola il vecchio principale se risponde ancora,
+promuove Postgres e avvia Forgia completa.
+
+11
+00:01:18,936 --> 00:01:23,976
+Ogni istanza riparte con i dati replicati, prima la produzione, come build failover.
+
+12
+00:01:24,256 --> 00:01:34,576
+Ci vogliono pochi minuti: perdi al massimo pochi secondi di dati del database e gli allegati arrivati dopo l'ultima copia dei file;
+gli utenti tornano quando il DNS punta al nuovo IP.
+
+13
+00:01:35,726 --> 00:01:38,846
+Nel prossimo episodio: l'API e l'automazione.
+
+14
+00:01:39,126 --> 00:01:46,758
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+

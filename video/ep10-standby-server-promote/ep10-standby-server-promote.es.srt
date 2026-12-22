@@ -1,0 +1,66 @@
+1
+00:00:00,350 --> 00:00:04,334
+En este episodio: el servidor de reserva y cómo promoverlo, en Forgia.
+
+2
+00:00:04,614 --> 00:00:12,582
+Instalamos una reserva en una segunda VPS, la vemos replicar la base de datos y copiar los archivos,
+y después la promovemos cuando el principal está parado.
+
+3
+00:00:13,732 --> 00:00:23,716
+En System, Standby server, Forgia lo explica: una segunda VPS, mejor en otro centro de datos,
+mantiene una réplica en streaming de la base de datos y una copia de los archivos.
+
+4
+00:00:23,996 --> 00:00:36,668
+Escribe la IP de la nueva VPS y su contraseña de root: Forgia entra una vez con la contraseña,
+añade su propia clave SSH, se instala como reserva, copia archivos y base de datos y arranca la réplica.
+
+5
+00:00:36,948 --> 00:00:43,932
+Los pasos y el log se desplazan en la pestaña; al terminar,
+la reserva muestra la réplica en streaming y la copia de los archivos correcta.
+
+6
+00:00:45,082 --> 00:00:52,762
+De vuelta en la pestaña Standby server eliges cada cuánto se copian los archivos,
+actualizas la reserva tras una actualización de Forgia o la desconectas.
+
+7
+00:00:53,042 --> 00:00:59,234
+Si este servidor se para, abre la consola de la reserva,
+pulsa Promote y después mueve el registro DNS a su IP.
+
+8
+00:01:00,384 --> 00:01:07,920
+Esta es la consola de la reserva: hasta que se promueve no arranca ninguna instancia;
+muestra la réplica, la última copia de archivos y el dominio.
+
+9
+00:01:08,200 --> 00:01:10,912
+Para confirmar escribe PROMOTE y pulsa Promote.
+
+10
+00:01:11,192 --> 00:01:18,656
+La reserva detiene la copia automática, aísla al antiguo principal si aún responde,
+promueve Postgres y arranca Forgia completa.
+
+11
+00:01:18,936 --> 00:01:23,976
+Cada instancia se reinicia con los datos replicados, primero producción, como build failover.
+
+12
+00:01:24,256 --> 00:01:34,576
+Tarda unos minutos: como mucho pierdes unos segundos de datos de la base de datos y los adjuntos llegados tras la última copia;
+los usuarios vuelven cuando el DNS apunta a la nueva IP.
+
+13
+00:01:35,726 --> 00:01:38,846
+En el próximo episodio: la API y la automatización.
+
+14
+00:01:39,126 --> 00:01:46,758
+Forgia es open source y gratuito: el código está en GitHub,
+en Forgiash/Forgia, y la guía en forgiash.com.
+

@@ -1,0 +1,65 @@
+1
+00:00:00,350 --> 00:00:04,334
+In this episode: the standby server, and how to promote it, on Forgia.
+
+2
+00:00:04,614 --> 00:00:12,582
+We'll install a standby on a second VPS, watch it replicate the database and copy the files,
+then promote it when the primary is down.
+
+3
+00:00:13,732 --> 00:00:23,716
+In System, Standby server, Forgia explains it: a second VPS, ideally in another datacenter,
+keeps a streaming replica of the database and a copy of the files.
+
+4
+00:00:23,996 --> 00:00:36,668
+Enter the new VPS's IP and its root password: Forgia logs in once with the password, adds its own SSH key,
+installs itself as a standby, copies the files and the database and starts the replication.
+
+5
+00:00:36,948 --> 00:00:43,932
+The steps and the log scroll in the tab; when it is done,
+the standby shows replication streaming and a successful file copy.
+
+6
+00:00:45,082 --> 00:00:52,762
+Back in the Standby server tab you choose how often the files are copied,
+update the standby after a Forgia update, or disconnect it.
+
+7
+00:00:53,042 --> 00:00:59,234
+If this server stops, open the standby's console, press Promote, then move the DNS record to its IP.
+
+8
+00:01:00,384 --> 00:01:07,920
+This is the standby's console: until it is promoted it starts no instance;
+it shows the replication, the last file copy and the domain.
+
+9
+00:01:08,200 --> 00:01:10,912
+To confirm, type PROMOTE and press Promote.
+
+10
+00:01:11,192 --> 00:01:18,656
+The standby stops the automatic copy, isolates the old primary if it still answers,
+promotes Postgres and starts the full Forgia.
+
+11
+00:01:18,936 --> 00:01:23,976
+Every instance restarts with the replicated data, production first, as a failover build.
+
+12
+00:01:24,256 --> 00:01:34,576
+It takes a few minutes: at most you lose a few seconds of database data and the attachments added after the last file copy,
+then users are back when the DNS points to the new IP.
+
+13
+00:01:35,726 --> 00:01:38,846
+In the next episode: the API and automation.
+
+14
+00:01:39,126 --> 00:01:46,758
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+
