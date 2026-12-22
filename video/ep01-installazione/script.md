@@ -65,7 +65,7 @@ In this first episode we install Forgia on a Linux VPS in four commands, then si
 🔗 Links
 Website: https://forgiash.com/en/
 Installation guide: https://forgiash.com/en/install.html
-Source code (GitHub): https://github.com/gm139/Forgia
+Source code (GitHub): https://github.com/Forgiash/Forgia
 
 📌 Commands
 scp forgia.tar.gz root@IP-DELLA-VPS:/root/

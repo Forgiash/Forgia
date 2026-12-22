@@ -59,7 +59,7 @@ Forgia is open source and 100% free Odoo hosting: production, staging and develo
 Website: https://forgiash.com/en/
 All tutorials: https://forgiash.com/en/videos.html
 Installation guide: https://forgiash.com/en/install.html
-Source code (GitHub): https://github.com/gm139/Forgia
+Source code (GitHub): https://github.com/Forgiash/Forgia
 
 🎬 Episode 1 — Install Forgia in 4 commands: https://forgiash.com/en/install.html#video
 🎬 Episode 2 — Your first project and deploy from GitHub: https://forgiash.com/en/videos.html#ep02

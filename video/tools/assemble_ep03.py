@@ -137,7 +137,7 @@ def chrome(img, label_badge, idx, total):
     x0 = x1 - tw - 44
     d.rounded_rectangle((x0, 50, x1, 88), radius=19, fill=PAPER, outline=LINE, width=2)
     d.text((x0 + 22, 57), label_badge, font=f, fill=ACCENT_D)
-    d.text((64, h - 52), "forgiash.com  ·  github.com/gm139/Forgia", font=font(SANS, 19), fill=MUTED)
+    d.text((64, h - 52), "forgiash.com  ·  github.com/Forgiash/Forgia", font=font(SANS, 19), fill=MUTED)
     page = f"{idx:02d} / {total:02d}"
     f2 = font(SANS_B, 19)
     d.text((w - 64 - d.textlength(page, font=f2), h - 53), page, font=f2, fill=MUTED)
@@ -200,7 +200,7 @@ def make_end():
     cards = [
         ("Next episode", "Ep. 04 · Odoo updates and migration", "Changelog, test migration and the guided production upgrade."),
         ("All tutorials", "forgiash.com/video.html", "The whole Forgia video series, with subtitles in four languages."),
-        ("Source code", "github.com/gm139/Forgia", "Open source: read it, download it, adapt it."),
+        ("Source code", "github.com/Forgiash/Forgia", "Open source: read it, download it, adapt it."),
     ]
     cw, gx, y0 = 458, 24, 430
     for i, (title, link, desc) in enumerate(cards):
