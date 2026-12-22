@@ -22,6 +22,7 @@ from .auth import (Actor, _bearer, _ip, audit, check_password, end_sessions, has
 from .config import settings
 from .db import get_session
 from .models import USER_KINDS, AuditEvent, ProjectMember, SshKey, User, UserSession, utcnow
+from .version import VERSION
 
 router = APIRouter(prefix="/api")
 
@@ -165,7 +166,8 @@ def login(data: LoginIn, request: Request, s: Session = Depends(get_session)):
 def me(actor: Actor = Depends(require_token), s: Session = Depends(get_session)):
     u = s.get(User, actor.user_id) if actor.user_id else None
     return {"username": actor.username, "role": actor.role, "emergency": actor.emergency,
-            "totp_enabled": bool(u and u.totp_enabled), "github_login": u.github_login if u else None}
+            "totp_enabled": bool(u and u.totp_enabled), "github_login": u.github_login if u else None,
+            "version": VERSION}
 
 
 @router.post("/auth/logout", status_code=204)

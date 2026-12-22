@@ -2,6 +2,8 @@
 
 [Italiano](README.it.md) · [English](README.md) · **Español** · [Français](README.fr.md)
 
+**Versión actual: 1.1.2** · [Novedades](CHANGELOG.es.md) · [Releases](https://github.com/Forgiash/Forgia/releases)
+
 Backend de una plataforma al estilo de Odoo.sh / EasyInstance: crea instancias de Odoo en
 contenedores Docker, las conecta a un repositorio de GitHub, las reconstruye en cada push, gestiona
 producción, staging y desarrollo, y se ocupa de las copias de seguridad y las restauraciones.
@@ -307,12 +309,13 @@ app/
   assistant.py asistente del manual (busqueda en las secciones, modelos de varios proveedores)
   register.py  registro opcional para las actualizaciones (solo con consentimiento)
   sshgate.py   SSH para colaboradores (claves, roles, comandos de Odoo listos)
+  version.py   número de versión (la consola lo muestra junto al logotipo)
 tests/         tests de extremo a extremo en modo simulado
 ```
 
 ## Documentación
 
-En `docs/` hay cuatro manuales de usuario completos, de 57-61 páginas cada uno:
+En `docs/` hay cuatro manuales de usuario completos, de 64-69 páginas cada uno:
 
 - `docs/Forgia-Manual-ES.pdf`: español
 - `docs/Forgia-Manual-EN.pdf`: inglés

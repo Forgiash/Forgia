@@ -3355,3 +3355,20 @@ def test_registration(c):
         assert c.delete("/api/system/register", headers=H).status_code == 400
     finally:
         settings.register_url = orig
+
+
+def test_version_and_release_notes(c):
+    """The number in the API, in the console's release notes and in the four changelogs is the same."""
+    import re
+    from pathlib import Path
+
+    from app.version import VERSION
+    assert c.get("/openapi.json").json()["info"]["version"] == VERSION
+    assert c.get("/api/auth/me", headers=H).json()["version"] == VERSION
+    assert "version" not in c.get("/api/health").json()
+    root = Path(__file__).resolve().parent.parent
+    web = (root / "web/index.html").read_text(encoding="utf-8")
+    assert re.search(r"const NEWS=\[\{v:'([^']+)'", web).group(1) == VERSION
+    for name in ("CHANGELOG.md", "CHANGELOG.it.md", "CHANGELOG.es.md", "CHANGELOG.fr.md"):
+        log = (root / name).read_text(encoding="utf-8")
+        assert re.search(r"^## (\S+) - ", log, re.M).group(1) == VERSION, name

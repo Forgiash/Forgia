@@ -14,6 +14,7 @@ from .db import SessionLocal, add_missing_columns, engine
 from .models import Base
 from .runtime import get_runtime
 from .tasks import spawn
+from .version import VERSION
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("forgia")
@@ -66,7 +67,7 @@ async def lifespan(_app: FastAPI):
         renew.cancel()
 
 
-app = FastAPI(title="Forgia", version="0.1.0", lifespan=lifespan,
+app = FastAPI(title="Forgia", version=VERSION, lifespan=lifespan,
               description="Hosting gestito per Odoo: progetti, branch, build, backup.")
 @app.get("/api/tls/ca.crt", include_in_schema=False)
 def forgia_ca():

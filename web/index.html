@@ -42,6 +42,8 @@ body{display:flex;flex-direction:column}
 .menu{display:none;padding:0 10px}
 .logo{display:flex;align-items:center;gap:10px;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:26px;color:inherit;text-decoration:none}
 .logo svg{flex:none}
+.top .ver{min-height:26px;padding:0 9px;border-radius:999px;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.verb{display:grid;gap:10px;max-height:min(60vh,560px);overflow:auto}.verb ul{margin:0;padding-left:20px;display:grid;gap:6px}.verb p,.verb h4{margin:0}
 .langsel{font:14px/1 "Instrument Sans",system-ui,sans-serif;min-height:38px;padding:0 6px;border-radius:8px}
 .sysb{gap:8px;background:none}
 .sysb[aria-current=true]{border-color:var(--acc);color:var(--acc)}
@@ -83,12 +85,13 @@ main{overflow:auto;display:flex;flex-direction:column}
   .app{grid-template-columns:minmax(0,1fr)}
   aside{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(300px,86vw);transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 40px -10px rgba(0,0,0,.5)}
   .app.navopen aside{transform:none}.app.navopen .scrim{display:block;position:fixed;inset:0;z-index:19;background:rgba(18,13,11,.45)}}
-@media(max-width:520px){.sysb .lbl,.logo .lbl{display:none}.top .themesel{display:none}}
+@media(max-width:520px){.sysb .lbl,.logo .lbl{display:none}.top .themesel,.top .ver{display:none}}
 </style>
 <div id="demo" data-en="Demo mode: simulated data. Install the Forgia backend to manage real instances." data-es="Modo demo: datos simulados. Instala el backend de Forgia para gestionar instancias reales." data-fr="Mode démo : données simulées. Installez le backend Forgia pour gérer de vraies instances.">Modalità demo: dati simulati. Installa il backend Forgia per gestire istanze vere.</div>
 <header class="top">
   <button class="menu" id="menuBtn" aria-label="Rami del progetto" data-en-aria="Project branches" data-es-aria="Branches del proyecto" data-fr-aria="Branches du projet" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   <a class="logo" href="#/" title="Progetti" data-en-title="Projects" data-es-title="Proyectos" data-fr-title="Projets"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#ff4a1c" style="fill:var(--acc)"/><path d="M8 21h14l-2-5H10zM12 16l3-8 3 8" fill="#fff"/></svg><span class="lbl">Forgia</span></a>
+  <button type="button" class="ver" id="verBtn" hidden title="Novità di questa versione" data-en-title="What's new in this version" data-es-title="Novedades de esta versión" data-fr-title="Nouveautés de cette version"></button>
   <span class="tsp"></span>
   <span class="conn" id="conn"></span>
   <select class="langsel" aria-label="Lingua / Language / Idioma / Langue"></select>
@@ -354,6 +357,11 @@ h4 .hlp{margin-left:8px;width:24px;height:24px;min-height:24px;font-size:12px}
   <div class="dlgh"><h2 id="askT"></h2><button type="button" class="hlp" id="askH" data-help="" title="Apri il manuale su questa funzione" data-en-title="Open the manual on this feature" data-es-title="Abrir el manual sobre esta función" data-fr-title="Ouvrir le manuel sur cette fonction" aria-label="Guida" data-en-aria="Help" data-es-aria="Ayuda" data-fr-aria="Aide">?</button></div><p class="note" id="askP"></p>
   <div class="row"><button type="button" data-close data-en="Cancel" data-es="Cancelar" data-fr="Annuler">Annulla</button><button class="pri" id="askOk" data-en="Confirm" data-es="Confirmar" data-fr="Confirmer">Conferma</button></div>
 </form></dialog>
+<dialog id="verDlg" aria-labelledby="verT"><div class="dlg">
+  <div class="dlgh"><h2 id="verT" data-en="What's new in Forgia" data-es="Novedades de Forgia" data-fr="Nouveautés de Forgia">Novità di Forgia</h2><button type="button" class="hlp" data-help="8.14" title="Apri il manuale su questa funzione" data-en-title="Open the manual on this feature" data-es-title="Abrir el manual sobre esta función" data-fr-title="Ouvrir le manuel sur cette fonction" aria-label="Guida" data-en-aria="Help" data-es-aria="Ayuda" data-fr-aria="Aide">?</button></div>
+  <div class="verb" id="verBody"></div>
+  <div class="row"><button type="button" data-close data-en="Close" data-es="Cerrar" data-fr="Fermer">Chiudi</button></div>
+</div></dialog>
 <dialog id="chgDlg" aria-labelledby="chgT" style="width:min(900px,96vw)"><div class="hdlg-h"><h2 id="chgT"></h2><button type="button" class="hlp" data-help="8.7" title="Apri il manuale su questa funzione" data-en-title="Open the manual on this feature" data-es-title="Abrir el manual sobre esta función" data-fr-title="Ouvrir le manuel sur cette fonction" aria-label="Guida" data-en-aria="Help" data-es-aria="Ayuda" data-fr-aria="Aide">?</button><button type="button" data-close data-en="Close" data-es="Cerrar" data-fr="Fermer">Chiudi</button></div>
   <div id="chgB" class="chgb"></div></dialog>
 <dialog id="helpDlg" aria-labelledby="helpT"><div class="hdlg-h"><h2 id="helpT"><span data-en="Manual" data-es="Manual" data-fr="Manuel">Manuale</span><small id="helpS"></small></h2>
@@ -493,7 +501,33 @@ const isAdm=()=>ME?.role==='admin';
 const pRole=(p=proj())=>isAdm()?'admin':p?.my_role||'';
 const pAdm=p=>pRole(p)==='admin';
 const canSt=(st,p=proj())=>{const r=pRole(p);return r==='admin'||(r==='tester'&&st!=='prod')||(r==='developer'&&st==='dev')};
-function applyMe(){const w=$('#who');w.hidden=!ME||DEMO;if(ME)w.textContent=ME.emergency?tr('Token di emergenza','Emergency token','Token de emergencia','Jeton d\'urgence'):ME.username+(isAdm()?' · Admin':'');$('#sysBtn').hidden=!isAdm();asstCheck()}
+/* release notes shown by the version number in the top bar, newest first: same text as the CHANGELOG files */
+const NEWS=[{v:'1.1.2',d:'2026-12-22',
+  t:tr("Prima versione numerata di Forgia",
+    "First numbered release of Forgia",
+    "Primera versión numerada de Forgia",
+    "Première version numérotée de Forgia"),
+  news:tr(["**Numero di versione**: è accanto al logo nella barra in alto e nella pagina Sistema.", "**Finestra Novità**: un clic sul numero di versione mostra che cosa è cambiato, in italiano, inglese, spagnolo e francese.", "**Manuali 1.1.2**: i quattro manuali PDF riportano lo stesso numero di versione della console."],
+    ["**Version number**: it is next to the logo in the top bar and on the System page.", "**What's new window**: click the version number to see what changed, in Italian, English, Spanish and French.", "**Manuals 1.1.2**: the four PDF manuals carry the same version number as the console."],
+    ["**Número de versión**: está junto al logotipo en la barra superior y en la página Sistema.", "**Ventana Novedades**: un clic en el número de versión muestra qué ha cambiado, en italiano, inglés, español y francés.", "**Manuales 1.1.2**: los cuatro manuales PDF llevan el mismo número de versión que la consola."],
+    ["**Numéro de version** : il se trouve à côté du logo dans la barre du haut et sur la page Système.", "**Fenêtre Nouveautés** : un clic sur le numéro de version montre ce qui a changé, en italien, anglais, espagnol et français.", "**Manuels 1.1.2** : les quatre manuels PDF portent le même numéro de version que la console."]),
+  inc:tr("Cosa comprende Forgia 1.1.2",
+    "What Forgia 1.1.2 includes",
+    "Qué incluye Forgia 1.1.2",
+    "Ce que comprend Forgia 1.1.2"),
+  has:tr(["Produzione, staging e sviluppo per branch, con una build a ogni push su GitHub.", "Backup automatici, copie su più destinazioni SFTP/NAS o S3 e server di riserva.", "Import da Odoo.sh e migrazione guidata a una versione più recente di Odoo.", "Ruoli, verifica in due passaggi, SSH per i collaboratori e registro attività.", "Editor online, assistente del manuale e link pubblici per i clienti."],
+    ["Production, staging and development per branch, with a build at every push to GitHub.", "Automatic backups, copies to several SFTP/NAS or S3 destinations and a standby server.", "Import from Odoo.sh and guided migration to a newer Odoo version.", "Roles, two-step verification, SSH for collaborators and an activity log.", "Online editor, manual assistant and public links for clients."],
+    ["Producción, staging y desarrollo por branch, con una build en cada push a GitHub.", "Backups automáticos, copias en varios destinos SFTP/NAS o S3 y servidor de reserva.", "Importación desde Odoo.sh y migración guiada a una versión más reciente de Odoo.", "Roles, verificación en dos pasos, SSH para los colaboradores y registro de actividad.", "Editor online, asistente del manual y enlaces públicos para los clientes."],
+    ["Production, staging et développement par branche, avec un build à chaque push sur GitHub.", "Sauvegardes automatiques, copies vers plusieurs destinations SFTP/NAS ou S3 et serveur de secours.", "Import depuis Odoo.sh et migration guidée vers une version plus récente d'Odoo.", "Rôles, vérification en deux étapes, SSH pour les collaborateurs et journal d'activité.", "Éditeur en ligne, assistant du manuel et liens publics pour les clients."]),
+  up:tr("Fino a oggi Forgia non aveva un numero di versione: l'API indicava sempre 0.1.0. Chi aggiorna non deve cambiare nessuna impostazione.",
+    "Until now Forgia had no version number: the API always reported 0.1.0. Upgrading requires no settings changes.",
+    "Hasta ahora Forgia no tenía número de versión: la API indicaba siempre 0.1.0. Al actualizar no hay que cambiar ningún ajuste.",
+    "Jusqu'ici, Forgia n'avait pas de numéro de version : l'API indiquait toujours 0.1.0. La mise à jour ne demande aucun changement de réglage.")}];
+const verNews=()=>{const li=a=>`<ul>${a.map(x=>`<li>${esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</li>`).join('')}</ul>`;
+  $('#verBody').innerHTML=NEWS.map(n=>`<h3>${esc(n.v)} · ${esc(n.t)}</h3><p class="note">${new Date(n.d+'T12:00').toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})}</p>${li(n.news)}<h4>${esc(n.inc)}</h4>${li(n.has)}<p class="note">${esc(n.up)}</p>`).join('');
+  $('#verDlg').showModal()};
+$('#verBtn').onclick=verNews;
+function applyMe(){const vb=$('#verBtn');vb.hidden=!ME?.version;vb.textContent=ME?.version?'v'+ME.version:'';const w=$('#who');w.hidden=!ME||DEMO;if(ME)w.textContent=ME.emergency?tr('Token di emergenza','Emergency token','Token de emergencia','Jeton d\'urgence'):ME.username+(isAdm()?' · Admin':'');$('#sysBtn').hidden=!isAdm();asstCheck()}
 applyMe();
 
 /* ---------- API client (real or demo) ---------- */
@@ -550,7 +584,7 @@ async function mock(method,path,body){
     case 'POST /auth/ssh-keys':{const k=(body.key||'').trim().split(/\s+/);if(!k[0])fail('incolla la chiave pubblica');if(/PRIVATE/.test(body.key))fail('questa è una chiave privata: incolla quella pubblica (il file .pub)');if(!['ssh-ed25519','ssh-rsa','ecdsa-sha2-nistp256','ecdsa-sha2-nistp384','ecdsa-sha2-nistp521'].includes(k[0])||!/^AAAA[A-Za-z0-9+/=]+$/.test(k[1]||''))fail('chiave pubblica non valida');M.ssh??=[];const r={id:++M.id,name:body.name||k[2]||k[0],type:k[0],fingerprint:'SHA256:'+btoa(k[1].slice(-32)).slice(0,43),created_at:iso(),last_used:null};M.ssh.push(r);return r}
     case 'DELETE /auth/ssh-keys/:':M.ssh=(M.ssh||[]).filter(k=>k.id!==n[0]);return null;
     case 'POST /auth/ssh-keys/github':return{added:0,skipped:1,keys:[]};
-    case 'GET /auth/me':return{username:'demo',role:'admin',emergency:false,totp_enabled:M.tfa??false,github_login:'demo-gh'};
+    case 'GET /auth/me':return{username:'demo',role:'admin',emergency:false,totp_enabled:M.tfa??false,github_login:'demo-gh',version:NEWS[0].v};
     case 'GET /auth/options':return{github:true};
     case 'POST /auth/2fa/setup':return{secret:'JBSWY3DPEHPK3PXP',uri:'otpauth://totp/Forgia:demo?secret=JBSWY3DPEHPK3PXP',qr_svg:''};
     case 'POST /auth/2fa/enable':if(!/^\d{6}$/.test(body.code||''))fail("codice non valido: usa quello che l'app mostra adesso");M.tfa=true;return null;
@@ -1846,7 +1880,7 @@ async function sysOverview(){
   let o;try{o=await GET('/system')}catch(e){$('#sysStats').innerHTML=`<div><span>${tr('Errore','Error','Error','Erreur')}</span><strong>—</strong></div>`;toast(e.message,true);return}
   S.sysinfo=o;if($('#dbOpen'))$('#dbOpen').title=dbTitle(o.db_tool);if(!$('#sysStats'))return;
   const d=o.disk,m=o.memory,run=o.containers.filter(c=>c.status==='running').length,dp=pct(d.used,d.total);
-  $('#sysMeta').textContent=tr(`VPS accesa da ${dur(o.uptime_s)} · Forgia avviata da ${dur(o.forgia_uptime_s)} · ${o.cpus} CPU`,`VPS up for ${dur(o.uptime_s)} · Forgia running for ${dur(o.forgia_uptime_s)} · ${o.cpus} CPUs`,`VPS en marcha desde hace ${dur(o.uptime_s)} · Forgia en marcha desde hace ${dur(o.forgia_uptime_s)} · ${o.cpus} CPU`,`VPS allumé depuis ${dur(o.uptime_s)} · Forgia en marche depuis ${dur(o.forgia_uptime_s)} · ${o.cpus} CPU`);
+  $('#sysMeta').textContent=(ME?.version?`Forgia ${ME.version} · `:'')+tr(`VPS accesa da ${dur(o.uptime_s)} · Forgia avviata da ${dur(o.forgia_uptime_s)} · ${o.cpus} CPU`,`VPS up for ${dur(o.uptime_s)} · Forgia running for ${dur(o.forgia_uptime_s)} · ${o.cpus} CPUs`,`VPS en marcha desde hace ${dur(o.uptime_s)} · Forgia en marcha desde hace ${dur(o.forgia_uptime_s)} · ${o.cpus} CPU`,`VPS allumé depuis ${dur(o.uptime_s)} · Forgia en marche depuis ${dur(o.forgia_uptime_s)} · ${o.cpus} CPU`);
   $('#sysStats').innerHTML=[[tr('Disco liberi','Free disk','Disco libre','Disque libre'),size(d.free),tr(`${dp}% usato di ${size(d.total)}`,`${dp}% used of ${size(d.total)}`,`${dp}% usado de ${size(d.total)}`,`${dp}% utilisés sur ${size(d.total)}`),dp>=90?'bad':dp>=80?'warn':''],
     [tr('Memoria libera','Free memory','Memoria libre','Mémoire libre'),size(m.available),tr('di ','of ','de ','sur ')+size(m.total)+(m.swap_total?tr(' · swap usato ',' · swap used ',' · swap usada ',' · swap utilisé ')+size(m.swap_total-m.swap_free):''),pct(m.total-m.available,m.total)>=90?'bad':''],
     [tr('Carico','Load','Carga','Charge'),o.load[0].toFixed(2),tr(`su ${o.cpus} CPU · 15 min: ${o.load[2].toFixed(2)}`,`on ${o.cpus} CPUs · 15 min: ${o.load[2].toFixed(2)}`,`en ${o.cpus} CPU · 15 min: ${o.load[2].toFixed(2)}`,`sur ${o.cpus} CPU · 15 min : ${o.load[2].toFixed(2)}`),o.load[0]>o.cpus*1.5?'warn':''],
