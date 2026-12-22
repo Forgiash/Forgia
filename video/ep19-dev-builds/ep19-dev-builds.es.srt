@@ -1,0 +1,69 @@
+1
+00:00:00,350 --> 00:00:08,798
+En este episodio: builds de desarrollo a medida: conservar los datos entre builds,
+elegir módulos y tests, y usar otra versión de Odoo en una rama.
+
+2
+00:00:09,078 --> 00:00:14,046
+Cada rama de desarrollo tiene sus propias opciones en la pestaña Branch,
+en el cuadro Builds de desarrollo.
+
+3
+00:00:15,196 --> 00:00:20,980
+Empecemos por conservar los datos:
+en la rama de desarrollo feature/invoicing, abre la pestaña Branch.
+
+4
+00:00:21,260 --> 00:00:26,636
+En Base de datos entre builds elige Mantener la base de datos y actualizar los módulos,
+y luego pulsa Guardar.
+
+5
+00:00:26,916 --> 00:00:32,892
+Pulsa Reconstruir: la base de datos se queda,
+los módulos se actualizan y los datos que introdujiste siguen ahí en el siguiente push.
+
+6
+00:00:34,042 --> 00:00:41,002
+En feature/report, el mismo cuadro decide qué instalar:
+pon Módulos a instalar en Solo una lista de módulos.
+
+7
+00:00:41,282 --> 00:00:51,530
+Escribe los nombres técnicos separados por comas: sale_management, acme_reports;
+Forgia los instala con sus dependencias y deja fuera los demás módulos del repositorio.
+
+8
+00:00:51,810 --> 00:00:59,418
+En Tests elige Siempre, y en Test tags escribe /acme_reports,
+la misma sintaxis de --test-tags de Odoo.
+
+9
+00:00:59,698 --> 00:01:05,098
+Guarda y Reconstruye:
+el log dice qué módulos se eligieron y ejecuta los tests en la nueva base de datos.
+
+10
+00:01:07,548 --> 00:01:12,924
+Ahora la versión de Odoo: en el mismo cuadro, cambia Versión de Como el proyecto a 20.0.
+
+11
+00:01:13,204 --> 00:01:21,820
+Forgia pide confirmación: una base de datos Odoo no funciona en otra versión,
+así que la base de la rama se borra y se crea de nuevo vacía con la nueva versión.
+
+12
+00:01:22,100 --> 00:01:31,292
+El log dice Odoo 20.0, y staging y producción siguen en 19.0;
+cuando la migración esté lista, cambia la versión en los ajustes del proyecto.
+
+13
+00:01:32,442 --> 00:01:39,066
+Conserva los datos, elige los módulos y los tests,
+prueba la próxima versión de Odoo en una rama: eso es un build de desarrollo a medida.
+
+14
+00:01:39,346 --> 00:01:46,978
+Forgia es open source y gratuito: el código está en GitHub,
+en Forgiash/Forgia, y la guía en forgiash.com.
+

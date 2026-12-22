@@ -1,0 +1,66 @@
+1
+00:00:00,350 --> 00:00:08,798
+In questo episodio: build di sviluppo su misura: mantenere i dati tra una build e l'altra,
+scegliere moduli e test e usare un'altra versione di Odoo su un branch.
+
+2
+00:00:09,078 --> 00:00:14,046
+Ogni branch di sviluppo ha le sue opzioni nella scheda Branch, nel riquadro Build di sviluppo.
+
+3
+00:00:15,196 --> 00:00:20,980
+Partiamo dal tenere i dati: sul branch di sviluppo feature/invoicing, apri la scheda Branch.
+
+4
+00:00:21,260 --> 00:00:26,636
+In Database tra una build e l'altra scegli Mantieni il database e aggiorna i moduli,
+poi premi Salva.
+
+5
+00:00:26,916 --> 00:00:32,892
+Premi Ricostruisci: il database resta,
+i moduli vengono aggiornati e i dati che hai inserito sono ancora lì al prossimo push.
+
+6
+00:00:34,042 --> 00:00:41,002
+Su feature/report, lo stesso riquadro decide cosa installare:
+imposta Moduli da installare su Solo un elenco di moduli.
+
+7
+00:00:41,282 --> 00:00:51,530
+Scrivi i nomi tecnici separati da virgole: sale_management, acme_reports;
+Forgia li installa con le loro dipendenze e lascia fuori gli altri moduli del repository.
+
+8
+00:00:51,810 --> 00:00:59,418
+In Test scegli Sempre, e in Test tag scrivi /acme_reports,
+la stessa sintassi di --test-tags di Odoo.
+
+9
+00:00:59,698 --> 00:01:05,098
+Salva e Ricostruisci: il log dice quali moduli sono stati scelti e esegue i test sul nuovo database.
+
+10
+00:01:07,548 --> 00:01:12,924
+Ora la versione di Odoo: nello stesso riquadro, cambia Versione da Come il progetto a 20.0.
+
+11
+00:01:13,204 --> 00:01:21,820
+Forgia chiede conferma: un database Odoo non gira su un'altra versione,
+quindi il database del branch viene cancellato e ricreato vuoto con la nuova versione.
+
+12
+00:01:22,100 --> 00:01:31,292
+Il log dice Odoo 20.0, e staging e produzione restano sulla 19.0;
+quando la migrazione è pronta, cambi la versione nelle impostazioni del progetto.
+
+13
+00:01:32,442 --> 00:01:39,066
+Mantieni i dati, scegli i moduli e i test,
+prova la prossima versione di Odoo su un branch: ecco una build di sviluppo su misura.
+
+14
+00:01:39,346 --> 00:01:46,978
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+

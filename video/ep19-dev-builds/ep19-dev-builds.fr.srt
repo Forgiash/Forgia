@@ -1,0 +1,69 @@
+1
+00:00:00,350 --> 00:00:08,798
+Dans cet épisode : des builds de développement sur mesure : garder les données d'un build à l'autre,
+choisir les modules et les tests, et utiliser une autre version d'Odoo sur une branche.
+
+2
+00:00:09,078 --> 00:00:14,046
+Chaque branche de développement a ses propres options dans l'onglet Branch,
+dans le cadre Builds de développement.
+
+3
+00:00:15,196 --> 00:00:20,980
+Commençons par garder les données :
+sur la branche de développement feature/invoicing, ouvrez l'onglet Branch.
+
+4
+00:00:21,260 --> 00:00:26,636
+Dans Base de données entre les builds,
+choisissez Garder la base de données et mettre à jour les modules, puis cliquez sur Enregistrer.
+
+5
+00:00:26,916 --> 00:00:32,892
+Cliquez sur Reconstruire : la base de données reste,
+les modules sont mis à jour et les données saisies sont toujours là au prochain push.
+
+6
+00:00:34,042 --> 00:00:41,002
+Sur feature/report, le même cadre décide quoi installer :
+réglez Modules à installer sur Seulement une liste de modules.
+
+7
+00:00:41,282 --> 00:00:51,530
+Tapez les noms techniques séparés par des virgules : sale_management, acme_reports ;
+Forgia les installe avec leurs dépendances et laisse les autres modules du dépôt de côté.
+
+8
+00:00:51,810 --> 00:00:59,418
+Dans Tests choisissez Toujours, et dans Test tags tapez /acme_reports,
+la même syntaxe que --test-tags d'Odoo.
+
+9
+00:00:59,698 --> 00:01:05,098
+Enregistrez et Reconstruisez :
+le journal dit quels modules ont été choisis et lance les tests sur la nouvelle base de données.
+
+10
+00:01:07,548 --> 00:01:12,924
+Maintenant la version d'Odoo : dans le même cadre, passez Version de Comme le projet à 20.0.
+
+11
+00:01:13,204 --> 00:01:21,820
+Forgia demande confirmation : une base de données Odoo ne tourne pas sur une autre version,
+donc la base de la branche est supprimée et recréée vide avec la nouvelle version.
+
+12
+00:01:22,100 --> 00:01:31,292
+Le journal indique Odoo 20.0, et staging et production restent en 19.0 ;
+quand la migration est prête, changez la version dans les paramètres du projet.
+
+13
+00:01:32,442 --> 00:01:39,066
+Gardez les données, choisissez les modules et les tests,
+essayez la prochaine version d'Odoo sur une branche : voilà un build de développement sur mesure.
+
+14
+00:01:39,346 --> 00:01:46,978
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

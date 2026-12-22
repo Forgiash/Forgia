@@ -1,0 +1,65 @@
+1
+00:00:00,350 --> 00:00:08,798
+In this episode: development builds made to measure: keep the data between builds,
+choose modules and tests, and run another Odoo version on one branch.
+
+2
+00:00:09,078 --> 00:00:14,046
+Every development branch has its own options in the Branch tab, under Development builds.
+
+3
+00:00:15,196 --> 00:00:20,980
+Let's start with keeping the data: on the development branch feature/invoicing, open the Branch tab.
+
+4
+00:00:21,260 --> 00:00:26,636
+Under Database between builds, choose Keep the database and update the modules, then press Save.
+
+5
+00:00:26,916 --> 00:00:32,892
+Press Rebuild: the database stays, the modules are updated,
+and the data you entered is still there at the next push.
+
+6
+00:00:34,042 --> 00:00:41,002
+On feature/report, the same box decides what to install:
+set Modules to install to Only a list of modules.
+
+7
+00:00:41,282 --> 00:00:51,530
+Type the technical names separated by commas: sale_management, acme_reports;
+Forgia installs them with their dependencies and leaves the other repository modules out.
+
+8
+00:00:51,810 --> 00:00:59,418
+Under Tests choose Always, and in Test tags type /acme_reports,
+the same syntax as Odoo's --test-tags.
+
+9
+00:00:59,698 --> 00:01:05,098
+Save and Rebuild: the log says which modules were chosen, and runs the tests on the new database.
+
+10
+00:01:07,548 --> 00:01:12,924
+Now the Odoo version: in the same box, switch Version from As the project to 20.0.
+
+11
+00:01:13,204 --> 00:01:21,820
+Forgia asks for confirmation: an Odoo database does not run on another version,
+so the branch database is deleted and recreated empty with the new version.
+
+12
+00:01:22,100 --> 00:01:31,292
+The log says Odoo 20.0, and staging and production stay on 19.0;
+when the migration is ready, change the version in the project settings.
+
+13
+00:01:32,442 --> 00:01:39,066
+Keep the data, pick the modules and the tests,
+try the next Odoo version on a branch: that's a development build made to measure.
+
+14
+00:01:39,346 --> 00:01:46,978
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+
