@@ -5,6 +5,16 @@ Filmati brevi per spiegare le funzioni di Forgia, da pubblicare su **YouTube** e
 
 Cartella di lavoro: `c:\odoo\forgia\video\`.
 
+## Episodio 13 — Custom domains and HTTPS (pronto)
+
+In `ep13-custom-domains-https/`: `ep13-custom-domains-https.mp4` (1600×900, 30 fps, **1:58**, ~4,4 MB), sottotitoli `ep13-custom-domains-https.{en,it,fr,es}.srt` (YouTube, 14 battute) e `.vtt` (sito), `thumbnail.png`, `script.md` (storyboard + metadati YouTube). Pubblicato sul sito in **https://forgiash.com/video.html#ep13** (e `/en/videos.html#ep13`, ecc.) con menu sottotitoli IT/EN/FR/ES.
+
+Contenuto: console in inglese (tema chiaro, login admin `demo`), progetto `acme-erp` Odoo 19.0, branch `main` (Production) → scheda **Branch** → riquadro **Custom domains**: inserimento di `www.acme-erp.test`, `shop.acme-erp.test`, `erp.acme-erp.test` (uno per riga) → nota "In each domain's DNS create a CNAME record to `acme-erp.forgia.localhost` or an A record to `203.0.113.10`." → **Save domains** (toast "Domains saved") → **Check DNS**: `www.acme-erp.test` → **points here** (verde), `shop.acme-erp.test` → **points to another server (198.51.100.77)** (rosso), `erp.acme-erp.test` → **not in the DNS yet** (giallo), nota "Each domain's HTTPS certificate comes from Let's Encrypt by itself, a few minutes after the domain points here." → correzione del troubleshooting: si lascia solo `www.acme-erp.test`, di nuovo **Save domains** e **Check DNS** → verde + nota Let's Encrypt; voce sui record DNS sbagliati, propagazione, porta 80 → **System → Certificate**: "This installation uses a public certificate (Let's Encrypt) or no HTTPS: nothing to install." → terminale `https — bash · curl · openssl`: `curl -I http://www.acme-erp.test` → `HTTP/1.1 301 Moved Permanently`, `Location: https://www.acme-erp.test/`, `Server: Traefik`; `curl -I https://www.acme-erp.test` → `HTTP/2 200`, `content-type: text/html; charset=utf-8`, `server: odoo`; `openssl s_client … | openssl x509 -noout -subject -issuer -dates` → `subject=CN = www.acme-erp.test`, `issuer=C = US, O = Let's Encrypt, CN = R12`, `notBefore=Dec 22 13:20:00 2026 GMT`, `notAfter=Mar 22 13:20:00 2027 GMT`.
+
+Setup demo: `tools/demo_ep13_server.py` avvia il backend reale in modalità simulata (log inglesi come l'Ep. 08), imposta `settings.cert_resolver='le'` e `http_port='80'` come su una VPS pubblica, e simula la risoluzione DNS: `acme-erp.forgia.localhost` e `www.acme-erp.test` → `203.0.113.10`, `shop.acme-erp.test` → `198.51.100.77`, `erp.acme-erp.test` → nessun IP (la scheda Branch, il form Custom domains, il salvataggio, il Check DNS reale `GET /api/branches/{id}/domains/check` e la scheda Certificate sono l'UI vera). `tools/ep13_terminal.html` è il terminale della scena finale con un esempio rappresentativo di output `curl -I` e `openssl s_client` (certificato Let's Encrypt su VPS pubblica). `tools/reset_ep13.py` ricrea `acme-erp` con `main`, `staging/invoicing`, `feature/invoicing`, azzera i domini personalizzati e il registro attività, crea l'utente `demo` e il token di sessione in `_work/ep13_session_token.txt`, scrive gli id in `_work/ep13_demo.json`; imposta `registration.status='never'`.
+
+Rigenerazione: avviare `tools\demo_ep13_server.py` con il `.venv` del video, poi `python tools/make_vo_ep13.py` (Python di sistema, con `edge-tts`) → `.venv\Scripts\python.exe tools/reset_ep13.py` → `node tools/recorder/record_ep13.mjs` (4 clip: `domains`, `fix`, `certificate`, `verify`; `domains` salva i tre domini e `fix` li riduce a `www`: registrare in sequenza dopo il reset) → `python tools/assemble_ep13.py` → `python tools/make_srt_ep13.py` (legge i tempi da `_work/ep13_base.srt`).
+
 ## Episodio 12 — Forgia vs Odoo.sh (pronto)
 
 In `ep12-forgia-vs-odoosh/`: `ep12-forgia-vs-odoosh.mp4` (1600×900, 30 fps, **1:58**, ~14,0 MB), sottotitoli `ep12-forgia-vs-odoosh.{en,it,fr,es}.srt` (YouTube, 14 battute) e `.vtt` (sito), `thumbnail.png`, `script.md` (storyboard + metadati YouTube). Pubblicato sul sito in **https://forgiash.com/video.html#ep12** (e `/en/videos.html#ep12`, ecc.) con menu sottotitoli IT/EN/FR/ES. È l'ultimo episodio della serie.
@@ -272,6 +282,9 @@ Per aggiornare il video sul sito: rigenerare l'MP4, copiarlo in `forgia-site/ass
 | 10 | Standby server and promote | Replica streaming, copia file, Promote, DNS | **pronto** |
 | 11 | API and automation | Token, curl, WebSocket | **pronto** |
 | 12 | Forgia vs Odoo.sh | Confronto onesto | **pronto** |
+| 13 | Custom domains and HTTPS | DNS, certificato Let's Encrypt, verifica HTTPS e redirect, problemi comuni | **pronto** |
+| 14 | Forgia on a NAS / Docker Compose | Requisiti, volumi e porte per NAS o server con Docker | da fare |
+| 15 | Advanced backups: S3/SFTP, retention and restore test | Destinazioni esterne, frequenze 6/12 ore, giornaliera, settimanale, prova di ripristino | da fare |
 
 Per i prossimi episodi si riusa la stessa struttura: nuova cartella `epNN-.../`, nuovo `make_vo`/`record`/`assemble` (o parametri condivisi) e gli stessi dati demo.
 

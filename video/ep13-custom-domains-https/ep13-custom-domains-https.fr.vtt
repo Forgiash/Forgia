@@ -1,0 +1,69 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.382
+Dans cet épisode : domaines personnalisés et HTTPS, sur Forgia.
+
+2
+00:00:04.662 --> 00:00:13.134
+Nous ajoutons un domaine à une branche, configurons ses enregistrements DNS,
+obtenons un certificat Let's Encrypt et vérifions la redirection HTTPS et les problèmes les plus courants.
+
+3
+00:00:14.284 --> 00:00:22.900
+Dans l'onglet Branch de la production, le champ Domaines personnalisés fait répondre l'instance aussi sur vos propres adresses :
+une par ligne, sans https ni chemin.
+
+4
+00:00:23.180 --> 00:00:31.700
+Chez votre fournisseur DNS, créez un enregistrement CNAME vers l'adresse de la branche,
+ou un enregistrement A vers l'IP du serveur ; le domaine nu demande en général l'enregistrement A.
+
+5
+00:00:31.980 --> 00:00:40.428
+Cliquez sur Enregistrer les domaines, puis Vérifier le DNS : ici www pointe ici,
+shop pointe vers un autre serveur et erp n'est pas encore dans le DNS.
+
+6
+00:00:41.578 --> 00:00:51.562
+Corrigez les enregistrements chez votre fournisseur DNS : un domaine qui pointe vers un autre serveur a un mauvais enregistrement A ou CNAME ;
+un domaine absent du DNS a besoin de temps, de quelques minutes à quelques heures.
+
+7
+00:00:51.842 --> 00:01:00.770
+Ne gardez que le domaine qui pointe ici, enregistrez et vérifiez à nouveau : il est vert,
+et le certificat HTTPS arrive tout seul de Let's Encrypt quelques minutes plus tard.
+
+8
+00:01:01.050 --> 00:01:09.834
+Rappelez-vous que Let's Encrypt appelle toujours le port 80 : si un autre programme l'utilise,
+redirigez le port 80 public vers Forgia, sinon aucun certificat ne peut être émis.
+
+9
+00:01:10.984 --> 00:01:20.368
+Avec Let's Encrypt, rien à installer sur vos ordinateurs : les certificats sont émis et renouvelés automatiquement ;
+l'onglet Certificat ne compte qu'avec l'autorité privée.
+
+10
+00:01:21.518 --> 00:01:30.782
+Pour vérifier HTTPS et la redirection, utilisez curl :
+une requête en HTTP répond 301 Moved Permanently vers l'adresse HTTPS.
+
+11
+00:01:31.062 --> 00:01:37.614
+En HTTPS, la page répond 200 OK et le certificat est émis par Let's Encrypt pour ce domaine.
+
+12
+00:01:37.894 --> 00:01:44.326
+Traefik le renouvelle avant l'expiration ;
+si le navigateur affiche encore un avertissement, vérifiez d'abord le DNS et le port 80.
+
+13
+00:01:45.476 --> 00:01:49.508
+Dans le prochain épisode : Forgia sur un NAS ou avec Docker Compose.
+
+14
+00:01:49.788 --> 00:01:57.420
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

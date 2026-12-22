@@ -1,0 +1,67 @@
+1
+00:00:00,350 --> 00:00:04,382
+In this episode: custom domains and HTTPS, on Forgia.
+
+2
+00:00:04,662 --> 00:00:13,134
+We'll add a domain to a branch, configure its DNS records,
+get a Let's Encrypt certificate and check the HTTPS redirect and the most common problems.
+
+3
+00:00:14,284 --> 00:00:22,900
+In the Branch tab of production, the Custom domains box makes the instance answer on your own addresses:
+one per line, without https or a path.
+
+4
+00:00:23,180 --> 00:00:31,700
+In your DNS provider create a CNAME record to the branch address,
+or an A record to the server's IP; the bare domain usually needs the A record.
+
+5
+00:00:31,980 --> 00:00:40,428
+Press Save domains, then Check DNS: here www points here,
+shop points to another server, and erp is not in the DNS yet.
+
+6
+00:00:41,578 --> 00:00:51,562
+Fix the records at your DNS provider: a domain pointing to another server has the wrong A or CNAME record;
+one not in the DNS yet needs time, from a few minutes to a few hours.
+
+7
+00:00:51,842 --> 00:01:00,770
+Leave only the domain that points here, save again and check: now it is green,
+and the HTTPS certificate comes from Let's Encrypt by itself a few minutes later.
+
+8
+00:01:01,050 --> 00:01:09,834
+Remember that Let's Encrypt always calls port 80: if another program uses it,
+forward public port 80 to Forgia, or no certificate can be issued.
+
+9
+00:01:10,984 --> 00:01:20,368
+With Let's Encrypt there is nothing to install on your computers:
+certificates are issued and renewed automatically; the Certificate tab only matters with the private authority.
+
+10
+00:01:21,518 --> 00:01:30,782
+To verify HTTPS and the redirect, use curl:
+a request on HTTP answers 301 Moved Permanently to the HTTPS address.
+
+11
+00:01:31,062 --> 00:01:37,614
+On HTTPS the page answers 200 OK, and the certificate is issued by Let's Encrypt for this domain.
+
+12
+00:01:37,894 --> 00:01:44,326
+Traefik renews it before it expires;
+if the browser still shows a warning, check DNS and port 80 first.
+
+13
+00:01:45,476 --> 00:01:49,508
+In the next episode: Forgia on a NAS or with Docker Compose.
+
+14
+00:01:49,788 --> 00:01:57,420
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+

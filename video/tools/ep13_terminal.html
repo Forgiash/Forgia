@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HTTPS check</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: #0b1117; color: #dbe3ec; font-family: "Cascadia Mono", Consolas, "Courier New", monospace; }
+  .topbar { height: 52px; background: #101922; border-bottom: 1px solid #1e2b38; display: flex; align-items: center; padding: 0 22px; gap: 10px; color: #8ea1b4; font-family: "Segoe UI", sans-serif; font-size: 15px; }
+  .dots { display: flex; gap: 9px; margin-right: 12px; }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #ff5f56; }
+  .dots i:nth-child(2) { background: #ffbd2e; }
+  .dots i:nth-child(3) { background: #27c93f; }
+  .topbar .t { font-weight: 600; color: #c8d4e0; }
+  .topbar .r { margin-left: auto; color: #ff8a5c; letter-spacing: .08em; font-weight: 700; font-size: 13px; }
+  .term { padding: 26px 46px 20px; height: calc(100vh - 52px); overflow: hidden; font-size: 20px; line-height: 1.5; }
+  .line { white-space: pre-wrap; word-break: break-word; min-height: 30px; }
+  .ps { color: #ff7a45; font-weight: 700; }
+  .cmd { color: #f3f7fb; }
+  .out { white-space: pre-wrap; margin: 2px 0 12px; color: #c5d0dc; }
+  .out.dim { color: #7e91a4; }
+  .out.ok { color: #7ee2a8; }
+  .out .k { color: #7cc7ff; }
+  .out .s { color: #a8e07a; }
+  .out .h { color: #ffb86c; }
+  .cur { display: inline-block; width: 11px; height: 23px; background: #ff7a45; vertical-align: -4px; margin-left: 2px; animation: bl 1.1s steps(1) infinite; }
+  @keyframes bl { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <span class="t">https — bash</span>
+    <span>curl · openssl</span>
+    <span class="r">FORGIA · CUSTOM DOMAIN CHECK</span>
+  </div>
+  <div class="term" id="term"><div id="log"></div><div class="line"><span class="ps">$ </span><span class="cmd" id="curcmd"></span><span class="cur" id="cur"></span></div></div>
+<script>
+(() => {
+  const term = document.getElementById('term');
+  const log = document.getElementById('log');
+  const curcmd = document.getElementById('curcmd');
+  const cur = document.getElementById('cur');
+  const sleep = ms => new Promise(r => setTimeout(r, Math.max(0, ms)));
+  function scroll() { term.scrollTop = term.scrollHeight; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  async function type(text, speed = 16) {
+    cur.style.display = 'none';
+    for (const ch of text) { curcmd.textContent += ch; scroll(); await sleep(speed); }
+    cur.style.display = '';
+  }
+  function enter() {
+    const d = document.createElement('div'); d.className = 'line';
+    d.innerHTML = '<span class="ps">$ </span><span class="cmd">' + esc(curcmd.textContent) + '</span>';
+    log.appendChild(d); curcmd.textContent = ''; scroll();
+  }
+  async function comment(text, speed = 14) {
+    cur.style.display = 'none';
+    for (const ch of text) { curcmd.textContent += ch; scroll(); await sleep(speed); }
+    const d = document.createElement('div'); d.className = 'line';
+    d.innerHTML = '<span class="ps" style="color:#5d7388">$ </span><span class="cmd" style="color:#7e91a4">' + esc(curcmd.textContent) + '</span>';
+    log.appendChild(d); curcmd.textContent = ''; cur.style.display = ''; scroll();
+  }
+  function print(text, cls = '') {
+    const d = document.createElement('div'); d.className = 'out' + (cls ? ' ' + cls : '');
+    d.textContent = text; log.appendChild(d); scroll();
+  }
+  function printHtml(html) { const d = document.createElement('div'); d.className = 'out'; d.innerHTML = html; log.appendChild(d); scroll(); }
+  window.T = { sleep, type, enter, comment, print, printHtml };
+})();
+</script>
+</body>
+</html>

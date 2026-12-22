@@ -1,0 +1,67 @@
+1
+00:00:00,350 --> 00:00:04,382
+In questo episodio: domini personalizzati e HTTPS, su Forgia.
+
+2
+00:00:04,662 --> 00:00:13,134
+Aggiungiamo un dominio a un branch, configuriamo i suoi record DNS,
+otteniamo un certificato Let's Encrypt e controlliamo il redirect HTTPS e i problemi più comuni.
+
+3
+00:00:14,284 --> 00:00:22,900
+Nella scheda Branch della produzione, il riquadro Domini personalizzati fa rispondere l'istanza anche sui tuoi indirizzi:
+uno per riga, senza https e senza percorso.
+
+4
+00:00:23,180 --> 00:00:31,700
+Nel provider DNS crea un record CNAME verso l'indirizzo del branch,
+oppure un record A verso l'IP del server; il dominio nudo di solito richiede il record A.
+
+5
+00:00:31,980 --> 00:00:40,428
+Premi Salva domini, poi Verifica DNS: qui www punta qui,
+shop punta a un altro server ed erp non è ancora nel DNS.
+
+6
+00:00:41,578 --> 00:00:51,562
+Correggi i record nel provider DNS: un dominio che punta a un altro server ha il record A o CNAME sbagliato;
+uno non ancora nel DNS ha bisogno di tempo, da qualche minuto a qualche ora.
+
+7
+00:00:51,842 --> 00:01:00,770
+Lascia solo il dominio che punta qui, salva e verifica di nuovo: ora è verde,
+e il certificato HTTPS arriva da Let's Encrypt da solo qualche minuto dopo.
+
+8
+00:01:01,050 --> 00:01:09,834
+Ricorda che Let's Encrypt chiama sempre la porta 80: se un altro programma la usa,
+inoltra la porta 80 pubblica verso Forgia, altrimenti nessun certificato può essere emesso.
+
+9
+00:01:10,984 --> 00:01:20,368
+Con Let's Encrypt non c'è niente da installare sui tuoi computer:
+i certificati vengono emessi e rinnovati automaticamente; la scheda Certificato conta solo con l'autorità privata.
+
+10
+00:01:21,518 --> 00:01:30,782
+Per verificare HTTPS e il redirect usa curl:
+una richiesta su HTTP risponde 301 Moved Permanently verso l'indirizzo HTTPS.
+
+11
+00:01:31,062 --> 00:01:37,614
+Su HTTPS la pagina risponde 200 OK e il certificato è emesso da Let's Encrypt per questo dominio.
+
+12
+00:01:37,894 --> 00:01:44,326
+Traefik lo rinnova prima della scadenza;
+se il browser mostra ancora un avviso, controlla prima DNS e porta 80.
+
+13
+00:01:45,476 --> 00:01:49,508
+Nel prossimo episodio: Forgia su un NAS o con Docker Compose.
+
+14
+00:01:49,788 --> 00:01:57,420
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+
