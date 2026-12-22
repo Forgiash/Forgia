@@ -1,0 +1,69 @@
+1
+00:00:00,350 --> 00:00:04,646
+In this episode: the online editor, and the manual assistant, on Forgia.
+
+2
+00:00:04,926 --> 00:00:12,198
+We'll open JupyterLab on a development branch, run a notebook on the Odoo shell,
+change the code, restart Odoo, and ask the assistant.
+
+3
+00:00:13,348 --> 00:00:18,172
+This is a development branch: next to Open, Forgia adds Editor and Restart Odoo.
+
+4
+00:00:18,452 --> 00:00:25,508
+Click Editor: the first time Forgia builds the editor image from the branch's own Odoo image,
+then JupyterLab opens in a new tab.
+
+5
+00:00:26,658 --> 00:00:32,658
+Here is the branch's code, the checkout of the last build,
+with a terminal and notebooks connected to its database.
+
+6
+00:00:32,938 --> 00:00:39,370
+The Odoo shell kernel gives each notebook a superuser environment on the branch database,
+exactly like odoo shell.
+
+7
+00:00:40,520 --> 00:00:47,840
+We run a query on partners, and the result appears right below the cell:
+changes are kept only after env.cr.commit().
+
+8
+00:00:48,120 --> 00:00:53,784
+In the terminal, odoo-update with a module name applies changed views and fields to the database.
+
+9
+00:00:54,934 --> 00:00:59,998
+Back in the console, press Restart Odoo: Odoo reads the Python code again, as it is now.
+
+10
+00:01:00,278 --> 00:01:06,158
+Remember that a Rebuild or a push puts back the repository's files, so commit and push your changes.
+
+11
+00:01:07,308 --> 00:01:14,124
+Every user also has a manual assistant, next to the question mark:
+let's ask how to restart Odoo after editing the code.
+
+12
+00:01:14,404 --> 00:01:21,436
+It answers only from the manual, in the console's language,
+and cites the sections: a click opens the PDF at the right page.
+
+13
+00:01:21,716 --> 00:01:29,804
+Forgia Admins choose the provider, the key and the model in System,
+Assistant, and the model never sees projects, logs or databases.
+
+14
+00:01:30,954 --> 00:01:34,338
+In the next episode: the standby server and how to promote it.
+
+15
+00:01:34,618 --> 00:01:42,250
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+

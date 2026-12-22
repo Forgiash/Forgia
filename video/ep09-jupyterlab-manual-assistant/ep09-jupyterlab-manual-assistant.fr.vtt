@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.646
+Dans cet épisode : l'éditeur en ligne et l'assistant du manuel, sur Forgia.
+
+2
+00:00:04.926 --> 00:00:12.198
+Nous ouvrons JupyterLab sur une branche de développement, exécutons un notebook sur le shell Odoo,
+modifions le code, redémarrons Odoo et interrogeons l'assistant.
+
+3
+00:00:13.348 --> 00:00:18.172
+Ceci est une branche de développement : à côté de Open, Forgia ajoute Editor et Restart Odoo.
+
+4
+00:00:18.452 --> 00:00:25.508
+Cliquez sur Editor : la première fois, Forgia construit l'image de l'éditeur à partir de celle d'Odoo de la branche,
+puis JupyterLab s'ouvre dans un nouvel onglet.
+
+5
+00:00:26.658 --> 00:00:32.658
+Voici le code de la branche, le checkout de la dernière build,
+avec un terminal et des notebooks connectés à sa base de données.
+
+6
+00:00:32.938 --> 00:00:39.370
+Le noyau Odoo shell donne à chaque notebook un environnement superuser sur la base de données de la branche,
+exactement comme odoo shell.
+
+7
+00:00:40.520 --> 00:00:47.840
+Nous exécutons une requête sur les partenaires et le résultat apparaît sous la cellule :
+les modifications sont conservées seulement après env.cr.commit().
+
+8
+00:00:48.120 --> 00:00:53.784
+Dans le terminal, odoo-update avec le nom d'un module applique à la base les vues et champs modifiés.
+
+9
+00:00:54.934 --> 00:00:59.998
+De retour dans la console, cliquez sur Restart Odoo :
+Odoo relit le code Python, tel qu'il est maintenant.
+
+10
+00:01:00.278 --> 00:01:06.158
+N'oubliez pas qu'un Rebuild ou un push remet les fichiers du dépôt :
+faites un commit et un push de vos modifications.
+
+11
+00:01:07.308 --> 00:01:14.124
+Chaque utilisateur a aussi un assistant du manuel, à côté du point d'interrogation :
+demandons-lui comment redémarrer Odoo après avoir modifié le code.
+
+12
+00:01:14.404 --> 00:01:21.436
+Il répond uniquement à partir du manuel, dans la langue de la console,
+et cite les sections : un clic ouvre le PDF à la bonne page.
+
+13
+00:01:21.716 --> 00:01:29.804
+Les Admins Forgia choisissent le fournisseur, la clé et le modèle dans System,
+Assistant, et le modèle ne voit jamais projets, logs ou bases de données.
+
+14
+00:01:30.954 --> 00:01:34.338
+Dans le prochain épisode : le serveur de secours et comment le promouvoir.
+
+15
+00:01:34.618 --> 00:01:42.250
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

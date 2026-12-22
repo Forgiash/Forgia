@@ -1,0 +1,72 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.646
+In questo episodio: l'editor online e l'assistente del manuale, su Forgia.
+
+2
+00:00:04.926 --> 00:00:12.198
+Apriamo JupyterLab su un branch di sviluppo, eseguiamo un notebook sulla shell di Odoo,
+modifichiamo il codice, riavviamo Odoo e chiediamo all'assistente.
+
+3
+00:00:13.348 --> 00:00:18.172
+Questo è un branch di sviluppo: accanto a Open, Forgia aggiunge Editor e Restart Odoo.
+
+4
+00:00:18.452 --> 00:00:25.508
+Clicca Editor: la prima volta Forgia costruisce l'immagine dell'editor da quella Odoo del branch,
+poi JupyterLab si apre in una nuova scheda.
+
+5
+00:00:26.658 --> 00:00:32.658
+Ecco il codice del branch, il checkout dell'ultima build,
+con un terminale e notebook collegati al suo database.
+
+6
+00:00:32.938 --> 00:00:39.370
+Il kernel Odoo shell dà a ogni notebook un ambiente superuser sul database del branch,
+esattamente come odoo shell.
+
+7
+00:00:40.520 --> 00:00:47.840
+Eseguiamo una query sui partner e il risultato compare sotto la cella:
+le modifiche restano solo dopo env.cr.commit().
+
+8
+00:00:48.120 --> 00:00:53.784
+Nel terminale, odoo-update con il nome di un modulo applica al database viste e campi modificati.
+
+9
+00:00:54.934 --> 00:00:59.998
+Tornati nella console, premi Restart Odoo: Odoo rilegge il codice Python, così com'è ora.
+
+10
+00:01:00.278 --> 00:01:06.158
+Ricorda che Rebuild o un push rimettono i file del repository,
+quindi fai commit e push delle modifiche.
+
+11
+00:01:07.308 --> 00:01:14.124
+Ogni utente ha anche un assistente del manuale, accanto al punto interrogativo:
+chiediamogli come riavviare Odoo dopo aver modificato il codice.
+
+12
+00:01:14.404 --> 00:01:21.436
+Risponde solo usando il manuale, nella lingua della console,
+e cita le sezioni: un clic apre il PDF alla pagina giusta.
+
+13
+00:01:21.716 --> 00:01:29.804
+Gli Admin di Forgia scelgono fornitore, chiave e modello in System,
+Assistant, e il modello non vede mai progetti, log o database.
+
+14
+00:01:30.954 --> 00:01:34.338
+Nel prossimo episodio: il server di riserva e come promuoverlo.
+
+15
+00:01:34.618 --> 00:01:42.250
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+
