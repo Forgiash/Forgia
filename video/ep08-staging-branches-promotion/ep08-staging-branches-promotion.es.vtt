@@ -1,0 +1,55 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.966
+En este episodio: staging, ramas de desarrollo y cómo promover un cambio a producción, en Forgia.
+
+2
+00:00:06.246 --> 00:00:12.870
+Crearemos una rama de staging y una rama de desarrollo,
+veremos cómo cambian sus bases de datos y desplegaremos en producción con un clic.
+
+3
+00:00:14.020 --> 00:00:19.972
+Esta es la producción, la rama main: se actualiza con los push,
+o con Pasar a producción desde otra rama.
+
+4
+00:00:20.252 --> 00:00:27.284
+Añadamos una rama de staging: haz clic en + Branch en Staging,
+llámala staging/invoicing y deja Staging como tipo.
+
+5
+00:00:27.564 --> 00:00:35.412
+En su primera build, staging copia la base de datos de producción y la neutraliza:
+no salen correos, acciones programadas ni pagos de esta copia.
+
+6
+00:00:35.692 --> 00:00:41.860
+En la pestaña Branch puedes hacer que vuelva a copiar la producción en la próxima build,
+o dejar que cada push la reconstruya automáticamente.
+
+7
+00:00:42.140 --> 00:00:50.012
+Una rama de desarrollo funciona igual:
+su base de datos parte de datos de demostración o de una copia neutralizada de la producción, y puede conservarse entre builds.
+
+8
+00:00:50.292 --> 00:00:58.860
+Cuando el cambio está listo, abre la rama y haz clic en Pasar a producción:
+Forgia la fusiona en main en GitHub y despliega con una copia de seguridad automática.
+
+9
+00:00:59.140 --> 00:01:05.284
+Si algo va mal, la producción vuelve a esa copia de seguridad,
+y todas las copias previas al despliegue quedan en la pestaña Backup.
+
+10
+00:01:06.434 --> 00:01:10.370
+En el próximo episodio: el editor JupyterLab y el asistente del manual.
+
+11
+00:01:10.650 --> 00:01:18.282
+Forgia es open source y gratuito: el código está en GitHub,
+en Forgiash/Forgia, y la guía está en forgiash.com.
+

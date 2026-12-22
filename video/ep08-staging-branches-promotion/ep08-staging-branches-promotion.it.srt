@@ -1,0 +1,54 @@
+1
+00:00:00,350 --> 00:00:05,966
+In questo episodio: staging,
+branch di sviluppo e come promuovere una modifica in produzione, su Forgia.
+
+2
+00:00:06,246 --> 00:00:12,870
+Creiamo un branch di staging e uno di sviluppo,
+vediamo come cambiano i loro database e distribuiamo in produzione con un clic.
+
+3
+00:00:14,020 --> 00:00:19,972
+Questa è la produzione, il branch main: si aggiorna con i push,
+oppure con Deploy to production da un altro branch.
+
+4
+00:00:20,252 --> 00:00:27,284
+Aggiungiamo un branch di staging: clicca + Branch sotto Staging,
+chiamalo staging/invoicing e lascia Staging come tipo.
+
+5
+00:00:27,564 --> 00:00:35,412
+Alla prima build, lo staging copia il database di produzione e lo neutralizza:
+nessuna email, azione pianificata o pagamento esce da questa copia.
+
+6
+00:00:35,692 --> 00:00:41,860
+Nella scheda Branch puoi fargli ricopiare la produzione alla build successiva,
+oppure lasciare che ogni push lo ricostruisca automaticamente.
+
+7
+00:00:42,140 --> 00:00:50,012
+Un branch di sviluppo funziona allo stesso modo:
+il database parte da dati dimostrativi o da una copia neutralizzata della produzione, e può restare tra una build e l'altra.
+
+8
+00:00:50,292 --> 00:00:58,860
+Quando la modifica è pronta, apri il branch e clicca Deploy to production:
+Forgia lo unisce a main su GitHub e distribuisce con un backup automatico.
+
+9
+00:00:59,140 --> 00:01:05,284
+Se qualcosa va storto, la produzione torna a quel backup,
+e tutte le copie pre-deploy restano nella scheda Backup.
+
+10
+00:01:06,434 --> 00:01:10,370
+Nel prossimo episodio: l'editor JupyterLab e l'assistente del manuale.
+
+11
+00:01:10,650 --> 00:01:18,282
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+

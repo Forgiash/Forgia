@@ -5,6 +5,16 @@ Filmati brevi per spiegare le funzioni di Forgia, da pubblicare su **YouTube** e
 
 Cartella di lavoro: `c:\odoo\forgia\video\`.
 
+## Episodio 08 — Staging, branches and promotion to production (pronto)
+
+In `ep08-staging-branches-promotion/`: `ep08-staging-branches-promotion.mp4` (1600×900, 30 fps, **1:19**, ~4,0 MB), sottotitoli `ep08-staging-branches-promotion.{en,it,fr,es}.srt` (YouTube, 11 battute) e `.vtt` (sito), `thumbnail.png`, `script.md` (storyboard + metadati YouTube). Pubblicato sul sito in **https://forgiash.com/video.html#ep08** (e `/en/videos.html#ep08`, ecc.) con menu sottotitoli IT/EN/FR/ES.
+
+Contenuto: console in inglese (tema chiaro, login admin `demo`), progetto `acme-erp` Odoo 19.0 → branch `main` (Production) → scheda **Branch** (nota sulla produzione aggiornata da push o da **Deploy to production**) → **STAGING → + Branch**: nuovo branch `staging/invoicing` di tipo **Staging** → Build 4 (Running → Succeeded): "Staging: copy of the production database (main)", `odoo neutralize`, "Outgoing emails captured by the mail catcher (none reach the recipients): Email tab", "Service started", "Build finished: success" → scheda **Branch** dello staging (Copy the production database again at the next build; Automatic build on every GitHub push) → **DEVELOPMENT → + Branch**: nuovo branch `feature/invoicing` di tipo **Development** → Build 5 ("Development: new database with demo data", "Tests disabled in the project") → scheda **Branch** (Development builds: Database between builds ≈ demo data, copia neutralizzata della produzione, database mantenuto tra le build) → **Deploy to production** → conferma ("The branch “feature/invoicing” will be merged on GitHub into the production branch, then the deploy starts with an automatic backup.") → toast "Production deploy started" → Build 6 di `main` ("merge of feature/invoicing", "Pre-deploy backup: dump of acme_erp__main_b28b7a", "Backup completed", "Service started", "Build finished: success") → scheda **Backup** di `main` (Before deploy, Manual, Before deploy; dimensioni 12.0 MB; Restore here).
+
+Setup demo: `tools/demo_ep08_server.py` avvia il backend reale in modalità simulata e, solo in quel processo, traduce in inglese le righe dei build log (scritte in italiano dal backend), mostra `demo` come autore dei commit simulati, scrive dump simulati di dimensioni realistiche (12 MB) per i backup e rallenta alcuni passi simulati così le build si vedono Running → Succeeded. `python tools/reset_ep08.py` (da eseguire con il `.venv` del video, dopo l'avvio del demo server e senza riavviarlo) ricrea `acme-erp` con `main` (prod), `feature/report` (dev), una build manuale in più, un backup manuale, l'utente `demo` e il token di sessione in `_work/ep08_session_token.txt`; imposta `registration.status='never'` per evitare la finestra di registrazione all'accesso.
+
+Rigenerazione: avviare `demo_ep08_server.py` con `FORGIA_RUNTIME=fake`, poi `python tools/make_vo_ep08.py` (Python di sistema, con `edge-tts`) → `.venv\Scripts\python.exe tools/reset_ep08.py` → `node tools/recorder/record_ep08.mjs` → `python tools/assemble_ep08.py` → `python tools/make_srt_ep08.py` (legge i tempi da `_work/ep08_base.srt`).
+
 ## Episodio 07 — Themes, roles and audit log (pronto)
 
 In `ep07-themes-roles-audit-log/`: `ep07-themes-roles-audit-log.mp4` (1600×900, 30 fps, **1:12**, ~3,1 MB), sottotitoli `ep07-themes-roles-audit-log.{en,it,fr,es}.srt` (YouTube, 9 battute) e `.vtt` (sito), `thumbnail.png`, `script.md` (storyboard + metadati YouTube). Pubblicato sul sito in **https://forgiash.com/video.html#ep07** (e `/en/videos.html#ep07`, ecc.) con menu sottotitoli IT/EN/FR/ES.
@@ -92,21 +102,24 @@ video/
 ├── ep05-public-demo-link/         video, srt/vtt multilingua, thumbnail, script.md
 ├── ep06-monitoring-diagnostics/   video, srt/vtt multilingua, thumbnail, script.md
 ├── ep07-themes-roles-audit-log/   video, srt/vtt multilingua, thumbnail, script.md
+├── ep08-staging-branches-promotion/ video, srt/vtt multilingua, thumbnail, script.md
 ├── _work/                         intermedi (rigenerabili)
 │   ├── fake-data/                 dati della console demo locale (acme-erp)
 │   ├── vo/                        voci MP3 per frase + timings.json
 │   ├── rec/                       registrazioni Playwright (.webm + rec.json)
 │   └── build/                     clip e audio assemblati
 └── tools/
-    ├── make_vo.py, make_vo_ep02.py, make_vo_ep03.py, make_vo_ep04.py, make_vo_ep05.py, make_vo_ep06.py, make_vo_ep07.py          voce inglese (edge-tts en-US-BrianNeural), una frase alla volta
-    ├── assemble_ep01.py, assemble_ep02.py, assemble_ep03.py, assemble_ep04.py, assemble_ep05.py, assemble_ep06.py, assemble_ep07.py   monta registrazioni + voce, card iniziale/finale, SRT, copertina
-    ├── make_srt.py, make_srt_ep02.py, make_srt_ep03.py, make_srt_ep04.py, make_srt_ep05.py, make_srt_ep06.py, make_srt_ep07.py        sottotitoli IT/EN/FR/ES in SRT (YouTube) e VTT (sito)
+    ├── make_vo.py, make_vo_ep02.py, make_vo_ep03.py, make_vo_ep04.py, make_vo_ep05.py, make_vo_ep06.py, make_vo_ep07.py, make_vo_ep08.py          voce inglese (edge-tts en-US-BrianNeural), una frase alla volta
+    ├── assemble_ep01.py, assemble_ep02.py, assemble_ep03.py, assemble_ep04.py, assemble_ep05.py, assemble_ep06.py, assemble_ep07.py, assemble_ep08.py   monta registrazioni + voce, card iniziale/finale, SRT, copertina
+    ├── make_srt.py, make_srt_ep02.py, make_srt_ep03.py, make_srt_ep04.py, make_srt_ep05.py, make_srt_ep06.py, make_srt_ep07.py, make_srt_ep08.py        sottotitoli IT/EN/FR/ES in SRT (YouTube) e VTT (sito)
     ├── reset_ep04.py          reset dei dati demo per l'Ep. 04 (acme-erp + main/staging/feature/report)
     ├── reset_ep05.py          reset dati Ep. 05 (acme-erp Odoo 19.0, utente demo, registro pulito, token sessione)
     ├── demo_ep06_server.py    server demo Ep. 06 (slow queries, server log, shell, mail catcher su :8025)
     ├── reset_ep06.py          reset dati Ep. 06 (progetto, soglia 500 ms, metriche, build log, utente demo)
     ├── demo_ep07_server.py    server demo Ep. 07 (elenco utenti Odoo per Open as)
     ├── reset_ep07.py          reset dati Ep. 07 (progetto, utenti giulia/marco, ruoli, registro pulito, login demo)
+    ├── demo_ep08_server.py    server demo Ep. 08 (build log in inglese, delay simulati, dump backup 12 MB, autore demo)
+    ├── reset_ep08.py          reset dati Ep. 08 (acme-erp main + feature/report, build, backup, utente demo)
     └── recorder/
         ├── package.json
         ├── record_ep01.mjs        registrazione Playwright Chromium 1600×900 (sito + console)
@@ -116,6 +129,7 @@ video/
         ├── record_ep05.mjs        registrazione console Ep. 05 (link pubblico, copia, nuovo link, registro attività)
         ├── record_ep06.mjs        registrazione console Ep. 06 (monitoring, slow queries, log, shell, email)
         ├── record_ep07.mjs        registrazione console Ep. 07 (temi, 2FA, ruoli, Open as, registro attività)
+        ├── record_ep08.mjs        registrazione console Ep. 08 (staging, branch di sviluppo, Deploy to production, backup)
         ├── test_video_page.mjs    test del player/sottotitoli sul sito
         └── test_video_page3.mjs   test della pagina Video con i tre episodi (Ep. 01–03)
 ```
@@ -215,10 +229,11 @@ Per aggiornare il video sul sito: rigenerare l'MP4, copiarlo in `forgia-site/ass
 | 05 | Public demo link for customers | Link pubblico, utente Odoo, scadenza, registro | **pronto** |
 | 06 | Monitoring and diagnostics | CPU/memoria, query lente, log, shell, mail catcher | **pronto** |
 | 07 | Security, roles and audit log | Utenti, TOTP, ruoli, registro, temi console, Open as… | **pronto** |
-| 08 | JupyterLab editor and manual assistant | Editor su dev/staging, notebook, Riavvia Odoo, assistente | da fare |
-| 09 | Standby server and promote | Replica streaming, copia file, Promote, DNS | da fare |
-| 10 | API and automation | Token, curl, WebSocket | da fare |
-| 11 | Forgia vs Odoo.sh | Confronto onesto | da fare |
+| 08 | Staging, branches and promotion to production | Branch staging e sviluppo, copia neutralizzata, Deploy to production, backup pre-deploy | **pronto** |
+| 09 | JupyterLab editor and manual assistant | Editor su dev/staging, notebook, Riavvia Odoo, assistente | da fare |
+| 10 | Standby server and promote | Replica streaming, copia file, Promote, DNS | da fare |
+| 11 | API and automation | Token, curl, WebSocket | da fare |
+| 12 | Forgia vs Odoo.sh | Confronto onesto | da fare |
 
 Per i prossimi episodi si riusa la stessa struttura: nuova cartella `epNN-.../`, nuovo `make_vo`/`record`/`assemble` (o parametri condivisi) e gli stessi dati demo.
 

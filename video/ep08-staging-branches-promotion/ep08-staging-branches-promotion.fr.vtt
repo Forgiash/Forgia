@@ -1,0 +1,56 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.966
+Dans cet épisode : le staging,
+les branches de développement et comment promouvoir une modification en production, sur Forgia.
+
+2
+00:00:06.246 --> 00:00:12.870
+Nous créons une branche de staging et une branche de développement,
+voyons comment leurs bases de données diffèrent et déployons en production en un clic.
+
+3
+00:00:14.020 --> 00:00:19.972
+Ceci est la production, la branche main : elle est mise à jour par les push,
+ou avec Mettre en production depuis une autre branche.
+
+4
+00:00:20.252 --> 00:00:27.284
+Ajoutons une branche de staging : cliquez sur + Branch sous Staging,
+nommez-la staging/invoicing et gardez Staging comme type.
+
+5
+00:00:27.564 --> 00:00:35.412
+Lors de sa première build, le staging copie la base de données de production et la neutralise :
+aucun e-mail, aucune action planifiée ni paiement ne sort de cette copie.
+
+6
+00:00:35.692 --> 00:00:41.860
+Dans l'onglet Branch, vous pouvez lui demander de recopier la production à la build suivante,
+ou laisser chaque push la reconstruire automatiquement.
+
+7
+00:00:42.140 --> 00:00:50.012
+Une branche de développement fonctionne de la même manière :
+sa base de données part de données de démonstration ou d'une copie neutralisée de la production, et peut être conservée d'une build à l'autre.
+
+8
+00:00:50.292 --> 00:00:58.860
+Quand la modification est prête, ouvrez la branche et cliquez sur Mettre en production :
+Forgia la fusionne dans main sur GitHub et déploie avec une sauvegarde automatique.
+
+9
+00:00:59.140 --> 00:01:05.284
+Si quelque chose se passe mal, la production revient à cette sauvegarde,
+et toutes les copies avant déploiement restent dans l'onglet Backup.
+
+10
+00:01:06.434 --> 00:01:10.370
+Dans le prochain épisode : l'éditeur JupyterLab et l'assistant du manuel.
+
+11
+00:01:10.650 --> 00:01:18.282
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

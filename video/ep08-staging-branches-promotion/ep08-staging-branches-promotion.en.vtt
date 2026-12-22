@@ -1,0 +1,56 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.966
+In this episode: staging, development branches,
+and how to promote a change to production, on Forgia.
+
+2
+00:00:06.246 --> 00:00:12.870
+We'll create a staging branch and a development branch,
+see how their databases differ, and deploy to production with one click.
+
+3
+00:00:14.020 --> 00:00:19.972
+This is production, the main branch: it is updated by pushes,
+or with Deploy to production from another branch.
+
+4
+00:00:20.252 --> 00:00:27.284
+Let's add a staging branch: click plus Branch under Staging,
+name it staging slash invoicing, and keep Staging as the type.
+
+5
+00:00:27.564 --> 00:00:35.412
+On its first build, staging copies the production database and neutralizes it:
+no emails, scheduled actions or payments leave this copy.
+
+6
+00:00:35.692 --> 00:00:41.860
+In the Branch tab you can have it copy production again at the next build,
+or let every push rebuild it automatically.
+
+7
+00:00:42.140 --> 00:00:50.012
+A development branch works the same way:
+its database starts from demo data or from a neutralized copy of production, and can stay across builds.
+
+8
+00:00:50.292 --> 00:00:58.860
+When the change is ready, open the branch and click Deploy to production:
+Forgia merges it into main on GitHub and deploys with an automatic backup first.
+
+9
+00:00:59.140 --> 00:01:05.284
+If something goes wrong, production rolls back to that backup,
+and every pre-deploy copy stays in the Backup tab.
+
+10
+00:01:06.434 --> 00:01:10.370
+In the next episode: the JupyterLab editor and the manual assistant.
+
+11
+00:01:10.650 --> 00:01:18.282
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+
