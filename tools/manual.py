@@ -128,6 +128,8 @@ SECTION = re.compile(r"^(\d+\.\d+)\s+(.*)$", re.S)
 REF = re.compile(r"(?<![\w.,/:=-])(\d{1,2}\.\d{1,2})(?!:\d|[\w/%]|[.,]\d|\s?(?:GB|MB|TB|LTS)\b)")
 TOKEN = re.compile(r"(<code>.*?</code>|<[^>]+>)", re.S)
 
+ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
+
 _cache: dict[str, dict] = {}
 
 
@@ -240,6 +242,7 @@ def body(page: str, lang: str, home: str, install: str, pdf: str, copied: tuple[
     ui, man = UI[lang], load(lang)
     contents = href("manuale", lang)
     version = plain(man["L"]["header_right"])
+    download = f'<a class="btn btn-primary" href="{pdf}" download>{ICON_DOWNLOAD}<span>{ui["pdf"]}</span></a>'
     if page == "manuale":
         cards = []
         for key in PAGES[1:]:
@@ -253,8 +256,8 @@ def body(page: str, lang: str, home: str, install: str, pdf: str, copied: tuple[
         <h1>{ui["h1"]}</h1>
         <p>{ui["intro"]}</p>
         <div class="page-hero-actions">
-          <a class="btn btn-primary" href="{install}">{ui["install"]}</a>
-          <a class="btn btn-ghost" href="{pdf}">{ui["pdf"]}</a>
+          {download}
+          <a class="btn btn-ghost" href="{install}">{ui["install"]}</a>
         </div>
       </div>
     </section>
@@ -279,6 +282,9 @@ def body(page: str, lang: str, home: str, install: str, pdf: str, copied: tuple[
         <div class="breadcrumb"><a href="{home[0]}">{home[1]}</a><span>/</span><a href="{contents}">{ui["manual"]}</a><span>/</span><span>{plain(p["title"])}</span></div>
         <span class="kicker">{kicker}</span>
         <h1>{plain(p["title"])}</h1>
+        <div class="page-hero-actions">
+          {download}
+        </div>
       </div>
     </section>
     <div class="wrap man-layout">
@@ -287,7 +293,7 @@ def body(page: str, lang: str, home: str, install: str, pdf: str, copied: tuple[
         <ul>
 {side}
         </ul>
-        <a class="man-side-pdf" href="{pdf}">{ui["pdf"]}</a>
+        <a class="man-side-pdf" href="{pdf}" download>{ui["pdf"]}</a>
       </nav>
       <article class="man-text">
         <nav class="man-toc" aria-label="{ui["inpage"]}">
