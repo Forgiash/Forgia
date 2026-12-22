@@ -1,0 +1,83 @@
+1
+00:00:00,350 --> 00:00:08,822
+In this episode: working as a team.
+SSH keys for every collaborator, roles per person, and email alerts when a build or a backup fails.
+
+2
+00:00:09,102 --> 00:00:13,350
+Everyone signs in with their own account, and sees only what their role allows.
+
+3
+00:00:14,500 --> 00:00:19,252
+On demo's account, open Your account from your name at the top, and find SSH keys.
+
+4
+00:00:19,532 --> 00:00:25,172
+Import from GitHub takes your GitHub keys, or paste a public key, give it a name and press Add key.
+
+5
+00:00:25,452 --> 00:00:31,164
+The console shows the fingerprint,
+when it was added and when it was last used; Remove disables it at once.
+
+6
+00:00:31,444 --> 00:00:41,164
+In the branch's Shell tab, SSH access gives you the command to copy:
+a real shell in the container, from your PC, with odoo-shell, psql and the Odoo commands ready.
+
+7
+00:00:42,314 --> 00:00:47,186
+In the Collaborators tab you choose a person, choose the role, and add them to the project.
+
+8
+00:00:47,466 --> 00:00:52,386
+Admin does everything: settings, backups, collaborators and deploy to production.
+
+9
+00:00:52,666 --> 00:00:59,026
+Tester works on development and staging,
+Developer only on development; production is off limits for both.
+
+10
+00:00:59,306 --> 00:01:08,330
+Sign in as marco, a Developer: on a development branch he can rebuild,
+open the shell and read the logs, but Backup, Project and Collaborators are gone.
+
+11
+00:01:08,610 --> 00:01:15,762
+On staging and production he only sees Build and Build log:
+forbidden buttons are hidden, and the API refuses them anyway.
+
+12
+00:01:16,912 --> 00:01:26,416
+When something fails and nobody is watching the console?
+In System, Notifications, Forgia emails you for failed builds, backups, off-site copies and Odoo updates.
+
+13
+00:01:26,696 --> 00:01:35,120
+Tick Send email notifications, type the recipients, choose the language and when to write:
+production only, production and staging, or every branch.
+
+14
+00:01:35,400 --> 00:01:39,864
+Then the SMTP server and the sender: press Save and send a test email.
+
+15
+00:01:40,144 --> 00:01:45,736
+The same alert for the same branch arrives at most once every six hours;
+failed builds always arrive.
+
+16
+00:01:46,016 --> 00:01:52,136
+SSH keys, roles and email alerts: now the whole team can work on Forgia,
+and you know when something breaks.
+
+17
+00:01:53,686 --> 00:01:57,622
+Keys, roles and alerts: the whole team works together, safely.
+
+18
+00:01:57,902 --> 00:02:05,534
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+

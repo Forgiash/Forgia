@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:08.822
+Dans cet épisode : travailler en équipe.
+Des clés SSH pour chaque collaborateur, un rôle par personne et des alertes e-mail quand un build ou une sauvegarde échoue.
+
+2
+00:00:09.102 --> 00:00:13.350
+Chacun se connecte avec son propre compte et ne voit que ce que son rôle autorise.
+
+3
+00:00:14.500 --> 00:00:19.252
+Sur le compte demo, ouvrez Votre compte depuis votre nom en haut, puis trouvez Clés SSH.
+
+4
+00:00:19.532 --> 00:00:25.172
+Importer depuis GitHub prend les clés de votre profil GitHub,
+ou collez une clé publique, donnez-lui un nom et cliquez sur Ajouter la clé.
+
+5
+00:00:25.452 --> 00:00:31.164
+La console montre l'empreinte, la date d'ajout et la dernière utilisation ;
+Retirer la désactive aussitôt.
+
+6
+00:00:31.444 --> 00:00:41.164
+Dans l'onglet Shell de la branche, Accès SSH donne la commande à copier :
+un vrai shell dans le conteneur, depuis votre PC, avec odoo-shell, psql et les commandes Odoo prêtes.
+
+7
+00:00:42.314 --> 00:00:47.186
+Dans l'onglet Collaborateurs, choisissez une personne, choisissez le rôle et ajoutez-la au projet.
+
+8
+00:00:47.466 --> 00:00:52.386
+Admin fait tout : paramètres, sauvegardes, collaborateurs et Mettre en production.
+
+9
+00:00:52.666 --> 00:00:59.026
+Tester travaille sur développement et staging,
+Developer seulement sur développement ; la production est interdite aux deux.
+
+10
+00:00:59.306 --> 00:01:08.330
+Connectez-vous comme marco, un Developer : sur une branche de développement il peut reconstruire,
+ouvrir le shell et lire les journaux, mais Backup, Projet et Collaborateurs ont disparu.
+
+11
+00:01:08.610 --> 00:01:15.762
+Sur staging et production il ne voit que Build et Log du build :
+les boutons interdits sont cachés, et l'API les refuse de toute façon.
+
+12
+00:01:16.912 --> 00:01:26.416
+Quand quelque chose échoue et que personne ne regarde la console ?
+Dans Système, Notifications, Forgia vous écrit pour les builds échoués, les sauvegardes, les copies externes et les mises à jour d'Odoo.
+
+13
+00:01:26.696 --> 00:01:35.120
+Cochez Envoyer les notifications par e-mail, saisissez les destinataires,
+choisissez la langue et quand écrire : production seulement, production et staging, ou toutes les branches.
+
+14
+00:01:35.400 --> 00:01:39.864
+Puis le serveur SMTP et l'expéditeur : Enregistrer et envoyer un e-mail de test.
+
+15
+00:01:40.144 --> 00:01:45.736
+La même alerte pour la même branche arrive au plus une fois toutes les six heures ;
+les builds échoués arrivent toujours.
+
+16
+00:01:46.016 --> 00:01:52.136
+Clés SSH, rôles et alertes e-mail : toute l'équipe peut maintenant travailler sur Forgia,
+et vous savez quand quelque chose casse.
+
+17
+00:01:53.686 --> 00:01:57.622
+Clés, rôles et alertes : toute l'équipe travaille ensemble, en sécurité.
+
+18
+00:01:57.902 --> 00:02:05.534
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

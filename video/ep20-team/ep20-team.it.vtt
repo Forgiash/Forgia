@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:08.822
+In questo episodio: lavorare in squadra.
+Chiavi SSH per ogni collaboratore, un ruolo per persona e avvisi via email quando una build o un backup fallisce.
+
+2
+00:00:09.102 --> 00:00:13.350
+Ognuno entra con il proprio account e vede solo quello che il suo ruolo permette.
+
+3
+00:00:14.500 --> 00:00:19.252
+Sull'account demo, apri Il tuo account dal tuo nome in alto e trova Chiavi SSH.
+
+4
+00:00:19.532 --> 00:00:25.172
+Importa da GitHub prende le chiavi del tuo profilo GitHub,
+oppure incolla una chiave pubblica, dalle un nome e premi Aggiungi chiave.
+
+5
+00:00:25.452 --> 00:00:31.164
+La console mostra l'impronta,
+quando è stata aggiunta e quando è stata usata l'ultima volta; Togli la disattiva subito.
+
+6
+00:00:31.444 --> 00:00:41.164
+Nella scheda Shell del branch, Accesso SSH dà il comando da copiare:
+una shell vera nel container, dal tuo PC, con odoo-shell, psql e i comandi Odoo pronti.
+
+7
+00:00:42.314 --> 00:00:47.186
+Nella scheda Collaboratori scegli una persona, scegli il ruolo e la aggiungi al progetto.
+
+8
+00:00:47.466 --> 00:00:52.386
+Admin fa tutto: impostazioni, backup, collaboratori e Porta in produzione.
+
+9
+00:00:52.666 --> 00:00:59.026
+Tester lavora su sviluppo e staging, Developer solo su sviluppo;
+la produzione è off limits per entrambi.
+
+10
+00:00:59.306 --> 00:01:08.330
+Entra come marco, uno Developer: su un branch di sviluppo può ricostruire,
+aprire la shell e leggere i log, ma Backup, Progetto e Collaboratori non ci sono.
+
+11
+00:01:08.610 --> 00:01:15.762
+Su staging e produzione vede solo Build e Log build:
+i pulsanti non permessi sono nascosti, e l'API li rifiuta comunque.
+
+12
+00:01:16.912 --> 00:01:26.416
+Quando qualcosa fallisce e nessuno guarda la console?
+In Sistema, Notifiche, Forgia ti scrive per build fallite, backup, copie fuori sede e aggiornamenti di Odoo non riusciti.
+
+13
+00:01:26.696 --> 00:01:35.120
+Spunta Invia le notifiche email, scrivi i destinatari, scegli la lingua e quando scrivere:
+solo produzione, produzione e staging, o tutti i branch.
+
+14
+00:01:35.400 --> 00:01:39.864
+Poi il server SMTP e il mittente: premi Salva e manda un'email di prova.
+
+15
+00:01:40.144 --> 00:01:45.736
+Lo stesso avviso per lo stesso branch arriva al massimo una volta ogni sei ore;
+le build fallite arrivano sempre.
+
+16
+00:01:46.016 --> 00:01:52.136
+Chiavi SSH, ruoli e avvisi email: ora tutta la squadra può lavorare su Forgia,
+e sai quando qualcosa si rompe.
+
+17
+00:01:53.686 --> 00:01:57.622
+Chiavi, ruoli e avvisi: tutta la squadra lavora insieme, in sicurezza.
+
+18
+00:01:57.902 --> 00:02:05.534
+Forgia è open source e gratuito: il codice è su GitHub,
+su Forgiash/Forgia, e la guida è su forgiash.com.
+
