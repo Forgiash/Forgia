@@ -5,6 +5,14 @@ Filmati brevi per spiegare le funzioni di Forgia, da pubblicare su **YouTube** e
 
 Cartella di lavoro: `c:\odoo\forgia\video\`.
 
+## Trailer — Forgia in 60 secondi (pronto)
+
+In `trailer-forgia-in-60-seconds/`: `forgia-in-60-seconds.mp4` (1600×900, 30 fps, **1:00** — 60,2 s, ~7,5 MB, senza sottotitoli incisi), `forgia-in-60-seconds-linkedin.mp4` (stessa durata, **sottotitoli inglesi incisi** in riquadri scuri a due righe, per il feed LinkedIn muto), sottotitoli `forgia-in-60-seconds.{en,it,fr,es}.srt` (10 battute) e `.vtt`, `thumbnail.png` (1280×720), `script.md` (storyboard, metadati YouTube + impostazioni channel trailer, copia del post LinkedIn in inglese e italiano). Pubblicato sul sito nella **home** (sezione `#video`: `#trailerVideo` con `#trailerSubs`, default = lingua del sito) e in cima a **https://forgiash.com/video.html#trailer** (e `/en/videos.html#trailer`, ecc.), con JSON-LD `#trailer`.
+
+Contenuto: card scura d'apertura con zoom lento («Odoo.sh showed the way. / Forgia does it on your server.», sei pill: GitHub → production, Staging & development, Off-site backups, AI assistant, HTTPS, REST API) → montaggio di spezzoni reali dagli episodi: branch staging `staging/invoicing` creata e build (Ep. 08), Deploy to production di `feature/invoicing` con backup automatico (Ep. 08), backup manuale con barra di avanzamento e copia fuori VPS 2/2 sulla lista (Ep. 15), assistente AI con risposta e citazioni `[8.12]` → PDF a pagina 49 (Ep. 16), domini `www.acme-erp.test` «points here» + Let's Encrypt e terminale `curl` HTTPS/2 200 + `openssl` issuer Let's Encrypt (Ep. 13), Monitoring CPU/memoria, Slow queries e System → Standby server streaming (Ep. 06, Ep. 10), Swagger UI `/docs` dell'API (Ep. 11) → card finale scura «Your server. Your data. 100% free.» → card «forgiash.com», guide `forgiash.com/en/install.html`, codice `github.com/Forgiash/Forgia`.
+
+Setup: nessuna nuova registrazione della console; il trailer è un montaggio dagli MP4 degli episodi già prodotti. `tools/make_vo_trailer.py` (edge-tts, `en-US-BrianNeural`, +3%, 10 blocchi), `tools/assemble_trailer.py` (disegna le 3 card scure e la thumbnail con Pillow, costruisce l'audio per blocco, taglia gli spezzoni a tempi fissi — Ep. 08 `21.60` e `53.00`, Ep. 15 `54.60`, Ep. 16 `64.85` e `75.00`, Ep. 13 `54.60` e `93.20`, Ep. 06 `16.40` e `22.55`, Ep. 10 `39.20`, Ep. 11 `41.60` — applica zoom lento 1.00→1.06 alle card, codifica e concatena; scrive `_work/trailer_base.srt`), `tools/make_srt_trailer.py` (SRT/VTT in 4 lingue + variante LinkedIn con sottotitoli inglesi incisi via ASS/ffmpeg). Rigenerazione: `python tools/make_vo_trailer.py` → `python tools/assemble_trailer.py` → `python tools/make_srt_trailer.py`. Per YouTube: caricare `forgia-in-60-seconds.mp4`, i 4 SRT e `thumbnail.png`, e impostarlo come *channel trailer* per i non iscritti; per LinkedIn: `forgia-in-60-seconds-linkedin.mp4` come video nativo (o il master + SRT).
+
 ## Episodio 16 — Turn on the AI assistant: provider, key and model (pronto)
 
 In `ep16-turn-on-the-ai-assistant/`: `ep16-turn-on-the-ai-assistant.mp4` (1600×900, 30 fps, **1:47**, ~5,6 MB), sottotitoli `ep16-turn-on-the-ai-assistant.{en,it,fr,es}.srt` (YouTube, 14 battute) e `.vtt` (sito), `thumbnail.png`, `script.md` (storyboard + metadati YouTube). Pubblicato sul sito in **https://forgiash.com/video.html#ep16** (e `/en/videos.html#ep16`, ecc.) con menu sottotitoli IT/EN/FR/ES.
@@ -300,6 +308,7 @@ Per aggiornare il video sul sito: rigenerare l'MP4, copiarlo in `forgia-site/ass
 
 | Ep. | Titolo di lavoro | Contenuto | Stato |
 |---|---|---|---|
+| — | **Trailer: Forgia in 60 seconds** | Montaggio dagli episodi, card scure, home + LinkedIn (sottotitoli incisi) + channel trailer YouTube | **pronto** |
 | 01 | Install Forgia in 4 commands | Requisiti, comandi, dominio/sslip.io, accesso alla console, progetti | **pronto** |
 | 02 | Your first project and deploy from GitHub | Nuovo progetto, repository GitHub, webhook, prima build, branch di sviluppo, Deploy to production | **pronto** |
 | 03 | Backups and restore | Pianificazione, pre-deploy, fuori sede SFTP/S3, ripristino, import da Odoo.sh | **pronto** |

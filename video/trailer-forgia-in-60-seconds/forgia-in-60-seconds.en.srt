@@ -1,0 +1,42 @@
+1
+00:00:00,300 --> 00:00:06,756
+Odoo.sh showed the way.
+Forgia does it on your own server: open source, and 100% free.
+
+2
+00:00:07,856 --> 00:00:13,592
+Connect your GitHub repository: production, staging and development branches, built on every push.
+
+3
+00:00:14,242 --> 00:00:19,234
+Test in staging, deploy to production in one click, with an automatic backup first.
+
+4
+00:00:19,884 --> 00:00:25,428
+Backups on your schedule, copied off-site to your NAS or S3 bucket, restored in a click.
+
+5
+00:00:26,078 --> 00:00:30,950
+An AI assistant that answers only from the manual, and opens the page it cites.
+
+6
+00:00:31,600 --> 00:00:36,112
+Your own domains, with HTTPS certificates that renew by themselves.
+
+7
+00:00:36,762 --> 00:00:41,970
+Monitor CPU, memory and slow queries, with a standby server ready to take over.
+
+8
+00:00:42,620 --> 00:00:44,804
+And automate it all with the API.
+
+9
+00:00:45,504 --> 00:00:52,584
+Forgia is open source and 100% free: install it in four commands, on your Linux server or NAS.
+
+10
+00:00:53,334 --> 00:00:58,158
+forgiash.com.
+The code is on GitHub, at Forgiash/Forgia.
+

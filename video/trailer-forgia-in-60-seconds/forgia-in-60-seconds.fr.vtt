@@ -1,0 +1,47 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:06.756
+Odoo.sh a montré la voie.
+Forgia le fait sur votre propre serveur : open source et 100 % gratuit.
+
+2
+00:00:07.856 --> 00:00:13.592
+Connectez votre dépôt GitHub : branches de production,
+staging et développement, reconstruites à chaque push.
+
+3
+00:00:14.242 --> 00:00:19.234
+Testez dans staging, déployez en production en un clic, avec d'abord une sauvegarde automatique.
+
+4
+00:00:19.884 --> 00:00:25.428
+Des sauvegardes selon votre calendrier,
+copiées hors site sur votre NAS ou votre bucket S3, restaurées en un clic.
+
+5
+00:00:26.078 --> 00:00:30.950
+Un assistant IA qui répond uniquement à partir du manuel et ouvre la page qu'il cite.
+
+6
+00:00:31.600 --> 00:00:36.112
+Vos propres domaines, avec des certificats HTTPS qui se renouvellent tout seuls.
+
+7
+00:00:36.762 --> 00:00:41.970
+Surveillez CPU, mémoire et requêtes lentes, avec un serveur de secours prêt à prendre le relais.
+
+8
+00:00:42.620 --> 00:00:44.804
+Et automatisez tout avec l'API.
+
+9
+00:00:45.504 --> 00:00:52.584
+Forgia est open source et 100 % gratuit :
+il s'installe en quatre commandes, sur votre serveur Linux ou NAS.
+
+10
+00:00:53.334 --> 00:00:58.158
+forgiash.com.
+Le code est sur GitHub, sur Forgiash/Forgia.
+
