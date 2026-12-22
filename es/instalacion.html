@@ -10,7 +10,7 @@
   <link rel="alternate" hreflang="en" href="https://forgiash.com/en/install.html">
   <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/installation.html">
   <link rel="alternate" hreflang="es" href="https://forgiash.com/es/instalacion.html">
-  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/installazione.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/install.html">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="author" content="Forgia">
   <meta name="keywords" content="instalar Forgia, instalación Odoo VPS, vídeo tutorial instalación Forgia, tutorial instalación Odoo, Odoo NAS Synology, Odoo Docker, webhook GitHub Odoo, instalación Odoo autoalojado, manual Odoo PDF, manual Forgia PDF, Odoo VPS Linux, sslip.io, Traefik, Let's Encrypt, Odoo Docker Compose, requisitos Odoo">
@@ -147,6 +147,12 @@
         <span class="kicker">Instalación</span>
         <h1>De cero a tu primer build.</h1>
         <p>Una máquina Linux con Docker, un dominio y un comando. Después la consola te guía entre proyectos, ramas, copias de seguridad y usuarios.</p>
+        <div class="page-hero-actions">
+          <a class="btn btn-primary" href="#installa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            <span>Descargar Forgia</span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -205,7 +211,7 @@
         <div class="tab-panel reveal" data-panel="vps">
           <p>En un VPS Linux con IP pública y los puertos 22, 80 y 443 abiertos, conéctate por SSH, descarga Forgia desde GitHub y ejecuta el instalador:</p>
           <div class="code-wrap">
-            <pre class="code" id="codeVps"><code>ssh root@IP-DELLA-VPS
+            <pre class="code" id="codeVps"><code>ssh root@IP-DEL-VPS
 
 <span class="c"># download Forgia from GitHub</span>
 mkdir -p forgia-backend
@@ -214,10 +220,10 @@ curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
 cd forgia-backend
 
 <span class="c"># run the installer</span>
-sh install-vps.sh <span class="a">tua@email.it</span>
+sh install-vps.sh <span class="a">tu@correo.com</span>
 
 <span class="c"># with your own domain (create the wildcard DNS record first)</span>
-sh install-vps.sh <span class="a">tua@email.it</span> <span class="g">--dominio=odoo.tuodominio.it</span></code></pre>
+sh install-vps.sh <span class="a">tu@correo.com</span> <span class="g">--dominio=odoo.tudominio.com</span></code></pre>
             <button class="copy-btn" type="button" data-copy="#codeVps" data-copied="Copiado" data-copy-fail="Pulsa Ctrl+C">Copiar</button>
           </div>
           <p class="note">Sin dominio, el instalador usa tu-ip.sslip.io con certificado HTTPS válido. Al final imprime la dirección de la consola y el token de administrador.</p>
@@ -226,7 +232,7 @@ sh install-vps.sh <span class="a">tua@email.it</span> <span class="g">--dominio=
         <div class="tab-panel" data-panel="manuale" hidden>
           <p>En cualquier servidor Linux con Docker y un dominio, crea las carpetas, edita los ajustes e inicia el stack:</p>
           <div class="code-wrap">
-            <pre class="code" id="codeManual"><code><span class="c"># DNS: a wildcard record *.odoo.tuodominio.it -> your server IP</span>
+            <pre class="code" id="codeManual"><code><span class="c"># DNS: a wildcard record *.odoo.tudominio.com -> your server IP</span>
 mkdir -p forgia-backend
 curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
   | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
@@ -236,14 +242,14 @@ cp .env.example .env      <span class="c"># set token, domain, password, email</
 docker compose up -d --build</code></pre>
             <button class="copy-btn" type="button" data-copy="#codeManual" data-copied="Copiado" data-copy-fail="Pulsa Ctrl+C">Copiar</button>
           </div>
-          <p>La consola y la API responden en https://console.odoo.tuodominio.it. Accede con FORGIA_API_TOKEN. Traefik obtiene los certificados HTTPS de Let's Encrypt.</p>
+          <p>La consola y la API responden en https://console.odoo.tudominio.com. Accede con FORGIA_API_TOKEN. Traefik obtiene los certificados HTTPS de Let's Encrypt.</p>
           <p class="note">Para una prueba local sin HTTPS, define FORGIA_BASE_DOMAIN=forgia.localhost y deja vacío FORGIA_CERT_RESOLVER, y luego añade docker-compose.local.yml.</p>
         </div>
 
         <div class="tab-panel" data-panel="nas" hidden>
           <p>Synology con Container Manager, procesador x86_64 o arm64 y al menos 4 GB de RAM. Los puertos 80 y 443 siguen siendo de DSM: Forgia usa el 8000 para la consola y el 8080 para las instancias Odoo.</p>
           <div class="code-wrap">
-            <pre class="code" id="codeNas"><code>ssh tuoutente@IP-DEL-NAS
+            <pre class="code" id="codeNas"><code>ssh tuusuario@IP-DEL-NAS
 cd /volume1/docker
 
 <span class="c"># download Forgia from GitHub</span>
@@ -267,13 +273,13 @@ sudo sh install-nas.sh</code></pre>
             <pre class="code" id="codeDemo"><code>pip install -r requirements-dev.txt
 
 FORGIA_RUNTIME=fake \
-FORGIA_API_TOKEN=prova \
+FORGIA_API_TOKEN=prueba \
 FORGIA_DATA_DIR=./data \
 FORGIA_CERT_RESOLVER= \
   uvicorn app.main:app --reload</code></pre>
             <button class="copy-btn" type="button" data-copy="#codeDemo" data-copied="Copiado" data-copy-fail="Pulsa Ctrl+C">Copiar</button>
           </div>
-          <p>Abre http://localhost:8000 con el token prova; la documentación de la API está en http://localhost:8000/docs. Las pruebas se lanzan con pytest -q.</p>
+          <p>Abre http://localhost:8000 con el token prueba; la documentación de la API está en http://localhost:8000/docs. Las pruebas se lanzan con pytest -q.</p>
         </div>
       </div>
     </section>
@@ -290,8 +296,8 @@ FORGIA_CERT_RESOLVER= \
             <h2>Crea el proyecto</h2>
             <p>El build de producción empieza enseguida en la rama main. La respuesta contiene el webhook secret. Si el repositorio aún no existe, añade "create_repo": true (o marca Crear el repositorio en GitHub en la consola): Forgia lo crea con un primer commit, la rama de producción y el webhook de push.</p>
             <div class="code-wrap">
-              <pre class="code" id="codeProject"><code>TOKEN=il-tuo-token
-API=https://console.odoo.tuodominio.it/api
+              <pre class="code" id="codeProject"><code>TOKEN=tu-token
+API=https://console.odoo.tudominio.com/api
 
 curl -X POST $API/projects \
   -H <span class="a">"Authorization: Bearer $TOKEN"</span> \
@@ -308,7 +314,7 @@ curl -X POST $API/projects \
             <h2>Añade el webhook de GitHub</h2>
             <p>En el repositorio: Settings → Webhooks → Add webhook.</p>
             <ul class="checklist">
-              <li><strong>Payload URL:</strong> <code>https://console.odoo.tuodominio.it/api/webhooks/github</code></li>
+              <li><strong>Payload URL:</strong> <code>https://console.odoo.tudominio.com/api/webhooks/github</code></li>
               <li><strong>Content type:</strong> <code>application/json</code></li>
               <li><strong>Secret:</strong> <span>el webhook_secret devuelto por la API</span></li>
               <li><strong>Eventos:</strong> <span>solo push</span></li>

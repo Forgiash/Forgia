@@ -267,7 +267,7 @@ def seo_block(page: str, lang: str) -> str:
     lines.append(f'  <link rel="canonical" href="{canonical}">')
     for code in LANGS:
         lines.append(f'  <link rel="alternate" hreflang="{code}" href="{page_url(page, code)}">')
-    lines.append(f'  <link rel="alternate" hreflang="x-default" href="{page_url(page, "it")}">')
+    lines.append(f'  <link rel="alternate" hreflang="x-default" href="{page_url(page, "en")}">')
     lines.append(f'  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">')
     lines.append(f'  <meta name="author" content="Forgia">')
     lines.append(f'  <meta name="keywords" content="{esc_attr(pm["keywords"])}">')
@@ -747,6 +747,28 @@ def add_faq_ld(page_html: str, lang: str) -> str:
     return page_html.replace("</head>", "  " + json_ld_script(obj).replace("\n", "\n  ") + "\n</head>", 1)
 
 
+# Example values shown inside commands. They are not sentences, so they have no
+# data-en: the Italian sources use the left column and every other language gets
+# its own value, the same ones used in the GitHub READMEs.
+EXAMPLES = {
+    "tua@email.it": {"en": "you@email.com", "fr": "vous@email.com", "es": "tu@correo.com"},
+    "IP-DELLA-VPS": {"en": "YOUR-VPS-IP", "fr": "IP-DU-VPS", "es": "IP-DEL-VPS"},
+    "tuoutente@IP-DEL-NAS": {"en": "youruser@NAS-IP", "fr": "votreutilisateur@IP-DU-NAS", "es": "tuusuario@IP-DEL-NAS"},
+    "odoo.tuodominio.it": {"en": "odoo.yourdomain.com", "fr": "odoo.votredomaine.com", "es": "odoo.tudominio.com"},
+    "TOKEN=il-tuo-token": {"en": "TOKEN=your-token", "fr": "TOKEN=votre-jeton", "es": "TOKEN=tu-token"},
+    "FORGIA_API_TOKEN=prova": {"en": "FORGIA_API_TOKEN=test", "fr": "FORGIA_API_TOKEN=test", "es": "FORGIA_API_TOKEN=prueba"},
+    "acme.example.it": {"en": "acme.example.com", "fr": "acme.example.com", "es": "acme.example.com"},
+}
+
+
+def translate_examples(s: str, lang: str) -> str:
+    if lang == "it":
+        return s
+    for it_value, values in EXAMPLES.items():
+        s = s.replace(it_value, values[lang])
+    return s
+
+
 def build_page(page: str, lang: str) -> str:
     source = (SRC / (page + ".html")).read_text(encoding="utf-8")
     s = source
@@ -766,6 +788,7 @@ def build_page(page: str, lang: str) -> str:
     # translations: attributes first, then element contents
     s = translate_attributes(s, lang)
     s = translate_texts(s, lang)
+    s = translate_examples(s, lang)
 
     # remove any leftover data-en attributes
     s = re.sub(r'\sdata-en="[^"]*"', "", s)
@@ -814,7 +837,7 @@ def build_sitemap() -> str:
             out.append(f"    <priority>{'1.0' if page == 'index' else '0.8'}</priority>")
             for code in LANGS:
                 out.append(f'    <xhtml:link rel="alternate" hreflang="{code}" href="{page_url(page, code)}"/>')
-            out.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{page_url(page, "it")}"/>')
+            out.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{page_url(page, "en")}"/>')
             out.append("  </url>")
     out.append("</urlset>")
     out.append("")

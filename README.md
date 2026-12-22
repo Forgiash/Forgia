@@ -132,6 +132,7 @@ Il segnale di errore è l'elenco `MISSING fr/es translations`: copia la frase it
 - `<!--LANGSWITCH-->`: selettore lingua IT · EN · FR · ES nell'intestazione, con link alla stessa pagina nelle altre lingue.
 - `<!--LANGLINKS-->`: link alle versioni linguistiche nel piè di pagina.
 - `data-manual="it|en|es|fr"` su un `<a>`: il link viene puntato al PDF di quella lingua (`href="manuali/..."` viene normalizzato); senza `data-manual`, un link generico a `manuali/Forgia-Manuale-IT.pdf` punta al manuale della lingua corrente.
+- I valori di esempio nei comandi (`tua@email.it`, `IP-DELLA-VPS`, `odoo.tuodominio.it`, ...) si scrivono in italiano senza `data-en`: il build li sostituisce nelle altre lingue con la tabella `EXAMPLES` di `tools/build.py`.
 - I link interni si scrivono con i nomi italiani (`index.html`, `funzioni.html`, `confronto.html`, `installazione.html`): il build li converte nello slug della lingua (`features.html`, `fonctionnalites.html`, `funciones.html`, ...).
 
 ## Registrazione e privacy
@@ -168,7 +169,7 @@ In alternativa carica l'intera cartella su Netlify, Cloudflare Pages, un bucket 
 | Video | `/video.html` | `/en/videos.html` | `/fr/videos.html` | `/es/videos.html` |
 | Licenza | `/licenza.html` | `/en/license.html` | `/fr/licence.html` | `/es/licencia.html` |
 
-- Ogni pagina dichiara `<html lang="...">`, `canonical`, `hreflang` verso le altre tre lingue e `x-default` (italiano).
+- Ogni pagina dichiara `<html lang="...">`, `canonical`, `hreflang` verso le altre tre lingue e `x-default` (inglese, per chi parla altre lingue).
 - Il selettore nell'intestazione è fatto di normali link: la lingua non dipende da JavaScript né da `localStorage`.
 - I vecchi link `?lang=en` (o `fr`, `es`) vengono reindirizzati da `assets/app.js` alla pagina localizzata corrispondente tramite i link `hreflang`.
 
