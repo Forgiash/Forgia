@@ -35,16 +35,16 @@ DATES.update({k: "2026-12-22T21:11:03+01:00" for k in ("trailer", "ep11", "ep12"
 
 UI = {
     "it": {"videos": "Video", "audio": "audio inglese, sottotitoli in quattro lingue", "subs": "Sottotitoli", "subs_lang": "Lingua dei sottotitoli", "off": "Spenti",
-           "transcript": "Trascrizione", "hint": "Traduzione dell'audio inglese. Premi un orario per vedere il video da quel punto.", "more": "Per approfondire",
+           "transcript": "Trascrizione", "hint": "Segue la lingua scelta per i sottotitoli. Premi un orario per vedere il video da quel punto.", "more": "Per approfondire",
            "manual": "Manuale", "guide": "Guida", "all": "Tutti i video", "play": "Vai a", "seen": "Video di {t} con trascrizione."},
     "en": {"videos": "Videos", "audio": "English audio, subtitles in four languages", "subs": "Subtitles", "subs_lang": "Subtitle language", "off": "Off",
-           "transcript": "Transcript", "hint": "Press a time to watch the video from that point.", "more": "Read more",
+           "transcript": "Transcript", "hint": "It follows the language you choose for the subtitles. Press a time to watch the video from that point.", "more": "Read more",
            "manual": "Manual", "guide": "Guide", "all": "All videos", "play": "Go to", "seen": "A {t} video with transcript."},
     "fr": {"videos": "Vidéos", "audio": "audio en anglais, sous-titres en quatre langues", "subs": "Sous-titres", "subs_lang": "Langue des sous-titres", "off": "Désactivés",
-           "transcript": "Transcription", "hint": "Traduction de l'audio anglais. Cliquez sur un temps pour voir la vidéo à partir de ce moment.", "more": "Pour aller plus loin",
+           "transcript": "Transcription", "hint": "Elle suit la langue choisie pour les sous-titres. Cliquez sur un temps pour voir la vidéo à partir de ce moment.", "more": "Pour aller plus loin",
            "manual": "Manuel", "guide": "Guide", "all": "Toutes les vidéos", "play": "Aller à", "seen": "Vidéo de {t} avec transcription."},
     "es": {"videos": "Vídeos", "audio": "audio en inglés, subtítulos en cuatro idiomas", "subs": "Subtítulos", "subs_lang": "Idioma de los subtítulos", "off": "Desactivados",
-           "transcript": "Transcripción", "hint": "Traducción del audio en inglés. Pulsa un tiempo para ver el vídeo desde ese punto.", "more": "Para saber más",
+           "transcript": "Transcripción", "hint": "Sigue el idioma elegido para los subtítulos. Pulsa un tiempo para ver el vídeo desde ese punto.", "more": "Para saber más",
            "manual": "Manual", "guide": "Guía", "all": "Todos los vídeos", "play": "Ir a", "seen": "Vídeo de {t} con transcripción."},
 }
 KEYWORDS = {"it": "video tutorial Odoo", "en": "Odoo video tutorial", "fr": "tutoriel vidéo Odoo", "es": "vídeo tutorial Odoo"}
@@ -101,6 +101,11 @@ def transcript(ep: str, lang: str) -> list[tuple[float, str]]:
     for m in re.finditer(r"(\d+):(\d+):(\d+\.\d+) --> [^\n]*\n(.+?)(?=\n\n|\Z)", raw, re.S):
         out.append((int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)), " ".join(html.unescape(m.group(4)).split())))
     return out
+
+
+for _ep in EPISODES:
+    if len({len(transcript(_ep, _lang)) for _lang in LANGS}) != 1:  # the page swaps the sentences one by one
+        raise SystemExit(f"videos: the subtitles of {_ep} do not have the same number of lines in the four languages")
 
 
 def poster(ep: str) -> str:

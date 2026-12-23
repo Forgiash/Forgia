@@ -130,10 +130,54 @@
     });
   }
 
-  /* Page of one video: the times of the transcript move the player */
+  /* Sentences of a .vtt file, in order */
+  function vttSentences(text) {
+    var box = document.createElement("textarea"); /* decodes &amp; and the like */
+    return text.replace(/\r/g, "").trim().split(/\n\n+/).filter(function (cue) {
+      return cue.indexOf("-->") !== -1;
+    }).map(function (cue) {
+      var lines = cue.split("\n");
+      var time = lines.findIndex(function (l) { return l.indexOf("-->") !== -1; });
+      box.innerHTML = lines.slice(time + 1).join(" ").replace(/</g, "&lt;");
+      return box.value.replace(/\s+/g, " ").trim();
+    });
+  }
+
+  /* Page of one video: the times of the transcript move the player, the subtitle menu changes its language */
   function setupTranscript() {
     var video = document.getElementById("video");
-    if (!video || !video.play) return;
+    var list = document.querySelector(".vid-lines");
+    var select = document.getElementById("videoSubs");
+    if (!video || !video.play || !list) return;
+
+    var sentences = Array.prototype.slice.call(list.querySelectorAll("li > span"));
+    var texts = {};
+    texts[pageLang] = sentences.map(function (el) { return el.textContent; });
+
+    function show(lang) {
+      if (!texts[lang] || texts[lang].length !== sentences.length) return;
+      sentences.forEach(function (el, i) { el.textContent = texts[lang][i]; });
+      list.lang = lang;
+    }
+
+    if (select) {
+      select.addEventListener("change", function () {
+        /* without subtitles the transcript goes back to the language of the page */
+        var lang = select.value === "off" ? pageLang : select.value;
+        if (texts[lang]) { show(lang); return; }
+        var track = video.querySelector('track[srclang="' + lang + '"]');
+        if (!track) return;
+        fetch(track.src).then(function (r) {
+          if (!r.ok) throw new Error(String(r.status));
+          return r.text();
+        }).then(function (text) {
+          texts[lang] = vttSentences(text);
+          var now = select.value === "off" ? pageLang : select.value;
+          if (now === lang) show(lang);
+        }).catch(function () { /* the transcript stays as it is */ });
+      });
+    }
+
     document.querySelectorAll("[data-seek]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         video.currentTime = Number(btn.getAttribute("data-seek"));
