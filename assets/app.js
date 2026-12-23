@@ -19,6 +19,15 @@
     window.location.replace(target.pathname + (window.location.hash || ""));
   }
 
+  /* The language chosen in the menu is remembered: the home (/) opens in that language next time */
+  function setupLangChoice() {
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest ? e.target.closest(".site-header a[hreflang], .site-footer a[hreflang]") : null;
+      if (!link || LANGS.indexOf(link.hreflang) === -1) return;
+      try { localStorage.setItem("forgia-lang", link.hreflang); } catch (err) { /* storage not available */ }
+    });
+  }
+
   function setupNav() {
     var toggle = document.querySelector(".nav-toggle");
     var links = document.querySelector(".nav-links");
@@ -331,7 +340,7 @@
   /* registration and deletion forms (registrati / privacy): one JSON POST to Formspree, only on submit */
   function setupRegForms() {
     var EMAIL = /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/;
-    document.querySelectorAll("form.reg-form").forEach(function (form) {
+    document.querySelectorAll("form.reg-form:not(.report-form)").forEach(function (form) {
       function show(which) {
         form.querySelectorAll(".reg-msg").forEach(function (m) { m.hidden = m.getAttribute("data-msg") !== which; });
       }
@@ -374,9 +383,64 @@
     });
   }
 
+  /* report form (segnala): one JSON POST to Formspree, only on submit. ?type=idea and ?v=1.2.3 fill in the form. */
+  function setupReportForm() {
+    var form = document.querySelector("form.report-form");
+    if (!form) return;
+    var EMAIL = /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/;
+    var fields = form.elements;
+    var btn = form.querySelector("button[type=submit]");
+
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("type") === "idea") fields.type.value = "idea";
+    if (/^[0-9A-Za-z.+-]{1,40}$/.test(params.get("v") || "")) fields.version.value = params.get("v");
+
+    function show(which) {
+      form.querySelectorAll(".reg-msg").forEach(function (m) { m.hidden = m.getAttribute("data-msg") !== which; });
+      fields.message.setAttribute("aria-invalid", which === "message" ? "true" : "false");
+      fields.email.setAttribute("aria-invalid", which === "email" ? "true" : "false");
+    }
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var message = fields.message.value.trim();
+      var email = fields.email.value.trim();
+      if (!message) { show("message"); fields.message.focus(); return; }
+      if (email && !EMAIL.test(email)) { show("email"); fields.email.focus(); return; }
+      var idea = fields.type.value === "idea";
+      var data = {
+        request: "report",
+        type: idea ? "miglioramento" : "problema",
+        message: message,
+        version: fields.version.value.trim() || "non indicata",
+        language: pageLang,
+        source: "site",
+        sent_at: new Date().toISOString(),
+        _subject: idea ? "Forgia: proposta di miglioramento (sito)" : "Forgia: segnalazione di un problema (sito)",
+        _gotcha: fields._gotcha.value
+      };
+      if (email) data.email = email;
+      btn.disabled = true;
+      show("");
+      fetch(form.getAttribute("action"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data)
+      }).then(function (r) {
+        if (!r.ok) throw new Error(String(r.status));
+        form.reset();
+        show("ok");
+      }).catch(function () {
+        show("error"); /* the text stays in the form */
+      }).then(function () {
+        btn.disabled = false;
+      });
+    });
+  }
 
   document.addEventListener("DOMContentLoaded", function () {
     forwardLangQuery();
+    setupLangChoice();
     setupNav();
     setupCopy();
     setupTabs();
@@ -386,5 +450,6 @@
     setupReveal();
     setupYear();
     setupRegForms();
+    setupReportForm();
   });
 })();

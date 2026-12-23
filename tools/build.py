@@ -39,13 +39,15 @@ import videopage  # noqa: E402
 LANGS = ["it", "en", "fr", "es"]
 # Formspree form that receives the registrations (same address as FORGIA_REGISTER_URL in the console)
 REGISTER_URL = "https://formspree.io/f/xaejpand"
+# Formspree form that receives the reports (segnala.html): the same one, told apart by the email subject
+REPORT_URL = REGISTER_URL
 GITHUB_URL = "https://github.com/Forgiash/Forgia"
 
 SLUGS = {
-    "it": {"index": "index.html", "funzioni": "funzioni.html", "confronto": "confronto.html", "installazione": "installazione.html", "video": "video.html", "licenza": "licenza.html", "registrati": "registrati.html", "privacy": "privacy.html"},
-    "en": {"index": "index.html", "funzioni": "features.html", "confronto": "comparison.html", "installazione": "install.html", "video": "videos.html", "licenza": "license.html", "registrati": "register.html", "privacy": "privacy.html"},
-    "fr": {"index": "index.html", "funzioni": "fonctionnalites.html", "confronto": "comparaison.html", "installazione": "installation.html", "video": "videos.html", "licenza": "licence.html", "registrati": "inscription.html", "privacy": "confidentialite.html"},
-    "es": {"index": "index.html", "funzioni": "funciones.html", "confronto": "comparacion.html", "installazione": "instalacion.html", "video": "videos.html", "licenza": "licencia.html", "registrati": "registro.html", "privacy": "privacidad.html"},
+    "it": {"index": "index.html", "funzioni": "funzioni.html", "confronto": "confronto.html", "installazione": "installazione.html", "video": "video.html", "licenza": "licenza.html", "registrati": "registrati.html", "privacy": "privacy.html", "segnala": "segnala.html"},
+    "en": {"index": "index.html", "funzioni": "features.html", "confronto": "comparison.html", "installazione": "install.html", "video": "videos.html", "licenza": "license.html", "registrati": "register.html", "privacy": "privacy.html", "segnala": "report.html"},
+    "fr": {"index": "index.html", "funzioni": "fonctionnalites.html", "confronto": "comparaison.html", "installazione": "installation.html", "video": "videos.html", "licenza": "licence.html", "registrati": "inscription.html", "privacy": "confidentialite.html", "segnala": "signaler.html"},
+    "es": {"index": "index.html", "funzioni": "funciones.html", "confronto": "comparacion.html", "installazione": "instalacion.html", "video": "videos.html", "licenza": "licencia.html", "registrati": "registro.html", "privacy": "privacidad.html", "segnala": "informar.html"},
 }
 
 SRC_PAGES = {
@@ -57,6 +59,7 @@ SRC_PAGES = {
     "licenza.html": "licenza",
     "registrati.html": "registrati",
     "privacy.html": "privacy",
+    "segnala.html": "segnala",
 }
 
 # the manual as web pages (tools/manual.py): one file per chapter, all framed by src/manuale.html
@@ -451,6 +454,34 @@ def translate_examples(s: str, lang: str) -> str:
     return s
 
 
+# Only in the Italian home (/), which is where people arrive by typing the address: opens the home in the
+# language chosen in the menu or, on the first visit, in the browser's language (English if it is not one of ours).
+# Nobody is moved from the other pages, from links inside the site or from search results, and search engines
+# are left on the page they asked for, so that the Italian home stays indexed.
+HOME_LANG_SCRIPT = """<script>
+  (function () {
+    var homes = { it: "", en: "en/", fr: "fr/", es: "es/" };
+    try {
+      if (/bot|crawl|spider|slurp|inspection|lighthouse|facebookexternalhit|preview/i.test(navigator.userAgent)) return;
+      if (/[?&]lang=/.test(location.search)) return;
+      var from = document.referrer ? new URL(document.referrer).hostname : "";
+      if (from === location.hostname || /(^|\\.)(google|bing|duckduckgo|yahoo|ecosia|qwant|startpage|yandex)\\./.test(from)) return;
+      var lang = null;
+      try { lang = localStorage.getItem("forgia-lang"); } catch (e) { /* storage not available */ }
+      if (!homes.hasOwnProperty(lang)) {
+        var wanted = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+        lang = "en";
+        for (var i = 0; i < wanted.length; i++) {
+          var code = String(wanted[i]).slice(0, 2).toLowerCase();
+          if (homes.hasOwnProperty(code)) { lang = code; break; }
+        }
+      }
+      if (lang !== "it") location.replace(homes[lang] + location.search + location.hash);
+    } catch (e) { /* the page stays in Italian */ }
+  })();
+  </script>"""
+
+
 def build_page(page: str, lang: str) -> str:
     is_manual = page in manual.SLUGS
     is_guide = page in guide.SLUGS
@@ -509,7 +540,11 @@ def build_page(page: str, lang: str) -> str:
     s = s.replace("<!--LANGSWITCH-->", lang_switch(page, lang))
     s = s.replace("<!--LANGLINKS-->", footer_lang_links(page, lang))
     s = s.replace("{{REGISTER_URL}}", REGISTER_URL)
-    s = s.replace("<!--SEO-->", seo_block(page, lang))
+    s = s.replace("{{REPORT_URL}}", REPORT_URL)
+    seo_html = seo_block(page, lang)
+    if page == "index" and lang == "it":
+        seo_html += "\n  " + HOME_LANG_SCRIPT
+    s = s.replace("<!--SEO-->", seo_html)
     if page == "index":
         s = add_faq_ld(s, lang)
     return s

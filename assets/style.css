@@ -1227,7 +1227,7 @@ code, pre, kbd { font-family: var(--font-mono); }
 .reg-form:hover { transform: none; }
 .reg-field { display: grid; gap: 6px; }
 .reg-field label { font-size: .88rem; font-weight: 600; color: var(--ink); }
-.reg-field input {
+.reg-field input, .reg-field textarea {
   font: inherit;
   padding: 11px 14px;
   border: 1px solid var(--line-strong);
@@ -1235,7 +1235,7 @@ code, pre, kbd { font-family: var(--font-mono); }
   background: var(--surface);
   color: var(--ink);
 }
-.reg-field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.reg-field input:focus, .reg-field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 .reg-check { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.5; }
 .reg-check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
 .reg-check a { text-decoration: underline; }
@@ -1244,6 +1244,22 @@ code, pre, kbd { font-family: var(--font-mono); }
 .reg-msg { margin: 0; font-weight: 600; }
 .reg-ok { color: #1c7c54; }
 .reg-bad { color: #c0341d; }
+.reg-field textarea { resize: vertical; min-height: 160px; line-height: 1.5; }
+.reg-field .note { margin: 0; }
+.report-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.report-form { max-width: none; }
+.report-form h2, .report-side h2 { font-size: 1.35rem; margin: 0; }
+.report-form .note a, .report-side p a, .report-list { text-decoration: underline; }
+.report-type { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0; padding: 0; border: 0; }
+.report-type legend { padding: 0; margin-bottom: 8px; font-size: .88rem; font-weight: 600; color: var(--ink); }
+.report-type label { display: flex; align-items: center; gap: 8px; }
+.report-type input { width: 18px; height: 18px; accent-color: var(--accent); }
+.report-side { display: grid; gap: 20px; }
+.report-side .card:hover { transform: none; }
+.report-side h2 { margin-bottom: 10px; }
+.report-links { display: grid; justify-items: start; gap: 10px; margin-top: 16px; }
+.report-list { font-size: .9rem; }
+@media (max-width: 860px) { .report-grid { grid-template-columns: minmax(0, 1fr); } }
 .prose { max-width: 760px; }
 .prose h2 { font-size: 1.35rem; margin: 30px 0 10px; }
 .prose h2:first-child { margin-top: 0; }

@@ -353,6 +353,50 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/privacy.html"/>
   </url>
   <url>
+    <loc>https://forgiash.com/segnala.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/segnala.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/report.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/signaler.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/informar.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/report.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/report.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/segnala.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/report.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/signaler.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/informar.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/report.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/signaler.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/segnala.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/report.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/signaler.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/informar.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/report.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/informar.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/segnala.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/report.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/signaler.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/informar.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/report.html"/>
+  </url>
+  <url>
     <loc>https://forgiash.com/video-forgia-in-60-secondi.html</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>

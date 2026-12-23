@@ -112,6 +112,10 @@ Le cartelle `en/`, `fr/`, `es/` e i file HTML in radice (compresi `video.html` e
 3. In `src/video.html` aggiungi una voce nell'indice (`.ep-index`, nel tema giusto) e una scheda copiando l'ultimo `<article class="ep-card">`: player e sottotitoli si ricavano da `data-video`. Non serve un blocco video per episodio.
 4. Nella scheda il titolo porta alla pagina del video (`href`) e `data-video` al file mp4. Aggiungi l'episodio a `tools/videos/pages.json` e la data vera di pubblicazione a `DATES` in `tools/videopage.py`, le traduzioni in `tools/i18n/fr.json` e `es.json` e i metadati `videoNN` in `tools/seo.py`, poi lancia `python tools/build.py`.
 
+## Pagina Segnala
+
+`segnala.html` (`/en/report.html`, `/fr/signaler.html`, `/es/informar.html`) raccoglie problemi e miglioramenti. Il modulo invia a Formspree (`REPORT_URL` in `tools/build.py`, oggi lo stesso modulo delle registrazioni: si distingue dall'oggetto dell'email); la logica è `setupReportForm` in `assets/app.js`. `?type=idea` sceglie "Un miglioramento" e `?v=1.1.3` compila la versione. I pulsanti GitHub aprono i modelli `bug_report.yml` e `improvement.yml` di `.github/ISSUE_TEMPLATE` nel ramo `main`.
+
 ## Modificare i contenuti
 
 1. Modifica la pagina italiana in `src/*.html`.
@@ -176,7 +180,8 @@ In alternativa carica l'intera cartella su Netlify, Cloudflare Pages, un bucket 
 | Licenza | `/licenza.html` | `/en/license.html` | `/fr/licence.html` | `/es/licencia.html` |
 
 - Ogni pagina dichiara `<html lang="...">`, `canonical`, `hreflang` verso le altre tre lingue e `x-default` (inglese, per chi parla altre lingue).
-- Il selettore nell'intestazione è fatto di normali link: la lingua non dipende da JavaScript né da `localStorage`.
+- Il selettore nell'intestazione è fatto di normali link: ogni lingua ha il suo indirizzo e funziona anche senza JavaScript.
+- Solo la home `/` sceglie la lingua da sola (`HOME_LANG_SCRIPT` in `tools/build.py`): prima quella scelta dal menu (ricordata in `localStorage`, chiave `forgia-lang`), poi quella del browser, altrimenti inglese. Non sposta chi arriva da un motore di ricerca, da un link interno o su un'altra pagina, e lascia i motori di ricerca sulla home italiana. Per vedere la home italiana con un browser in un'altra lingua: premere IT.
 - I vecchi link `?lang=en` (o `fr`, `es`) vengono reindirizzati da `assets/app.js` alla pagina localizzata corrispondente tramite i link `hreflang`.
 
 ## SEO

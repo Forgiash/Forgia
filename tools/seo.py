@@ -119,8 +119,14 @@ META = {
             "privacy": {
                 "nav": "Privacy",
                 "title": "Informativa privacy — Forgia",
-                "description": "Informativa privacy della registrazione facoltativa agli aggiornamenti di Forgia: quali dati, perché, dove finiscono, per quanto tempo e come cancellarli.",
+                "description": "Informativa privacy della registrazione agli aggiornamenti di Forgia e delle segnalazioni: quali dati, perché, dove finiscono, per quanto tempo e come cancellarli.",
                 "keywords": "privacy Forgia, informativa privacy, GDPR, cancellazione dati",
+            },
+            "segnala": {
+                "nav": "Segnala",
+                "title": "Segnala un problema o un miglioramento — Forgia",
+                "description": "Segnala un problema di Forgia o proponi un miglioramento: modulo senza account oppure GitHub, con le segnalazioni pubbliche e il loro stato.",
+                "keywords": "segnalare bug Forgia, problemi Forgia, proporre miglioramenti Forgia, assistenza Forgia, hosting Odoo open source",
             },
             "index": {
                 "nav": "Home",
@@ -273,8 +279,14 @@ META = {
             "privacy": {
                 "nav": "Privacy",
                 "title": "Privacy notice — Forgia",
-                "description": "Privacy notice for the optional registration to Forgia updates: which data, why, where it goes, how long it is kept and how to delete it.",
+                "description": "Privacy notice for the registration to Forgia updates and for reports: which data, why, where it goes, how long it is kept and how to delete it.",
                 "keywords": "Forgia privacy, privacy notice, GDPR, data deletion",
+            },
+            "segnala": {
+                "nav": "Report",
+                "title": "Report a problem or suggest an improvement — Forgia",
+                "description": "Report a problem with Forgia or suggest an improvement: a form with no account needed, or GitHub, with public reports and their status.",
+                "keywords": "report Forgia bug, Forgia issues, Forgia feature request, Forgia feedback, open source Odoo hosting",
             },
             "index": {
                 "nav": "Home",
@@ -427,8 +439,14 @@ META = {
             "privacy": {
                 "nav": "Confidentialité",
                 "title": "Information sur la confidentialité — Forgia",
-                "description": "Information sur la confidentialité de l'inscription facultative aux mises à jour de Forgia : quelles données, pourquoi, où elles vont, combien de temps et comment les supprimer.",
+                "description": "Information sur la confidentialité de l'inscription aux mises à jour de Forgia et des signalements : quelles données, pourquoi, où elles vont, combien de temps et comment les supprimer.",
                 "keywords": "confidentialité Forgia, RGPD, suppression des données",
+            },
+            "segnala": {
+                "nav": "Signaler",
+                "title": "Signaler un problème ou proposer une amélioration — Forgia",
+                "description": "Signalez un problème de Forgia ou proposez une amélioration : formulaire sans compte ou GitHub, avec les signalements publics et leur état.",
+                "keywords": "signaler un bug Forgia, problèmes Forgia, proposer une amélioration Forgia, hébergement Odoo open source",
             },
             "index": {
                 "nav": "Accueil",
@@ -581,8 +599,14 @@ META = {
             "privacy": {
                 "nav": "Privacidad",
                 "title": "Aviso de privacidad — Forgia",
-                "description": "Aviso de privacidad del registro opcional a las actualizaciones de Forgia: qué datos, por qué, dónde terminan, cuánto tiempo y cómo borrarlos.",
+                "description": "Aviso de privacidad del registro a las actualizaciones de Forgia y de los informes enviados desde el sitio: qué datos, por qué, dónde terminan, cuánto tiempo y cómo borrarlos.",
                 "keywords": "privacidad Forgia, aviso de privacidad, RGPD, eliminación de datos",
+            },
+            "segnala": {
+                "nav": "Informar",
+                "title": "Informar de un problema o proponer una mejora — Forgia",
+                "description": "Informa de un problema de Forgia o propón una mejora: formulario sin cuenta o GitHub, con los informes públicos y su estado.",
+                "keywords": "informar error Forgia, problemas Forgia, proponer mejoras Forgia, hosting Odoo open source",
             },
             "index": {
                 "nav": "Inicio",
