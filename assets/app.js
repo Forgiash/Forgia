@@ -130,6 +130,20 @@
     });
   }
 
+  /* Page of one video: the times of the transcript move the player */
+  function setupTranscript() {
+    var video = document.getElementById("video");
+    if (!video || !video.play) return;
+    document.querySelectorAll("[data-seek]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        video.currentTime = Number(btn.getAttribute("data-seek"));
+        video.scrollIntoView({ block: "center" });
+        var started = video.play();
+        if (started && started.catch) started.catch(function () { /* the visitor presses play */ });
+      });
+    });
+  }
+
   /* Video page: the index and the cards open one shared player, and #epNN links open it too. */
   function setupEpisodes() {
     var dialog = document.getElementById("epPlayer");
@@ -148,7 +162,7 @@
     function show(i, play) {
       var card = cards[i];
       var link = card.querySelector("h3 a");
-      var file = link.getAttribute("href");
+      var file = link.getAttribute("data-video");
       current = i;
       document.getElementById("epPlayerTitle").textContent = link.textContent;
       document.getElementById("epPlayerMeta").textContent =
@@ -323,6 +337,7 @@
     setupCopy();
     setupTabs();
     setupVideoSubtitles();
+    setupTranscript();
     setupEpisodes();
     setupReveal();
     setupYear();

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servidor de reserva para Odoo: réplica y promoción | Forgia</title>
+  <meta name="description" content="Una segunda VPS lista para tomar el relevo si la primera se para. Vídeo de 1:48 con transcripción.">
+    <link rel="canonical" href="https://forgiash.com/es/video-servidor-reserva-odoo.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/video-server-riserva-odoo.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-standby-server.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-serveur-secours-odoo.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-servidor-reserva-odoo.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-standby-server.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Servidor de reserva para Odoo: réplica y promoción, vídeo tutorial Odoo, Forgia">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:title" content="Servidor de reserva para Odoo: réplica y promoción | Forgia">
+  <meta property="og:description" content="Una segunda VPS lista para tomar el relevo si la primera se para. Vídeo de 1:48 con transcripción.">
+  <meta property="og:url" content="https://forgiash.com/es/video-servidor-reserva-odoo.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hosting Odoo autoalojado · alternativa a Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Servidor de reserva para Odoo: réplica y promoción | Forgia">
+  <meta name="twitter:description" content="Una segunda VPS lista para tomar el relevo si la primera se para. Vídeo de 1:48 con transcripción.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "es",
+    "description": "Forgia es la alternativa open source y 100 % gratuita a Odoo.sh: código en GitHub, instancias Odoo en Docker, producción, staging y desarrollo, copias de seguridad, enlace público de demostración y API REST. En tu servidor o NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/es/video-servidor-reserva-odoo.html#webpage",
+    "url": "https://forgiash.com/es/video-servidor-reserva-odoo.html",
+    "name": "Servidor de reserva para Odoo: réplica y promoción | Forgia",
+    "description": "Una segunda VPS lista para tomar el relevo si la primera se para. Vídeo de 1:48 con transcripción.",
+    "inLanguage": "es",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/es/video-servidor-reserva-odoo.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/es/video-servidor-reserva-odoo.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Inicio",
+        "item": "https://forgiash.com/es/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Vídeos",
+        "item": "https://forgiash.com/es/videos.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Servidor de reserva y promoción",
+        "item": "https://forgiash.com/es/video-servidor-reserva-odoo.html"
+      }
+    ]
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": "https://forgiash.com/es/video-servidor-reserva-odoo.html#video",
+    "name": "Servidor de reserva y promoción",
+    "description": "Una segunda VPS lista para tomar el relevo si la primera se para. Vídeo de 1:48 con transcripción.",
+    "thumbnailUrl": [
+      "https://forgiash.com/assets/video/ep10-poster.jpg"
+    ],
+    "uploadDate": "2026-12-22T20:00:00+01:00",
+    "duration": "PT1M48S",
+    "url": "https://forgiash.com/es/video-servidor-reserva-odoo.html",
+    "contentUrl": "https://forgiash.com/assets/video/ep10-standby-server-promote.mp4",
+    "encodingFormat": "video/mp4",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "transcript": "En este episodio: el servidor de reserva y cómo promoverlo, en Forgia. Instalamos una reserva en una segunda VPS, la vemos replicar la base de datos y copiar los archivos, y después la promovemos cuando el principal está parado. En System, Standby server, Forgia lo explica: una segunda VPS, mejor en otro centro de datos, mantiene una réplica en streaming de la base de datos y una copia de los archivos. Escribe la IP de la nueva VPS y su contraseña de root: Forgia entra una vez con la contraseña, añade su propia clave SSH, se instala como reserva, copia archivos y base de datos y arranca la réplica. Los pasos y el log se desplazan en la pestaña; al terminar, la reserva muestra la réplica en streaming y la copia de los archivos correcta. De vuelta en la pestaña Standby server eliges cada cuánto se copian los archivos, actualizas la reserva tras una actualización de Forgia o la desconectas. Si este servidor se para, abre la consola de la reserva, pulsa Promote y después mueve el registro DNS a su IP. Esta es la consola de la reserva: hasta que se promueve no arranca ninguna instancia; muestra la réplica, la última copia de archivos y el dominio. Para confirmar escribe PROMOTE y pulsa Promote. La reserva detiene la copia automática, aísla al antiguo principal si aún responde, promueve Postgres y arranca Forgia completa. Cada instancia se reinicia con los datos replicados, primero producción, como build failover. Tarda unos minutos: como mucho pierdes unos segundos de datos de la base de datos y los adjuntos llegados tras la última copia; los usuarios vuelven cuando el DNS apunta a la nueva IP. En el próximo episodio: la API y la automatización. Forgia es open source y gratuito: el código está en GitHub, en Forgiash/Forgia, y la guía en forgiash.com."
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hosting para Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navegación">
+        <a href="index.html">Inicio</a>
+        <a href="funciones.html">Funciones</a>
+        <a href="comparacion.html">Comparación</a>
+        <a href="instalacion.html">Instalación</a>
+        <a href="manual.html">Manual</a>
+        <a href="videos.html">Vídeos</a>
+        <a href="licencia.html">Licencia</a>
+        <a href="registro.html">Registrarse</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <a class="lang-btn" href="../video-server-riserva-odoo.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/video-odoo-standby-server.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn" href="../fr/video-serveur-secours-odoo.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn is-active" href="video-servidor-reserva-odoo.html" lang="es" hreflang="es" aria-current="true">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir el menú">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Inicio</a><span>/</span><a href="videos.html">Vídeos</a><span>/</span><span>Servidor de reserva y promoción</span></div>
+        <span class="kicker">Ep. 10 · 1:48 · audio en inglés, subtítulos en cuatro idiomas</span>
+        <h1>Servidor de reserva y promoción</h1>
+        <p>Una segunda VPS lista para tomar el relevo si la primera se para.</p>
+      </div>
+    </section>
+    <div class="wrap vid-page">
+      <div class="video-wrap">
+        <video class="video-player" id="video" controls preload="metadata" width="1600" height="900" playsinline poster="../assets/video/ep10-poster.jpg" src="../assets/video/ep10-standby-server-promote.mp4" aria-label="Servidor de reserva y promoción">
+          <track kind="subtitles" srclang="en" label="English" src="../assets/video/ep10-standby-server-promote.en.vtt">
+          <track kind="subtitles" srclang="it" label="Italiano" src="../assets/video/ep10-standby-server-promote.it.vtt">
+          <track kind="subtitles" srclang="fr" label="Français" src="../assets/video/ep10-standby-server-promote.fr.vtt">
+          <track kind="subtitles" srclang="es" label="Español" src="../assets/video/ep10-standby-server-promote.es.vtt" default>
+        </video>
+        <div class="video-sub-bar">
+          <label class="video-sub-label" for="videoSubs">Subtítulos</label>
+          <select id="videoSubs" class="video-sub-select" aria-label="Idioma de los subtítulos"><option value="off">Desactivados</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select>
+        </div>
+      </div>
+      <article class="man-text">
+        
+        <p>Instala una reserva en una segunda VPS, observa la réplica en streaming de la base de datos y la copia de archivos, y promuévela con Promote cuando el principal está parado.</p>
+        <h2 id="transcript">Transcripción</h2>
+        <p class="note">Traducción del audio en inglés. Pulsa un tiempo para ver el vídeo desde ese punto.</p>
+        <ol class="vid-lines">
+<li><button class="vid-time" type="button" data-seek="0.35" aria-label="Ir a 0:00">0:00</button><span>En este episodio: el servidor de reserva y cómo promoverlo, en Forgia.</span></li>
+<li><button class="vid-time" type="button" data-seek="4.61" aria-label="Ir a 0:04">0:04</button><span>Instalamos una reserva en una segunda VPS, la vemos replicar la base de datos y copiar los archivos, y después la promovemos cuando el principal está parado.</span></li>
+<li><button class="vid-time" type="button" data-seek="13.73" aria-label="Ir a 0:13">0:13</button><span>En System, Standby server, Forgia lo explica: una segunda VPS, mejor en otro centro de datos, mantiene una réplica en streaming de la base de datos y una copia de los archivos.</span></li>
+<li><button class="vid-time" type="button" data-seek="24.00" aria-label="Ir a 0:23">0:23</button><span>Escribe la IP de la nueva VPS y su contraseña de root: Forgia entra una vez con la contraseña, añade su propia clave SSH, se instala como reserva, copia archivos y base de datos y arranca la réplica.</span></li>
+<li><button class="vid-time" type="button" data-seek="36.95" aria-label="Ir a 0:36">0:36</button><span>Los pasos y el log se desplazan en la pestaña; al terminar, la reserva muestra la réplica en streaming y la copia de los archivos correcta.</span></li>
+<li><button class="vid-time" type="button" data-seek="45.08" aria-label="Ir a 0:45">0:45</button><span>De vuelta en la pestaña Standby server eliges cada cuánto se copian los archivos, actualizas la reserva tras una actualización de Forgia o la desconectas.</span></li>
+<li><button class="vid-time" type="button" data-seek="53.04" aria-label="Ir a 0:53">0:53</button><span>Si este servidor se para, abre la consola de la reserva, pulsa Promote y después mueve el registro DNS a su IP.</span></li>
+<li><button class="vid-time" type="button" data-seek="60.38" aria-label="Ir a 1:00">1:00</button><span>Esta es la consola de la reserva: hasta que se promueve no arranca ninguna instancia; muestra la réplica, la última copia de archivos y el dominio.</span></li>
+<li><button class="vid-time" type="button" data-seek="68.20" aria-label="Ir a 1:08">1:08</button><span>Para confirmar escribe PROMOTE y pulsa Promote.</span></li>
+<li><button class="vid-time" type="button" data-seek="71.19" aria-label="Ir a 1:11">1:11</button><span>La reserva detiene la copia automática, aísla al antiguo principal si aún responde, promueve Postgres y arranca Forgia completa.</span></li>
+<li><button class="vid-time" type="button" data-seek="78.94" aria-label="Ir a 1:18">1:18</button><span>Cada instancia se reinicia con los datos replicados, primero producción, como build failover.</span></li>
+<li><button class="vid-time" type="button" data-seek="84.26" aria-label="Ir a 1:24">1:24</button><span>Tarda unos minutos: como mucho pierdes unos segundos de datos de la base de datos y los adjuntos llegados tras la última copia; los usuarios vuelven cuando el DNS apunta a la nueva IP.</span></li>
+<li><button class="vid-time" type="button" data-seek="95.73" aria-label="Ir a 1:35">1:35</button><span>En el próximo episodio: la API y la automatización.</span></li>
+<li><button class="vid-time" type="button" data-seek="99.13" aria-label="Ir a 1:39">1:39</button><span>Forgia es open source y gratuito: el código está en GitHub, en Forgiash/Forgia, y la guía en forgiash.com.</span></li>
+        </ol>
+        <h2 id="more">Para saber más</h2>
+        <ul>
+<li>Manual: <a href="manual-monitorizacion-sistema.html#s8-10">8.10 Servidor de reserva</a></li>
+          <li><a href="videos.html">Todos los vídeos</a></li>
+        </ul>
+        <nav class="man-pager" aria-label="Vídeos">
+          <a class="man-prev" rel="prev" href="video-editor-online-odoo-jupyterlab.html"><small>Anterior</small>Editor JupyterLab y asistente del manual</a>
+<a class="man-next" rel="next" href="video-api-automatizacion-odoo.html"><small>Siguiente</small>API y automatización</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hosting para Odoo</span></span>
+          </a>
+          <p class="mt-2">Una alternativa autoalojada a Odoo.sh: tu servidor, tus datos, tus copias de seguridad.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Producto</h4>
+          <ul>
+            <li><a href="funciones.html">Funciones</a></li>
+            <li><a href="comparacion.html">Comparación</a></li>
+            <li><a href="instalacion.html">Instalación</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Recursos</h4>
+          <ul>
+            <li><a href="guias.html">Guías</a></li>
+            <li><a href="manual.html">Manual en línea</a></li>
+            <li><a href="../manuali/Forgia-Manual-ES.pdf">Manual PDF</a></li>
+            <li><a href="instalacion.html#api">Resumen de la API</a></li>
+            <li><a href="videos.html">Vídeo tutorial</a></li>
+            <li><a href="licencia.html">Licencia</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Código en GitHub</a></li>
+            <li><a href="instalacion.html#sicurezza">Lista de seguridad</a></li>
+            <li><a href="registro.html">Registrarse para las actualizaciones</a></li>
+            <li><a href="privacidad.html">Privacidad</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Nota</h4>
+          <p class="note">Forgia es un proyecto independiente. Odoo es una marca registrada de Odoo S.A. Este sitio no está afiliado a Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construido con Docker y Odoo.</span></p>
+        <p><span>Idiomas</span> · <a href="../video-server-riserva-odoo.html" lang="it" hreflang="it">IT</a> · <a href="../en/video-odoo-standby-server.html" lang="en" hreflang="en">EN</a> · <a href="../fr/video-serveur-secours-odoo.html" lang="fr" hreflang="fr">FR</a> · <a href="video-servidor-reserva-odoo.html" lang="es" hreflang="es" aria-current="true">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

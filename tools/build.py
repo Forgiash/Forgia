@@ -34,6 +34,7 @@ sys.path.insert(0, str(TOOLS))
 import guide  # noqa: E402
 import manual  # noqa: E402
 import seo  # noqa: E402
+import videopage  # noqa: E402
 
 LANGS = ["it", "en", "fr", "es"]
 # Formspree form that receives the registrations (same address as FORGIA_REGISTER_URL in the console)
@@ -71,7 +72,13 @@ for _key, _slugs in guide.SLUGS.items():
     for _lang in LANGS:
         SLUGS[_lang][_key] = _slugs[_lang] + ".html"
         seo.META[_lang]["pages"][_key] = guide.seo_entry(_key, _lang)
-ALL_PAGES = list(SRC_PAGES.values()) + guide.PAGES + manual.PAGES
+# one page per video (tools/videopage.py)
+for _key, _slugs in videopage.SLUGS.items():
+    LINK_PAGES[_slugs["it"] + ".html"] = _key
+    for _lang in LANGS:
+        SLUGS[_lang][_key] = _slugs[_lang] + ".html"
+        seo.META[_lang]["pages"][_key] = videopage.seo_entry(_key, _lang)
+ALL_PAGES = list(SRC_PAGES.values()) + videopage.PAGES + guide.PAGES + manual.PAGES
 
 MANUALS = {
     "it": "Forgia-Manuale-IT.pdf",
@@ -155,7 +162,7 @@ I18N_TABLES = {lang: json.loads((I18N / f"{lang}.json").read_text(encoding="utf-
 TEXT_RE = re.compile(r'<([a-zA-Z][a-zA-Z0-9]*)\b([^<>]*?\sdata-en="([^"]*)"[^<>]*?)>(.*?)</\1>', re.S)
 ATTR_RE = re.compile(r'\sdata-en-(content|placeholder|aria-label|title)="([^"]*)"')
 TAG_RE = re.compile(r"<[a-zA-Z][^<>]*>")
-HREF_RE = re.compile(r'\b(href|src|poster)="([^"]*)"')
+HREF_RE = re.compile(r'(?<![\w])(href|src|poster|data-video)="([^"]*)"')
 
 
 def translate_texts(s: str, lang: str) -> str:
@@ -276,6 +283,25 @@ def extract_faq(page_html: str) -> list[dict]:
     return faq
 
 
+def page_videos(page: str, lang: str) -> list[tuple[str, str, str, str]]:
+    """(episode, name, description, anchor) of the videos shown in a page, for the structured data."""
+    meta = seo.META[lang]
+    pm = meta["pages"][page]
+    if "video" in pm:
+        return [(pm["video"], pm["nav"], pm["description"], "video")]
+    first = meta["pages"]["installazione"]
+    trailer = ("trailer", meta["video0"]["name"], meta["video0"]["description"], "trailer")
+    install = ("ep01", first["video_name"], first["video_description"], "video")
+    if page == "index":
+        return [trailer]
+    if page == "installazione":
+        return [install]
+    if page == "video":
+        others = [ep for ep in videopage.EPISODES if ep not in ("trailer", "ep01")]
+        return [trailer, install] + [(ep, meta[f"video{int(ep[2:])}"]["name"], meta[f"video{int(ep[2:])}"]["description"], ep) for ep in others]
+    return []
+
+
 def seo_block(page: str, lang: str) -> str:
     meta = seo.META[lang]
     pm = meta["pages"][page]
@@ -377,380 +403,9 @@ def seo_block(page: str, lang: str) -> str:
             ],
         }
         lines.append("  " + json_ld_script(crumbs).replace("\n", "\n  "))
-    if page in ("index", "video") and "video0" in meta:
-        v0 = meta["video0"]
-        trailer_ld = {
-            "@context": "https://schema.org",
-            "@type": "VideoObject",
-            "@id": canonical + "#trailer",
-            "name": v0["name"],
-            "description": v0["description"],
-            "thumbnailUrl": [seo.SITE + "/assets/video/forgia-in-60-seconds-poster.jpg"],
-            "uploadDate": "2026-12-23T09:00:00+01:00",
-            "duration": "PT1M0S",
-            "contentUrl": seo.SITE + "/assets/video/forgia-in-60-seconds.mp4",
-            "encodingFormat": "video/mp4",
-            "inLanguage": "en",
-            "isPartOf": {"@id": website["@id"]},
-        }
-        lines.append("  " + json_ld_script(trailer_ld).replace("\n", "\n  "))
-    vsrc = pm if "video_name" in pm else (meta["pages"]["installazione"] if page in ("index", "video") else None)
-    if page != "index" and vsrc and "video_name" in vsrc:
-        video_ld = {
-            "@context": "https://schema.org",
-            "@type": "VideoObject",
-            "@id": canonical + "#video",
-            "name": vsrc["video_name"],
-            "description": vsrc["video_description"],
-            "thumbnailUrl": [seo.SITE + "/assets/video/ep01-poster.jpg"],
-            "uploadDate": "2026-12-21T14:30:00+01:00",
-            "duration": "PT1M51S",
-            "contentUrl": seo.SITE + "/assets/video/ep01-install-forgia.mp4",
-            "encodingFormat": "video/mp4",
-            "inLanguage": "en",
-            "isPartOf": {"@id": website["@id"]},
-        }
-        lines.append("  " + json_ld_script(video_ld).replace("\n", "\n  "))
-        if page == "video" and "video2" in meta:
-            v2 = meta["video2"]
-            video2_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep02",
-                "name": v2["name"],
-                "description": v2["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep02-poster.jpg"],
-                "uploadDate": "2026-12-21T16:30:00+01:00",
-                "duration": "PT1M47S",
-                "contentUrl": seo.SITE + "/assets/video/ep02-first-project.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video2_ld).replace("\n", "\n  "))
-        if page == "video" and "video3" in meta:
-            v3 = meta["video3"]
-            video3_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep03",
-                "name": v3["name"],
-                "description": v3["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep03-poster.jpg"],
-                "uploadDate": "2026-12-21T18:00:00+01:00",
-                "duration": "PT1M40S",
-                "contentUrl": seo.SITE + "/assets/video/ep03-backups-restore.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video3_ld).replace("\n", "\n  "))
-        if page == "video" and "video4" in meta:
-            v4 = meta["video4"]
-            video4_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep04",
-                "name": v4["name"],
-                "description": v4["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep04-poster.jpg"],
-                "uploadDate": "2026-12-21T20:00:00+01:00",
-                "duration": "PT1M51S",
-                "contentUrl": seo.SITE + "/assets/video/ep04-odoo-updates-migration.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video4_ld).replace("\n", "\n  "))
-        if page == "video" and "video5" in meta:
-            v5 = meta["video5"]
-            video5_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep05",
-                "name": v5["name"],
-                "description": v5["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep05-poster.jpg"],
-                "uploadDate": "2026-12-21T21:30:00+01:00",
-                "duration": "PT1M10S",
-                "contentUrl": seo.SITE + "/assets/video/ep05-public-demo-link.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video5_ld).replace("\n", "\n  "))
-        if page == "video" and "video6" in meta:
-            v6 = meta["video6"]
-            video6_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep06",
-                "name": v6["name"],
-                "description": v6["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep06-poster.jpg"],
-                "uploadDate": "2026-12-21T22:30:00+01:00",
-                "duration": "PT1M18S",
-                "contentUrl": seo.SITE + "/assets/video/ep06-monitoring-diagnostics.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video6_ld).replace("\n", "\n  "))
-        if page == "video" and "video7" in meta:
-            v7 = meta["video7"]
-            video7_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep07",
-                "name": v7["name"],
-                "description": v7["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep07-poster.jpg"],
-                "uploadDate": "2026-12-21T23:30:00+01:00",
-                "duration": "PT1M12S",
-                "contentUrl": seo.SITE + "/assets/video/ep07-themes-roles-audit-log.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video7_ld).replace("\n", "\n  "))
-        if page == "video" and "video8" in meta:
-            v8 = meta["video8"]
-            video8_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep08",
-                "name": v8["name"],
-                "description": v8["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep08-poster.jpg"],
-                "uploadDate": "2026-12-22T12:00:00+01:00",
-                "duration": "PT1M19S",
-                "contentUrl": seo.SITE + "/assets/video/ep08-staging-branches-promotion.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video8_ld).replace("\n", "\n  "))
-        if page == "video" and "video9" in meta:
-            v9 = meta["video9"]
-            video9_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep09",
-                "name": v9["name"],
-                "description": v9["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep09-poster.jpg"],
-                "uploadDate": "2026-12-22T18:00:00+01:00",
-                "duration": "PT1M43S",
-                "contentUrl": seo.SITE + "/assets/video/ep09-jupyterlab-manual-assistant.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video9_ld).replace("\n", "\n  "))
-        if page == "video" and "video10" in meta:
-            v10 = meta["video10"]
-            video10_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep10",
-                "name": v10["name"],
-                "description": v10["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep10-poster.jpg"],
-                "uploadDate": "2026-12-22T20:00:00+01:00",
-                "duration": "PT1M48S",
-                "contentUrl": seo.SITE + "/assets/video/ep10-standby-server-promote.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video10_ld).replace("\n", "\n  "))
-        if page == "video" and "video11" in meta:
-            v11 = meta["video11"]
-            video11_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep11",
-                "name": v11["name"],
-                "description": v11["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep11-poster.jpg"],
-                "uploadDate": "2026-12-22T22:00:00+01:00",
-                "duration": "PT1M41S",
-                "contentUrl": seo.SITE + "/assets/video/ep11-api-automation.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video11_ld).replace("\n", "\n  "))
-        if page == "video" and "video12" in meta:
-            v12 = meta["video12"]
-            video12_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep12",
-                "name": v12["name"],
-                "description": v12["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep12-poster.jpg"],
-                "uploadDate": "2026-12-22T23:30:00+01:00",
-                "duration": "PT1M58S",
-                "contentUrl": seo.SITE + "/assets/video/ep12-forgia-vs-odoosh.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video12_ld).replace("\n", "\n  "))
-        if page == "video" and "video13" in meta:
-            v13 = meta["video13"]
-            video13_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep13",
-                "name": v13["name"],
-                "description": v13["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep13-poster.jpg"],
-                "uploadDate": "2026-12-23T02:00:00+01:00",
-                "duration": "PT1M58S",
-                "contentUrl": seo.SITE + "/assets/video/ep13-custom-domains-https.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video13_ld).replace("\n", "\n  "))
-        if page == "video" and "video14" in meta:
-            v14 = meta["video14"]
-            video14_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep14",
-                "name": v14["name"],
-                "description": v14["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep14-poster.jpg"],
-                "uploadDate": "2026-12-23T04:00:00+01:00",
-                "duration": "PT2M9S",
-                "contentUrl": seo.SITE + "/assets/video/ep14-nas-docker-compose.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video14_ld).replace("\n", "\n  "))
-        if page == "video" and "video15" in meta:
-            v15 = meta["video15"]
-            video15_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep15",
-                "name": v15["name"],
-                "description": v15["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep15-poster.jpg"],
-                "uploadDate": "2026-12-23T05:30:00+01:00",
-                "duration": "PT1M54S",
-                "contentUrl": seo.SITE + "/assets/video/ep15-advanced-backups.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video15_ld).replace("\n", "\n  "))
-        if page == "video" and "video16" in meta:
-            v16 = meta["video16"]
-            video16_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep16",
-                "name": v16["name"],
-                "description": v16["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep16-poster.jpg"],
-                "uploadDate": "2026-12-23T07:00:00+01:00",
-                "duration": "PT1M47S",
-                "contentUrl": seo.SITE + "/assets/video/ep16-turn-on-the-ai-assistant.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video16_ld).replace("\n", "\n  "))
-        if page == "video" and "video17" in meta:
-            v17 = meta["video17"]
-            video17_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep17",
-                "name": v17["name"],
-                "description": v17["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep17-poster.jpg"],
-                "uploadDate": "2026-12-23T11:00:00+01:00",
-                "duration": "PT2M0S",
-                "contentUrl": seo.SITE + "/assets/video/ep17-odoosh-to-forgia.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video17_ld).replace("\n", "\n  "))
-        if page == "video" and "video18" in meta:
-            v18 = meta["video18"]
-            video18_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep18",
-                "name": v18["name"],
-                "description": v18["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep18-poster.jpg"],
-                "uploadDate": "2026-12-23T13:00:00+01:00",
-                "duration": "PT1M51S",
-                "contentUrl": seo.SITE + "/assets/video/ep18-build-failed.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video18_ld).replace("\n", "\n  "))
-        if page == "video" and "video19" in meta:
-            v19 = meta["video19"]
-            video19_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep19",
-                "name": v19["name"],
-                "description": v19["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep19-poster.jpg"],
-                "uploadDate": "2026-12-23T15:00:00+01:00",
-                "duration": "PT1M48S",
-                "contentUrl": seo.SITE + "/assets/video/ep19-dev-builds.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video19_ld).replace("\n", "\n  "))
-        if page == "video" and "video20" in meta:
-            v20 = meta["video20"]
-            video20_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep20",
-                "name": v20["name"],
-                "description": v20["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep20-poster.jpg"],
-                "uploadDate": "2026-12-24T15:00:00+01:00",
-                "duration": "PT2M6S",
-                "contentUrl": seo.SITE + "/assets/video/ep20-team.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video20_ld).replace("\n", "\n  "))
-        if page == "video" and "video21" in meta:
-            v21 = meta["video21"]
-            video21_ld = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "@id": canonical + "#ep21",
-                "name": v21["name"],
-                "description": v21["description"],
-                "thumbnailUrl": [seo.SITE + "/assets/video/ep21-poster.jpg"],
-                "uploadDate": "2026-12-25T15:00:00+01:00",
-                "duration": "PT1M51S",
-                "contentUrl": seo.SITE + "/assets/video/ep21-safe-update.mp4",
-                "encodingFormat": "video/mp4",
-                "inLanguage": "en",
-                "isPartOf": {"@id": website["@id"]},
-            }
-            lines.append("  " + json_ld_script(video21_ld).replace("\n", "\n  "))
+    for ep, name, description, anchor in page_videos(page, lang):
+        node = videopage.video_ld(ep, name, description, f"{canonical}#{anchor}", seo.SITE, page_url("video-" + ep, lang), lang if "video" in pm else None)
+        lines.append("  " + json_ld_script(node).replace("\n", "\n  "))
     return "\n".join(lines)
 
 
@@ -799,8 +454,9 @@ def translate_examples(s: str, lang: str) -> str:
 def build_page(page: str, lang: str) -> str:
     is_manual = page in manual.SLUGS
     is_guide = page in guide.SLUGS
-    s = (SRC / ("manuale.html" if is_manual or is_guide else page + ".html")).read_text(encoding="utf-8")
-    if is_guide:
+    is_video = page in videopage.SLUGS
+    s = (SRC / ("manuale.html" if is_manual or is_guide or is_video else page + ".html")).read_text(encoding="utf-8")
+    if is_guide or is_video:
         s = s.replace(' aria-current="page"', "", 1)  # the frame marks "Manual" in the menu
 
     # html language
@@ -839,6 +495,9 @@ def build_page(page: str, lang: str) -> str:
         s = s.replace("<!--MANUAL-->", guide.body(
             page, lang, lambda key: rel_href(lang, page, lang, key), lambda text: translate_examples(text, lang),
             COPY_LABELS[lang], seo.META[lang]["home_name"]))
+    if is_video:
+        s = s.replace("<!--MANUAL-->", videopage.body(
+            page, lang, lambda key: rel_href(lang, page, lang, key), "" if lang == "it" else "../", seo.META[lang]["home_name"]))
     pm = seo.META[lang]["pages"][page]
     s = re.sub(r"<title>.*?</title>", lambda _: f"<title>{esc_text(pm['title'])}</title>", s, count=1, flags=re.S)
     s = re.sub(
@@ -865,7 +524,7 @@ def build_sitemap() -> str:
     today = date.today().isoformat()
     out = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">',
     ]
     for page in ALL_PAGES:
         for lang in LANGS:
@@ -877,6 +536,18 @@ def build_sitemap() -> str:
             for code in LANGS:
                 out.append(f'    <xhtml:link rel="alternate" hreflang="{code}" href="{page_url(page, code)}"/>')
             out.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{page_url(page, "en")}"/>')
+            pm = seo.META[lang]["pages"][page]
+            if "video" in pm:
+                ep = pm["video"]
+                base = f"{seo.SITE}/assets/video/"
+                out.append("    <video:video>")
+                out.append(f"      <video:thumbnail_loc>{base}{videopage.poster(ep)}</video:thumbnail_loc>")
+                out.append(f"      <video:title>{esc_attr(pm['nav'])}</video:title>")
+                out.append(f"      <video:description>{esc_attr(pm['description'])}</video:description>")
+                out.append(f"      <video:content_loc>{base}{videopage.CARDS[ep]['file']}.mp4</video:content_loc>")
+                out.append(f"      <video:duration>{videopage.seconds(ep)}</video:duration>")
+                out.append(f"      <video:publication_date>{videopage.DATES[ep]}</video:publication_date>")
+                out.append("    </video:video>")
             out.append("  </url>")
     out.append("</urlset>")
     out.append("")

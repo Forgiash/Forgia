@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odoo build failed: read the log and fix it | Video Forgia</title>
+  <meta name="description" content="Read the log, copy it, fix the cause and rebuild: three classic errors. A 1:51 video with transcript.">
+    <link rel="canonical" href="https://forgiash.com/en/video-odoo-build-failed.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/video-build-odoo-fallita.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-build-failed.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-build-odoo-echoue.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-build-odoo-fallida.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-build-failed.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Odoo build failed: read the log and fix it, Odoo video tutorial, Forgia">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Odoo build failed: read the log and fix it | Video Forgia">
+  <meta property="og:description" content="Read the log, copy it, fix the cause and rebuild: three classic errors. A 1:51 video with transcript.">
+  <meta property="og:url" content="https://forgiash.com/en/video-odoo-build-failed.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Odoo build failed: read the log and fix it | Video Forgia">
+  <meta name="twitter:description" content="Read the log, copy it, fix the cause and rebuild: three classic errors. A 1:51 video with transcript.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/en/video-odoo-build-failed.html#webpage",
+    "url": "https://forgiash.com/en/video-odoo-build-failed.html",
+    "name": "Odoo build failed: read the log and fix it | Video Forgia",
+    "description": "Read the log, copy it, fix the cause and rebuild: three classic errors. A 1:51 video with transcript.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/video-odoo-build-failed.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/video-odoo-build-failed.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Videos",
+        "item": "https://forgiash.com/en/videos.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "The build failed, now what? Read the log, copy it, fix and rebuild",
+        "item": "https://forgiash.com/en/video-odoo-build-failed.html"
+      }
+    ]
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": "https://forgiash.com/en/video-odoo-build-failed.html#video",
+    "name": "The build failed, now what? Read the log, copy it, fix and rebuild",
+    "description": "Read the log, copy it, fix the cause and rebuild: three classic errors. A 1:51 video with transcript.",
+    "thumbnailUrl": [
+      "https://forgiash.com/assets/video/ep18-poster.jpg"
+    ],
+    "uploadDate": "2026-12-22T21:11:03+01:00",
+    "duration": "PT1M51S",
+    "url": "https://forgiash.com/en/video-odoo-build-failed.html",
+    "contentUrl": "https://forgiash.com/assets/video/ep18-build-failed.mp4",
+    "encodingFormat": "video/mp4",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "transcript": "The build failed. Now what? Read the log, copy it, fix the code, and rebuild. Three classic errors on a development branch: a missing Python library, a wrong field in a view, a missing Odoo dependency. Open the failed build's log: errors are red, warnings yellow, commands light blue. Read from the bottom: ModuleNotFoundError, no module named stdnum: a Python library is missing. Press Copy the whole log: it all goes to the clipboard, ready for a ticket or an email. Add it to requirements.txt, at the repository root: python-stdnum. Forgia installs it once and reuses it. Commit, push, rebuild: on GitHub a push builds by itself, or press Rebuild here. This time the library is there and Odoo goes further: a ParseError near line 12. The field acme_prioriti does not exist in the model: the view has one letter too many. The field in the model is acme_priority: correct the view, commit and push. Press Rebuild: Forgia tries the module again on a new database. Module not installable, skipped: missing dependency acme_core. The manifest depends on acme_core, which is not in the repository or in Odoo Community. Remove acme_core from depends in the manifest, commit, push, and rebuild. This time: Modules loaded, Service started, Build finished: success. The Build tab keeps the three failed attempts, each with its Copy log button. Production is not touched, and on a development branch no email leaves. Read the last lines, copy the log, fix the cause, rebuild. Forgia is open source and free: the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com."
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="manual.html">Manual</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../video-build-odoo-fallita.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="video-odoo-build-failed.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/video-build-odoo-echoue.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/video-build-odoo-fallida.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="videos.html">Videos</a><span>/</span><span>The build failed, now what? Read the log, copy it, fix and rebuild</span></div>
+        <span class="kicker">Ep. 18 · 1:51 · English audio, subtitles in four languages</span>
+        <h1>The build failed, now what? Read the log, copy it, fix and rebuild</h1>
+        <p>Read the log, copy it, fix the cause and rebuild: three classic errors.</p>
+      </div>
+    </section>
+    <div class="wrap vid-page">
+      <div class="video-wrap">
+        <video class="video-player" id="video" controls preload="metadata" width="1600" height="900" playsinline poster="../assets/video/ep18-poster.jpg" src="../assets/video/ep18-build-failed.mp4" aria-label="The build failed, now what? Read the log, copy it, fix and rebuild">
+          <track kind="subtitles" srclang="en" label="English" src="../assets/video/ep18-build-failed.en.vtt" default>
+          <track kind="subtitles" srclang="it" label="Italiano" src="../assets/video/ep18-build-failed.it.vtt">
+          <track kind="subtitles" srclang="fr" label="Français" src="../assets/video/ep18-build-failed.fr.vtt">
+          <track kind="subtitles" srclang="es" label="Español" src="../assets/video/ep18-build-failed.es.vtt">
+        </video>
+        <div class="video-sub-bar">
+          <label class="video-sub-label" for="videoSubs">Subtitles</label>
+          <select id="videoSubs" class="video-sub-select" aria-label="Subtitle language"><option value="off">Off</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select>
+        </div>
+      </div>
+      <article class="man-text">
+        
+        <p>Three classic errors on a development branch: a missing Python library (requirements.txt), a wrong field in a view (ParseError), a missing Odoo dependency in the manifest; for each one the log, the Copy the whole log button, the fix and the rebuild that turns green.</p>
+        <h2 id="transcript">Transcript</h2>
+        <p class="note">Press a time to watch the video from that point.</p>
+        <ol class="vid-lines">
+<li><button class="vid-time" type="button" data-seek="0.35" aria-label="Go to 0:00">0:00</button><span>The build failed. Now what? Read the log, copy it, fix the code, and rebuild.</span></li>
+<li><button class="vid-time" type="button" data-seek="5.93" aria-label="Go to 0:05">0:05</button><span>Three classic errors on a development branch: a missing Python library, a wrong field in a view, a missing Odoo dependency.</span></li>
+<li><button class="vid-time" type="button" data-seek="13.97" aria-label="Go to 0:13">0:13</button><span>Open the failed build's log: errors are red, warnings yellow, commands light blue.</span></li>
+<li><button class="vid-time" type="button" data-seek="18.98" aria-label="Go to 0:18">0:18</button><span>Read from the bottom: ModuleNotFoundError, no module named stdnum: a Python library is missing.</span></li>
+<li><button class="vid-time" type="button" data-seek="24.95" aria-label="Go to 0:24">0:24</button><span>Press Copy the whole log: it all goes to the clipboard, ready for a ticket or an email.</span></li>
+<li><button class="vid-time" type="button" data-seek="30.90" aria-label="Go to 0:30">0:30</button><span>Add it to requirements.txt, at the repository root: python-stdnum. Forgia installs it once and reuses it.</span></li>
+<li><button class="vid-time" type="button" data-seek="38.16" aria-label="Go to 0:38">0:38</button><span>Commit, push, rebuild: on GitHub a push builds by itself, or press Rebuild here.</span></li>
+<li><button class="vid-time" type="button" data-seek="44.33" aria-label="Go to 0:44">0:44</button><span>This time the library is there and Odoo goes further: a ParseError near line 12.</span></li>
+<li><button class="vid-time" type="button" data-seek="49.41" aria-label="Go to 0:49">0:49</button><span>The field acme_prioriti does not exist in the model: the view has one letter too many.</span></li>
+<li><button class="vid-time" type="button" data-seek="56.05" aria-label="Go to 0:56">0:56</button><span>The field in the model is acme_priority: correct the view, commit and push.</span></li>
+<li><button class="vid-time" type="button" data-seek="61.21" aria-label="Go to 1:01">1:01</button><span>Press Rebuild: Forgia tries the module again on a new database.</span></li>
+<li><button class="vid-time" type="button" data-seek="66.32" aria-label="Go to 1:06">1:06</button><span>Module not installable, skipped: missing dependency acme_core.</span></li>
+<li><button class="vid-time" type="button" data-seek="71.06" aria-label="Go to 1:11">1:11</button><span>The manifest depends on acme_core, which is not in the repository or in Odoo Community.</span></li>
+<li><button class="vid-time" type="button" data-seek="78.07" aria-label="Go to 1:18">1:18</button><span>Remove acme_core from depends in the manifest, commit, push, and rebuild.</span></li>
+<li><button class="vid-time" type="button" data-seek="84.06" aria-label="Go to 1:24">1:24</button><span>This time: Modules loaded, Service started, Build finished: success.</span></li>
+<li><button class="vid-time" type="button" data-seek="88.66" aria-label="Go to 1:28">1:28</button><span>The Build tab keeps the three failed attempts, each with its Copy log button.</span></li>
+<li><button class="vid-time" type="button" data-seek="93.14" aria-label="Go to 1:33">1:33</button><span>Production is not touched, and on a development branch no email leaves.</span></li>
+<li><button class="vid-time" type="button" data-seek="98.61" aria-label="Go to 1:38">1:38</button><span>Read the last lines, copy the log, fix the cause, rebuild.</span></li>
+<li><button class="vid-time" type="button" data-seek="102.61" aria-label="Go to 1:42">1:42</button><span>Forgia is open source and free: the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com.</span></li>
+        </ol>
+        <h2 id="more">Read more</h2>
+        <ul>
+<li>Manual: <a href="manual-builds-logs-shell.html#s6-8">6.8 When a build fails</a></li>
+<li>Manual: <a href="manual-builds-logs-shell.html#s6-7">6.7 Python dependencies of modules</a></li>
+<li>Manual: <a href="manual-builds-logs-shell.html#s6-3">6.3 Following a build</a></li>
+          <li><a href="videos.html">All videos</a></li>
+        </ul>
+        <nav class="man-pager" aria-label="Videos">
+          <a class="man-prev" rel="prev" href="video-import-odoo-sh-backup.html"><small>Previous</small>From Odoo.sh to Forgia: code, database and files</a>
+<a class="man-next" rel="next" href="video-odoo-development-branches.html"><small>Next</small>Development builds on your terms</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../video-build-odoo-fallita.html" lang="it" hreflang="it">IT</a> · <a href="video-odoo-build-failed.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/video-build-odoo-echoue.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/video-build-odoo-fallida.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

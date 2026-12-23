@@ -1,0 +1,562 @@
+{
+ "trailer": {
+  "manual": [
+   "1.1",
+   "1.6"
+  ],
+  "guide": "guida-vps",
+  "it": {
+   "slug": "video-forgia-in-60-secondi",
+   "title": "Forgia in 60 secondi: Odoo sul tuo server"
+  },
+  "en": {
+   "slug": "video-forgia-in-60-seconds",
+   "title": "Forgia in 60 seconds: Odoo on your own server"
+  },
+  "fr": {
+   "slug": "video-forgia-en-60-secondes",
+   "title": "Forgia en 60 secondes : Odoo sur votre serveur"
+  },
+  "es": {
+   "slug": "video-forgia-en-60-segundos",
+   "title": "Forgia en 60 segundos: Odoo en tu servidor"
+  }
+ },
+ "ep01": {
+  "manual": [
+   "2.1",
+   "2.2"
+  ],
+  "guide": "guida-vps",
+  "it": {
+   "slug": "video-installare-odoo-vps",
+   "title": "Installare Odoo su una VPS con 4 comandi",
+   "note": [
+    "I comandi sono cambiati",
+    "Oggi l'archivio non si copia più a mano con scp: si scarica direttamente sul server. Usa i comandi della [pagina Installazione](page:installazione); il resto del video vale ancora."
+   ]
+  },
+  "en": {
+   "slug": "video-install-odoo-vps",
+   "title": "Install Odoo on a VPS with 4 commands",
+   "note": [
+    "The commands have changed",
+    "You no longer copy the archive by hand with scp: it is downloaded straight to the server. Use the commands on the [installation page](page:installazione); the rest of the video still applies."
+   ]
+  },
+  "fr": {
+   "slug": "video-installer-odoo-vps",
+   "title": "Installer Odoo sur un VPS en 4 commandes",
+   "note": [
+    "Les commandes ont changé",
+    "L'archive ne se copie plus à la main avec scp : elle se télécharge directement sur le serveur. Utilisez les commandes de la [page Installation](page:installazione) ; le reste de la vidéo est toujours valable."
+   ]
+  },
+  "es": {
+   "slug": "video-instalar-odoo-vps",
+   "title": "Instalar Odoo en un VPS con 4 comandos",
+   "note": [
+    "Los comandos han cambiado",
+    "El archivo ya no se copia a mano con scp: se descarga directamente en el servidor. Usa los comandos de la [página de instalación](page:installazione); el resto del vídeo sigue siendo válido."
+   ]
+  }
+ },
+ "ep02": {
+  "manual": [
+   "4.1",
+   "3.5"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-deploy-odoo-github",
+   "title": "Deploy di Odoo da GitHub: il primo progetto"
+  },
+  "en": {
+   "slug": "video-deploy-odoo-github",
+   "title": "Deploy Odoo from GitHub: your first project"
+  },
+  "fr": {
+   "slug": "video-deployer-odoo-github",
+   "title": "Déployer Odoo depuis GitHub : premier projet"
+  },
+  "es": {
+   "slug": "video-desplegar-odoo-github",
+   "title": "Desplegar Odoo desde GitHub: primer proyecto"
+  }
+ },
+ "ep03": {
+  "manual": [
+   "7.2",
+   "7.6"
+  ],
+  "guide": "guida-s3",
+  "it": {
+   "slug": "video-backup-ripristino-odoo",
+   "title": "Backup e ripristino di Odoo in un clic"
+  },
+  "en": {
+   "slug": "video-odoo-backup-restore",
+   "title": "Odoo backup and restore in one click"
+  },
+  "fr": {
+   "slug": "video-sauvegarde-restauration-odoo",
+   "title": "Sauvegarde et restauration d'Odoo en un clic"
+  },
+  "es": {
+   "slug": "video-copia-restauracion-odoo",
+   "title": "Copia y restauración de Odoo con un clic"
+  }
+ },
+ "ep04": {
+  "manual": [
+   "8.7",
+   "5.13",
+   "5.14"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-aggiornare-odoo-migrazione-versione",
+   "title": "Aggiornare Odoo e migrare di versione",
+   "note": [
+    "Prima di migrare",
+    "La migrazione la fa il servizio ufficiale di Odoo, serve un abbonamento Enterprise e una copia dei dati esce dal server. Prova sempre su un branch di sviluppo e tieni un backup recente."
+   ]
+  },
+  "en": {
+   "slug": "video-odoo-updates-version-migration",
+   "title": "Update Odoo and migrate to a new version",
+   "note": [
+    "Before you migrate",
+    "The migration is done by Odoo's official service, needs an Enterprise subscription and sends a copy of your data off the server. Always try it on a development branch and keep a recent backup."
+   ]
+  },
+  "fr": {
+   "slug": "video-mise-a-jour-migration-odoo",
+   "title": "Mettre à jour Odoo et migrer de version",
+   "note": [
+    "Avant de migrer",
+    "La migration est faite par le service officiel d'Odoo, demande un abonnement Enterprise et envoie une copie des données hors du serveur. Essayez toujours sur une branche de développement et gardez une sauvegarde récente."
+   ]
+  },
+  "es": {
+   "slug": "video-actualizar-odoo-migrar-version",
+   "title": "Actualizar Odoo y migrar de versión",
+   "note": [
+    "Antes de migrar",
+    "La migración la hace el servicio oficial de Odoo, requiere una suscripción Enterprise y envía una copia de los datos fuera del servidor. Prueba siempre en un branch de desarrollo y ten una copia reciente."
+   ]
+  }
+ },
+ "ep05": {
+  "manual": [
+   "6.15"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-demo-odoo-link-pubblico",
+   "title": "Demo di Odoo per i clienti con un link pubblico"
+  },
+  "en": {
+   "slug": "video-odoo-demo-public-link",
+   "title": "Odoo demo for customers with a public link"
+  },
+  "fr": {
+   "slug": "video-demo-odoo-lien-public",
+   "title": "Démo d'Odoo pour vos clients avec un lien public"
+  },
+  "es": {
+   "slug": "video-demo-odoo-enlace-publico",
+   "title": "Demo de Odoo para clientes con un enlace público"
+  }
+ },
+ "ep06": {
+  "manual": [
+   "6.9",
+   "6.12",
+   "6.6"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-monitoraggio-odoo-query-lente",
+   "title": "Monitorare Odoo: CPU, query lente e log"
+  },
+  "en": {
+   "slug": "video-odoo-monitoring-slow-queries",
+   "title": "Monitor Odoo: CPU, slow queries and logs"
+  },
+  "fr": {
+   "slug": "video-surveiller-odoo-requetes-lentes",
+   "title": "Surveiller Odoo : CPU, requêtes lentes et logs"
+  },
+  "es": {
+   "slug": "video-monitorizar-odoo-consultas-lentas",
+   "title": "Monitorizar Odoo: CPU, consultas lentas y logs"
+  }
+ },
+ "ep07": {
+  "manual": [
+   "3.2",
+   "1.8",
+   "9.4"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-ruoli-accessi-odoo",
+   "title": "Accessi a Odoo: ruoli, due passaggi e registro"
+  },
+  "en": {
+   "slug": "video-odoo-access-roles-audit-log",
+   "title": "Odoo hosting access: roles, 2FA and audit log"
+  },
+  "fr": {
+   "slug": "video-roles-acces-odoo",
+   "title": "Accès à Odoo : rôles, double authentification, journal"
+  },
+  "es": {
+   "slug": "video-roles-accesos-odoo",
+   "title": "Accesos a Odoo: roles, dos pasos y registro"
+  }
+ },
+ "ep08": {
+  "manual": [
+   "5.3",
+   "5.4",
+   "5.6"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-staging-odoo",
+   "title": "Staging per Odoo: prova e porta in produzione"
+  },
+  "en": {
+   "slug": "video-odoo-staging",
+   "title": "Odoo staging: test, then deploy to production"
+  },
+  "fr": {
+   "slug": "video-staging-odoo",
+   "title": "Staging pour Odoo : tester puis mettre en production"
+  },
+  "es": {
+   "slug": "video-staging-odoo",
+   "title": "Staging para Odoo: probar y pasar a producción"
+  }
+ },
+ "ep09": {
+  "manual": [
+   "6.13",
+   "8.12"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-editor-online-odoo-jupyterlab",
+   "title": "Editor online per Odoo con JupyterLab"
+  },
+  "en": {
+   "slug": "video-odoo-online-editor-jupyterlab",
+   "title": "Online editor for Odoo with JupyterLab"
+  },
+  "fr": {
+   "slug": "video-editeur-en-ligne-odoo-jupyterlab",
+   "title": "Éditeur en ligne pour Odoo avec JupyterLab"
+  },
+  "es": {
+   "slug": "video-editor-online-odoo-jupyterlab",
+   "title": "Editor online para Odoo con JupyterLab"
+  }
+ },
+ "ep10": {
+  "manual": [
+   "8.10"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-server-riserva-odoo",
+   "title": "Server di riserva per Odoo: replica e promozione"
+  },
+  "en": {
+   "slug": "video-odoo-standby-server",
+   "title": "Odoo standby server: replication and promotion"
+  },
+  "fr": {
+   "slug": "video-serveur-secours-odoo",
+   "title": "Serveur de secours pour Odoo : réplication, promotion"
+  },
+  "es": {
+   "slug": "video-servidor-reserva-odoo",
+   "title": "Servidor de reserva para Odoo: réplica y promoción"
+  }
+ },
+ "ep11": {
+  "manual": [
+   "10.1",
+   "10.3",
+   "10.4"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-api-automazione-odoo",
+   "title": "Automatizzare l'hosting di Odoo con le API"
+  },
+  "en": {
+   "slug": "video-odoo-hosting-api-automation",
+   "title": "Automate Odoo hosting with the API"
+  },
+  "fr": {
+   "slug": "video-api-automatisation-odoo",
+   "title": "Automatiser l'hébergement d'Odoo avec l'API"
+  },
+  "es": {
+   "slug": "video-api-automatizacion-odoo",
+   "title": "Automatizar el hosting de Odoo con la API"
+  }
+ },
+ "ep12": {
+  "manual": [
+   "1.6",
+   "1.7"
+  ],
+  "guide": "guida-costi",
+  "it": {
+   "slug": "video-forgia-odoo-sh-confronto",
+   "title": "Odoo.sh o Forgia? Il confronto onesto"
+  },
+  "en": {
+   "slug": "video-forgia-vs-odoo-sh",
+   "title": "Odoo.sh or Forgia? The honest comparison"
+  },
+  "fr": {
+   "slug": "video-forgia-odoo-sh-comparaison",
+   "title": "Odoo.sh ou Forgia ? La comparaison honnête"
+  },
+  "es": {
+   "slug": "video-forgia-odoo-sh-comparacion",
+   "title": "¿Odoo.sh o Forgia? La comparación honesta"
+  }
+ },
+ "ep13": {
+  "manual": [
+   "5.11",
+   "2.6",
+   "8.5"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-dominio-https-odoo",
+   "title": "Dominio personalizzato e HTTPS per Odoo"
+  },
+  "en": {
+   "slug": "video-odoo-custom-domain-https",
+   "title": "Custom domain and HTTPS for Odoo"
+  },
+  "fr": {
+   "slug": "video-domaine-https-odoo",
+   "title": "Domaine personnalisé et HTTPS pour Odoo"
+  },
+  "es": {
+   "slug": "video-dominio-https-odoo",
+   "title": "Dominio personalizado y HTTPS para Odoo"
+  }
+ },
+ "ep14": {
+  "manual": [
+   "2.4",
+   "2.3"
+  ],
+  "guide": "guida-nas",
+  "it": {
+   "slug": "video-odoo-nas-docker-compose",
+   "title": "Odoo su NAS o con Docker Compose"
+  },
+  "en": {
+   "slug": "video-odoo-nas-docker-compose",
+   "title": "Odoo on a NAS or with Docker Compose"
+  },
+  "fr": {
+   "slug": "video-odoo-nas-docker-compose",
+   "title": "Odoo sur un NAS ou avec Docker Compose"
+  },
+  "es": {
+   "slug": "video-odoo-nas-docker-compose",
+   "title": "Odoo en un NAS o con Docker Compose"
+  }
+ },
+ "ep15": {
+  "manual": [
+   "7.2",
+   "7.5",
+   "7.9"
+  ],
+  "guide": "guida-s3",
+  "it": {
+   "slug": "video-backup-odoo-s3-sftp",
+   "title": "Backup di Odoo su S3 e SFTP, con prova di ripristino"
+  },
+  "en": {
+   "slug": "video-odoo-backup-s3-sftp",
+   "title": "Odoo backups to S3 and SFTP, with a restore test"
+  },
+  "fr": {
+   "slug": "video-sauvegarde-odoo-s3-sftp",
+   "title": "Sauvegarder Odoo sur S3 et SFTP, test compris"
+  },
+  "es": {
+   "slug": "video-copia-odoo-s3-sftp",
+   "title": "Copias de Odoo en S3 y SFTP, con prueba"
+  }
+ },
+ "ep16": {
+  "manual": [
+   "8.12"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-attivare-assistente-ai",
+   "title": "Attivare l'assistente AI di Forgia"
+  },
+  "en": {
+   "slug": "video-turn-on-ai-assistant",
+   "title": "Turn on the Forgia AI assistant"
+  },
+  "fr": {
+   "slug": "video-activer-assistant-ia",
+   "title": "Activer l'assistant IA de Forgia"
+  },
+  "es": {
+   "slug": "video-activar-asistente-ia",
+   "title": "Activar el asistente de IA de Forgia"
+  }
+ },
+ "ep17": {
+  "manual": [
+   "7.8"
+  ],
+  "guide": "guida-migra",
+  "it": {
+   "slug": "video-importare-backup-odoo-sh",
+   "title": "Importare un backup di Odoo.sh sul tuo server",
+   "note": [
+    "Il passaggio in produzione richiede altri passi",
+    "L'import spegne sempre email, azioni pianificate e pagamenti, anche in produzione: vanno riattivati a mano. E lo zip usato per la prova non contiene i dati inseriti dopo: per il passaggio vero scaricane uno nuovo. Segui la [guida passo passo](page:guida-migra)."
+   ]
+  },
+  "en": {
+   "slug": "video-import-odoo-sh-backup",
+   "title": "Import an Odoo.sh backup on your own server",
+   "note": [
+    "Going live takes a few more steps",
+    "The import always turns off email, scheduled actions and payments, in production too: you have to turn them back on by hand. And the zip used for the test lacks the data entered later: download a new one for the real switch. Follow the [step-by-step guide](page:guida-migra)."
+   ]
+  },
+  "fr": {
+   "slug": "video-importer-sauvegarde-odoo-sh",
+   "title": "Importer une sauvegarde Odoo.sh sur son serveur",
+   "note": [
+    "La mise en production demande d'autres étapes",
+    "L'import coupe toujours les e-mails, les actions planifiées et les paiements, même en production : il faut les réactiver à la main. Et le zip de l'essai ne contient pas les données saisies ensuite : téléchargez-en un nouveau pour le vrai passage. Suivez le [guide pas à pas](page:guida-migra)."
+   ]
+  },
+  "es": {
+   "slug": "video-importar-copia-odoo-sh",
+   "title": "Importar una copia de Odoo.sh en tu servidor",
+   "note": [
+    "Pasar a producción requiere más pasos",
+    "La importación apaga siempre el correo, las acciones planificadas y los pagos, también en producción: hay que reactivarlos a mano. Y el zip de la prueba no contiene los datos introducidos después: descarga uno nuevo para el cambio real. Sigue la [guía paso a paso](page:guida-migra)."
+   ]
+  }
+ },
+ "ep18": {
+  "manual": [
+   "6.8",
+   "6.7",
+   "6.3"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-build-odoo-fallita",
+   "title": "Build di Odoo fallita: leggere il log e correggere"
+  },
+  "en": {
+   "slug": "video-odoo-build-failed",
+   "title": "Odoo build failed: read the log and fix it"
+  },
+  "fr": {
+   "slug": "video-build-odoo-echoue",
+   "title": "Build Odoo échoué : lire le log et corriger"
+  },
+  "es": {
+   "slug": "video-build-odoo-fallida",
+   "title": "Build de Odoo fallida: leer el log y corregir"
+  }
+ },
+ "ep19": {
+  "manual": [
+   "5.10",
+   "5.12"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-branch-sviluppo-odoo",
+   "title": "Branch di sviluppo Odoo: dati, moduli e test"
+  },
+  "en": {
+   "slug": "video-odoo-development-branches",
+   "title": "Odoo development branches: data, modules, tests"
+  },
+  "fr": {
+   "slug": "video-branches-developpement-odoo",
+   "title": "Branches de développement Odoo : données et tests"
+  },
+  "es": {
+   "slug": "video-branches-desarrollo-odoo",
+   "title": "Branches de desarrollo de Odoo: datos y tests"
+  }
+ },
+ "ep20": {
+  "manual": [
+   "6.14",
+   "3.2",
+   "8.11"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-team-odoo-ssh-ruoli",
+   "title": "Lavorare in squadra su Odoo: SSH, ruoli e avvisi"
+  },
+  "en": {
+   "slug": "video-odoo-team-ssh-roles",
+   "title": "Odoo teamwork: SSH access, roles and alerts"
+  },
+  "fr": {
+   "slug": "video-equipe-odoo-ssh-roles",
+   "title": "Travailler en équipe sur Odoo : SSH, rôles, alertes"
+  },
+  "es": {
+   "slug": "video-equipo-odoo-ssh-roles",
+   "title": "Trabajar en equipo con Odoo: SSH, roles y avisos"
+  }
+ },
+ "ep21": {
+  "manual": [
+   "9.3",
+   "7.3",
+   "8.1"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-aggiornare-forgia",
+   "title": "Aggiornare Forgia senza rischi"
+  },
+  "en": {
+   "slug": "video-update-forgia-safely",
+   "title": "Update Forgia safely"
+  },
+  "fr": {
+   "slug": "video-mettre-a-jour-forgia",
+   "title": "Mettre à jour Forgia sans risque"
+  },
+  "es": {
+   "slug": "video-actualizar-forgia",
+   "title": "Actualizar Forgia sin riesgos"
+  }
+ }
+}

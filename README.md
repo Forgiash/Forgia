@@ -94,6 +94,7 @@ forgia-site/
 ├── src/                           Sorgenti italiani modificabili (con data-en="...")
 └── tools/
     ├── build.py                   Genera tutte le pagine + sitemap.xml + robots.txt
+    ├── videopage.py, videos/      Una pagina per video, con la trascrizione
     ├── guide.py, guides/          Guide passo passo: testi nelle quattro lingue e comandi
     ├── seo.py                     Titoli, descrizioni, parole chiave, dati strutturati
     ├── i18n/fr.json, es.json      Traduzioni francese e spagnolo (chiave = testo italiano)
@@ -108,8 +109,8 @@ Le cartelle `en/`, `fr/`, `es/` e i file HTML in radice (compresi `video.html` e
 
 1. Copia in `assets/video/` il file `epNN-nome.mp4`, i quattro `epNN-nome.{it,en,fr,es}.vtt` e `epNN-poster.jpg` (usato nei dati per i motori di ricerca).
 2. Aggiungi i testi della copertina in `tools/covers.json` e lancia `python tools/make_covers.py`.
-3. In `src/video.html` aggiungi una voce nell'indice (`.ep-index`, nel tema giusto) e una scheda copiando l'ultimo `<article class="ep-card">`: player e sottotitoli si ricavano dal link al file mp4. Non serve un blocco video per episodio.
-4. Aggiungi le traduzioni in `tools/i18n/fr.json` e `es.json`, i metadati `videoNN` in `tools/seo.py` e il blocco corrispondente in `tools/build.py`, poi lancia `python tools/build.py`.
+3. In `src/video.html` aggiungi una voce nell'indice (`.ep-index`, nel tema giusto) e una scheda copiando l'ultimo `<article class="ep-card">`: player e sottotitoli si ricavano da `data-video`. Non serve un blocco video per episodio.
+4. Nella scheda il titolo porta alla pagina del video (`href`) e `data-video` al file mp4. Aggiungi l'episodio a `tools/videos/pages.json` e la data vera di pubblicazione a `DATES` in `tools/videopage.py`, le traduzioni in `tools/i18n/fr.json` e `es.json` e i metadati `videoNN` in `tools/seo.py`, poi lancia `python tools/build.py`.
 
 ## Modificare i contenuti
 
@@ -133,6 +134,7 @@ Il segnale di errore è l'elenco `MISSING fr/es translations`: copia la frase it
 - `<!--LANGSWITCH-->`: selettore lingua IT · EN · FR · ES nell'intestazione, con link alla stessa pagina nelle altre lingue.
 - `<!--LANGLINKS-->`: link alle versioni linguistiche nel piè di pagina.
 - `<!--MANUAL-->` in `src/manuale.html`: il corpo delle pagine del manuale (`tools/manual.py`), una pagina per capitolo nelle quattro lingue. Il testo sta in `tools/manual/{it,en,fr,es}.json`, copiato dai `content_*.py` dei manuali PDF. Dopo aver cambiato i manuali: `python tools/manual.py C:\odoo\Forgia\docs`, poi `python tools/build.py`. I numeri di sezione nel testo diventano link da soli.
+- Pagine dei video (una per episodio, nelle quattro lingue): le genera `tools/videopage.py`. Titoli e testi vengono dalle schede di `src/video.html`, la trascrizione dai file `.vtt`; `tools/videos/pages.json` contiene nome del file, titolo per i motori di ricerca, sezioni del manuale, guida collegata e avviso facoltativo. Il build si ferma se manca un episodio.
 - Guide (`guide.html` e una pagina per guida, nelle quattro lingue): le genera `tools/guide.py`, con la cornice di `src/manuale.html`. Il testo sta in `tools/guides/{it,en,fr,es}/*.md` e deve avere gli stessi blocchi in ogni lingua (altrimenti il build si ferma); comandi e file da copiare stanno una volta sola in `tools/guides/code/*.txt`. La sintassi è descritta all'inizio di `guide.py`. Quando ricontrolli i prezzi di Odoo.sh aggiorna `costi.md`, la data in `migra.md` e `UPDATED`/`UPDATED_TEXT` in `guide.py`.
 - `data-manual="it|en|es|fr"` su un `<a>`: il link viene puntato al PDF di quella lingua (`href="manuali/..."` viene normalizzato); senza `data-manual`, un link generico a `manuali/Forgia-Manuale-IT.pdf` punta al manuale della lingua corrente.
 - I valori di esempio nei comandi (`tua@email.it`, `IP-DELLA-VPS`, `odoo.tuodominio.it`, ...) si scrivono in italiano senza `data-en`: il build li sostituisce nelle altre lingue con la tabella `EXAMPLES` di `tools/build.py`.

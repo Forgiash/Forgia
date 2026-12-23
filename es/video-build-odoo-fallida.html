@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build de Odoo fallida: leer el log y corregir | Video Forgia</title>
+  <meta name="description" content="Lee el log, cópialo, corrige y reconstruye: tres errores típicos. Vídeo de 1:51 con transcripción.">
+    <link rel="canonical" href="https://forgiash.com/es/video-build-odoo-fallida.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/video-build-odoo-fallita.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-build-failed.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-build-odoo-echoue.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-build-odoo-fallida.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-build-failed.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Build de Odoo fallida: leer el log y corregir, vídeo tutorial Odoo, Forgia">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:title" content="Build de Odoo fallida: leer el log y corregir | Video Forgia">
+  <meta property="og:description" content="Lee el log, cópialo, corrige y reconstruye: tres errores típicos. Vídeo de 1:51 con transcripción.">
+  <meta property="og:url" content="https://forgiash.com/es/video-build-odoo-fallida.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hosting Odoo autoalojado · alternativa a Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Build de Odoo fallida: leer el log y corregir | Video Forgia">
+  <meta name="twitter:description" content="Lee el log, cópialo, corrige y reconstruye: tres errores típicos. Vídeo de 1:51 con transcripción.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "es",
+    "description": "Forgia es la alternativa open source y 100 % gratuita a Odoo.sh: código en GitHub, instancias Odoo en Docker, producción, staging y desarrollo, copias de seguridad, enlace público de demostración y API REST. En tu servidor o NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/es/video-build-odoo-fallida.html#webpage",
+    "url": "https://forgiash.com/es/video-build-odoo-fallida.html",
+    "name": "Build de Odoo fallida: leer el log y corregir | Video Forgia",
+    "description": "Lee el log, cópialo, corrige y reconstruye: tres errores típicos. Vídeo de 1:51 con transcripción.",
+    "inLanguage": "es",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/es/video-build-odoo-fallida.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/es/video-build-odoo-fallida.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Inicio",
+        "item": "https://forgiash.com/es/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Vídeos",
+        "item": "https://forgiash.com/es/videos.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "¿La build ha fallado y ahora? Lee el log, cópialo, corrige y reconstruye",
+        "item": "https://forgiash.com/es/video-build-odoo-fallida.html"
+      }
+    ]
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": "https://forgiash.com/es/video-build-odoo-fallida.html#video",
+    "name": "¿La build ha fallado y ahora? Lee el log, cópialo, corrige y reconstruye",
+    "description": "Lee el log, cópialo, corrige y reconstruye: tres errores típicos. Vídeo de 1:51 con transcripción.",
+    "thumbnailUrl": [
+      "https://forgiash.com/assets/video/ep18-poster.jpg"
+    ],
+    "uploadDate": "2026-12-22T21:11:03+01:00",
+    "duration": "PT1M51S",
+    "url": "https://forgiash.com/es/video-build-odoo-fallida.html",
+    "contentUrl": "https://forgiash.com/assets/video/ep18-build-failed.mp4",
+    "encodingFormat": "video/mp4",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "transcript": "La build ha fallado. ¿Y ahora? Lee el log, cópialo, corrige el código y vuelve a construir. Tres errores típicos en una rama de desarrollo: una librería Python que falta, un campo equivocado en una vista, una dependencia de Odoo que falta. Abre el log de la build fallida: los errores son rojos, los avisos amarillos, los comandos azul claro. Lee desde abajo: ModuleNotFoundError, no module named stdnum: falta una librería Python. Pulsa Copiar todo el log: todo va al portapapeles, listo para un ticket o un correo. Añádela a requirements.txt, en la raíz del repositorio: python-stdnum. Forgia la instala una vez y la reutiliza. Commit, push, reconstruye: en GitHub un push lanza la build solo, o pulsa Reconstruir aquí. Esta vez la librería está y Odoo sigue adelante: un ParseError cerca de la línea 12. El campo acme_prioriti no existe en el modelo: la vista tiene una letra de más. El campo del modelo es acme_priority: corrige la vista, commit y push. Pulsa Reconstruir: Forgia vuelve a probar el módulo en una base de datos nueva. Módulo no instalable, omitido: falta la dependencia acme_core. El manifest depende de acme_core, que no está en el repositorio ni en Odoo Community. Quita acme_core de depends en el manifest, commit, push y reconstruye. Esta vez: Modules loaded, Service started, Build finished: success. La pestaña Build conserva los tres intentos fallidos, cada uno con su botón Copiar log. Producción no se toca, y en una rama de desarrollo no sale ningún correo. Lee las últimas líneas, copia el log, corrige la causa, reconstruye. Forgia es open source y gratuito: el código está en GitHub, en Forgiash/Forgia, y la guía en forgiash.com."
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hosting para Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navegación">
+        <a href="index.html">Inicio</a>
+        <a href="funciones.html">Funciones</a>
+        <a href="comparacion.html">Comparación</a>
+        <a href="instalacion.html">Instalación</a>
+        <a href="manual.html">Manual</a>
+        <a href="videos.html">Vídeos</a>
+        <a href="licencia.html">Licencia</a>
+        <a href="registro.html">Registrarse</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <a class="lang-btn" href="../video-build-odoo-fallita.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/video-odoo-build-failed.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn" href="../fr/video-build-odoo-echoue.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn is-active" href="video-build-odoo-fallida.html" lang="es" hreflang="es" aria-current="true">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir el menú">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Inicio</a><span>/</span><a href="videos.html">Vídeos</a><span>/</span><span>¿La build ha fallado y ahora? Lee el log, cópialo, corrige y reconstruye</span></div>
+        <span class="kicker">Ep. 18 · 1:51 · audio en inglés, subtítulos en cuatro idiomas</span>
+        <h1>¿La build ha fallado y ahora? Lee el log, cópialo, corrige y reconstruye</h1>
+        <p>Lee el log, cópialo, corrige y reconstruye: tres errores típicos.</p>
+      </div>
+    </section>
+    <div class="wrap vid-page">
+      <div class="video-wrap">
+        <video class="video-player" id="video" controls preload="metadata" width="1600" height="900" playsinline poster="../assets/video/ep18-poster.jpg" src="../assets/video/ep18-build-failed.mp4" aria-label="¿La build ha fallado y ahora? Lee el log, cópialo, corrige y reconstruye">
+          <track kind="subtitles" srclang="en" label="English" src="../assets/video/ep18-build-failed.en.vtt">
+          <track kind="subtitles" srclang="it" label="Italiano" src="../assets/video/ep18-build-failed.it.vtt">
+          <track kind="subtitles" srclang="fr" label="Français" src="../assets/video/ep18-build-failed.fr.vtt">
+          <track kind="subtitles" srclang="es" label="Español" src="../assets/video/ep18-build-failed.es.vtt" default>
+        </video>
+        <div class="video-sub-bar">
+          <label class="video-sub-label" for="videoSubs">Subtítulos</label>
+          <select id="videoSubs" class="video-sub-select" aria-label="Idioma de los subtítulos"><option value="off">Desactivados</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select>
+        </div>
+      </div>
+      <article class="man-text">
+        
+        <p>Tres errores típicos en una rama de desarrollo: una librería Python que falta (requirements.txt), un campo equivocado en una vista (ParseError), una dependencia de Odoo que falta en el manifest; para cada uno el log, el botón Copiar todo el log, la corrección y la Reconstrucción que vuelve a verde.</p>
+        <h2 id="transcript">Transcripción</h2>
+        <p class="note">Traducción del audio en inglés. Pulsa un tiempo para ver el vídeo desde ese punto.</p>
+        <ol class="vid-lines">
+<li><button class="vid-time" type="button" data-seek="0.35" aria-label="Ir a 0:00">0:00</button><span>La build ha fallado. ¿Y ahora? Lee el log, cópialo, corrige el código y vuelve a construir.</span></li>
+<li><button class="vid-time" type="button" data-seek="5.93" aria-label="Ir a 0:05">0:05</button><span>Tres errores típicos en una rama de desarrollo: una librería Python que falta, un campo equivocado en una vista, una dependencia de Odoo que falta.</span></li>
+<li><button class="vid-time" type="button" data-seek="13.97" aria-label="Ir a 0:13">0:13</button><span>Abre el log de la build fallida: los errores son rojos, los avisos amarillos, los comandos azul claro.</span></li>
+<li><button class="vid-time" type="button" data-seek="18.98" aria-label="Ir a 0:18">0:18</button><span>Lee desde abajo: ModuleNotFoundError, no module named stdnum: falta una librería Python.</span></li>
+<li><button class="vid-time" type="button" data-seek="24.95" aria-label="Ir a 0:24">0:24</button><span>Pulsa Copiar todo el log: todo va al portapapeles, listo para un ticket o un correo.</span></li>
+<li><button class="vid-time" type="button" data-seek="30.90" aria-label="Ir a 0:30">0:30</button><span>Añádela a requirements.txt, en la raíz del repositorio: python-stdnum. Forgia la instala una vez y la reutiliza.</span></li>
+<li><button class="vid-time" type="button" data-seek="38.16" aria-label="Ir a 0:38">0:38</button><span>Commit, push, reconstruye: en GitHub un push lanza la build solo, o pulsa Reconstruir aquí.</span></li>
+<li><button class="vid-time" type="button" data-seek="44.33" aria-label="Ir a 0:44">0:44</button><span>Esta vez la librería está y Odoo sigue adelante: un ParseError cerca de la línea 12.</span></li>
+<li><button class="vid-time" type="button" data-seek="49.41" aria-label="Ir a 0:49">0:49</button><span>El campo acme_prioriti no existe en el modelo: la vista tiene una letra de más.</span></li>
+<li><button class="vid-time" type="button" data-seek="56.05" aria-label="Ir a 0:56">0:56</button><span>El campo del modelo es acme_priority: corrige la vista, commit y push.</span></li>
+<li><button class="vid-time" type="button" data-seek="61.21" aria-label="Ir a 1:01">1:01</button><span>Pulsa Reconstruir: Forgia vuelve a probar el módulo en una base de datos nueva.</span></li>
+<li><button class="vid-time" type="button" data-seek="66.32" aria-label="Ir a 1:06">1:06</button><span>Módulo no instalable, omitido: falta la dependencia acme_core.</span></li>
+<li><button class="vid-time" type="button" data-seek="71.06" aria-label="Ir a 1:11">1:11</button><span>El manifest depende de acme_core, que no está en el repositorio ni en Odoo Community.</span></li>
+<li><button class="vid-time" type="button" data-seek="78.07" aria-label="Ir a 1:18">1:18</button><span>Quita acme_core de depends en el manifest, commit, push y reconstruye.</span></li>
+<li><button class="vid-time" type="button" data-seek="84.06" aria-label="Ir a 1:24">1:24</button><span>Esta vez: Modules loaded, Service started, Build finished: success.</span></li>
+<li><button class="vid-time" type="button" data-seek="88.66" aria-label="Ir a 1:28">1:28</button><span>La pestaña Build conserva los tres intentos fallidos, cada uno con su botón Copiar log.</span></li>
+<li><button class="vid-time" type="button" data-seek="93.14" aria-label="Ir a 1:33">1:33</button><span>Producción no se toca, y en una rama de desarrollo no sale ningún correo.</span></li>
+<li><button class="vid-time" type="button" data-seek="98.61" aria-label="Ir a 1:38">1:38</button><span>Lee las últimas líneas, copia el log, corrige la causa, reconstruye.</span></li>
+<li><button class="vid-time" type="button" data-seek="102.61" aria-label="Ir a 1:42">1:42</button><span>Forgia es open source y gratuito: el código está en GitHub, en Forgiash/Forgia, y la guía en forgiash.com.</span></li>
+        </ol>
+        <h2 id="more">Para saber más</h2>
+        <ul>
+<li>Manual: <a href="manual-builds-logs-shell.html#s6-8">6.8 Cuando una build falla</a></li>
+<li>Manual: <a href="manual-builds-logs-shell.html#s6-7">6.7 Dependencias Python de los módulos</a></li>
+<li>Manual: <a href="manual-builds-logs-shell.html#s6-3">6.3 Seguir una build</a></li>
+          <li><a href="videos.html">Todos los vídeos</a></li>
+        </ul>
+        <nav class="man-pager" aria-label="Vídeos">
+          <a class="man-prev" rel="prev" href="video-importar-copia-odoo-sh.html"><small>Anterior</small>De Odoo.sh a Forgia: código, base de datos y archivos</a>
+<a class="man-next" rel="next" href="video-branches-desarrollo-odoo.html"><small>Siguiente</small>Builds de desarrollo a medida</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hosting para Odoo</span></span>
+          </a>
+          <p class="mt-2">Una alternativa autoalojada a Odoo.sh: tu servidor, tus datos, tus copias de seguridad.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Producto</h4>
+          <ul>
+            <li><a href="funciones.html">Funciones</a></li>
+            <li><a href="comparacion.html">Comparación</a></li>
+            <li><a href="instalacion.html">Instalación</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Recursos</h4>
+          <ul>
+            <li><a href="guias.html">Guías</a></li>
+            <li><a href="manual.html">Manual en línea</a></li>
+            <li><a href="../manuali/Forgia-Manual-ES.pdf">Manual PDF</a></li>
+            <li><a href="instalacion.html#api">Resumen de la API</a></li>
+            <li><a href="videos.html">Vídeo tutorial</a></li>
+            <li><a href="licencia.html">Licencia</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Código en GitHub</a></li>
+            <li><a href="instalacion.html#sicurezza">Lista de seguridad</a></li>
+            <li><a href="registro.html">Registrarse para las actualizaciones</a></li>
+            <li><a href="privacidad.html">Privacidad</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Nota</h4>
+          <p class="note">Forgia es un proyecto independiente. Odoo es una marca registrada de Odoo S.A. Este sitio no está afiliado a Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construido con Docker y Odoo.</span></p>
+        <p><span>Idiomas</span> · <a href="../video-build-odoo-fallita.html" lang="it" hreflang="it">IT</a> · <a href="../en/video-odoo-build-failed.html" lang="en" hreflang="en">EN</a> · <a href="../fr/video-build-odoo-echoue.html" lang="fr" hreflang="fr">FR</a> · <a href="video-build-odoo-fallida.html" lang="es" hreflang="es" aria-current="true">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

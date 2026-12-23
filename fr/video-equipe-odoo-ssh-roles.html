@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travailler en équipe sur Odoo : SSH, rôles, alertes | Forgia</title>
+  <meta name="description" content="Une clé SSH et un vrai shell pour chaque collaborateur, des rôles qui décident de ce que chacun peut faire et des alertes e-mail quand un build, une sauvegarde ou une mise à jour échoue.">
+    <link rel="canonical" href="https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/video-team-odoo-ssh-ruoli.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-equipo-odoo-ssh-roles.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Travailler en équipe sur Odoo : SSH, rôles, alertes, tutoriel vidéo Odoo, Forgia">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Travailler en équipe sur Odoo : SSH, rôles, alertes | Forgia">
+  <meta property="og:description" content="Une clé SSH et un vrai shell pour chaque collaborateur, des rôles qui décident de ce que chacun peut faire et des alertes e-mail quand un build, une sauvegarde ou une mise à jour échoue.">
+  <meta property="og:url" content="https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hébergement Odoo auto-hébergé · alternative à Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Travailler en équipe sur Odoo : SSH, rôles, alertes | Forgia">
+  <meta name="twitter:description" content="Une clé SSH et un vrai shell pour chaque collaborateur, des rôles qui décident de ce que chacun peut faire et des alertes e-mail quand un build, une sauvegarde ou une mise à jour échoue.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "fr",
+    "description": "Forgia est l'alternative open source et 100 % gratuite à Odoo.sh : code source sur GitHub, instances Odoo en Docker, production, staging et développement, sauvegardes, lien de démonstration public et API REST. Sur votre serveur ou NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html#webpage",
+    "url": "https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html",
+    "name": "Travailler en équipe sur Odoo : SSH, rôles, alertes | Forgia",
+    "description": "Une clé SSH et un vrai shell pour chaque collaborateur, des rôles qui décident de ce que chacun peut faire et des alertes e-mail quand un build, une sauvegarde ou une mise à jour échoue.",
+    "inLanguage": "fr",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Accueil",
+        "item": "https://forgiash.com/fr/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Vidéos",
+        "item": "https://forgiash.com/fr/videos.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Travailler en équipe : clés SSH, rôles et alertes e-mail",
+        "item": "https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html"
+      }
+    ]
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": "https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html#video",
+    "name": "Travailler en équipe : clés SSH, rôles et alertes e-mail",
+    "description": "Une clé SSH et un vrai shell pour chaque collaborateur, des rôles qui décident de ce que chacun peut faire et des alertes e-mail quand un build, une sauvegarde ou une mise à jour échoue.",
+    "thumbnailUrl": [
+      "https://forgiash.com/assets/video/ep20-poster.jpg"
+    ],
+    "uploadDate": "2026-12-22T21:11:03+01:00",
+    "duration": "PT2M6S",
+    "url": "https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html",
+    "contentUrl": "https://forgiash.com/assets/video/ep20-team.mp4",
+    "encodingFormat": "video/mp4",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "transcript": "Dans cet épisode : travailler en équipe. Des clés SSH pour chaque collaborateur, un rôle par personne et des alertes e-mail quand un build ou une sauvegarde échoue. Chacun se connecte avec son propre compte et ne voit que ce que son rôle autorise. Sur le compte demo, ouvrez Votre compte depuis votre nom en haut, puis trouvez Clés SSH. Importer depuis GitHub prend les clés de votre profil GitHub, ou collez une clé publique, donnez-lui un nom et cliquez sur Ajouter la clé. La console montre l'empreinte, la date d'ajout et la dernière utilisation ; Retirer la désactive aussitôt. Dans l'onglet Shell de la branche, Accès SSH donne la commande à copier : un vrai shell dans le conteneur, depuis votre PC, avec odoo-shell, psql et les commandes Odoo prêtes. Dans l'onglet Collaborateurs, choisissez une personne, choisissez le rôle et ajoutez-la au projet. Admin fait tout : paramètres, sauvegardes, collaborateurs et Mettre en production. Tester travaille sur développement et staging, Developer seulement sur développement ; la production est interdite aux deux. Connectez-vous comme marco, un Developer : sur une branche de développement il peut reconstruire, ouvrir le shell et lire les journaux, mais Backup, Projet et Collaborateurs ont disparu. Sur staging et production il ne voit que Build et Log du build : les boutons interdits sont cachés, et l'API les refuse de toute façon. Quand quelque chose échoue et que personne ne regarde la console ? Dans Système, Notifications, Forgia vous écrit pour les builds échoués, les sauvegardes, les copies externes et les mises à jour d'Odoo. Cochez Envoyer les notifications par e-mail, saisissez les destinataires, choisissez la langue et quand écrire : production seulement, production et staging, ou toutes les branches. Puis le serveur SMTP et l'expéditeur : Enregistrer et envoyer un e-mail de test. La même alerte pour la même branche arrive au plus une fois toutes les six heures ; les builds échoués arrivent toujours. Clés SSH, rôles et alertes e-mail : toute l'équipe peut maintenant travailler sur Forgia, et vous savez quand quelque chose casse. Clés, rôles et alertes : toute l'équipe travaille ensemble, en sécurité. Forgia est open source et gratuit : le code est sur GitHub, sur Forgiash/Forgia, et le guide est sur forgiash.com."
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hébergement Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Accueil</a>
+        <a href="fonctionnalites.html">Fonctionnalités</a>
+        <a href="comparaison.html">Comparaison</a>
+        <a href="installation.html">Installation</a>
+        <a href="manuel.html">Manuel</a>
+        <a href="videos.html">Vidéos</a>
+        <a href="licence.html">Licence</a>
+        <a href="inscription.html">S'inscrire</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Langue">
+          <a class="lang-btn" href="../video-team-odoo-ssh-ruoli.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/video-odoo-team-ssh-roles.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn is-active" href="video-equipe-odoo-ssh-roles.html" lang="fr" hreflang="fr" aria-current="true">FR</a>
+          <a class="lang-btn" href="../es/video-equipo-odoo-ssh-roles.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Ouvrir le menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Accueil</a><span>/</span><a href="videos.html">Vidéos</a><span>/</span><span>Travailler en équipe : clés SSH, rôles et alertes e-mail</span></div>
+        <span class="kicker">Ep. 20 · 2:06 · audio en anglais, sous-titres en quatre langues</span>
+        <h1>Travailler en équipe : clés SSH, rôles et alertes e-mail</h1>
+        <p>Une clé SSH et un vrai shell pour chaque collaborateur, des rôles qui décident de ce que chacun peut faire et des alertes e-mail quand un build, une sauvegarde ou une mise à jour échoue.</p>
+      </div>
+    </section>
+    <div class="wrap vid-page">
+      <div class="video-wrap">
+        <video class="video-player" id="video" controls preload="metadata" width="1600" height="900" playsinline poster="../assets/video/ep20-poster.jpg" src="../assets/video/ep20-team.mp4" aria-label="Travailler en équipe : clés SSH, rôles et alertes e-mail">
+          <track kind="subtitles" srclang="en" label="English" src="../assets/video/ep20-team.en.vtt">
+          <track kind="subtitles" srclang="it" label="Italiano" src="../assets/video/ep20-team.it.vtt">
+          <track kind="subtitles" srclang="fr" label="Français" src="../assets/video/ep20-team.fr.vtt" default>
+          <track kind="subtitles" srclang="es" label="Español" src="../assets/video/ep20-team.es.vtt">
+        </video>
+        <div class="video-sub-bar">
+          <label class="video-sub-label" for="videoSubs">Sous-titres</label>
+          <select id="videoSubs" class="video-sub-select" aria-label="Langue des sous-titres"><option value="off">Désactivés</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select>
+        </div>
+      </div>
+      <article class="man-text">
+        
+        <p>Les clés SSH de votre compte (Importer depuis GitHub, Ajouter la clé, empreintes) et la commande SSH de l'onglet Shell ; l'onglet Collaborateurs avec Admin, Tester et Developer et ce que voit un Developer sur une branche de développement, staging et production ; Système → Notifications avec destinataires, builds, sauvegardes, copies externes et mises à jour Odoo échoués, serveur SMTP et e-mail de test.</p>
+        <h2 id="transcript">Transcription</h2>
+        <p class="note">Traduction de l'audio anglais. Cliquez sur un temps pour voir la vidéo à partir de ce moment.</p>
+        <ol class="vid-lines">
+<li><button class="vid-time" type="button" data-seek="0.35" aria-label="Aller à 0:00">0:00</button><span>Dans cet épisode : travailler en équipe. Des clés SSH pour chaque collaborateur, un rôle par personne et des alertes e-mail quand un build ou une sauvegarde échoue.</span></li>
+<li><button class="vid-time" type="button" data-seek="9.10" aria-label="Aller à 0:09">0:09</button><span>Chacun se connecte avec son propre compte et ne voit que ce que son rôle autorise.</span></li>
+<li><button class="vid-time" type="button" data-seek="14.50" aria-label="Aller à 0:14">0:14</button><span>Sur le compte demo, ouvrez Votre compte depuis votre nom en haut, puis trouvez Clés SSH.</span></li>
+<li><button class="vid-time" type="button" data-seek="19.53" aria-label="Aller à 0:19">0:19</button><span>Importer depuis GitHub prend les clés de votre profil GitHub, ou collez une clé publique, donnez-lui un nom et cliquez sur Ajouter la clé.</span></li>
+<li><button class="vid-time" type="button" data-seek="25.45" aria-label="Aller à 0:25">0:25</button><span>La console montre l'empreinte, la date d'ajout et la dernière utilisation ; Retirer la désactive aussitôt.</span></li>
+<li><button class="vid-time" type="button" data-seek="31.44" aria-label="Aller à 0:31">0:31</button><span>Dans l'onglet Shell de la branche, Accès SSH donne la commande à copier : un vrai shell dans le conteneur, depuis votre PC, avec odoo-shell, psql et les commandes Odoo prêtes.</span></li>
+<li><button class="vid-time" type="button" data-seek="42.31" aria-label="Aller à 0:42">0:42</button><span>Dans l'onglet Collaborateurs, choisissez une personne, choisissez le rôle et ajoutez-la au projet.</span></li>
+<li><button class="vid-time" type="button" data-seek="47.47" aria-label="Aller à 0:47">0:47</button><span>Admin fait tout : paramètres, sauvegardes, collaborateurs et Mettre en production.</span></li>
+<li><button class="vid-time" type="button" data-seek="52.67" aria-label="Aller à 0:52">0:52</button><span>Tester travaille sur développement et staging, Developer seulement sur développement ; la production est interdite aux deux.</span></li>
+<li><button class="vid-time" type="button" data-seek="59.31" aria-label="Aller à 0:59">0:59</button><span>Connectez-vous comme marco, un Developer : sur une branche de développement il peut reconstruire, ouvrir le shell et lire les journaux, mais Backup, Projet et Collaborateurs ont disparu.</span></li>
+<li><button class="vid-time" type="button" data-seek="68.61" aria-label="Aller à 1:08">1:08</button><span>Sur staging et production il ne voit que Build et Log du build : les boutons interdits sont cachés, et l'API les refuse de toute façon.</span></li>
+<li><button class="vid-time" type="button" data-seek="76.91" aria-label="Aller à 1:16">1:16</button><span>Quand quelque chose échoue et que personne ne regarde la console ? Dans Système, Notifications, Forgia vous écrit pour les builds échoués, les sauvegardes, les copies externes et les mises à jour d'Odoo.</span></li>
+<li><button class="vid-time" type="button" data-seek="86.70" aria-label="Aller à 1:26">1:26</button><span>Cochez Envoyer les notifications par e-mail, saisissez les destinataires, choisissez la langue et quand écrire : production seulement, production et staging, ou toutes les branches.</span></li>
+<li><button class="vid-time" type="button" data-seek="95.40" aria-label="Aller à 1:35">1:35</button><span>Puis le serveur SMTP et l'expéditeur : Enregistrer et envoyer un e-mail de test.</span></li>
+<li><button class="vid-time" type="button" data-seek="100.14" aria-label="Aller à 1:40">1:40</button><span>La même alerte pour la même branche arrive au plus une fois toutes les six heures ; les builds échoués arrivent toujours.</span></li>
+<li><button class="vid-time" type="button" data-seek="106.02" aria-label="Aller à 1:46">1:46</button><span>Clés SSH, rôles et alertes e-mail : toute l'équipe peut maintenant travailler sur Forgia, et vous savez quand quelque chose casse.</span></li>
+<li><button class="vid-time" type="button" data-seek="113.69" aria-label="Aller à 1:53">1:53</button><span>Clés, rôles et alertes : toute l'équipe travaille ensemble, en sécurité.</span></li>
+<li><button class="vid-time" type="button" data-seek="117.90" aria-label="Aller à 1:57">1:57</button><span>Forgia est open source et gratuit : le code est sur GitHub, sur Forgiash/Forgia, et le guide est sur forgiash.com.</span></li>
+        </ol>
+        <h2 id="more">Pour aller plus loin</h2>
+        <ul>
+<li>Manuel: <a href="manuel-builds-logs-shell.html#s6-14">6.14 Accès SSH</a></li>
+<li>Manuel: <a href="manuel-configuration.html#s3-2">3.2 Connexion : utilisateurs, rôles, collaborateurs et jeton d'urgence</a></li>
+<li>Manuel: <a href="manuel-supervision-systeme.html#s8-11">8.11 Notifications par e-mail</a></li>
+          <li><a href="videos.html">Toutes les vidéos</a></li>
+        </ul>
+        <nav class="man-pager" aria-label="Vidéos">
+          <a class="man-prev" rel="prev" href="video-branches-developpement-odoo.html"><small>Précédent</small>Builds de développement sur mesure</a>
+<a class="man-next" rel="next" href="video-mettre-a-jour-forgia.html"><small>Suivant</small>Mettre à jour Forgia sans risques : sauvegarde, mise à jour et contrôles</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hébergement Odoo</span></span>
+          </a>
+          <p class="mt-2">Une alternative auto-hébergée à Odoo.sh : votre serveur, vos données, vos sauvegardes.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Produit</h4>
+          <ul>
+            <li><a href="fonctionnalites.html">Fonctionnalités</a></li>
+            <li><a href="comparaison.html">Comparaison</a></li>
+            <li><a href="installation.html">Installation</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Ressources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manuel.html">Manuel en ligne</a></li>
+            <li><a href="../manuali/Forgia-Manuel-FR.pdf">Manuel PDF</a></li>
+            <li><a href="installation.html#api">Aperçu de l'API</a></li>
+            <li><a href="videos.html">Tutoriel vidéo</a></li>
+            <li><a href="licence.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Code source sur GitHub</a></li>
+            <li><a href="installation.html#sicurezza">Liste de sécurité</a></li>
+            <li><a href="inscription.html">S'inscrire aux mises à jour</a></li>
+            <li><a href="confidentialite.html">Confidentialité</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Remarque</h4>
+          <p class="note">Forgia est un projet indépendant. Odoo est une marque déposée d'Odoo S.A. Ce site n'est pas affilié à Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construit avec Docker et Odoo.</span></p>
+        <p><span>Langues</span> · <a href="../video-team-odoo-ssh-ruoli.html" lang="it" hreflang="it">IT</a> · <a href="../en/video-odoo-team-ssh-roles.html" lang="en" hreflang="en">EN</a> · <a href="video-equipe-odoo-ssh-roles.html" lang="fr" hreflang="fr" aria-current="true">FR</a> · <a href="../es/video-equipo-odoo-ssh-roles.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

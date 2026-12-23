@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odoo backup and restore in one click | Video Forgia</title>
+  <meta name="description" content="Manual and automatic backups, off-site copies and restore. A 1:40 video with transcript.">
+    <link rel="canonical" href="https://forgiash.com/en/video-odoo-backup-restore.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/video-backup-ripristino-odoo.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-backup-restore.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-sauvegarde-restauration-odoo.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-copia-restauracion-odoo.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-backup-restore.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Odoo backup and restore in one click, Odoo video tutorial, Forgia">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Odoo backup and restore in one click | Video Forgia">
+  <meta property="og:description" content="Manual and automatic backups, off-site copies and restore. A 1:40 video with transcript.">
+  <meta property="og:url" content="https://forgiash.com/en/video-odoo-backup-restore.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Odoo backup and restore in one click | Video Forgia">
+  <meta name="twitter:description" content="Manual and automatic backups, off-site copies and restore. A 1:40 video with transcript.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/en/video-odoo-backup-restore.html#webpage",
+    "url": "https://forgiash.com/en/video-odoo-backup-restore.html",
+    "name": "Odoo backup and restore in one click | Video Forgia",
+    "description": "Manual and automatic backups, off-site copies and restore. A 1:40 video with transcript.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/video-odoo-backup-restore.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/video-odoo-backup-restore.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Videos",
+        "item": "https://forgiash.com/en/videos.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Backups and restore",
+        "item": "https://forgiash.com/en/video-odoo-backup-restore.html"
+      }
+    ]
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": "https://forgiash.com/en/video-odoo-backup-restore.html#video",
+    "name": "Backups and restore",
+    "description": "Manual and automatic backups, off-site copies and restore. A 1:40 video with transcript.",
+    "thumbnailUrl": [
+      "https://forgiash.com/assets/video/ep03-poster.jpg"
+    ],
+    "uploadDate": "2026-12-21T18:00:00+01:00",
+    "duration": "PT1M40S",
+    "url": "https://forgiash.com/en/video-odoo-backup-restore.html",
+    "contentUrl": "https://forgiash.com/assets/video/ep03-backups-restore.mp4",
+    "encodingFormat": "video/mp4",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "transcript": "In this episode: backups and restore on Forgia. Scheduled backups, off-site copies to your own storage, and a restore in a click. Every branch has its own backups. Open the Backup tab of the production branch: here are the backups already taken. Click Back up production now: Forgia takes a manual backup of the database and files and adds it to the list. Manual backups are never deleted automatically, and a pre-deploy backup is always taken before each production build. Automatic backups live in the Project tab: frequency, time and how many days to keep them. Here you can also add off-site copies: as many SFTP or S3 destinations as you like, even mixed. For an SFTP destination, enter a name, the address of your NAS or server, the user and the password: every backup is then copied there too. Press Save: from now on every backup is copied to all the active destinations; if one does not answer, the others still receive it. Now the restore. Go back to the Backup tab and press Restore here on a backup: Forgia replaces the database and files of the branch with those of the backup. Restores go to the branch you selected: outside production the database is neutralized. Press Confirm to start the restore. The restore is a build like any other: you can follow it in the Build tab and read the log, and the backup list is still there. Backups downloaded from Odoo.sh can be imported from System, Import from Odoo.sh, to bring your data here. In the next episode: Odoo updates and version migration. Forgia is open source and free: the code is on GitHub, and the guide is at forgiash.com."
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="manual.html">Manual</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../video-backup-ripristino-odoo.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="video-odoo-backup-restore.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/video-sauvegarde-restauration-odoo.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/video-copia-restauracion-odoo.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="videos.html">Videos</a><span>/</span><span>Backups and restore</span></div>
+        <span class="kicker">Ep. 03 · 1:40 · English audio, subtitles in four languages</span>
+        <h1>Backups and restore</h1>
+        <p>Manual and automatic backups, off-site copies and restore.</p>
+      </div>
+    </section>
+    <div class="wrap vid-page">
+      <div class="video-wrap">
+        <video class="video-player" id="video" controls preload="metadata" width="1600" height="900" playsinline poster="../assets/video/ep03-poster.jpg" src="../assets/video/ep03-backups-restore.mp4" aria-label="Backups and restore">
+          <track kind="subtitles" srclang="en" label="English" src="../assets/video/ep03-backups-restore.en.vtt" default>
+          <track kind="subtitles" srclang="it" label="Italiano" src="../assets/video/ep03-backups-restore.it.vtt">
+          <track kind="subtitles" srclang="fr" label="Français" src="../assets/video/ep03-backups-restore.fr.vtt">
+          <track kind="subtitles" srclang="es" label="Español" src="../assets/video/ep03-backups-restore.es.vtt">
+        </video>
+        <div class="video-sub-bar">
+          <label class="video-sub-label" for="videoSubs">Subtitles</label>
+          <select id="videoSubs" class="video-sub-select" aria-label="Subtitle language"><option value="off">Off</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select>
+        </div>
+      </div>
+      <article class="man-text">
+        
+        <p>Manual and automatic backups, off-site copies over SFTP or S3 and a one-click restore.</p>
+        <h2 id="transcript">Transcript</h2>
+        <p class="note">Press a time to watch the video from that point.</p>
+        <ol class="vid-lines">
+<li><button class="vid-time" type="button" data-seek="0.35" aria-label="Go to 0:00">0:00</button><span>In this episode: backups and restore on Forgia.</span></li>
+<li><button class="vid-time" type="button" data-seek="3.73" aria-label="Go to 0:03">0:03</button><span>Scheduled backups, off-site copies to your own storage, and a restore in a click.</span></li>
+<li><button class="vid-time" type="button" data-seek="9.63" aria-label="Go to 0:09">0:09</button><span>Every branch has its own backups. Open the Backup tab of the production branch: here are the backups already taken.</span></li>
+<li><button class="vid-time" type="button" data-seek="16.34" aria-label="Go to 0:16">0:16</button><span>Click Back up production now: Forgia takes a manual backup of the database and files and adds it to the list.</span></li>
+<li><button class="vid-time" type="button" data-seek="22.84" aria-label="Go to 0:22">0:22</button><span>Manual backups are never deleted automatically, and a pre-deploy backup is always taken before each production build.</span></li>
+<li><button class="vid-time" type="button" data-seek="29.62" aria-label="Go to 0:29">0:29</button><span>Automatic backups live in the Project tab: frequency, time and how many days to keep them.</span></li>
+<li><button class="vid-time" type="button" data-seek="35.16" aria-label="Go to 0:35">0:35</button><span>Here you can also add off-site copies: as many SFTP or S3 destinations as you like, even mixed.</span></li>
+<li><button class="vid-time" type="button" data-seek="42.00" aria-label="Go to 0:41">0:41</button><span>For an SFTP destination, enter a name, the address of your NAS or server, the user and the password: every backup is then copied there too.</span></li>
+<li><button class="vid-time" type="button" data-seek="51.01" aria-label="Go to 0:51">0:51</button><span>Press Save: from now on every backup is copied to all the active destinations; if one does not answer, the others still receive it.</span></li>
+<li><button class="vid-time" type="button" data-seek="58.20" aria-label="Go to 0:58">0:58</button><span>Now the restore. Go back to the Backup tab and press Restore here on a backup: Forgia replaces the database and files of the branch with those of the backup.</span></li>
+<li><button class="vid-time" type="button" data-seek="67.29" aria-label="Go to 1:07">1:07</button><span>Restores go to the branch you selected: outside production the database is neutralized. Press Confirm to start the restore.</span></li>
+<li><button class="vid-time" type="button" data-seek="74.82" aria-label="Go to 1:14">1:14</button><span>The restore is a build like any other: you can follow it in the Build tab and read the log, and the backup list is still there.</span></li>
+<li><button class="vid-time" type="button" data-seek="81.48" aria-label="Go to 1:21">1:21</button><span>Backups downloaded from Odoo.sh can be imported from System, Import from Odoo.sh, to bring your data here.</span></li>
+<li><button class="vid-time" type="button" data-seek="90.10" aria-label="Go to 1:30">1:30</button><span>In the next episode: Odoo updates and version migration.</span></li>
+<li><button class="vid-time" type="button" data-seek="93.86" aria-label="Go to 1:33">1:33</button><span>Forgia is open source and free: the code is on GitHub, and the guide is at forgiash.com.</span></li>
+        </ol>
+        <h2 id="more">Read more</h2>
+        <ul>
+<li>Guide: <a href="odoo-backup-s3.html">Odoo backup to S3</a></li>
+<li>Manual: <a href="manual-backup-restore.html#s7-2">7.2 Automatic backups</a></li>
+<li>Manual: <a href="manual-backup-restore.html#s7-6">7.6 Restoring a backup</a></li>
+          <li><a href="videos.html">All videos</a></li>
+        </ul>
+        <nav class="man-pager" aria-label="Videos">
+          <a class="man-prev" rel="prev" href="video-deploy-odoo-github.html"><small>Previous</small>Your first project and deploy from GitHub</a>
+<a class="man-next" rel="next" href="video-odoo-updates-version-migration.html"><small>Next</small>Odoo updates and version migration</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../video-backup-ripristino-odoo.html" lang="it" hreflang="it">IT</a> · <a href="video-odoo-backup-restore.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/video-sauvegarde-restauration-odoo.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/video-copia-restauracion-odoo.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

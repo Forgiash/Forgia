@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odoo teamwork: SSH access, roles and alerts | Video Forgia</title>
+  <meta name="description" content="An SSH key and a real shell for every collaborator, roles that decide what each person can do, and email alerts when a build, a backup or an update fails.">
+    <link rel="canonical" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/video-team-odoo-ssh-ruoli.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-equipo-odoo-ssh-roles.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Odoo teamwork: SSH access, roles and alerts, Odoo video tutorial, Forgia">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Odoo teamwork: SSH access, roles and alerts | Video Forgia">
+  <meta property="og:description" content="An SSH key and a real shell for every collaborator, roles that decide what each person can do, and email alerts when a build, a backup or an update fails.">
+  <meta property="og:url" content="https://forgiash.com/en/video-odoo-team-ssh-roles.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Odoo teamwork: SSH access, roles and alerts | Video Forgia">
+  <meta name="twitter:description" content="An SSH key and a real shell for every collaborator, roles that decide what each person can do, and email alerts when a build, a backup or an update fails.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/en/video-odoo-team-ssh-roles.html#webpage",
+    "url": "https://forgiash.com/en/video-odoo-team-ssh-roles.html",
+    "name": "Odoo teamwork: SSH access, roles and alerts | Video Forgia",
+    "description": "An SSH key and a real shell for every collaborator, roles that decide what each person can do, and email alerts when a build, a backup or an update fails.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/video-odoo-team-ssh-roles.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/video-odoo-team-ssh-roles.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Videos",
+        "item": "https://forgiash.com/en/videos.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Working as a team: SSH keys, roles and email alerts",
+        "item": "https://forgiash.com/en/video-odoo-team-ssh-roles.html"
+      }
+    ]
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": "https://forgiash.com/en/video-odoo-team-ssh-roles.html#video",
+    "name": "Working as a team: SSH keys, roles and email alerts",
+    "description": "An SSH key and a real shell for every collaborator, roles that decide what each person can do, and email alerts when a build, a backup or an update fails.",
+    "thumbnailUrl": [
+      "https://forgiash.com/assets/video/ep20-poster.jpg"
+    ],
+    "uploadDate": "2026-12-22T21:11:03+01:00",
+    "duration": "PT2M6S",
+    "url": "https://forgiash.com/en/video-odoo-team-ssh-roles.html",
+    "contentUrl": "https://forgiash.com/assets/video/ep20-team.mp4",
+    "encodingFormat": "video/mp4",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "transcript": "In this episode: working as a team. SSH keys for every collaborator, roles per person, and email alerts when a build or a backup fails. Everyone signs in with their own account, and sees only what their role allows. On demo's account, open Your account from your name at the top, and find SSH keys. Import from GitHub takes your GitHub keys, or paste a public key, give it a name and press Add key. The console shows the fingerprint, when it was added and when it was last used; Remove disables it at once. In the branch's Shell tab, SSH access gives you the command to copy: a real shell in the container, from your PC, with odoo-shell, psql and the Odoo commands ready. In the Collaborators tab you choose a person, choose the role, and add them to the project. Admin does everything: settings, backups, collaborators and deploy to production. Tester works on development and staging, Developer only on development; production is off limits for both. Sign in as marco, a Developer: on a development branch he can rebuild, open the shell and read the logs, but Backup, Project and Collaborators are gone. On staging and production he only sees Build and Build log: forbidden buttons are hidden, and the API refuses them anyway. When something fails and nobody is watching the console? In System, Notifications, Forgia emails you for failed builds, backups, off-site copies and Odoo updates. Tick Send email notifications, type the recipients, choose the language and when to write: production only, production and staging, or every branch. Then the SMTP server and the sender: press Save and send a test email. The same alert for the same branch arrives at most once every six hours; failed builds always arrive. SSH keys, roles and email alerts: now the whole team can work on Forgia, and you know when something breaks. Keys, roles and alerts: the whole team works together, safely. Forgia is open source and free: the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com."
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="manual.html">Manual</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../video-team-odoo-ssh-ruoli.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="video-odoo-team-ssh-roles.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/video-equipe-odoo-ssh-roles.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/video-equipo-odoo-ssh-roles.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="videos.html">Videos</a><span>/</span><span>Working as a team: SSH keys, roles and email alerts</span></div>
+        <span class="kicker">Ep. 20 · 2:06 · English audio, subtitles in four languages</span>
+        <h1>Working as a team: SSH keys, roles and email alerts</h1>
+        <p>An SSH key and a real shell for every collaborator, roles that decide what each person can do, and email alerts when a build, a backup or an update fails.</p>
+      </div>
+    </section>
+    <div class="wrap vid-page">
+      <div class="video-wrap">
+        <video class="video-player" id="video" controls preload="metadata" width="1600" height="900" playsinline poster="../assets/video/ep20-poster.jpg" src="../assets/video/ep20-team.mp4" aria-label="Working as a team: SSH keys, roles and email alerts">
+          <track kind="subtitles" srclang="en" label="English" src="../assets/video/ep20-team.en.vtt" default>
+          <track kind="subtitles" srclang="it" label="Italiano" src="../assets/video/ep20-team.it.vtt">
+          <track kind="subtitles" srclang="fr" label="Français" src="../assets/video/ep20-team.fr.vtt">
+          <track kind="subtitles" srclang="es" label="Español" src="../assets/video/ep20-team.es.vtt">
+        </video>
+        <div class="video-sub-bar">
+          <label class="video-sub-label" for="videoSubs">Subtitles</label>
+          <select id="videoSubs" class="video-sub-select" aria-label="Subtitle language"><option value="off">Off</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select>
+        </div>
+      </div>
+      <article class="man-text">
+        
+        <p>Your account's SSH keys (Import from GitHub, Add key, fingerprints) and the SSH command in the branch Shell tab; the Collaborators tab with Admin, Tester and Developer, what a Developer sees on a development, staging and production branch; System → Notifications with recipients, failed builds/backups/off-site copies/Odoo updates, SMTP server and test email.</p>
+        <h2 id="transcript">Transcript</h2>
+        <p class="note">Press a time to watch the video from that point.</p>
+        <ol class="vid-lines">
+<li><button class="vid-time" type="button" data-seek="0.35" aria-label="Go to 0:00">0:00</button><span>In this episode: working as a team. SSH keys for every collaborator, roles per person, and email alerts when a build or a backup fails.</span></li>
+<li><button class="vid-time" type="button" data-seek="9.10" aria-label="Go to 0:09">0:09</button><span>Everyone signs in with their own account, and sees only what their role allows.</span></li>
+<li><button class="vid-time" type="button" data-seek="14.50" aria-label="Go to 0:14">0:14</button><span>On demo's account, open Your account from your name at the top, and find SSH keys.</span></li>
+<li><button class="vid-time" type="button" data-seek="19.53" aria-label="Go to 0:19">0:19</button><span>Import from GitHub takes your GitHub keys, or paste a public key, give it a name and press Add key.</span></li>
+<li><button class="vid-time" type="button" data-seek="25.45" aria-label="Go to 0:25">0:25</button><span>The console shows the fingerprint, when it was added and when it was last used; Remove disables it at once.</span></li>
+<li><button class="vid-time" type="button" data-seek="31.44" aria-label="Go to 0:31">0:31</button><span>In the branch's Shell tab, SSH access gives you the command to copy: a real shell in the container, from your PC, with odoo-shell, psql and the Odoo commands ready.</span></li>
+<li><button class="vid-time" type="button" data-seek="42.31" aria-label="Go to 0:42">0:42</button><span>In the Collaborators tab you choose a person, choose the role, and add them to the project.</span></li>
+<li><button class="vid-time" type="button" data-seek="47.47" aria-label="Go to 0:47">0:47</button><span>Admin does everything: settings, backups, collaborators and deploy to production.</span></li>
+<li><button class="vid-time" type="button" data-seek="52.67" aria-label="Go to 0:52">0:52</button><span>Tester works on development and staging, Developer only on development; production is off limits for both.</span></li>
+<li><button class="vid-time" type="button" data-seek="59.31" aria-label="Go to 0:59">0:59</button><span>Sign in as marco, a Developer: on a development branch he can rebuild, open the shell and read the logs, but Backup, Project and Collaborators are gone.</span></li>
+<li><button class="vid-time" type="button" data-seek="68.61" aria-label="Go to 1:08">1:08</button><span>On staging and production he only sees Build and Build log: forbidden buttons are hidden, and the API refuses them anyway.</span></li>
+<li><button class="vid-time" type="button" data-seek="76.91" aria-label="Go to 1:16">1:16</button><span>When something fails and nobody is watching the console? In System, Notifications, Forgia emails you for failed builds, backups, off-site copies and Odoo updates.</span></li>
+<li><button class="vid-time" type="button" data-seek="86.70" aria-label="Go to 1:26">1:26</button><span>Tick Send email notifications, type the recipients, choose the language and when to write: production only, production and staging, or every branch.</span></li>
+<li><button class="vid-time" type="button" data-seek="95.40" aria-label="Go to 1:35">1:35</button><span>Then the SMTP server and the sender: press Save and send a test email.</span></li>
+<li><button class="vid-time" type="button" data-seek="100.14" aria-label="Go to 1:40">1:40</button><span>The same alert for the same branch arrives at most once every six hours; failed builds always arrive.</span></li>
+<li><button class="vid-time" type="button" data-seek="106.02" aria-label="Go to 1:46">1:46</button><span>SSH keys, roles and email alerts: now the whole team can work on Forgia, and you know when something breaks.</span></li>
+<li><button class="vid-time" type="button" data-seek="113.69" aria-label="Go to 1:53">1:53</button><span>Keys, roles and alerts: the whole team works together, safely.</span></li>
+<li><button class="vid-time" type="button" data-seek="117.90" aria-label="Go to 1:57">1:57</button><span>Forgia is open source and free: the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com.</span></li>
+        </ol>
+        <h2 id="more">Read more</h2>
+        <ul>
+<li>Manual: <a href="manual-builds-logs-shell.html#s6-14">6.14 SSH access</a></li>
+<li>Manual: <a href="manual-configuration.html#s3-2">3.2 Sign-in: users, roles, collaborators and emergency token</a></li>
+<li>Manual: <a href="manual-monitoring-system.html#s8-11">8.11 Email notifications</a></li>
+          <li><a href="videos.html">All videos</a></li>
+        </ul>
+        <nav class="man-pager" aria-label="Videos">
+          <a class="man-prev" rel="prev" href="video-odoo-development-branches.html"><small>Previous</small>Development builds on your terms</a>
+<a class="man-next" rel="next" href="video-update-forgia-safely.html"><small>Next</small>Updating Forgia safely: backup, update, checks</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../video-team-odoo-ssh-ruoli.html" lang="it" hreflang="it">IT</a> · <a href="video-odoo-team-ssh-roles.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/video-equipe-odoo-ssh-roles.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/video-equipo-odoo-ssh-roles.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

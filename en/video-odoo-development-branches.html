@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odoo development branches: data, modules, tests | Forgia</title>
+  <meta name="description" content="Keep the data between builds, choose modules and tests, run another Odoo version on one branch. A 1:48 video with transcript.">
+    <link rel="canonical" href="https://forgiash.com/en/video-odoo-development-branches.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/video-branch-sviluppo-odoo.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-development-branches.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-branches-developpement-odoo.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-branches-desarrollo-odoo.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-development-branches.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Odoo development branches: data, modules, tests, Odoo video tutorial, Forgia">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Odoo development branches: data, modules, tests | Forgia">
+  <meta property="og:description" content="Keep the data between builds, choose modules and tests, run another Odoo version on one branch. A 1:48 video with transcript.">
+  <meta property="og:url" content="https://forgiash.com/en/video-odoo-development-branches.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Odoo development branches: data, modules, tests | Forgia">
+  <meta name="twitter:description" content="Keep the data between builds, choose modules and tests, run another Odoo version on one branch. A 1:48 video with transcript.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/en/video-odoo-development-branches.html#webpage",
+    "url": "https://forgiash.com/en/video-odoo-development-branches.html",
+    "name": "Odoo development branches: data, modules, tests | Forgia",
+    "description": "Keep the data between builds, choose modules and tests, run another Odoo version on one branch. A 1:48 video with transcript.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/video-odoo-development-branches.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/video-odoo-development-branches.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Videos",
+        "item": "https://forgiash.com/en/videos.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Development builds on your terms",
+        "item": "https://forgiash.com/en/video-odoo-development-branches.html"
+      }
+    ]
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": "https://forgiash.com/en/video-odoo-development-branches.html#video",
+    "name": "Development builds on your terms",
+    "description": "Keep the data between builds, choose modules and tests, run another Odoo version on one branch. A 1:48 video with transcript.",
+    "thumbnailUrl": [
+      "https://forgiash.com/assets/video/ep19-poster.jpg"
+    ],
+    "uploadDate": "2026-12-22T21:11:03+01:00",
+    "duration": "PT1M48S",
+    "url": "https://forgiash.com/en/video-odoo-development-branches.html",
+    "contentUrl": "https://forgiash.com/assets/video/ep19-dev-builds.mp4",
+    "encodingFormat": "video/mp4",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "transcript": "In this episode: development builds made to measure: keep the data between builds, choose modules and tests, and run another Odoo version on one branch. Every development branch has its own options in the Branch tab, under Development builds. Let's start with keeping the data: on the development branch feature/invoicing, open the Branch tab. Under Database between builds, choose Keep the database and update the modules, then press Save. Press Rebuild: the database stays, the modules are updated, and the data you entered is still there at the next push. On feature/report, the same box decides what to install: set Modules to install to Only a list of modules. Type the technical names separated by commas: sale_management, acme_reports; Forgia installs them with their dependencies and leaves the other repository modules out. Under Tests choose Always, and in Test tags type /acme_reports, the same syntax as Odoo's --test-tags. Save and Rebuild: the log says which modules were chosen, and runs the tests on the new database. Now the Odoo version: in the same box, switch Version from As the project to 20.0. Forgia asks for confirmation: an Odoo database does not run on another version, so the branch database is deleted and recreated empty with the new version. The log says Odoo 20.0, and staging and production stay on 19.0; when the migration is ready, change the version in the project settings. Keep the data, pick the modules and the tests, try the next Odoo version on a branch: that's a development build made to measure. Forgia is open source and free: the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com."
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="manual.html">Manual</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../video-branch-sviluppo-odoo.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="video-odoo-development-branches.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/video-branches-developpement-odoo.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/video-branches-desarrollo-odoo.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="videos.html">Videos</a><span>/</span><span>Development builds on your terms</span></div>
+        <span class="kicker">Ep. 19 · 1:48 · English audio, subtitles in four languages</span>
+        <h1>Development builds on your terms</h1>
+        <p>Keep the data between builds, choose modules and tests, run another Odoo version on one branch.</p>
+      </div>
+    </section>
+    <div class="wrap vid-page">
+      <div class="video-wrap">
+        <video class="video-player" id="video" controls preload="metadata" width="1600" height="900" playsinline poster="../assets/video/ep19-poster.jpg" src="../assets/video/ep19-dev-builds.mp4" aria-label="Development builds on your terms">
+          <track kind="subtitles" srclang="en" label="English" src="../assets/video/ep19-dev-builds.en.vtt" default>
+          <track kind="subtitles" srclang="it" label="Italiano" src="../assets/video/ep19-dev-builds.it.vtt">
+          <track kind="subtitles" srclang="fr" label="Français" src="../assets/video/ep19-dev-builds.fr.vtt">
+          <track kind="subtitles" srclang="es" label="Español" src="../assets/video/ep19-dev-builds.es.vtt">
+        </video>
+        <div class="video-sub-bar">
+          <label class="video-sub-label" for="videoSubs">Subtitles</label>
+          <select id="videoSubs" class="video-sub-select" aria-label="Subtitle language"><option value="off">Off</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select>
+        </div>
+      </div>
+      <article class="man-text">
+        
+        <p>The Branch tab options for development branches: Database between builds to keep the data across builds, Modules to install from a list, Tests and Test tags, and another Odoo version per branch (Odoo 20.0) while production stays on 19.0; the build log shows the chosen modules and the tests.</p>
+        <h2 id="transcript">Transcript</h2>
+        <p class="note">Press a time to watch the video from that point.</p>
+        <ol class="vid-lines">
+<li><button class="vid-time" type="button" data-seek="0.35" aria-label="Go to 0:00">0:00</button><span>In this episode: development builds made to measure: keep the data between builds, choose modules and tests, and run another Odoo version on one branch.</span></li>
+<li><button class="vid-time" type="button" data-seek="9.08" aria-label="Go to 0:09">0:09</button><span>Every development branch has its own options in the Branch tab, under Development builds.</span></li>
+<li><button class="vid-time" type="button" data-seek="15.20" aria-label="Go to 0:15">0:15</button><span>Let's start with keeping the data: on the development branch feature/invoicing, open the Branch tab.</span></li>
+<li><button class="vid-time" type="button" data-seek="21.26" aria-label="Go to 0:21">0:21</button><span>Under Database between builds, choose Keep the database and update the modules, then press Save.</span></li>
+<li><button class="vid-time" type="button" data-seek="26.92" aria-label="Go to 0:26">0:26</button><span>Press Rebuild: the database stays, the modules are updated, and the data you entered is still there at the next push.</span></li>
+<li><button class="vid-time" type="button" data-seek="34.04" aria-label="Go to 0:34">0:34</button><span>On feature/report, the same box decides what to install: set Modules to install to Only a list of modules.</span></li>
+<li><button class="vid-time" type="button" data-seek="41.28" aria-label="Go to 0:41">0:41</button><span>Type the technical names separated by commas: sale_management, acme_reports; Forgia installs them with their dependencies and leaves the other repository modules out.</span></li>
+<li><button class="vid-time" type="button" data-seek="51.81" aria-label="Go to 0:51">0:51</button><span>Under Tests choose Always, and in Test tags type /acme_reports, the same syntax as Odoo's --test-tags.</span></li>
+<li><button class="vid-time" type="button" data-seek="59.70" aria-label="Go to 0:59">0:59</button><span>Save and Rebuild: the log says which modules were chosen, and runs the tests on the new database.</span></li>
+<li><button class="vid-time" type="button" data-seek="67.55" aria-label="Go to 1:07">1:07</button><span>Now the Odoo version: in the same box, switch Version from As the project to 20.0.</span></li>
+<li><button class="vid-time" type="button" data-seek="73.20" aria-label="Go to 1:13">1:13</button><span>Forgia asks for confirmation: an Odoo database does not run on another version, so the branch database is deleted and recreated empty with the new version.</span></li>
+<li><button class="vid-time" type="button" data-seek="82.10" aria-label="Go to 1:22">1:22</button><span>The log says Odoo 20.0, and staging and production stay on 19.0; when the migration is ready, change the version in the project settings.</span></li>
+<li><button class="vid-time" type="button" data-seek="92.44" aria-label="Go to 1:32">1:32</button><span>Keep the data, pick the modules and the tests, try the next Odoo version on a branch: that's a development build made to measure.</span></li>
+<li><button class="vid-time" type="button" data-seek="99.35" aria-label="Go to 1:39">1:39</button><span>Forgia is open source and free: the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com.</span></li>
+        </ol>
+        <h2 id="more">Read more</h2>
+        <ul>
+<li>Manual: <a href="manual-branches-environments.html#s5-10">5.10 Development build options</a></li>
+<li>Manual: <a href="manual-branches-environments.html#s5-12">5.12 Odoo version per branch</a></li>
+          <li><a href="videos.html">All videos</a></li>
+        </ul>
+        <nav class="man-pager" aria-label="Videos">
+          <a class="man-prev" rel="prev" href="video-odoo-build-failed.html"><small>Previous</small>The build failed, now what? Read the log, copy it, fix and rebuild</a>
+<a class="man-next" rel="next" href="video-odoo-team-ssh-roles.html"><small>Next</small>Working as a team: SSH keys, roles and email alerts</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../video-branch-sviluppo-odoo.html" lang="it" hreflang="it">IT</a> · <a href="video-odoo-development-branches.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/video-branches-developpement-odoo.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/video-branches-desarrollo-odoo.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

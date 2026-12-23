@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom domain and HTTPS for Odoo | Video Forgia</title>
+  <meta name="description" content="Connect your own domain, with an automatic certificate. A 1:58 video with transcript.">
+    <link rel="canonical" href="https://forgiash.com/en/video-odoo-custom-domain-https.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/video-dominio-https-odoo.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-custom-domain-https.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-domaine-https-odoo.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-dominio-https-odoo.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-custom-domain-https.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Custom domain and HTTPS for Odoo, Odoo video tutorial, Forgia">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Custom domain and HTTPS for Odoo | Video Forgia">
+  <meta property="og:description" content="Connect your own domain, with an automatic certificate. A 1:58 video with transcript.">
+  <meta property="og:url" content="https://forgiash.com/en/video-odoo-custom-domain-https.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Custom domain and HTTPS for Odoo | Video Forgia">
+  <meta name="twitter:description" content="Connect your own domain, with an automatic certificate. A 1:58 video with transcript.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/en/video-odoo-custom-domain-https.html#webpage",
+    "url": "https://forgiash.com/en/video-odoo-custom-domain-https.html",
+    "name": "Custom domain and HTTPS for Odoo | Video Forgia",
+    "description": "Connect your own domain, with an automatic certificate. A 1:58 video with transcript.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/video-odoo-custom-domain-https.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/video-odoo-custom-domain-https.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Videos",
+        "item": "https://forgiash.com/en/videos.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Custom domains and HTTPS",
+        "item": "https://forgiash.com/en/video-odoo-custom-domain-https.html"
+      }
+    ]
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": "https://forgiash.com/en/video-odoo-custom-domain-https.html#video",
+    "name": "Custom domains and HTTPS",
+    "description": "Connect your own domain, with an automatic certificate. A 1:58 video with transcript.",
+    "thumbnailUrl": [
+      "https://forgiash.com/assets/video/ep13-poster.jpg"
+    ],
+    "uploadDate": "2026-12-22T21:11:03+01:00",
+    "duration": "PT1M58S",
+    "url": "https://forgiash.com/en/video-odoo-custom-domain-https.html",
+    "contentUrl": "https://forgiash.com/assets/video/ep13-custom-domains-https.mp4",
+    "encodingFormat": "video/mp4",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "transcript": "In this episode: custom domains and HTTPS, on Forgia. We'll add a domain to a branch, configure its DNS records, get a Let's Encrypt certificate and check the HTTPS redirect and the most common problems. In the Branch tab of production, the Custom domains box makes the instance answer on your own addresses: one per line, without https or a path. In your DNS provider create a CNAME record to the branch address, or an A record to the server's IP; the bare domain usually needs the A record. Press Save domains, then Check DNS: here www points here, shop points to another server, and erp is not in the DNS yet. Fix the records at your DNS provider: a domain pointing to another server has the wrong A or CNAME record; one not in the DNS yet needs time, from a few minutes to a few hours. Leave only the domain that points here, save again and check: now it is green, and the HTTPS certificate comes from Let's Encrypt by itself a few minutes later. Remember that Let's Encrypt always calls port 80: if another program uses it, forward public port 80 to Forgia, or no certificate can be issued. With Let's Encrypt there is nothing to install on your computers: certificates are issued and renewed automatically; the Certificate tab only matters with the private authority. To verify HTTPS and the redirect, use curl: a request on HTTP answers 301 Moved Permanently to the HTTPS address. On HTTPS the page answers 200 OK, and the certificate is issued by Let's Encrypt for this domain. Traefik renews it before it expires; if the browser still shows a warning, check DNS and port 80 first. In the next episode: Forgia on a NAS or with Docker Compose. Forgia is open source and free: the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com."
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="manual.html">Manual</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../video-dominio-https-odoo.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="video-odoo-custom-domain-https.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/video-domaine-https-odoo.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/video-dominio-https-odoo.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="videos.html">Videos</a><span>/</span><span>Custom domains and HTTPS</span></div>
+        <span class="kicker">Ep. 13 · 1:58 · English audio, subtitles in four languages</span>
+        <h1>Custom domains and HTTPS</h1>
+        <p>Connect your own domain, with an automatic certificate.</p>
+      </div>
+    </section>
+    <div class="wrap vid-page">
+      <div class="video-wrap">
+        <video class="video-player" id="video" controls preload="metadata" width="1600" height="900" playsinline poster="../assets/video/ep13-poster.jpg" src="../assets/video/ep13-custom-domains-https.mp4" aria-label="Custom domains and HTTPS">
+          <track kind="subtitles" srclang="en" label="English" src="../assets/video/ep13-custom-domains-https.en.vtt" default>
+          <track kind="subtitles" srclang="it" label="Italiano" src="../assets/video/ep13-custom-domains-https.it.vtt">
+          <track kind="subtitles" srclang="fr" label="Français" src="../assets/video/ep13-custom-domains-https.fr.vtt">
+          <track kind="subtitles" srclang="es" label="Español" src="../assets/video/ep13-custom-domains-https.es.vtt">
+        </video>
+        <div class="video-sub-bar">
+          <label class="video-sub-label" for="videoSubs">Subtitles</label>
+          <select id="videoSubs" class="video-sub-select" aria-label="Subtitle language"><option value="off">Off</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select>
+        </div>
+      </div>
+      <article class="man-text">
+        
+        <p>Add a custom domain to a branch, configure the CNAME or A record, check the DNS, get the Let's Encrypt certificate, verify the HTTP to HTTPS redirect and the certificate, and fix the most common problems.</p>
+        <h2 id="transcript">Transcript</h2>
+        <p class="note">Press a time to watch the video from that point.</p>
+        <ol class="vid-lines">
+<li><button class="vid-time" type="button" data-seek="0.35" aria-label="Go to 0:00">0:00</button><span>In this episode: custom domains and HTTPS, on Forgia.</span></li>
+<li><button class="vid-time" type="button" data-seek="4.66" aria-label="Go to 0:04">0:04</button><span>We'll add a domain to a branch, configure its DNS records, get a Let's Encrypt certificate and check the HTTPS redirect and the most common problems.</span></li>
+<li><button class="vid-time" type="button" data-seek="14.28" aria-label="Go to 0:14">0:14</button><span>In the Branch tab of production, the Custom domains box makes the instance answer on your own addresses: one per line, without https or a path.</span></li>
+<li><button class="vid-time" type="button" data-seek="23.18" aria-label="Go to 0:23">0:23</button><span>In your DNS provider create a CNAME record to the branch address, or an A record to the server's IP; the bare domain usually needs the A record.</span></li>
+<li><button class="vid-time" type="button" data-seek="31.98" aria-label="Go to 0:31">0:31</button><span>Press Save domains, then Check DNS: here www points here, shop points to another server, and erp is not in the DNS yet.</span></li>
+<li><button class="vid-time" type="button" data-seek="41.58" aria-label="Go to 0:41">0:41</button><span>Fix the records at your DNS provider: a domain pointing to another server has the wrong A or CNAME record; one not in the DNS yet needs time, from a few minutes to a few hours.</span></li>
+<li><button class="vid-time" type="button" data-seek="51.84" aria-label="Go to 0:51">0:51</button><span>Leave only the domain that points here, save again and check: now it is green, and the HTTPS certificate comes from Let's Encrypt by itself a few minutes later.</span></li>
+<li><button class="vid-time" type="button" data-seek="61.05" aria-label="Go to 1:01">1:01</button><span>Remember that Let's Encrypt always calls port 80: if another program uses it, forward public port 80 to Forgia, or no certificate can be issued.</span></li>
+<li><button class="vid-time" type="button" data-seek="70.98" aria-label="Go to 1:10">1:10</button><span>With Let's Encrypt there is nothing to install on your computers: certificates are issued and renewed automatically; the Certificate tab only matters with the private authority.</span></li>
+<li><button class="vid-time" type="button" data-seek="81.52" aria-label="Go to 1:21">1:21</button><span>To verify HTTPS and the redirect, use curl: a request on HTTP answers 301 Moved Permanently to the HTTPS address.</span></li>
+<li><button class="vid-time" type="button" data-seek="91.06" aria-label="Go to 1:31">1:31</button><span>On HTTPS the page answers 200 OK, and the certificate is issued by Let's Encrypt for this domain.</span></li>
+<li><button class="vid-time" type="button" data-seek="97.89" aria-label="Go to 1:37">1:37</button><span>Traefik renews it before it expires; if the browser still shows a warning, check DNS and port 80 first.</span></li>
+<li><button class="vid-time" type="button" data-seek="105.48" aria-label="Go to 1:45">1:45</button><span>In the next episode: Forgia on a NAS or with Docker Compose.</span></li>
+<li><button class="vid-time" type="button" data-seek="109.79" aria-label="Go to 1:49">1:49</button><span>Forgia is open source and free: the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com.</span></li>
+        </ol>
+        <h2 id="more">Read more</h2>
+        <ul>
+<li>Manual: <a href="manual-branches-environments.html#s5-11">5.11 Custom domains</a></li>
+<li>Manual: <a href="manual-installation.html#s2-6">2.6 Ports, HTTPS and certificates</a></li>
+<li>Manual: <a href="manual-monitoring-system.html#s8-5">8.5 Certificate</a></li>
+          <li><a href="videos.html">All videos</a></li>
+        </ul>
+        <nav class="man-pager" aria-label="Videos">
+          <a class="man-prev" rel="prev" href="video-forgia-vs-odoo-sh.html"><small>Previous</small>Forgia vs Odoo.sh: the honest comparison</a>
+<a class="man-next" rel="next" href="video-odoo-nas-docker-compose.html"><small>Next</small>Forgia on a NAS or with Docker Compose</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../video-dominio-https-odoo.html" lang="it" hreflang="it">IT</a> · <a href="video-odoo-custom-domain-https.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/video-domaine-https-odoo.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/video-dominio-https-odoo.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

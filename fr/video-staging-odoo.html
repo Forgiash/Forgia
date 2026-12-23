@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staging pour Odoo : tester puis mettre en production | Forgia</title>
+  <meta name="description" content="Testez une modification en staging, puis passez-la en production. Vidéo de 1:19 avec transcription.">
+    <link rel="canonical" href="https://forgiash.com/fr/video-staging-odoo.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/video-staging-odoo.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-staging.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-staging-odoo.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-staging-odoo.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-staging.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Staging pour Odoo : tester puis mettre en production, tutoriel vidéo Odoo, Forgia">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Staging pour Odoo : tester puis mettre en production | Forgia">
+  <meta property="og:description" content="Testez une modification en staging, puis passez-la en production. Vidéo de 1:19 avec transcription.">
+  <meta property="og:url" content="https://forgiash.com/fr/video-staging-odoo.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hébergement Odoo auto-hébergé · alternative à Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Staging pour Odoo : tester puis mettre en production | Forgia">
+  <meta name="twitter:description" content="Testez une modification en staging, puis passez-la en production. Vidéo de 1:19 avec transcription.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "fr",
+    "description": "Forgia est l'alternative open source et 100 % gratuite à Odoo.sh : code source sur GitHub, instances Odoo en Docker, production, staging et développement, sauvegardes, lien de démonstration public et API REST. Sur votre serveur ou NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/fr/video-staging-odoo.html#webpage",
+    "url": "https://forgiash.com/fr/video-staging-odoo.html",
+    "name": "Staging pour Odoo : tester puis mettre en production | Forgia",
+    "description": "Testez une modification en staging, puis passez-la en production. Vidéo de 1:19 avec transcription.",
+    "inLanguage": "fr",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/fr/video-staging-odoo.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/fr/video-staging-odoo.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Accueil",
+        "item": "https://forgiash.com/fr/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Vidéos",
+        "item": "https://forgiash.com/fr/videos.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Staging, branches et promotion en production",
+        "item": "https://forgiash.com/fr/video-staging-odoo.html"
+      }
+    ]
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": "https://forgiash.com/fr/video-staging-odoo.html#video",
+    "name": "Staging, branches et promotion en production",
+    "description": "Testez une modification en staging, puis passez-la en production. Vidéo de 1:19 avec transcription.",
+    "thumbnailUrl": [
+      "https://forgiash.com/assets/video/ep08-poster.jpg"
+    ],
+    "uploadDate": "2026-12-22T12:00:00+01:00",
+    "duration": "PT1M19S",
+    "url": "https://forgiash.com/fr/video-staging-odoo.html",
+    "contentUrl": "https://forgiash.com/assets/video/ep08-staging-branches-promotion.mp4",
+    "encodingFormat": "video/mp4",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "transcript": "Dans cet épisode : le staging, les branches de développement et comment promouvoir une modification en production, sur Forgia. Nous créons une branche de staging et une branche de développement, voyons comment leurs bases de données diffèrent et déployons en production en un clic. Ceci est la production, la branche main : elle est mise à jour par les push, ou avec Mettre en production depuis une autre branche. Ajoutons une branche de staging : cliquez sur + Branch sous Staging, nommez-la staging/invoicing et gardez Staging comme type. Lors de sa première build, le staging copie la base de données de production et la neutralise : aucun e-mail, aucune action planifiée ni paiement ne sort de cette copie. Dans l'onglet Branch, vous pouvez lui demander de recopier la production à la build suivante, ou laisser chaque push la reconstruire automatiquement. Une branche de développement fonctionne de la même manière : sa base de données part de données de démonstration ou d'une copie neutralisée de la production, et peut être conservée d'une build à l'autre. Quand la modification est prête, ouvrez la branche et cliquez sur Mettre en production : Forgia la fusionne dans main sur GitHub et déploie avec une sauvegarde automatique. Si quelque chose se passe mal, la production revient à cette sauvegarde, et toutes les copies avant déploiement restent dans l'onglet Backup. Dans le prochain épisode : l'éditeur JupyterLab et l'assistant du manuel. Forgia est open source et gratuit : le code est sur GitHub, sur Forgiash/Forgia, et le guide est sur forgiash.com."
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hébergement Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Accueil</a>
+        <a href="fonctionnalites.html">Fonctionnalités</a>
+        <a href="comparaison.html">Comparaison</a>
+        <a href="installation.html">Installation</a>
+        <a href="manuel.html">Manuel</a>
+        <a href="videos.html">Vidéos</a>
+        <a href="licence.html">Licence</a>
+        <a href="inscription.html">S'inscrire</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Langue">
+          <a class="lang-btn" href="../video-staging-odoo.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/video-odoo-staging.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn is-active" href="video-staging-odoo.html" lang="fr" hreflang="fr" aria-current="true">FR</a>
+          <a class="lang-btn" href="../es/video-staging-odoo.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Ouvrir le menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Accueil</a><span>/</span><a href="videos.html">Vidéos</a><span>/</span><span>Staging, branches et promotion en production</span></div>
+        <span class="kicker">Ep. 08 · 1:19 · audio en anglais, sous-titres en quatre langues</span>
+        <h1>Staging, branches et promotion en production</h1>
+        <p>Testez une modification en staging, puis passez-la en production.</p>
+      </div>
+    </section>
+    <div class="wrap vid-page">
+      <div class="video-wrap">
+        <video class="video-player" id="video" controls preload="metadata" width="1600" height="900" playsinline poster="../assets/video/ep08-poster.jpg" src="../assets/video/ep08-staging-branches-promotion.mp4" aria-label="Staging, branches et promotion en production">
+          <track kind="subtitles" srclang="en" label="English" src="../assets/video/ep08-staging-branches-promotion.en.vtt">
+          <track kind="subtitles" srclang="it" label="Italiano" src="../assets/video/ep08-staging-branches-promotion.it.vtt">
+          <track kind="subtitles" srclang="fr" label="Français" src="../assets/video/ep08-staging-branches-promotion.fr.vtt" default>
+          <track kind="subtitles" srclang="es" label="Español" src="../assets/video/ep08-staging-branches-promotion.es.vtt">
+        </video>
+        <div class="video-sub-bar">
+          <label class="video-sub-label" for="videoSubs">Sous-titres</label>
+          <select id="videoSubs" class="video-sub-select" aria-label="Langue des sous-titres"><option value="off">Désactivés</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select>
+        </div>
+      </div>
+      <article class="man-text">
+        
+        <p>Créez une branche de staging et une de développement, observez la copie neutralisée de la production et promouvez une modification avec Deploy to production et sa sauvegarde automatique.</p>
+        <h2 id="transcript">Transcription</h2>
+        <p class="note">Traduction de l'audio anglais. Cliquez sur un temps pour voir la vidéo à partir de ce moment.</p>
+        <ol class="vid-lines">
+<li><button class="vid-time" type="button" data-seek="0.35" aria-label="Aller à 0:00">0:00</button><span>Dans cet épisode : le staging, les branches de développement et comment promouvoir une modification en production, sur Forgia.</span></li>
+<li><button class="vid-time" type="button" data-seek="6.25" aria-label="Aller à 0:06">0:06</button><span>Nous créons une branche de staging et une branche de développement, voyons comment leurs bases de données diffèrent et déployons en production en un clic.</span></li>
+<li><button class="vid-time" type="button" data-seek="14.02" aria-label="Aller à 0:14">0:14</button><span>Ceci est la production, la branche main : elle est mise à jour par les push, ou avec Mettre en production depuis une autre branche.</span></li>
+<li><button class="vid-time" type="button" data-seek="20.25" aria-label="Aller à 0:20">0:20</button><span>Ajoutons une branche de staging : cliquez sur + Branch sous Staging, nommez-la staging/invoicing et gardez Staging comme type.</span></li>
+<li><button class="vid-time" type="button" data-seek="27.56" aria-label="Aller à 0:27">0:27</button><span>Lors de sa première build, le staging copie la base de données de production et la neutralise : aucun e-mail, aucune action planifiée ni paiement ne sort de cette copie.</span></li>
+<li><button class="vid-time" type="button" data-seek="35.69" aria-label="Aller à 0:35">0:35</button><span>Dans l'onglet Branch, vous pouvez lui demander de recopier la production à la build suivante, ou laisser chaque push la reconstruire automatiquement.</span></li>
+<li><button class="vid-time" type="button" data-seek="42.14" aria-label="Aller à 0:42">0:42</button><span>Une branche de développement fonctionne de la même manière : sa base de données part de données de démonstration ou d'une copie neutralisée de la production, et peut être conservée d'une build à l'autre.</span></li>
+<li><button class="vid-time" type="button" data-seek="50.29" aria-label="Aller à 0:50">0:50</button><span>Quand la modification est prête, ouvrez la branche et cliquez sur Mettre en production : Forgia la fusionne dans main sur GitHub et déploie avec une sauvegarde automatique.</span></li>
+<li><button class="vid-time" type="button" data-seek="59.14" aria-label="Aller à 0:59">0:59</button><span>Si quelque chose se passe mal, la production revient à cette sauvegarde, et toutes les copies avant déploiement restent dans l'onglet Backup.</span></li>
+<li><button class="vid-time" type="button" data-seek="66.43" aria-label="Aller à 1:06">1:06</button><span>Dans le prochain épisode : l'éditeur JupyterLab et l'assistant du manuel.</span></li>
+<li><button class="vid-time" type="button" data-seek="70.65" aria-label="Aller à 1:10">1:10</button><span>Forgia est open source et gratuit : le code est sur GitHub, sur Forgiash/Forgia, et le guide est sur forgiash.com.</span></li>
+        </ol>
+        <h2 id="more">Pour aller plus loin</h2>
+        <ul>
+<li>Manuel: <a href="manuel-branches-environnements.html#s5-3">5.3 Staging : la copie de la production</a></li>
+<li>Manuel: <a href="manuel-branches-environnements.html#s5-4">5.4 Développement : une nouvelle base</a></li>
+<li>Manuel: <a href="manuel-branches-environnements.html#s5-6">5.6 Mettre une branche en production</a></li>
+          <li><a href="videos.html">Toutes les vidéos</a></li>
+        </ul>
+        <nav class="man-pager" aria-label="Vidéos">
+          <a class="man-prev" rel="prev" href="video-roles-acces-odoo.html"><small>Précédent</small>Thèmes, rôles et journal des actions</a>
+<a class="man-next" rel="next" href="video-editeur-en-ligne-odoo-jupyterlab.html"><small>Suivant</small>Éditeur JupyterLab et assistant du manuel</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hébergement Odoo</span></span>
+          </a>
+          <p class="mt-2">Une alternative auto-hébergée à Odoo.sh : votre serveur, vos données, vos sauvegardes.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Produit</h4>
+          <ul>
+            <li><a href="fonctionnalites.html">Fonctionnalités</a></li>
+            <li><a href="comparaison.html">Comparaison</a></li>
+            <li><a href="installation.html">Installation</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Ressources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manuel.html">Manuel en ligne</a></li>
+            <li><a href="../manuali/Forgia-Manuel-FR.pdf">Manuel PDF</a></li>
+            <li><a href="installation.html#api">Aperçu de l'API</a></li>
+            <li><a href="videos.html">Tutoriel vidéo</a></li>
+            <li><a href="licence.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Code source sur GitHub</a></li>
+            <li><a href="installation.html#sicurezza">Liste de sécurité</a></li>
+            <li><a href="inscription.html">S'inscrire aux mises à jour</a></li>
+            <li><a href="confidentialite.html">Confidentialité</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Remarque</h4>
+          <p class="note">Forgia est un projet indépendant. Odoo est une marque déposée d'Odoo S.A. Ce site n'est pas affilié à Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construit avec Docker et Odoo.</span></p>
+        <p><span>Langues</span> · <a href="../video-staging-odoo.html" lang="it" hreflang="it">IT</a> · <a href="../en/video-odoo-staging.html" lang="en" hreflang="en">EN</a> · <a href="video-staging-odoo.html" lang="fr" hreflang="fr" aria-current="true">FR</a> · <a href="../es/video-staging-odoo.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

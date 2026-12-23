@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://forgiash.com/</loc>
     <lastmod>2026-12-23</lastmod>
@@ -351,6 +351,1678 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/confidentialite.html"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/privacidad.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-forgia-in-60-secondi.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-forgia-in-60-secondi.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-forgia-in-60-seconds.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-forgia-en-60-secondes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-forgia-en-60-segundos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-forgia-in-60-seconds.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/forgia-in-60-seconds-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia in 60 secondi</video:title>
+      <video:description>Tutta la piattaforma in un minuto: deploy da GitHub, staging, backup, assistente AI, HTTPS e API. Video di 1:00 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/forgia-in-60-seconds.mp4</video:content_loc>
+      <video:duration>60</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-forgia-in-60-seconds.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-forgia-in-60-secondi.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-forgia-in-60-seconds.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-forgia-en-60-secondes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-forgia-en-60-segundos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-forgia-in-60-seconds.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/forgia-in-60-seconds-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia in 60 seconds</video:title>
+      <video:description>The whole platform in one minute: GitHub deploys, staging, backups, AI assistant, HTTPS and API. A 1:00 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/forgia-in-60-seconds.mp4</video:content_loc>
+      <video:duration>60</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-forgia-en-60-secondes.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-forgia-in-60-secondi.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-forgia-in-60-seconds.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-forgia-en-60-secondes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-forgia-en-60-segundos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-forgia-in-60-seconds.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/forgia-in-60-seconds-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia en 60 secondes</video:title>
+      <video:description>Toute la plateforme en une minute : déploiements GitHub, staging, sauvegardes, assistant IA, HTTPS et API. Vidéo de 1:00 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/forgia-in-60-seconds.mp4</video:content_loc>
+      <video:duration>60</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-forgia-en-60-segundos.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-forgia-in-60-secondi.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-forgia-in-60-seconds.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-forgia-en-60-secondes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-forgia-en-60-segundos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-forgia-in-60-seconds.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/forgia-in-60-seconds-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia en 60 segundos</video:title>
+      <video:description>Toda la plataforma en un minuto: despliegues desde GitHub, staging, copias, asistente de IA, HTTPS y API. Vídeo de 1:00 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/forgia-in-60-seconds.mp4</video:content_loc>
+      <video:duration>60</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-installare-odoo-vps.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-installare-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-install-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-installer-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-instalar-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-install-odoo-vps.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep01-poster.jpg</video:thumbnail_loc>
+      <video:title>Installare Forgia in 4 comandi</video:title>
+      <video:description>Requisiti, quattro comandi e primo accesso alla console. Video di 1:51 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep01-install-forgia.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-21T14:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-install-odoo-vps.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-installare-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-install-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-installer-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-instalar-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-install-odoo-vps.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep01-poster.jpg</video:thumbnail_loc>
+      <video:title>Install Forgia in 4 commands</video:title>
+      <video:description>Requirements, four commands and the first sign-in to the console. A 1:51 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep01-install-forgia.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-21T14:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-installer-odoo-vps.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-installare-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-install-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-installer-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-instalar-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-install-odoo-vps.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep01-poster.jpg</video:thumbnail_loc>
+      <video:title>Installer Forgia en 4 commandes</video:title>
+      <video:description>Prérequis, quatre commandes et première connexion à la console. Vidéo de 1:51 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep01-install-forgia.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-21T14:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-instalar-odoo-vps.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-installare-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-install-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-installer-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-instalar-odoo-vps.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-install-odoo-vps.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep01-poster.jpg</video:thumbnail_loc>
+      <video:title>Instalar Forgia en 4 comandos</video:title>
+      <video:description>Requisitos, cuatro comandos y primer acceso a la consola. Vídeo de 1:51 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep01-install-forgia.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-21T14:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-deploy-odoo-github.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-deploy-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-deploy-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-deployer-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-desplegar-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-deploy-odoo-github.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep02-poster.jpg</video:thumbnail_loc>
+      <video:title>Primo progetto e deploy da GitHub</video:title>
+      <video:description>Crea il progetto, collega GitHub e leggi la prima build. Video di 1:47 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep02-first-project.mp4</video:content_loc>
+      <video:duration>107</video:duration>
+      <video:publication_date>2026-12-21T16:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-deploy-odoo-github.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-deploy-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-deploy-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-deployer-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-desplegar-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-deploy-odoo-github.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep02-poster.jpg</video:thumbnail_loc>
+      <video:title>Your first project and deploy from GitHub</video:title>
+      <video:description>Create the project, connect GitHub and read the first build. A 1:47 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep02-first-project.mp4</video:content_loc>
+      <video:duration>107</video:duration>
+      <video:publication_date>2026-12-21T16:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-deployer-odoo-github.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-deploy-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-deploy-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-deployer-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-desplegar-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-deploy-odoo-github.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep02-poster.jpg</video:thumbnail_loc>
+      <video:title>Premier projet et déploiement depuis GitHub</video:title>
+      <video:description>Créez le projet, reliez GitHub et lisez le premier build. Vidéo de 1:47 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep02-first-project.mp4</video:content_loc>
+      <video:duration>107</video:duration>
+      <video:publication_date>2026-12-21T16:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-desplegar-odoo-github.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-deploy-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-deploy-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-deployer-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-desplegar-odoo-github.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-deploy-odoo-github.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep02-poster.jpg</video:thumbnail_loc>
+      <video:title>Primer proyecto y despliegue desde GitHub</video:title>
+      <video:description>Crea el proyecto, conecta GitHub y lee el primer build. Vídeo de 1:47 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep02-first-project.mp4</video:content_loc>
+      <video:duration>107</video:duration>
+      <video:publication_date>2026-12-21T16:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-backup-ripristino-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-backup-ripristino-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-backup-restore.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-sauvegarde-restauration-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-copia-restauracion-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-backup-restore.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep03-poster.jpg</video:thumbnail_loc>
+      <video:title>Backup e ripristino</video:title>
+      <video:description>Backup manuali e automatici, copie fuori sede e ripristino. Video di 1:40 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep03-backups-restore.mp4</video:content_loc>
+      <video:duration>100</video:duration>
+      <video:publication_date>2026-12-21T18:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-backup-restore.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-backup-ripristino-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-backup-restore.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-sauvegarde-restauration-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-copia-restauracion-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-backup-restore.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep03-poster.jpg</video:thumbnail_loc>
+      <video:title>Backups and restore</video:title>
+      <video:description>Manual and automatic backups, off-site copies and restore. A 1:40 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep03-backups-restore.mp4</video:content_loc>
+      <video:duration>100</video:duration>
+      <video:publication_date>2026-12-21T18:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-sauvegarde-restauration-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-backup-ripristino-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-backup-restore.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-sauvegarde-restauration-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-copia-restauracion-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-backup-restore.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep03-poster.jpg</video:thumbnail_loc>
+      <video:title>Sauvegardes et restauration</video:title>
+      <video:description>Sauvegardes manuelles et automatiques, copies hors site et restauration. Vidéo de 1:40 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep03-backups-restore.mp4</video:content_loc>
+      <video:duration>100</video:duration>
+      <video:publication_date>2026-12-21T18:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-copia-restauracion-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-backup-ripristino-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-backup-restore.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-sauvegarde-restauration-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-copia-restauracion-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-backup-restore.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep03-poster.jpg</video:thumbnail_loc>
+      <video:title>Copias de seguridad y restauración</video:title>
+      <video:description>Copias manuales y automáticas, copias externas y restauración. Vídeo de 1:40 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep03-backups-restore.mp4</video:content_loc>
+      <video:duration>100</video:duration>
+      <video:publication_date>2026-12-21T18:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-aggiornare-odoo-migrazione-versione.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-aggiornare-odoo-migrazione-versione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-updates-version-migration.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-mise-a-jour-migration-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-actualizar-odoo-migrar-version.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-updates-version-migration.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep04-poster.jpg</video:thumbnail_loc>
+      <video:title>Aggiornamenti Odoo e migrazione di versione</video:title>
+      <video:description>Pianifica gli aggiornamenti e prova il passaggio a Odoo 19.0. Video di 1:51 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep04-odoo-updates-migration.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-21T20:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-updates-version-migration.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-aggiornare-odoo-migrazione-versione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-updates-version-migration.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-mise-a-jour-migration-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-actualizar-odoo-migrar-version.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-updates-version-migration.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep04-poster.jpg</video:thumbnail_loc>
+      <video:title>Odoo updates and version migration</video:title>
+      <video:description>Schedule updates and test the move to Odoo 19.0. A 1:51 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep04-odoo-updates-migration.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-21T20:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-mise-a-jour-migration-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-aggiornare-odoo-migrazione-versione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-updates-version-migration.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-mise-a-jour-migration-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-actualizar-odoo-migrar-version.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-updates-version-migration.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep04-poster.jpg</video:thumbnail_loc>
+      <video:title>Mises à jour Odoo et migration de version</video:title>
+      <video:description>Planifiez les mises à jour et testez le passage à Odoo 19.0. Vidéo de 1:51 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep04-odoo-updates-migration.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-21T20:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-actualizar-odoo-migrar-version.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-aggiornare-odoo-migrazione-versione.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-updates-version-migration.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-mise-a-jour-migration-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-actualizar-odoo-migrar-version.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-updates-version-migration.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep04-poster.jpg</video:thumbnail_loc>
+      <video:title>Actualizaciones de Odoo y migración de versión</video:title>
+      <video:description>Programa las actualizaciones y prueba el paso a Odoo 19.0. Vídeo de 1:51 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep04-odoo-updates-migration.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-21T20:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-demo-odoo-link-pubblico.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-demo-odoo-link-pubblico.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-demo-public-link.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-demo-odoo-lien-public.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-demo-odoo-enlace-publico.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-demo-public-link.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep05-poster.jpg</video:thumbnail_loc>
+      <video:title>Link pubblico per i clienti</video:title>
+      <video:description>Fai vedere un branch al cliente con un link che scade. Video di 1:10 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep05-public-demo-link.mp4</video:content_loc>
+      <video:duration>70</video:duration>
+      <video:publication_date>2026-12-21T21:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-demo-public-link.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-demo-odoo-link-pubblico.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-demo-public-link.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-demo-odoo-lien-public.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-demo-odoo-enlace-publico.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-demo-public-link.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep05-poster.jpg</video:thumbnail_loc>
+      <video:title>Public demo link for customers</video:title>
+      <video:description>Show a branch to a customer with a link that expires. A 1:10 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep05-public-demo-link.mp4</video:content_loc>
+      <video:duration>70</video:duration>
+      <video:publication_date>2026-12-21T21:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-demo-odoo-lien-public.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-demo-odoo-link-pubblico.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-demo-public-link.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-demo-odoo-lien-public.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-demo-odoo-enlace-publico.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-demo-public-link.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep05-poster.jpg</video:thumbnail_loc>
+      <video:title>Lien public pour les clients</video:title>
+      <video:description>Montrez une branche au client avec un lien qui expire. Vidéo de 1:10 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep05-public-demo-link.mp4</video:content_loc>
+      <video:duration>70</video:duration>
+      <video:publication_date>2026-12-21T21:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-demo-odoo-enlace-publico.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-demo-odoo-link-pubblico.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-demo-public-link.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-demo-odoo-lien-public.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-demo-odoo-enlace-publico.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-demo-public-link.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep05-poster.jpg</video:thumbnail_loc>
+      <video:title>Enlace público para los clientes</video:title>
+      <video:description>Enseña una rama al cliente con un enlace que caduca. Vídeo de 1:10 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep05-public-demo-link.mp4</video:content_loc>
+      <video:duration>70</video:duration>
+      <video:publication_date>2026-12-21T21:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-monitoraggio-odoo-query-lente.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-monitoraggio-odoo-query-lente.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-monitoring-slow-queries.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-surveiller-odoo-requetes-lentes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-monitorizar-odoo-consultas-lentas.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-monitoring-slow-queries.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep06-poster.jpg</video:thumbnail_loc>
+      <video:title>Monitoraggio e diagnostica</video:title>
+      <video:description>CPU e memoria, query lente, log, shell ed email catturate. Video di 1:18 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep06-monitoring-diagnostics.mp4</video:content_loc>
+      <video:duration>78</video:duration>
+      <video:publication_date>2026-12-21T22:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-monitoring-slow-queries.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-monitoraggio-odoo-query-lente.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-monitoring-slow-queries.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-surveiller-odoo-requetes-lentes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-monitorizar-odoo-consultas-lentas.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-monitoring-slow-queries.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep06-poster.jpg</video:thumbnail_loc>
+      <video:title>Monitoring and diagnostics</video:title>
+      <video:description>CPU and memory, slow queries, logs, shell and caught emails. A 1:18 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep06-monitoring-diagnostics.mp4</video:content_loc>
+      <video:duration>78</video:duration>
+      <video:publication_date>2026-12-21T22:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-surveiller-odoo-requetes-lentes.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-monitoraggio-odoo-query-lente.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-monitoring-slow-queries.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-surveiller-odoo-requetes-lentes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-monitorizar-odoo-consultas-lentas.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-monitoring-slow-queries.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep06-poster.jpg</video:thumbnail_loc>
+      <video:title>Surveillance et diagnostic</video:title>
+      <video:description>CPU et mémoire, requêtes lentes, journaux, shell et e-mails capturés. Vidéo de 1:18 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep06-monitoring-diagnostics.mp4</video:content_loc>
+      <video:duration>78</video:duration>
+      <video:publication_date>2026-12-21T22:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-monitorizar-odoo-consultas-lentas.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-monitoraggio-odoo-query-lente.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-monitoring-slow-queries.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-surveiller-odoo-requetes-lentes.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-monitorizar-odoo-consultas-lentas.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-monitoring-slow-queries.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep06-poster.jpg</video:thumbnail_loc>
+      <video:title>Monitorización y diagnóstico</video:title>
+      <video:description>CPU y memoria, consultas lentas, registros, shell y correos capturados. Vídeo de 1:18 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep06-monitoring-diagnostics.mp4</video:content_loc>
+      <video:duration>78</video:duration>
+      <video:publication_date>2026-12-21T22:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-ruoli-accessi-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-ruoli-accessi-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-access-roles-audit-log.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-roles-acces-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-roles-accesos-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-access-roles-audit-log.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep07-poster.jpg</video:thumbnail_loc>
+      <video:title>Temi, ruoli e registro delle azioni</video:title>
+      <video:description>Aspetto della console, accessi protetti e chi ha fatto cosa. Video di 1:12 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep07-themes-roles-audit-log.mp4</video:content_loc>
+      <video:duration>72</video:duration>
+      <video:publication_date>2026-12-21T23:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-access-roles-audit-log.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-ruoli-accessi-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-access-roles-audit-log.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-roles-acces-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-roles-accesos-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-access-roles-audit-log.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep07-poster.jpg</video:thumbnail_loc>
+      <video:title>Themes, roles and audit log</video:title>
+      <video:description>Console look, protected sign-in and who did what. A 1:12 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep07-themes-roles-audit-log.mp4</video:content_loc>
+      <video:duration>72</video:duration>
+      <video:publication_date>2026-12-21T23:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-roles-acces-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-ruoli-accessi-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-access-roles-audit-log.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-roles-acces-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-roles-accesos-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-access-roles-audit-log.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep07-poster.jpg</video:thumbnail_loc>
+      <video:title>Thèmes, rôles et journal des actions</video:title>
+      <video:description>Apparence de la console, accès protégés et qui a fait quoi. Vidéo de 1:12 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep07-themes-roles-audit-log.mp4</video:content_loc>
+      <video:duration>72</video:duration>
+      <video:publication_date>2026-12-21T23:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-roles-accesos-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-ruoli-accessi-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-access-roles-audit-log.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-roles-acces-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-roles-accesos-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-access-roles-audit-log.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep07-poster.jpg</video:thumbnail_loc>
+      <video:title>Temas, roles y registro de acciones</video:title>
+      <video:description>Aspecto de la consola, accesos protegidos y quién hizo qué. Vídeo de 1:12 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep07-themes-roles-audit-log.mp4</video:content_loc>
+      <video:duration>72</video:duration>
+      <video:publication_date>2026-12-21T23:30:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-staging-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-staging.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-staging.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep08-poster.jpg</video:thumbnail_loc>
+      <video:title>Staging, branch e promozione in produzione</video:title>
+      <video:description>Prova una modifica in staging e portala in produzione. Video di 1:19 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep08-staging-branches-promotion.mp4</video:content_loc>
+      <video:duration>79</video:duration>
+      <video:publication_date>2026-12-22T12:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-staging.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-staging.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-staging.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep08-poster.jpg</video:thumbnail_loc>
+      <video:title>Staging, branches and promotion to production</video:title>
+      <video:description>Try a change in staging, then promote it to production. A 1:19 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep08-staging-branches-promotion.mp4</video:content_loc>
+      <video:duration>79</video:duration>
+      <video:publication_date>2026-12-22T12:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-staging-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-staging.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-staging.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep08-poster.jpg</video:thumbnail_loc>
+      <video:title>Staging, branches et promotion en production</video:title>
+      <video:description>Testez une modification en staging, puis passez-la en production. Vidéo de 1:19 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep08-staging-branches-promotion.mp4</video:content_loc>
+      <video:duration>79</video:duration>
+      <video:publication_date>2026-12-22T12:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-staging-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-staging.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-staging-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-staging.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep08-poster.jpg</video:thumbnail_loc>
+      <video:title>Staging, ramas y promoción a producción</video:title>
+      <video:description>Prueba un cambio en staging y pásalo a producción. Vídeo de 1:19 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep08-staging-branches-promotion.mp4</video:content_loc>
+      <video:duration>79</video:duration>
+      <video:publication_date>2026-12-22T12:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-editor-online-odoo-jupyterlab.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-editor-online-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-online-editor-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-editeur-en-ligne-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-editor-online-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-online-editor-jupyterlab.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep09-poster.jpg</video:thumbnail_loc>
+      <video:title>Editor JupyterLab e assistente del manuale</video:title>
+      <video:description>Modifica il codice dal browser e chiedi al manuale. Video di 1:43 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep09-jupyterlab-manual-assistant.mp4</video:content_loc>
+      <video:duration>103</video:duration>
+      <video:publication_date>2026-12-22T18:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-online-editor-jupyterlab.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-editor-online-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-online-editor-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-editeur-en-ligne-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-editor-online-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-online-editor-jupyterlab.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep09-poster.jpg</video:thumbnail_loc>
+      <video:title>JupyterLab editor and manual assistant</video:title>
+      <video:description>Edit code in the browser and ask the manual. A 1:43 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep09-jupyterlab-manual-assistant.mp4</video:content_loc>
+      <video:duration>103</video:duration>
+      <video:publication_date>2026-12-22T18:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-editeur-en-ligne-odoo-jupyterlab.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-editor-online-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-online-editor-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-editeur-en-ligne-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-editor-online-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-online-editor-jupyterlab.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep09-poster.jpg</video:thumbnail_loc>
+      <video:title>Éditeur JupyterLab et assistant du manuel</video:title>
+      <video:description>Modifiez le code dans le navigateur et interrogez le manuel. Vidéo de 1:43 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep09-jupyterlab-manual-assistant.mp4</video:content_loc>
+      <video:duration>103</video:duration>
+      <video:publication_date>2026-12-22T18:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-editor-online-odoo-jupyterlab.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-editor-online-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-online-editor-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-editeur-en-ligne-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-editor-online-odoo-jupyterlab.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-online-editor-jupyterlab.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep09-poster.jpg</video:thumbnail_loc>
+      <video:title>Editor JupyterLab y asistente del manual</video:title>
+      <video:description>Edita el código en el navegador y pregunta al manual. Vídeo de 1:43 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep09-jupyterlab-manual-assistant.mp4</video:content_loc>
+      <video:duration>103</video:duration>
+      <video:publication_date>2026-12-22T18:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-server-riserva-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-server-riserva-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-standby-server.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-serveur-secours-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-servidor-reserva-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-standby-server.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep10-poster.jpg</video:thumbnail_loc>
+      <video:title>Server di riserva e promozione</video:title>
+      <video:description>Una seconda VPS pronta a subentrare se la prima si ferma. Video di 1:48 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep10-standby-server-promote.mp4</video:content_loc>
+      <video:duration>108</video:duration>
+      <video:publication_date>2026-12-22T20:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-standby-server.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-server-riserva-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-standby-server.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-serveur-secours-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-servidor-reserva-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-standby-server.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep10-poster.jpg</video:thumbnail_loc>
+      <video:title>Standby server and promote</video:title>
+      <video:description>A second VPS ready to take over if the first one stops. A 1:48 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep10-standby-server-promote.mp4</video:content_loc>
+      <video:duration>108</video:duration>
+      <video:publication_date>2026-12-22T20:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-serveur-secours-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-server-riserva-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-standby-server.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-serveur-secours-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-servidor-reserva-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-standby-server.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep10-poster.jpg</video:thumbnail_loc>
+      <video:title>Serveur de secours et promotion</video:title>
+      <video:description>Un second VPS prêt à prendre le relais si le premier s'arrête. Vidéo de 1:48 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep10-standby-server-promote.mp4</video:content_loc>
+      <video:duration>108</video:duration>
+      <video:publication_date>2026-12-22T20:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-servidor-reserva-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-server-riserva-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-standby-server.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-serveur-secours-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-servidor-reserva-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-standby-server.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep10-poster.jpg</video:thumbnail_loc>
+      <video:title>Servidor de reserva y promoción</video:title>
+      <video:description>Una segunda VPS lista para tomar el relevo si la primera se para. Vídeo de 1:48 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep10-standby-server-promote.mp4</video:content_loc>
+      <video:duration>108</video:duration>
+      <video:publication_date>2026-12-22T20:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-api-automazione-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-api-automazione-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-hosting-api-automation.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-api-automatisation-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-api-automatizacion-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-hosting-api-automation.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep11-poster.jpg</video:thumbnail_loc>
+      <video:title>API e automazione</video:title>
+      <video:description>Progetti, branch e build comandati da script. Video di 1:41 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep11-api-automation.mp4</video:content_loc>
+      <video:duration>101</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-hosting-api-automation.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-api-automazione-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-hosting-api-automation.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-api-automatisation-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-api-automatizacion-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-hosting-api-automation.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep11-poster.jpg</video:thumbnail_loc>
+      <video:title>API and automation</video:title>
+      <video:description>Projects, branches and builds driven from scripts. A 1:41 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep11-api-automation.mp4</video:content_loc>
+      <video:duration>101</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-api-automatisation-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-api-automazione-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-hosting-api-automation.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-api-automatisation-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-api-automatizacion-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-hosting-api-automation.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep11-poster.jpg</video:thumbnail_loc>
+      <video:title>API et automatisation</video:title>
+      <video:description>Projets, branches et builds pilotés par scripts. Vidéo de 1:41 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep11-api-automation.mp4</video:content_loc>
+      <video:duration>101</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-api-automatizacion-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-api-automazione-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-hosting-api-automation.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-api-automatisation-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-api-automatizacion-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-hosting-api-automation.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep11-poster.jpg</video:thumbnail_loc>
+      <video:title>API y automatización</video:title>
+      <video:description>Proyectos, ramas y builds controlados desde scripts. Vídeo de 1:41 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep11-api-automation.mp4</video:content_loc>
+      <video:duration>101</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-forgia-odoo-sh-confronto.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-forgia-odoo-sh-confronto.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-forgia-vs-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-forgia-odoo-sh-comparaison.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-forgia-odoo-sh-comparacion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-forgia-vs-odoo-sh.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep12-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia contro Odoo.sh: il confronto onesto</video:title>
+      <video:description>Dove vince Forgia, dove vince Odoo.sh e cosa dipende da te. Video di 1:58 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep12-forgia-vs-odoosh.mp4</video:content_loc>
+      <video:duration>118</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-forgia-vs-odoo-sh.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-forgia-odoo-sh-confronto.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-forgia-vs-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-forgia-odoo-sh-comparaison.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-forgia-odoo-sh-comparacion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-forgia-vs-odoo-sh.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep12-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia vs Odoo.sh: the honest comparison</video:title>
+      <video:description>Where Forgia wins, where Odoo.sh wins and what depends on you. A 1:58 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep12-forgia-vs-odoosh.mp4</video:content_loc>
+      <video:duration>118</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-forgia-odoo-sh-comparaison.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-forgia-odoo-sh-confronto.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-forgia-vs-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-forgia-odoo-sh-comparaison.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-forgia-odoo-sh-comparacion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-forgia-vs-odoo-sh.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep12-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia face à Odoo.sh : la comparaison honnête</video:title>
+      <video:description>Où Forgia l'emporte, où Odoo.sh l'emporte et ce qui dépend de vous. Vidéo de 1:58 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep12-forgia-vs-odoosh.mp4</video:content_loc>
+      <video:duration>118</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-forgia-odoo-sh-comparacion.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-forgia-odoo-sh-confronto.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-forgia-vs-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-forgia-odoo-sh-comparaison.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-forgia-odoo-sh-comparacion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-forgia-vs-odoo-sh.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep12-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia frente a Odoo.sh: la comparación honesta</video:title>
+      <video:description>Dónde gana Forgia, dónde gana Odoo.sh y qué depende de ti. Vídeo de 1:58 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep12-forgia-vs-odoosh.mp4</video:content_loc>
+      <video:duration>118</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-dominio-https-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-dominio-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-custom-domain-https.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-domaine-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-dominio-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-custom-domain-https.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep13-poster.jpg</video:thumbnail_loc>
+      <video:title>Domini personalizzati e HTTPS</video:title>
+      <video:description>Collega il tuo dominio, con certificato automatico. Video di 1:58 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep13-custom-domains-https.mp4</video:content_loc>
+      <video:duration>118</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-custom-domain-https.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-dominio-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-custom-domain-https.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-domaine-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-dominio-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-custom-domain-https.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep13-poster.jpg</video:thumbnail_loc>
+      <video:title>Custom domains and HTTPS</video:title>
+      <video:description>Connect your own domain, with an automatic certificate. A 1:58 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep13-custom-domains-https.mp4</video:content_loc>
+      <video:duration>118</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-domaine-https-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-dominio-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-custom-domain-https.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-domaine-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-dominio-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-custom-domain-https.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep13-poster.jpg</video:thumbnail_loc>
+      <video:title>Domaines personnalisés et HTTPS</video:title>
+      <video:description>Reliez votre domaine, avec certificat automatique. Vidéo de 1:58 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep13-custom-domains-https.mp4</video:content_loc>
+      <video:duration>118</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-dominio-https-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-dominio-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-custom-domain-https.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-domaine-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-dominio-https-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-custom-domain-https.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep13-poster.jpg</video:thumbnail_loc>
+      <video:title>Dominios personalizados y HTTPS</video:title>
+      <video:description>Conecta tu dominio, con certificado automático. Vídeo de 1:58 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep13-custom-domains-https.mp4</video:content_loc>
+      <video:duration>118</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-odoo-nas-docker-compose.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-nas-docker-compose.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep14-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia su un NAS o con Docker Compose</video:title>
+      <video:description>Installazione su Synology o su un server con Docker. Video di 2:09 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep14-nas-docker-compose.mp4</video:content_loc>
+      <video:duration>129</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-nas-docker-compose.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-nas-docker-compose.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep14-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia on a NAS or with Docker Compose</video:title>
+      <video:description>Installation on a Synology or on a server with Docker. A 2:09 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep14-nas-docker-compose.mp4</video:content_loc>
+      <video:duration>129</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-odoo-nas-docker-compose.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-nas-docker-compose.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep14-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia sur un NAS ou avec Docker Compose</video:title>
+      <video:description>Installation sur un Synology ou un serveur avec Docker. Vidéo de 2:09 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep14-nas-docker-compose.mp4</video:content_loc>
+      <video:duration>129</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-odoo-nas-docker-compose.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-odoo-nas-docker-compose.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-nas-docker-compose.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep14-poster.jpg</video:thumbnail_loc>
+      <video:title>Forgia en un NAS o con Docker Compose</video:title>
+      <video:description>Instalación en un Synology o en un servidor con Docker. Vídeo de 2:09 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep14-nas-docker-compose.mp4</video:content_loc>
+      <video:duration>129</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-backup-odoo-s3-sftp.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-backup-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-backup-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-sauvegarde-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-copia-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-backup-s3-sftp.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep15-poster.jpg</video:thumbnail_loc>
+      <video:title>Backup avanzati: S3/SFTP, retention e prova di ripristino</video:title>
+      <video:description>Frequenza, copie su SFTP e S3 e prova di ripristino. Video di 1:54 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep15-advanced-backups.mp4</video:content_loc>
+      <video:duration>114</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-backup-s3-sftp.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-backup-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-backup-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-sauvegarde-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-copia-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-backup-s3-sftp.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep15-poster.jpg</video:thumbnail_loc>
+      <video:title>Advanced backups: S3/SFTP, retention and restore test</video:title>
+      <video:description>Frequency, copies to SFTP and S3 and a restore test. A 1:54 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep15-advanced-backups.mp4</video:content_loc>
+      <video:duration>114</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-sauvegarde-odoo-s3-sftp.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-backup-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-backup-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-sauvegarde-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-copia-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-backup-s3-sftp.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep15-poster.jpg</video:thumbnail_loc>
+      <video:title>Sauvegardes avancées : S3/SFTP, rétention et test de restauration</video:title>
+      <video:description>Fréquence, copies vers SFTP et S3 et test de restauration. Vidéo de 1:54 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep15-advanced-backups.mp4</video:content_loc>
+      <video:duration>114</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-copia-odoo-s3-sftp.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-backup-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-backup-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-sauvegarde-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-copia-odoo-s3-sftp.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-backup-s3-sftp.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep15-poster.jpg</video:thumbnail_loc>
+      <video:title>Copias de seguridad avanzadas: S3/SFTP, retención y prueba de restauración</video:title>
+      <video:description>Frecuencia, copias en SFTP y S3 y prueba de restauración. Vídeo de 1:54 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep15-advanced-backups.mp4</video:content_loc>
+      <video:duration>114</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-attivare-assistente-ai.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-attivare-assistente-ai.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-turn-on-ai-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-activer-assistant-ia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-activar-asistente-ia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-turn-on-ai-assistant.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep16-poster.jpg</video:thumbnail_loc>
+      <video:title>Attiva l'assistente AI: fornitore, chiave e modello</video:title>
+      <video:description>Scegli fornitore e modello, salva la chiave e fai una domanda. Video di 1:47 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep16-turn-on-the-ai-assistant.mp4</video:content_loc>
+      <video:duration>107</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-turn-on-ai-assistant.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-attivare-assistente-ai.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-turn-on-ai-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-activer-assistant-ia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-activar-asistente-ia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-turn-on-ai-assistant.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep16-poster.jpg</video:thumbnail_loc>
+      <video:title>Turn on the AI assistant: provider, key and model</video:title>
+      <video:description>Pick a provider and model, save the key and ask a question. A 1:47 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep16-turn-on-the-ai-assistant.mp4</video:content_loc>
+      <video:duration>107</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-activer-assistant-ia.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-attivare-assistente-ai.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-turn-on-ai-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-activer-assistant-ia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-activar-asistente-ia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-turn-on-ai-assistant.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep16-poster.jpg</video:thumbnail_loc>
+      <video:title>Activez l'assistant IA : fournisseur, clé et modèle</video:title>
+      <video:description>Choisissez fournisseur et modèle, enregistrez la clé et posez une question. Vidéo de 1:47 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep16-turn-on-the-ai-assistant.mp4</video:content_loc>
+      <video:duration>107</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-activar-asistente-ia.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-attivare-assistente-ai.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-turn-on-ai-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-activer-assistant-ia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-activar-asistente-ia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-turn-on-ai-assistant.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep16-poster.jpg</video:thumbnail_loc>
+      <video:title>Activa el asistente de IA: proveedor, clave y modelo</video:title>
+      <video:description>Elige proveedor y modelo, guarda la clave y haz una pregunta. Vídeo de 1:47 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep16-turn-on-the-ai-assistant.mp4</video:content_loc>
+      <video:duration>107</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-importare-backup-odoo-sh.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-importare-backup-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-import-odoo-sh-backup.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-importar-copia-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-import-odoo-sh-backup.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep17-poster.jpg</video:thumbnail_loc>
+      <video:title>Da Odoo.sh a Forgia: codice, database e file</video:title>
+      <video:description>Progetto nuovo da GitHub, zip di Odoo.sh, import in staging e log della build. Video di 2:00 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep17-odoosh-to-forgia.mp4</video:content_loc>
+      <video:duration>120</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-import-odoo-sh-backup.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-importare-backup-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-import-odoo-sh-backup.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-importar-copia-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-import-odoo-sh-backup.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep17-poster.jpg</video:thumbnail_loc>
+      <video:title>From Odoo.sh to Forgia: code, database and files</video:title>
+      <video:description>New project from GitHub, Odoo.sh zip, staging import and build log. A 2:00 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep17-odoosh-to-forgia.mp4</video:content_loc>
+      <video:duration>120</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-importare-backup-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-import-odoo-sh-backup.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-importar-copia-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-import-odoo-sh-backup.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep17-poster.jpg</video:thumbnail_loc>
+      <video:title>D'Odoo.sh à Forgia : code, base de données et fichiers</video:title>
+      <video:description>Nouveau projet depuis GitHub, zip d'Odoo.sh, import dans staging et journal de la build. Vidéo de 2:00 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep17-odoosh-to-forgia.mp4</video:content_loc>
+      <video:duration>120</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-importar-copia-odoo-sh.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-importare-backup-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-import-odoo-sh-backup.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-importar-copia-odoo-sh.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-import-odoo-sh-backup.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep17-poster.jpg</video:thumbnail_loc>
+      <video:title>De Odoo.sh a Forgia: código, base de datos y archivos</video:title>
+      <video:description>Proyecto nuevo desde GitHub, zip de Odoo.sh, importación en staging y log de la build. Vídeo de 2:00 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep17-odoosh-to-forgia.mp4</video:content_loc>
+      <video:duration>120</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-build-odoo-fallita.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-build-odoo-fallita.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-build-failed.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-build-odoo-echoue.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-build-odoo-fallida.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-build-failed.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep18-poster.jpg</video:thumbnail_loc>
+      <video:title>La build è fallita, e adesso? Leggi il log, copialo, correggi e ricostruisci</video:title>
+      <video:description>Leggi il log, copialo, correggi e ricostruisci: tre errori tipici. Video di 1:51 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep18-build-failed.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-build-failed.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-build-odoo-fallita.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-build-failed.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-build-odoo-echoue.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-build-odoo-fallida.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-build-failed.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep18-poster.jpg</video:thumbnail_loc>
+      <video:title>The build failed, now what? Read the log, copy it, fix and rebuild</video:title>
+      <video:description>Read the log, copy it, fix the cause and rebuild: three classic errors. A 1:51 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep18-build-failed.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-build-odoo-echoue.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-build-odoo-fallita.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-build-failed.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-build-odoo-echoue.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-build-odoo-fallida.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-build-failed.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep18-poster.jpg</video:thumbnail_loc>
+      <video:title>La build a échoué, et maintenant ? Lisez le journal, copiez-le, corrigez et relancez</video:title>
+      <video:description>Lisez le journal, copiez-le, corrigez et relancez : trois erreurs classiques. Vidéo de 1:51 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep18-build-failed.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-build-odoo-fallida.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-build-odoo-fallita.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-build-failed.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-build-odoo-echoue.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-build-odoo-fallida.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-build-failed.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep18-poster.jpg</video:thumbnail_loc>
+      <video:title>¿La build ha fallado y ahora? Lee el log, cópialo, corrige y reconstruye</video:title>
+      <video:description>Lee el log, cópialo, corrige y reconstruye: tres errores típicos. Vídeo de 1:51 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep18-build-failed.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-branch-sviluppo-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-branch-sviluppo-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-development-branches.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-branches-developpement-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-branches-desarrollo-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-development-branches.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep19-poster.jpg</video:thumbnail_loc>
+      <video:title>Build di sviluppo su misura</video:title>
+      <video:description>Mantieni i dati tra le build, scegli moduli e test, usa un'altra versione di Odoo su un branch. Video di 1:48 con trascrizione.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep19-dev-builds.mp4</video:content_loc>
+      <video:duration>108</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-development-branches.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-branch-sviluppo-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-development-branches.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-branches-developpement-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-branches-desarrollo-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-development-branches.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep19-poster.jpg</video:thumbnail_loc>
+      <video:title>Development builds on your terms</video:title>
+      <video:description>Keep the data between builds, choose modules and tests, run another Odoo version on one branch. A 1:48 video with transcript.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep19-dev-builds.mp4</video:content_loc>
+      <video:duration>108</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-branches-developpement-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-branch-sviluppo-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-development-branches.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-branches-developpement-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-branches-desarrollo-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-development-branches.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep19-poster.jpg</video:thumbnail_loc>
+      <video:title>Builds de développement sur mesure</video:title>
+      <video:description>Gardez les données entre les builds, choisissez modules et tests, utilisez une autre version d'Odoo sur une branche. Vidéo de 1:48 avec transcription.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep19-dev-builds.mp4</video:content_loc>
+      <video:duration>108</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-branches-desarrollo-odoo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-branch-sviluppo-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-development-branches.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-branches-developpement-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-branches-desarrollo-odoo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-development-branches.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep19-poster.jpg</video:thumbnail_loc>
+      <video:title>Builds de desarrollo a medida</video:title>
+      <video:description>Conserva los datos entre builds, elige módulos y tests, usa otra versión de Odoo en una rama. Vídeo de 1:48 con transcripción.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep19-dev-builds.mp4</video:content_loc>
+      <video:duration>108</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-team-odoo-ssh-ruoli.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-team-odoo-ssh-ruoli.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-equipo-odoo-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep20-poster.jpg</video:thumbnail_loc>
+      <video:title>Lavorare in squadra: chiavi SSH, ruoli e avvisi email</video:title>
+      <video:description>Una chiave SSH e una shell vera per ogni collaboratore, ruoli che decidono cosa può fare ognuno e avvisi via email quando una build, un backup o un aggiornamento falliscono.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep20-team.mp4</video:content_loc>
+      <video:duration>126</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-team-ssh-roles.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-team-odoo-ssh-ruoli.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-equipo-odoo-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep20-poster.jpg</video:thumbnail_loc>
+      <video:title>Working as a team: SSH keys, roles and email alerts</video:title>
+      <video:description>An SSH key and a real shell for every collaborator, roles that decide what each person can do, and email alerts when a build, a backup or an update fails.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep20-team.mp4</video:content_loc>
+      <video:duration>126</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-team-odoo-ssh-ruoli.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-equipo-odoo-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep20-poster.jpg</video:thumbnail_loc>
+      <video:title>Travailler en équipe : clés SSH, rôles et alertes e-mail</video:title>
+      <video:description>Une clé SSH et un vrai shell pour chaque collaborateur, des rôles qui décident de ce que chacun peut faire et des alertes e-mail quand un build, une sauvegarde ou une mise à jour échoue.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep20-team.mp4</video:content_loc>
+      <video:duration>126</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-equipo-odoo-ssh-roles.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-team-odoo-ssh-ruoli.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-equipe-odoo-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-equipo-odoo-ssh-roles.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-team-ssh-roles.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep20-poster.jpg</video:thumbnail_loc>
+      <video:title>Trabajar en equipo: claves SSH, roles y avisos por correo</video:title>
+      <video:description>Una clave SSH y una shell real para cada colaborador, roles que deciden lo que puede hacer cada uno y avisos por correo cuando falla una build, una copia de seguridad o una actualización.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep20-team.mp4</video:content_loc>
+      <video:duration>126</video:duration>
+      <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/video-aggiornare-forgia.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-aggiornare-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-update-forgia-safely.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-mettre-a-jour-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-actualizar-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-update-forgia-safely.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep21-poster.jpg</video:thumbnail_loc>
+      <video:title>Aggiornare Forgia senza rischi: backup, aggiornamento e controlli</video:title>
+      <video:description>Prima un backup della produzione, poi le note di rilascio, l'aggiornamento sul VPS e i controlli: container attivi, branch verdi, backup pronto da ripristinare.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep21-safe-update.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-22T21:34:34+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-update-forgia-safely.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-aggiornare-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-update-forgia-safely.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-mettre-a-jour-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-actualizar-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-update-forgia-safely.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep21-poster.jpg</video:thumbnail_loc>
+      <video:title>Updating Forgia safely: backup, update, checks</video:title>
+      <video:description>A backup of production first, the release notes, the update on the VPS and the checks after: containers running, branches green, backup ready to restore.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep21-safe-update.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-22T21:34:34+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-mettre-a-jour-forgia.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-aggiornare-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-update-forgia-safely.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-mettre-a-jour-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-actualizar-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-update-forgia-safely.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep21-poster.jpg</video:thumbnail_loc>
+      <video:title>Mettre à jour Forgia sans risques : sauvegarde, mise à jour et contrôles</video:title>
+      <video:description>D'abord une sauvegarde de la production, puis les notes de version, la mise à jour sur le VPS et les contrôles : conteneurs actifs, branches vertes, sauvegarde prête à restaurer.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep21-safe-update.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-22T21:34:34+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-actualizar-forgia.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-aggiornare-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-update-forgia-safely.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-mettre-a-jour-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-actualizar-forgia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-update-forgia-safely.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep21-poster.jpg</video:thumbnail_loc>
+      <video:title>Actualizar Forgia sin riesgos: copia, actualización y comprobaciones</video:title>
+      <video:description>Primero una copia de producción, luego las notas de la versión, la actualización en el VPS y las comprobaciones: contenedores activos, ramas en verde, copia lista para restaurar.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep21-safe-update.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-22T21:34:34+01:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://forgiash.com/guide.html</loc>

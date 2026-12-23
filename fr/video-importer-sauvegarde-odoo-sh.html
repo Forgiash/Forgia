@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Importer une sauvegarde Odoo.sh sur son serveur | Forgia</title>
+  <meta name="description" content="Nouveau projet depuis GitHub, zip d'Odoo.sh, import dans staging et journal de la build. Vidéo de 2:00 avec transcription.">
+    <link rel="canonical" href="https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/video-importare-backup-odoo-sh.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-import-odoo-sh-backup.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-importar-copia-odoo-sh.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-import-odoo-sh-backup.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Importer une sauvegarde Odoo.sh sur son serveur, tutoriel vidéo Odoo, Forgia">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Importer une sauvegarde Odoo.sh sur son serveur | Forgia">
+  <meta property="og:description" content="Nouveau projet depuis GitHub, zip d'Odoo.sh, import dans staging et journal de la build. Vidéo de 2:00 avec transcription.">
+  <meta property="og:url" content="https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hébergement Odoo auto-hébergé · alternative à Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Importer une sauvegarde Odoo.sh sur son serveur | Forgia">
+  <meta name="twitter:description" content="Nouveau projet depuis GitHub, zip d'Odoo.sh, import dans staging et journal de la build. Vidéo de 2:00 avec transcription.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "fr",
+    "description": "Forgia est l'alternative open source et 100 % gratuite à Odoo.sh : code source sur GitHub, instances Odoo en Docker, production, staging et développement, sauvegardes, lien de démonstration public et API REST. Sur votre serveur ou NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html#webpage",
+    "url": "https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html",
+    "name": "Importer une sauvegarde Odoo.sh sur son serveur | Forgia",
+    "description": "Nouveau projet depuis GitHub, zip d'Odoo.sh, import dans staging et journal de la build. Vidéo de 2:00 avec transcription.",
+    "inLanguage": "fr",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Accueil",
+        "item": "https://forgiash.com/fr/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Vidéos",
+        "item": "https://forgiash.com/fr/videos.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "D'Odoo.sh à Forgia : code, base de données et fichiers",
+        "item": "https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html"
+      }
+    ]
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": "https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html#video",
+    "name": "D'Odoo.sh à Forgia : code, base de données et fichiers",
+    "description": "Nouveau projet depuis GitHub, zip d'Odoo.sh, import dans staging et journal de la build. Vidéo de 2:00 avec transcription.",
+    "thumbnailUrl": [
+      "https://forgiash.com/assets/video/ep17-poster.jpg"
+    ],
+    "uploadDate": "2026-12-22T21:11:03+01:00",
+    "duration": "PT2M0S",
+    "url": "https://forgiash.com/fr/video-importer-sauvegarde-odoo-sh.html",
+    "contentUrl": "https://forgiash.com/assets/video/ep17-odoosh-to-forgia.mp4",
+    "encodingFormat": "video/mp4",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "transcript": "Dans cet épisode : déplacer une instance Odoo d'Odoo.sh vers Forgia : code, base de données et fichiers, dans un nouveau projet. Nous créons le projet depuis GitHub, importons le zip d'Odoo.sh et vérifions les données dans une branche staging. Votre instance Odoo.sh vit déjà dans un dépôt GitHub : dans Forgia, cliquez sur Nouveau projet et connectez ce dépôt. Choisissez un nom, la version d'Odoo, Community ou Enterprise, et la branche de production, généralement main. Pour le code privé, un jeton GitHub suffit : Forgia construit la production depuis votre dépôt, avec staging, sauvegardes et domaines. Avant de toucher à la production, créez une branche staging : elle part d'une copie neutralisée de la nouvelle base de production. Puis ouvrez Système et l'onglet Importer depuis Odoo.sh. Dans Odoo.sh, ouvrez Backups, choisissez une sauvegarde et cliquez sur Download, en choisissant l'option pour les tests : vous obtenez un zip avec la base de données et les pièces jointes. Ici, cliquez sur Envoyer un zip et importer, sélectionnez le fichier et choisissez la branche cible : staging, pas production. Cliquez sur Continuer : la console résume ce qui sera remplacé et demande confirmation ; le zip est supprimé du serveur après l'import. L'envoi se fait par blocs de 8 mégaoctets, avec une barre, la vitesse et le temps restant ; si la connexion tombe, il reprend là où il en était. Puis Forgia restaure le dump, copie les pièces jointes, neutralise la base de données, met à jour les modules et démarre le service ; le journal montre chaque étape. Quand la build est verte, ouvrez la branche : la base de données et les fichiers de votre instance Odoo.sh sont là, neutralisés, pour qu'aucun e-mail ne parte. Quand les données sont bonnes, importez le même zip en production et pointez votre domaine vers Forgia : le transfert est fait. Code, base de données et fichiers : d'Odoo.sh à Forgia, sans repartir de zéro. Forgia est open source et gratuit : le code est sur GitHub, sur Forgiash/Forgia, et le guide est sur forgiash.com."
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hébergement Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Accueil</a>
+        <a href="fonctionnalites.html">Fonctionnalités</a>
+        <a href="comparaison.html">Comparaison</a>
+        <a href="installation.html">Installation</a>
+        <a href="manuel.html">Manuel</a>
+        <a href="videos.html">Vidéos</a>
+        <a href="licence.html">Licence</a>
+        <a href="inscription.html">S'inscrire</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Langue">
+          <a class="lang-btn" href="../video-importare-backup-odoo-sh.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/video-import-odoo-sh-backup.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn is-active" href="video-importer-sauvegarde-odoo-sh.html" lang="fr" hreflang="fr" aria-current="true">FR</a>
+          <a class="lang-btn" href="../es/video-importar-copia-odoo-sh.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Ouvrir le menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Accueil</a><span>/</span><a href="videos.html">Vidéos</a><span>/</span><span>D'Odoo.sh à Forgia : code, base de données et fichiers</span></div>
+        <span class="kicker">Ep. 17 · 2:00 · audio en anglais, sous-titres en quatre langues</span>
+        <h1>D'Odoo.sh à Forgia : code, base de données et fichiers</h1>
+        <p>Nouveau projet depuis GitHub, zip d'Odoo.sh, import dans staging et journal de la build.</p>
+      </div>
+    </section>
+    <div class="wrap vid-page">
+      <div class="video-wrap">
+        <video class="video-player" id="video" controls preload="metadata" width="1600" height="900" playsinline poster="../assets/video/ep17-poster.jpg" src="../assets/video/ep17-odoosh-to-forgia.mp4" aria-label="D&#x27;Odoo.sh à Forgia : code, base de données et fichiers">
+          <track kind="subtitles" srclang="en" label="English" src="../assets/video/ep17-odoosh-to-forgia.en.vtt">
+          <track kind="subtitles" srclang="it" label="Italiano" src="../assets/video/ep17-odoosh-to-forgia.it.vtt">
+          <track kind="subtitles" srclang="fr" label="Français" src="../assets/video/ep17-odoosh-to-forgia.fr.vtt" default>
+          <track kind="subtitles" srclang="es" label="Español" src="../assets/video/ep17-odoosh-to-forgia.es.vtt">
+        </video>
+        <div class="video-sub-bar">
+          <label class="video-sub-label" for="videoSubs">Sous-titres</label>
+          <select id="videoSubs" class="video-sub-select" aria-label="Langue des sous-titres"><option value="off">Désactivés</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select>
+        </div>
+      </div>
+      <article class="man-text">
+        <div class="man-box man-warn"><strong>La mise en production demande d'autres étapes</strong><p>L'import coupe toujours les e-mails, les actions planifiées et les paiements, même en production : il faut les réactiver à la main. Et le zip de l'essai ne contient pas les données saisies ensuite : téléchargez-en un nouveau pour le vrai passage. Suivez le <a href="passer-odoo-sh-a-son-serveur.html">guide pas à pas</a>.</p></div>
+        <p>Déplacer une instance Odoo d'Odoo.sh vers Forgia : créez le projet depuis le même dépôt GitHub, importez le zip qu'Odoo.sh exporte (dump de la base de données et pièces jointes) dans une branche staging, suivez le journal de la build et vérifiez la copie neutralisée avant le passage.</p>
+        <h2 id="transcript">Transcription</h2>
+        <p class="note">Traduction de l'audio anglais. Cliquez sur un temps pour voir la vidéo à partir de ce moment.</p>
+        <ol class="vid-lines">
+<li><button class="vid-time" type="button" data-seek="0.35" aria-label="Aller à 0:00">0:00</button><span>Dans cet épisode : déplacer une instance Odoo d'Odoo.sh vers Forgia : code, base de données et fichiers, dans un nouveau projet.</span></li>
+<li><button class="vid-time" type="button" data-seek="8.33" aria-label="Aller à 0:08">0:08</button><span>Nous créons le projet depuis GitHub, importons le zip d'Odoo.sh et vérifions les données dans une branche staging.</span></li>
+<li><button class="vid-time" type="button" data-seek="15.89" aria-label="Aller à 0:15">0:15</button><span>Votre instance Odoo.sh vit déjà dans un dépôt GitHub : dans Forgia, cliquez sur Nouveau projet et connectez ce dépôt.</span></li>
+<li><button class="vid-time" type="button" data-seek="24.04" aria-label="Aller à 0:24">0:24</button><span>Choisissez un nom, la version d'Odoo, Community ou Enterprise, et la branche de production, généralement main.</span></li>
+<li><button class="vid-time" type="button" data-seek="29.82" aria-label="Aller à 0:29">0:29</button><span>Pour le code privé, un jeton GitHub suffit : Forgia construit la production depuis votre dépôt, avec staging, sauvegardes et domaines.</span></li>
+<li><button class="vid-time" type="button" data-seek="38.51" aria-label="Aller à 0:38">0:38</button><span>Avant de toucher à la production, créez une branche staging : elle part d'une copie neutralisée de la nouvelle base de production.</span></li>
+<li><button class="vid-time" type="button" data-seek="45.19" aria-label="Aller à 0:45">0:45</button><span>Puis ouvrez Système et l'onglet Importer depuis Odoo.sh.</span></li>
+<li><button class="vid-time" type="button" data-seek="50.04" aria-label="Aller à 0:50">0:50</button><span>Dans Odoo.sh, ouvrez Backups, choisissez une sauvegarde et cliquez sur Download, en choisissant l'option pour les tests : vous obtenez un zip avec la base de données et les pièces jointes.</span></li>
+<li><button class="vid-time" type="button" data-seek="58.82" aria-label="Aller à 0:58">0:58</button><span>Ici, cliquez sur Envoyer un zip et importer, sélectionnez le fichier et choisissez la branche cible : staging, pas production.</span></li>
+<li><button class="vid-time" type="button" data-seek="65.26" aria-label="Aller à 1:05">1:05</button><span>Cliquez sur Continuer : la console résume ce qui sera remplacé et demande confirmation ; le zip est supprimé du serveur après l'import.</span></li>
+<li><button class="vid-time" type="button" data-seek="72.72" aria-label="Aller à 1:12">1:12</button><span>L'envoi se fait par blocs de 8 mégaoctets, avec une barre, la vitesse et le temps restant ; si la connexion tombe, il reprend là où il en était.</span></li>
+<li><button class="vid-time" type="button" data-seek="80.27" aria-label="Aller à 1:20">1:20</button><span>Puis Forgia restaure le dump, copie les pièces jointes, neutralise la base de données, met à jour les modules et démarre le service ; le journal montre chaque étape.</span></li>
+<li><button class="vid-time" type="button" data-seek="89.92" aria-label="Aller à 1:29">1:29</button><span>Quand la build est verte, ouvrez la branche : la base de données et les fichiers de votre instance Odoo.sh sont là, neutralisés, pour qu'aucun e-mail ne parte.</span></li>
+<li><button class="vid-time" type="button" data-seek="98.79" aria-label="Aller à 1:38">1:38</button><span>Quand les données sont bonnes, importez le même zip en production et pointez votre domaine vers Forgia : le transfert est fait.</span></li>
+<li><button class="vid-time" type="button" data-seek="106.18" aria-label="Aller à 1:46">1:46</button><span>Code, base de données et fichiers : d'Odoo.sh à Forgia, sans repartir de zéro.</span></li>
+<li><button class="vid-time" type="button" data-seek="111.79" aria-label="Aller à 1:51">1:51</button><span>Forgia est open source et gratuit : le code est sur GitHub, sur Forgiash/Forgia, et le guide est sur forgiash.com.</span></li>
+        </ol>
+        <h2 id="more">Pour aller plus loin</h2>
+        <ul>
+<li>Guide: <a href="passer-odoo-sh-a-son-serveur.html">Passer d'Odoo.sh à son propre serveur</a></li>
+<li>Manuel: <a href="manuel-sauvegarde-restauration.html#s7-8">7.8 Importer depuis Odoo.sh</a></li>
+          <li><a href="videos.html">Toutes les vidéos</a></li>
+        </ul>
+        <nav class="man-pager" aria-label="Vidéos">
+          <a class="man-prev" rel="prev" href="video-activer-assistant-ia.html"><small>Précédent</small>Activez l'assistant IA : fournisseur, clé et modèle</a>
+<a class="man-next" rel="next" href="video-build-odoo-echoue.html"><small>Suivant</small>La build a échoué, et maintenant ? Lisez le journal, copiez-le, corrigez et relancez</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hébergement Odoo</span></span>
+          </a>
+          <p class="mt-2">Une alternative auto-hébergée à Odoo.sh : votre serveur, vos données, vos sauvegardes.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Produit</h4>
+          <ul>
+            <li><a href="fonctionnalites.html">Fonctionnalités</a></li>
+            <li><a href="comparaison.html">Comparaison</a></li>
+            <li><a href="installation.html">Installation</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Ressources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manuel.html">Manuel en ligne</a></li>
+            <li><a href="../manuali/Forgia-Manuel-FR.pdf">Manuel PDF</a></li>
+            <li><a href="installation.html#api">Aperçu de l'API</a></li>
+            <li><a href="videos.html">Tutoriel vidéo</a></li>
+            <li><a href="licence.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Code source sur GitHub</a></li>
+            <li><a href="installation.html#sicurezza">Liste de sécurité</a></li>
+            <li><a href="inscription.html">S'inscrire aux mises à jour</a></li>
+            <li><a href="confidentialite.html">Confidentialité</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Remarque</h4>
+          <p class="note">Forgia est un projet indépendant. Odoo est une marque déposée d'Odoo S.A. Ce site n'est pas affilié à Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construit avec Docker et Odoo.</span></p>
+        <p><span>Langues</span> · <a href="../video-importare-backup-odoo-sh.html" lang="it" hreflang="it">IT</a> · <a href="../en/video-import-odoo-sh-backup.html" lang="en" hreflang="en">EN</a> · <a href="video-importer-sauvegarde-odoo-sh.html" lang="fr" hreflang="fr" aria-current="true">FR</a> · <a href="../es/video-importar-copia-odoo-sh.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>
