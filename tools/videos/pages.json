@@ -30,35 +30,19 @@
   "guide": "guida-vps",
   "it": {
    "slug": "video-installare-odoo-vps",
-   "title": "Installare Odoo su una VPS con 4 comandi",
-   "note": [
-    "I comandi sono cambiati",
-    "Oggi l'archivio non si copia più a mano con scp: si scarica direttamente sul server. Usa i comandi della [pagina Installazione](page:installazione); il resto del video vale ancora."
-   ]
+   "title": "Installare Odoo su una VPS con 4 comandi"
   },
   "en": {
    "slug": "video-install-odoo-vps",
-   "title": "Install Odoo on a VPS with 4 commands",
-   "note": [
-    "The commands have changed",
-    "You no longer copy the archive by hand with scp: it is downloaded straight to the server. Use the commands on the [installation page](page:installazione); the rest of the video still applies."
-   ]
+   "title": "Install Odoo on a VPS with 4 commands"
   },
   "fr": {
    "slug": "video-installer-odoo-vps",
-   "title": "Installer Odoo sur un VPS en 4 commandes",
-   "note": [
-    "Les commandes ont changé",
-    "L'archive ne se copie plus à la main avec scp : elle se télécharge directement sur le serveur. Utilisez les commandes de la [page Installation](page:installazione) ; le reste de la vidéo est toujours valable."
-   ]
+   "title": "Installer Odoo sur un VPS en 4 commandes"
   },
   "es": {
    "slug": "video-instalar-odoo-vps",
-   "title": "Instalar Odoo en un VPS con 4 comandos",
-   "note": [
-    "Los comandos han cambiado",
-    "El archivo ya no se copia a mano con scp: se descarga directamente en el servidor. Usa los comandos de la [página de instalación](page:installazione); el resto del vídeo sigue siendo válido."
-   ]
+   "title": "Instalar Odoo en un VPS con 4 comandos"
   }
  },
  "ep02": {
@@ -433,35 +417,19 @@
   "guide": "guida-migra",
   "it": {
    "slug": "video-importare-backup-odoo-sh",
-   "title": "Importare un backup di Odoo.sh sul tuo server",
-   "note": [
-    "Il passaggio in produzione richiede altri passi",
-    "L'import spegne sempre email, azioni pianificate e pagamenti, anche in produzione: vanno riattivati a mano. E lo zip usato per la prova non contiene i dati inseriti dopo: per il passaggio vero scaricane uno nuovo. Segui la [guida passo passo](page:guida-migra)."
-   ]
+   "title": "Importare un backup di Odoo.sh sul tuo server"
   },
   "en": {
    "slug": "video-import-odoo-sh-backup",
-   "title": "Import an Odoo.sh backup on your own server",
-   "note": [
-    "Going live takes a few more steps",
-    "The import always turns off email, scheduled actions and payments, in production too: you have to turn them back on by hand. And the zip used for the test lacks the data entered later: download a new one for the real switch. Follow the [step-by-step guide](page:guida-migra)."
-   ]
+   "title": "Import an Odoo.sh backup on your own server"
   },
   "fr": {
    "slug": "video-importer-sauvegarde-odoo-sh",
-   "title": "Importer une sauvegarde Odoo.sh sur son serveur",
-   "note": [
-    "La mise en production demande d'autres étapes",
-    "L'import coupe toujours les e-mails, les actions planifiées et les paiements, même en production : il faut les réactiver à la main. Et le zip de l'essai ne contient pas les données saisies ensuite : téléchargez-en un nouveau pour le vrai passage. Suivez le [guide pas à pas](page:guida-migra)."
-   ]
+   "title": "Importer une sauvegarde Odoo.sh sur son serveur"
   },
   "es": {
    "slug": "video-importar-copia-odoo-sh",
-   "title": "Importar una copia de Odoo.sh en tu servidor",
-   "note": [
-    "Pasar a producción requiere más pasos",
-    "La importación apaga siempre el correo, las acciones planificadas y los pagos, también en producción: hay que reactivarlos a mano. Y el zip de la prueba no contiene los datos introducidos después: descarga uno nuevo para el cambio real. Sigue la [guía paso a paso](page:guida-migra)."
-   ]
+   "title": "Importar una copia de Odoo.sh en tu servidor"
   }
  },
  "ep18": {

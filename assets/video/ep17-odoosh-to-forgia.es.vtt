@@ -65,16 +65,31 @@ Cuando la build está en verde, abre la rama: la base de datos y los archivos de
 neutralizados, así que no sale ningún correo.
 
 14
-00:01:38.790 --> 00:01:45.030
-Cuando los datos estén bien,
-importa el mismo zip en producción y apunta tu dominio a Forgia: el traslado está hecho.
+00:01:38.790 --> 00:01:49.494
+Cuando los datos estén bien, prepara el cambio: detén el trabajo en Odoo.sh, descarga una copia nueva e importa ese nuevo zip en producción.
+Al zip de prueba le falta todo lo introducido después.
 
 15
-00:01:46.180 --> 00:01:51.508
-Código, base de datos y archivos: de Odoo.sh a Forgia, sin empezar de cero.
+00:01:49.774 --> 00:01:58.558
+Producción también se neutraliza: la importación apaga siempre el correo,
+las acciones planificadas y los pagos, porque Odoo.sh sigue activo.
 
 16
-00:01:51.788 --> 00:01:59.420
+00:01:59.708 --> 00:02:07.724
+Así que, antes de arrancar, reactívalos a mano en Odoo: los servidores de correo,
+las acciones planificadas que estaban activas y los proveedores de pago.
+
+17
+00:02:08.004 --> 00:02:15.252
+Luego apunta tu dominio a Forgia y activa las copias fuera del servidor.
+La lista completa está en la guía de forgiash.com.
+
+18
+00:02:16.402 --> 00:02:21.730
+Código, base de datos y archivos: de Odoo.sh a Forgia, sin empezar de cero.
+
+19
+00:02:22.010 --> 00:02:29.642
 Forgia es open source y gratuito: el código está en GitHub,
 en Forgiash/Forgia, y la guía en forgiash.com.
 

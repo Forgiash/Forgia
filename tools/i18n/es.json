@@ -626,7 +626,6 @@
  "Inizia": "Empezar",
  "Da Odoo.sh a Forgia: codice, database e file": "De Odoo.sh a Forgia: código, base de datos y archivos",
  "Progetto nuovo da GitHub, zip di Odoo.sh, import in staging e log della build.": "Proyecto nuevo desde GitHub, zip de Odoo.sh, importación en staging y log de la build.",
- "Spostare un'istanza Odoo da Odoo.sh a Forgia: crea il progetto dallo stesso repository GitHub, importa lo zip che Odoo.sh esporta (dump del database e allegati) in un branch di staging, segui il log della build e controlla la copia neutralizzata prima del passaggio.": "Mover una instancia de Odoo de Odoo.sh a Forgia: crea el proyecto desde el mismo repositorio de GitHub, importa el zip que exporta Odoo.sh (dump de la base de datos y adjuntos) en una rama de staging, sigue el log de la build y comprueba la copia neutralizada antes del traslado.",
  "La build è fallita, e adesso? Leggi il log, copialo, correggi e ricostruisci": "¿La build ha fallado y ahora? Lee el log, cópialo, corrige y reconstruye",
  "Leggi il log, copialo, correggi e ricostruisci: tre errori tipici.": "Lee el log, cópialo, corrige y reconstruye: tres errores típicos.",
  "Tre errori tipici su un branch di sviluppo: una libreria Python mancante (requirements.txt), un campo sbagliato in una vista (ParseError), una dipendenza Odoo mancante nel manifest; per ognuno il log, il pulsante Copia tutto il log, la correzione e la Ricostruzione che torna verde.": "Tres errores típicos en una rama de desarrollo: una librería Python que falta (requirements.txt), un campo equivocado en una vista (ParseError), una dependencia de Odoo que falta en el manifest; para cada uno el log, el botón Copiar todo el log, la corrección y la Reconstrucción que vuelve a verde.",
@@ -656,5 +655,6 @@
  "Tutto il resto su Forgia, un capitolo per pagina.": "Todo lo demás sobre Forgia, un capítulo por página.",
  "Vedi le guide passo passo": "Ver las guías paso a paso",
  "Leggi la trascrizione": "Leer la transcripción",
- "Pagina con la trascrizione": "Página con la transcripción"
+ "Pagina con la trascrizione": "Página con la transcripción",
+ "Spostare un'istanza Odoo da Odoo.sh a Forgia: crea il progetto dallo stesso repository GitHub, importa lo zip che Odoo.sh esporta (dump del database e allegati) in un branch di staging, segui il log della build e controlla la copia neutralizzata. Per il passaggio vero: un backup nuovo, poi email, azioni pianificate e pagamenti riattivati a mano.": "Mover una instancia de Odoo de Odoo.sh a Forgia: crea el proyecto desde el mismo repositorio de GitHub, importa el zip que exporta Odoo.sh (dump de la base de datos y adjuntos) en una rama de staging, sigue el log de la build y comprueba la copia neutralizada antes del traslado. Para el cambio real: una copia nueva y después correo, acciones planificadas y pagos reactivados a mano."
 }

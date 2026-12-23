@@ -65,16 +65,32 @@ Quand la build est verte, ouvrez la branche : la base de données et les fichier
 neutralisés, pour qu'aucun e-mail ne parte.
 
 14
-00:01:38.790 --> 00:01:45.030
-Quand les données sont bonnes,
-importez le même zip en production et pointez votre domaine vers Forgia : le transfert est fait.
+00:01:38.790 --> 00:01:49.494
+Quand les données sont bonnes, préparez le passage : arrêtez le travail sur Odoo.sh,
+téléchargez une nouvelle sauvegarde et importez ce nouveau zip en production.
+Il manque au zip d'essai tout ce qui a été saisi depuis.
 
 15
-00:01:46.180 --> 00:01:51.508
-Code, base de données et fichiers : d'Odoo.sh à Forgia, sans repartir de zéro.
+00:01:49.774 --> 00:01:58.558
+La production est neutralisée elle aussi : l'import coupe toujours les e-mails,
+les actions planifiées et les paiements, car Odoo.sh est encore actif.
 
 16
-00:01:51.788 --> 00:01:59.420
+00:01:59.708 --> 00:02:07.724
+Avant la mise en service, réactivez-les donc à la main dans Odoo : les serveurs d'e-mail,
+les actions planifiées qui étaient actives et les fournisseurs de paiement.
+
+17
+00:02:08.004 --> 00:02:15.252
+Puis pointez votre domaine vers Forgia et activez les sauvegardes hors du serveur.
+La liste complète est dans le guide sur forgiash.com.
+
+18
+00:02:16.402 --> 00:02:21.730
+Code, base de données et fichiers : d'Odoo.sh à Forgia, sans repartir de zéro.
+
+19
+00:02:22.010 --> 00:02:29.642
 Forgia est open source et gratuit : le code est sur GitHub,
 sur Forgiash/Forgia, et le guide est sur forgiash.com.
 

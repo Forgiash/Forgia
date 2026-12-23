@@ -441,9 +441,9 @@
     <video:video>
       <video:thumbnail_loc>https://forgiash.com/assets/video/ep01-poster.jpg</video:thumbnail_loc>
       <video:title>Installare Forgia in 4 comandi</video:title>
-      <video:description>Requisiti, quattro comandi e primo accesso alla console. Video di 1:51 con trascrizione.</video:description>
+      <video:description>Requisiti, quattro comandi e primo accesso alla console. Video di 1:54 con trascrizione.</video:description>
       <video:content_loc>https://forgiash.com/assets/video/ep01-install-forgia.mp4</video:content_loc>
-      <video:duration>111</video:duration>
+      <video:duration>114</video:duration>
       <video:publication_date>2026-12-21T14:30:00+01:00</video:publication_date>
     </video:video>
   </url>
@@ -460,9 +460,9 @@
     <video:video>
       <video:thumbnail_loc>https://forgiash.com/assets/video/ep01-poster.jpg</video:thumbnail_loc>
       <video:title>Install Forgia in 4 commands</video:title>
-      <video:description>Requirements, four commands and the first sign-in to the console. A 1:51 video with transcript.</video:description>
+      <video:description>Requirements, four commands and the first sign-in to the console. A 1:54 video with transcript.</video:description>
       <video:content_loc>https://forgiash.com/assets/video/ep01-install-forgia.mp4</video:content_loc>
-      <video:duration>111</video:duration>
+      <video:duration>114</video:duration>
       <video:publication_date>2026-12-21T14:30:00+01:00</video:publication_date>
     </video:video>
   </url>
@@ -479,9 +479,9 @@
     <video:video>
       <video:thumbnail_loc>https://forgiash.com/assets/video/ep01-poster.jpg</video:thumbnail_loc>
       <video:title>Installer Forgia en 4 commandes</video:title>
-      <video:description>Prérequis, quatre commandes et première connexion à la console. Vidéo de 1:51 avec transcription.</video:description>
+      <video:description>Prérequis, quatre commandes et première connexion à la console. Vidéo de 1:54 avec transcription.</video:description>
       <video:content_loc>https://forgiash.com/assets/video/ep01-install-forgia.mp4</video:content_loc>
-      <video:duration>111</video:duration>
+      <video:duration>114</video:duration>
       <video:publication_date>2026-12-21T14:30:00+01:00</video:publication_date>
     </video:video>
   </url>
@@ -498,9 +498,9 @@
     <video:video>
       <video:thumbnail_loc>https://forgiash.com/assets/video/ep01-poster.jpg</video:thumbnail_loc>
       <video:title>Instalar Forgia en 4 comandos</video:title>
-      <video:description>Requisitos, cuatro comandos y primer acceso a la consola. Vídeo de 1:51 con transcripción.</video:description>
+      <video:description>Requisitos, cuatro comandos y primer acceso a la consola. Vídeo de 1:54 con transcripción.</video:description>
       <video:content_loc>https://forgiash.com/assets/video/ep01-install-forgia.mp4</video:content_loc>
-      <video:duration>111</video:duration>
+      <video:duration>114</video:duration>
       <video:publication_date>2026-12-21T14:30:00+01:00</video:publication_date>
     </video:video>
   </url>
@@ -1657,9 +1657,9 @@
     <video:video>
       <video:thumbnail_loc>https://forgiash.com/assets/video/ep17-poster.jpg</video:thumbnail_loc>
       <video:title>Da Odoo.sh a Forgia: codice, database e file</video:title>
-      <video:description>Progetto nuovo da GitHub, zip di Odoo.sh, import in staging e log della build. Video di 2:00 con trascrizione.</video:description>
+      <video:description>Progetto nuovo da GitHub, zip di Odoo.sh, import in staging e log della build. Video di 2:30 con trascrizione.</video:description>
       <video:content_loc>https://forgiash.com/assets/video/ep17-odoosh-to-forgia.mp4</video:content_loc>
-      <video:duration>120</video:duration>
+      <video:duration>150</video:duration>
       <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
     </video:video>
   </url>
@@ -1676,9 +1676,9 @@
     <video:video>
       <video:thumbnail_loc>https://forgiash.com/assets/video/ep17-poster.jpg</video:thumbnail_loc>
       <video:title>From Odoo.sh to Forgia: code, database and files</video:title>
-      <video:description>New project from GitHub, Odoo.sh zip, staging import and build log. A 2:00 video with transcript.</video:description>
+      <video:description>New project from GitHub, Odoo.sh zip, staging import and build log. A 2:30 video with transcript.</video:description>
       <video:content_loc>https://forgiash.com/assets/video/ep17-odoosh-to-forgia.mp4</video:content_loc>
-      <video:duration>120</video:duration>
+      <video:duration>150</video:duration>
       <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
     </video:video>
   </url>
@@ -1695,9 +1695,9 @@
     <video:video>
       <video:thumbnail_loc>https://forgiash.com/assets/video/ep17-poster.jpg</video:thumbnail_loc>
       <video:title>D'Odoo.sh à Forgia : code, base de données et fichiers</video:title>
-      <video:description>Nouveau projet depuis GitHub, zip d'Odoo.sh, import dans staging et journal de la build. Vidéo de 2:00 avec transcription.</video:description>
+      <video:description>Nouveau projet depuis GitHub, zip d'Odoo.sh, import dans staging et journal de la build. Vidéo de 2:30 avec transcription.</video:description>
       <video:content_loc>https://forgiash.com/assets/video/ep17-odoosh-to-forgia.mp4</video:content_loc>
-      <video:duration>120</video:duration>
+      <video:duration>150</video:duration>
       <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
     </video:video>
   </url>
@@ -1714,9 +1714,9 @@
     <video:video>
       <video:thumbnail_loc>https://forgiash.com/assets/video/ep17-poster.jpg</video:thumbnail_loc>
       <video:title>De Odoo.sh a Forgia: código, base de datos y archivos</video:title>
-      <video:description>Proyecto nuevo desde GitHub, zip de Odoo.sh, importación en staging y log de la build. Vídeo de 2:00 con transcripción.</video:description>
+      <video:description>Proyecto nuevo desde GitHub, zip de Odoo.sh, importación en staging y log de la build. Vídeo de 2:30 con transcripción.</video:description>
       <video:content_loc>https://forgiash.com/assets/video/ep17-odoosh-to-forgia.mp4</video:content_loc>
-      <video:duration>120</video:duration>
+      <video:duration>150</video:duration>
       <video:publication_date>2026-12-22T21:11:03+01:00</video:publication_date>
     </video:video>
   </url>

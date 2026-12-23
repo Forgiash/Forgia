@@ -64,16 +64,31 @@ When the build is green, open the branch:
 the database and files of your Odoo.sh instance are there, neutralized, so no email leaves.
 
 14
-00:01:38.790 --> 00:01:45.030
-When the data is right,
-import the same zip into production and point your domain to Forgia: the move is done.
+00:01:38.790 --> 00:01:49.494
+When the data is right, plan the switch: stop the work on Odoo.sh, download a new backup, and import that new zip into production.
+The test zip is missing everything entered since.
 
 15
-00:01:46.180 --> 00:01:51.508
-Code, database and files: from Odoo.sh to Forgia, without starting over.
+00:01:49.774 --> 00:01:58.558
+Production is neutralized too: the import always turns off email,
+scheduled actions and payments, because Odoo.sh is still live.
 
 16
-00:01:51.788 --> 00:01:59.420
+00:01:59.708 --> 00:02:07.724
+So, before going live, turn them back on by hand in Odoo: the mail servers,
+the scheduled actions that were active, and the payment providers.
+
+17
+00:02:08.004 --> 00:02:15.252
+Then point your domain to Forgia and turn on off-site backups.
+The full checklist is in the guide on forgiash.com.
+
+18
+00:02:16.402 --> 00:02:21.730
+Code, database and files: from Odoo.sh to Forgia, without starting over.
+
+19
+00:02:22.010 --> 00:02:29.642
 Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
 and the guide is at forgiash.com.
 
