@@ -1,0 +1,32 @@
+name: Suggest an improvement
+description: An idea for a new feature or a better way of doing something
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the idea. You can write in English, Italian, Spanish or French.
+
+        **This page is public.** Do not include passwords, tokens or your customers' data.
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: Describe the need, even if you have no solution in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How would you like it to work?
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you manage today?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I looked at the open issues and did not find this idea.
+          required: true
