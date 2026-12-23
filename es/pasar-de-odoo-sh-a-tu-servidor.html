@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pasar de Odoo.sh a tu propio servidor: guía paso a paso</title>
+  <meta name="description" content="Cómo mover Odoo de Odoo.sh a un servidor tuyo: descargar la copia, importar base de datos y adjuntos, comprobarla y lo que queda por hacer a mano.">
+    <link rel="canonical" href="https://forgiash.com/es/pasar-de-odoo-sh-a-tu-servidor.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/da-odoo-sh-al-proprio-server.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/move-from-odoo-sh-to-own-server.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/passer-odoo-sh-a-son-serveur.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/pasar-de-odoo-sh-a-tu-servidor.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/move-from-odoo-sh-to-own-server.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="migrar desde Odoo.sh, dejar Odoo.sh, Odoo.sh self-hosted, importar copia Odoo.sh, alternativa a Odoo.sh">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:title" content="Pasar de Odoo.sh a tu propio servidor: guía paso a paso">
+  <meta property="og:description" content="Cómo mover Odoo de Odoo.sh a un servidor tuyo: descargar la copia, importar base de datos y adjuntos, comprobarla y lo que queda por hacer a mano.">
+  <meta property="og:url" content="https://forgiash.com/es/pasar-de-odoo-sh-a-tu-servidor.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hosting Odoo autoalojado · alternativa a Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pasar de Odoo.sh a tu propio servidor: guía paso a paso">
+  <meta name="twitter:description" content="Cómo mover Odoo de Odoo.sh a un servidor tuyo: descargar la copia, importar base de datos y adjuntos, comprobarla y lo que queda por hacer a mano.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "es",
+    "description": "Forgia es la alternativa open source y 100 % gratuita a Odoo.sh: código en GitHub, instancias Odoo en Docker, producción, staging y desarrollo, copias de seguridad, enlace público de demostración y API REST. En tu servidor o NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/es/pasar-de-odoo-sh-a-tu-servidor.html#webpage",
+    "url": "https://forgiash.com/es/pasar-de-odoo-sh-a-tu-servidor.html",
+    "name": "Pasar de Odoo.sh a tu propio servidor: guía paso a paso",
+    "description": "Cómo mover Odoo de Odoo.sh a un servidor tuyo: descargar la copia, importar base de datos y adjuntos, comprobarla y lo que queda por hacer a mano.",
+    "inLanguage": "es",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/es/pasar-de-odoo-sh-a-tu-servidor.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Pasar de Odoo.sh a tu propio servidor",
+    "image": "https://forgiash.com/assets/og-image.png",
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "author": {
+      "@type": "Organization",
+      "name": "Forgia",
+      "url": "https://forgiash.com/"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/es/pasar-de-odoo-sh-a-tu-servidor.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Inicio",
+        "item": "https://forgiash.com/es/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Guías",
+        "item": "https://forgiash.com/es/guias.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Pasar de Odoo.sh a tu propio servidor",
+        "item": "https://forgiash.com/es/pasar-de-odoo-sh-a-tu-servidor.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hosting para Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navegación">
+        <a href="index.html">Inicio</a>
+        <a href="funciones.html">Funciones</a>
+        <a href="comparacion.html">Comparación</a>
+        <a href="instalacion.html">Instalación</a>
+        <a href="manual.html">Manual</a>
+        <a href="videos.html">Vídeos</a>
+        <a href="licencia.html">Licencia</a>
+        <a href="registro.html">Registrarse</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <a class="lang-btn" href="../da-odoo-sh-al-proprio-server.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/move-from-odoo-sh-to-own-server.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn" href="../fr/passer-odoo-sh-a-son-serveur.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn is-active" href="pasar-de-odoo-sh-a-tu-servidor.html" lang="es" hreflang="es" aria-current="true">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir el menú">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Inicio</a><span>/</span><a href="guias.html">Guías</a><span>/</span><span>Pasar de Odoo.sh a tu propio servidor</span></div>
+        <span class="kicker">Guía · Actualizada el <time datetime="2026-12-23">23 de diciembre de 2026</time></span>
+        <h1>Pasar de Odoo.sh a tu propio servidor.</h1>
+        <p>El código ya es tuyo en GitHub y la copia se descarga desde Odoo.sh. Aquí tienes cómo llevarlo todo a tu servidor con Forgia, qué hace el programa y qué te queda a ti.</p>
+        <div class="page-hero-actions">
+          <a class="btn btn-primary" href="instalacion.html#installa">Instalar Forgia</a>
+          <a class="btn btn-ghost" href="comparacion.html">Comparar con Odoo.sh</a>
+        </div>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Guías">
+        <a class="man-side-title" href="guias.html">Todas las guías</a>
+        <ul>
+<li><a href="instalar-odoo-vps-docker.html">Instalar Odoo en un VPS con Docker</a></li>
+<li><a href="odoo-nas-synology.html">Odoo en un NAS Synology</a></li>
+<li><a href="copia-seguridad-odoo-s3.html">Copia de seguridad de Odoo en S3</a></li>
+<li><a href="pasar-de-odoo-sh-a-tu-servidor.html" aria-current="page">Pasar de Odoo.sh a tu propio servidor</a></li>
+<li><a href="cuanto-cuesta-odoo-sh.html">Cuánto cuesta Odoo.sh</a></li>
+        </ul>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="En esta página">
+          <strong>En esta página</strong>
+          <ul>
+<li><a href="#s1">¿Se puede hacer?</a></li>
+<li><a href="#s2">1. Prepara el servidor</a></li>
+<li><a href="#s3">2. Descarga la copia desde Odoo.sh</a></li>
+<li><a href="#s4">3. Impórtala en un branch de prueba</a></li>
+<li><a href="#s5">4. Comprueba la copia</a></li>
+<li><a href="#s6">5. El día del cambio</a></li>
+<li><a href="#s7">Qué cambia después</a></li>
+          </ul>
+        </nav>
+<h2 id="s1">¿Se puede hacer?</h2>
+<p>Sí. Las <a href="https://www.odoo.sh/faq" target="_blank" rel="noopener">preguntas frecuentes de Odoo.sh</a> dicen que puedes dejarlo cuando quieras, descargar un volcado de la base de datos e importarlo en tu servidor. Antes de empezar comprueba tres cosas:</p>
+<ul>
+<li><b>Las licencias.</b> Si usas módulos Enterprise, la suscripción de Odoo hace falta también en tu servidor. En la <a href="https://www.odoo.com/pricing" target="_blank" rel="noopener">página de precios</a> vista desde Italia el 23 de diciembre de 2026, la instalación on-premise figura en el plan Personalizado con pago anual. Sin suscripción solo puedes usar Community, y este procedimiento no convierte una base de datos Enterprise en Community.</li>
+<li><b>La versión.</b> El servidor debe tener la misma versión de Odoo. Cambiar de versión es un trabajo aparte: primero mueve, después actualiza.</li>
+<li><b>El trabajo de más.</b> Servidor, actualizaciones, seguridad y guardias pasan a ser cosa tuya.</li>
+</ul>
+<h2 id="s2">1. Prepara el servidor</h2>
+<p>En un VPS nuevo con Ubuntu 24.04 instala Forgia. Como disco libre calcula al menos dos veces y media el tamaño del zip, además del espacio para los datos y las copias.</p>
+<div class="code-wrap"><pre class="code" id="code1"><code>ssh root@IP-DEL-VPS
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
+sh install-vps.sh tu@correo.com</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copiado" data-copy-fail="Pulsa Ctrl+C">Copiar</button></div>
+<p>En la consola pulsa <b>Nuevo proyecto</b> y elige <b>el mismo repositorio de GitHub</b> y <b>la misma versión</b> que usas en Odoo.sh, con edición Enterprise si la usas. Los submódulos y <code>requirements.txt</code> funcionan como antes.</p>
+<h2 id="s3">2. Descarga la copia desde Odoo.sh</h2>
+<p>Abre la pestaña <b>Backups</b> de producción, elige una copia y pulsa <b>Download</b>, con la opción de prueba (For testing purposes). Obtienes un zip con la base de datos y los adjuntos.</p>
+<h2 id="s4">3. Impórtala en un branch de prueba</h2>
+<p>Crea un branch de desarrollo o staging y después:</p>
+<ol>
+<li>abre <b>Sistema → Importar desde Odoo.sh</b> y elige proyecto y branch;</li>
+<li>pulsa <b>Subir un zip e importar…</b>. Si se corta la conexión, la subida continúa desde donde se quedó;</li>
+<li>sigue la build: Forgia comprueba el zip, restaura la base de datos y los adjuntos, actualiza los módulos y arranca Odoo.</li>
+</ol>
+<div class="man-box man-warn"><strong>La importación sustituye el destino</strong><p>La base de datos y los archivos del branch elegido se reemplazan. Comprueba dos veces el branch antes de confirmar.</p></div>
+<h2 id="s5">4. Comprueba la copia</h2>
+<ul>
+<li>Entra con tu usuario y abre clientes, pedidos y facturas recientes.</li>
+<li>Abre algún adjunto e imprime un PDF.</li>
+<li>Prueba las funciones de tus módulos y lee el log de la build.</li>
+<li>Compara algún total con Odoo.sh, por ejemplo la facturación del mes.</li>
+</ul>
+<h2 id="s6">5. El día del cambio</h2>
+<div class="man-box man-warn"><strong>La copia importada está neutralizada</strong><p>Forgia apaga siempre el correo, las acciones planificadas y los pagos en la base de datos importada, porque la producción de Odoo.sh sigue viva. Para usarla como producción real tienes que reactivarlos tú.</p></div>
+<ol>
+<li>Avisa a los usuarios y páralos en Odoo.sh: lo que escriban después de la copia no llega al servidor nuevo.</li>
+<li>Haz una copia manual en Odoo.sh, descárgala e impórtala en el branch de producción de Forgia.</li>
+<li>En Odoo reactiva a mano lo que la neutralización ha apagado (tabla de abajo).</li>
+<li>Apunta el DNS al servidor nuevo y añade el dominio al branch, en <b>Dominios personalizados</b>.</li>
+<li>Activa las <a href="copia-seguridad-odoo-s3.html">copias fuera del servidor</a> y lanza enseguida la primera.</li>
+<li>Mantén Odoo.sh activo unas semanas más antes de darlo de baja.</li>
+</ol>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Qué se apaga</th><th scope="col">Qué hacer</th></tr></thead>
+<tbody>
+<tr><td>Servidores de correo saliente</td><td>Volver a escribir usuario y contraseña y borrar el servidor ficticio de la neutralización</td></tr>
+<tr><td>Servidores de correo entrante</td><td>Reactivarlos y probarlos</td></tr>
+<tr><td>Acciones planificadas</td><td>Reactivar solo las que estaban activas en Odoo.sh</td></tr>
+<tr><td>Pagos</td><td>Devolver los proveedores de desactivado a activado</td></tr>
+<tr><td>Transportistas</td><td>Reactivarlos y ponerlos en el entorno de producción</td></tr>
+<tr><td>Sitio web</td><td>Volver a escribir el dominio y corregir robots.txt, que bloquea los buscadores</td></tr>
+<tr><td>Webhooks salientes</td><td>Volver a escribir las direcciones</td></tr>
+<tr><td>Aviso de base de datos neutralizada</td><td>Quitar el parámetro <code>database.is_neutralized</code> y desactivar las vistas del banner</td></tr>
+</tbody>
+</table></div>
+<p>La lista sale de los scripts de neutralización de Odoo 19. Otros módulos pueden tener los suyos: haz antes un ensayo completo y escribe tu propia lista. Si tu empresa no puede parar, pide ayuda a un partner de Odoo.</p>
+<h2 id="s7">Qué cambia después</h2>
+<p>Sigues teniendo producción, staging, desarrollo y una build con cada push. Ganas la libertad de elegir copias y número de stagings, sin cuota de alojamiento por Forgia. Pierdes un servicio gestionado y un soporte que responda por el servidor. La <a href="comparacion.html">comparación completa</a> lo pone todo en fila, y <a href="cuanto-cuesta-odoo-sh.html">cuánto cuesta Odoo.sh</a> te ayuda a hacer cuentas. La importación se describe en el <a href="manual-copias-restauracion.html#s7-8">manual</a>.</p>
+        <nav class="man-pager" aria-label="Guías">
+          <a class="man-prev" rel="prev" href="copia-seguridad-odoo-s3.html"><small>Anterior</small>Copia de seguridad de Odoo en S3</a>
+<a class="man-next" rel="next" href="cuanto-cuesta-odoo-sh.html"><small>Siguiente</small>Cuánto cuesta Odoo.sh</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hosting para Odoo</span></span>
+          </a>
+          <p class="mt-2">Una alternativa autoalojada a Odoo.sh: tu servidor, tus datos, tus copias de seguridad.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Producto</h4>
+          <ul>
+            <li><a href="funciones.html">Funciones</a></li>
+            <li><a href="comparacion.html">Comparación</a></li>
+            <li><a href="instalacion.html">Instalación</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Recursos</h4>
+          <ul>
+            <li><a href="guias.html">Guías</a></li>
+            <li><a href="manual.html">Manual en línea</a></li>
+            <li><a href="../manuali/Forgia-Manual-ES.pdf">Manual PDF</a></li>
+            <li><a href="instalacion.html#api">Resumen de la API</a></li>
+            <li><a href="videos.html">Vídeo tutorial</a></li>
+            <li><a href="licencia.html">Licencia</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Código en GitHub</a></li>
+            <li><a href="instalacion.html#sicurezza">Lista de seguridad</a></li>
+            <li><a href="registro.html">Registrarse para las actualizaciones</a></li>
+            <li><a href="privacidad.html">Privacidad</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Nota</h4>
+          <p class="note">Forgia es un proyecto independiente. Odoo es una marca registrada de Odoo S.A. Este sitio no está afiliado a Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construido con Docker y Odoo.</span></p>
+        <p><span>Idiomas</span> · <a href="../da-odoo-sh-al-proprio-server.html" lang="it" hreflang="it">IT</a> · <a href="../en/move-from-odoo-sh-to-own-server.html" lang="en" hreflang="en">EN</a> · <a href="../fr/passer-odoo-sh-a-son-serveur.html" lang="fr" hreflang="fr">FR</a> · <a href="pasar-de-odoo-sh-a-tu-servidor.html" lang="es" hreflang="es" aria-current="true">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

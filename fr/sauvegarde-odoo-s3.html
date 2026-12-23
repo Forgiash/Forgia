@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sauvegarde Odoo sur S3 : script, planification, restauration</title>
+  <meta name="description" content="Sauvegarder la base et le filestore d'Odoo sur S3 (AWS, Backblaze, Aruba) avec pg_dump et rclone : script prêt, cron, test de restauration et automatisation.">
+    <link rel="canonical" href="https://forgiash.com/fr/sauvegarde-odoo-s3.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/backup-odoo-s3.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/odoo-backup-s3.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/sauvegarde-odoo-s3.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/copia-seguridad-odoo-s3.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/odoo-backup-s3.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="sauvegarde Odoo S3, sauvegarde Odoo Docker, pg_dump Odoo, filestore Odoo, restauration Odoo, rclone Odoo">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Sauvegarde Odoo sur S3 : script, planification, restauration">
+  <meta property="og:description" content="Sauvegarder la base et le filestore d'Odoo sur S3 (AWS, Backblaze, Aruba) avec pg_dump et rclone : script prêt, cron, test de restauration et automatisation.">
+  <meta property="og:url" content="https://forgiash.com/fr/sauvegarde-odoo-s3.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hébergement Odoo auto-hébergé · alternative à Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sauvegarde Odoo sur S3 : script, planification, restauration">
+  <meta name="twitter:description" content="Sauvegarder la base et le filestore d'Odoo sur S3 (AWS, Backblaze, Aruba) avec pg_dump et rclone : script prêt, cron, test de restauration et automatisation.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "fr",
+    "description": "Forgia est l'alternative open source et 100 % gratuite à Odoo.sh : code source sur GitHub, instances Odoo en Docker, production, staging et développement, sauvegardes, lien de démonstration public et API REST. Sur votre serveur ou NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/fr/sauvegarde-odoo-s3.html#webpage",
+    "url": "https://forgiash.com/fr/sauvegarde-odoo-s3.html",
+    "name": "Sauvegarde Odoo sur S3 : script, planification, restauration",
+    "description": "Sauvegarder la base et le filestore d'Odoo sur S3 (AWS, Backblaze, Aruba) avec pg_dump et rclone : script prêt, cron, test de restauration et automatisation.",
+    "inLanguage": "fr",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/fr/sauvegarde-odoo-s3.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Sauvegarder Odoo sur S3",
+    "image": "https://forgiash.com/assets/og-image.png",
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "author": {
+      "@type": "Organization",
+      "name": "Forgia",
+      "url": "https://forgiash.com/"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/fr/sauvegarde-odoo-s3.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Accueil",
+        "item": "https://forgiash.com/fr/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Guides",
+        "item": "https://forgiash.com/fr/guides.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Sauvegarder Odoo sur S3",
+        "item": "https://forgiash.com/fr/sauvegarde-odoo-s3.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hébergement Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Accueil</a>
+        <a href="fonctionnalites.html">Fonctionnalités</a>
+        <a href="comparaison.html">Comparaison</a>
+        <a href="installation.html">Installation</a>
+        <a href="manuel.html">Manuel</a>
+        <a href="videos.html">Vidéos</a>
+        <a href="licence.html">Licence</a>
+        <a href="inscription.html">S'inscrire</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Langue">
+          <a class="lang-btn" href="../backup-odoo-s3.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/odoo-backup-s3.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn is-active" href="sauvegarde-odoo-s3.html" lang="fr" hreflang="fr" aria-current="true">FR</a>
+          <a class="lang-btn" href="../es/copia-seguridad-odoo-s3.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Ouvrir le menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Accueil</a><span>/</span><a href="guides.html">Guides</a><span>/</span><span>Sauvegarder Odoo sur S3</span></div>
+        <span class="kicker">Guide · Mis à jour le <time datetime="2026-12-23">23 décembre 2026</time></span>
+        <h1>Sauvegarder Odoo sur S3.</h1>
+        <p>Une sauvegarde sur le même serveur disparaît avec le serveur. Voici un script qui envoie chaque nuit la base et les pièces jointes vers un stockage S3, et comment vérifier qu'elles se restaurent vraiment.</p>
+        <div class="page-hero-actions">
+          <a class="btn btn-primary" href="installation.html#installa">Installer Forgia</a>
+          <a class="btn btn-ghost" href="comparaison.html">Comparer avec Odoo.sh</a>
+        </div>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Guides">
+        <a class="man-side-title" href="guides.html">Tous les guides</a>
+        <ul>
+<li><a href="installer-odoo-vps-docker.html">Installer Odoo sur un VPS avec Docker</a></li>
+<li><a href="odoo-nas-synology.html">Odoo sur un NAS Synology</a></li>
+<li><a href="sauvegarde-odoo-s3.html" aria-current="page">Sauvegarder Odoo sur S3</a></li>
+<li><a href="passer-odoo-sh-a-son-serveur.html">Passer d'Odoo.sh à son propre serveur</a></li>
+<li><a href="prix-odoo-sh.html">Combien coûte Odoo.sh</a></li>
+        </ul>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="Sur cette page">
+          <strong>Sur cette page</strong>
+          <ul>
+<li><a href="#s1">Ce qu'il faut sauvegarder</a></li>
+<li><a href="#s2">Le script</a></li>
+<li><a href="#s3">Testez la restauration</a></li>
+<li><a href="#s4">La même chose avec Forgia</a></li>
+<li><a href="#s5">Les erreurs à éviter</a></li>
+          </ul>
+        </nav>
+<h2 id="s1">Ce qu'il faut sauvegarder</h2>
+<p>Une sauvegarde d'Odoo se compose de <b>deux morceaux inséparables</b> :</p>
+<ul>
+<li>la <b>base PostgreSQL</b> : clients, factures, paramètres ;</li>
+<li>le <b>filestore</b> : pièces jointes, PDF, images. Il est sur le disque, dans <code>/var/lib/odoo/filestore</code>, et un dump de la seule base ne le contient pas.</li>
+</ul>
+<p>Gardez à part vos propres modules, de préférence dans un dépôt Git, et le fichier des mots de passe du serveur.</p>
+<h2 id="s2">Le script</h2>
+<p>Il est écrit pour l'installation du guide <a href="installer-odoo-vps-docker.html">Odoo sur un VPS avec Docker</a> : dossier <code>/opt/odoo</code>, services <code>odoo</code> et <code>db</code>, base <code>entreprise</code>. Changez les noms si les vôtres sont différents.</p>
+<h3>1. Reliez rclone au bucket</h3>
+<p>Créez un bucket <b>privé</b> et une clé limitée à ce bucket. L'endpoint et la région sont dans le panneau de votre fournisseur : tout stockage compatible S3 convient, par exemple AWS, Backblaze B2 ou Aruba.</p>
+<div class="code-wrap"><pre class="code" id="code1"><code>apt install -y rclone
+rclone config create s3odoo s3 provider=Other \
+  endpoint=https://ENDPOINT-S3 region=REGION \
+  access_key_id=ACCESS-KEY secret_access_key=SECRET-KEY
+rclone lsf s3odoo:NOM-DU-BUCKET &amp;&amp; echo OK</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copié" data-copy-fail="Appuyez sur Ctrl+C">Copier</button></div>
+<h3>2. Créez /opt/odoo/backup-odoo.sh</h3>
+<div class="code-wrap"><pre class="code" id="code2"><code>#!/bin/sh
+set -eu
+cd /opt/odoo
+DB=entreprise
+NAME="$DB-$(date +%Y-%m-%d_%H%M)"
+mkdir -p backup
+
+docker compose exec -T db pg_dump -U odoo -Fc "$DB" &gt; "backup/$NAME.dump"
+docker compose exec -T odoo tar czf - -C /var/lib/odoo/filestore "$DB" &gt; "backup/$NAME.filestore.tgz"
+
+rclone copy backup s3odoo:NOM-DU-BUCKET/odoo
+find backup -type f -mtime +7 -delete</code></pre><button class="copy-btn" type="button" data-copy="#code2" data-copied="Copié" data-copy-fail="Appuyez sur Ctrl+C">Copier</button></div>
+<p>Le script copie pendant qu'Odoo tourne, garde 7 jours sur le serveur et laisse tout dans le bucket. Pour y supprimer aussi les anciennes copies, utilisez une règle d'expiration (lifecycle) du bucket.</p>
+<h3>3. Essayez-le et planifiez-le chaque nuit</h3>
+<div class="code-wrap"><pre class="code" id="code3"><code>chmod 700 /opt/odoo/backup-odoo.sh
+/opt/odoo/backup-odoo.sh &amp;&amp; rclone ls s3odoo:NOM-DU-BUCKET/odoo
+( crontab -l 2&gt;/dev/null; echo "0 3 * * * /opt/odoo/backup-odoo.sh &gt;&gt; /var/log/backup-odoo.log 2&gt;&amp;1" ) | crontab -</code></pre><button class="copy-btn" type="button" data-copy="#code3" data-copied="Copié" data-copy-fail="Appuyez sur Ctrl+C">Copier</button></div>
+<div class="man-box man-tip"><strong>Protégez les copies</strong><p>Elles contiennent toutes les données de l'entreprise. Gardez le bucket privé, si possible dans un autre pays ou chez un autre fournisseur que le serveur, et activez le versionnage si vous le pouvez : qui entre sur le serveur ne doit pas pouvoir effacer aussi les copies.</p></div>
+<h2 id="s3">Testez la restauration</h2>
+<p>Une sauvegarde jamais restaurée n'est qu'un espoir. Ces commandes recréent une copie de test à côté de la vraie base, sans y toucher. Remplacez <code>NOM</code> par le nom que vous voyez dans le bucket.</p>
+<div class="code-wrap"><pre class="code" id="code4"><code>cd /opt/odoo
+rclone copy s3odoo:NOM-DU-BUCKET/odoo/NOM.dump .
+rclone copy s3odoo:NOM-DU-BUCKET/odoo/NOM.filestore.tgz .
+
+docker compose exec -T db createdb -U odoo entreprise_test
+docker compose exec -T db pg_restore -U odoo --no-owner -d entreprise_test &lt; NOM.dump
+docker compose exec -T odoo sh -c 'mkdir -p /var/lib/odoo/filestore/entreprise_test \
+  &amp;&amp; tar xzf - --strip-components=1 -C /var/lib/odoo/filestore/entreprise_test' &lt; NOM.filestore.tgz
+docker compose run --rm odoo odoo neutralize -d entreprise_test</code></pre><button class="copy-btn" type="button" data-copy="#code4" data-copied="Copié" data-copy-fail="Appuyez sur Ctrl+C">Copier</button></div>
+<p>La dernière commande <b>neutralise</b> la copie : elle coupe les serveurs d'e-mail, les actions planifiées et les paiements, pour que l'essai n'écrive pas à vos clients. Ne la lancez jamais sur la vraie base. Pour ouvrir la copie dans le navigateur, mettez <code>entreprise_test</code> après <code>-d</code> dans <code>compose.yaml</code>, lancez <code>docker compose up -d</code>, puis remettez <code>entreprise</code> à la fin.</p>
+<h2 id="s4">La même chose avec Forgia</h2>
+<p><a href="index.html">Forgia</a> fait le même travail depuis la console, sans script :</p>
+<ol>
+<li>Dans <b>Projet → Copies hors du VPS</b>, cliquez sur <b>+ Ajouter une destination</b> et choisissez S3.</li>
+<li>Saisissez endpoint, bucket, région et clés, puis <b>Tester la connexion</b> et <b>Enregistrer</b>.</li>
+<li>Choisissez la fréquence : toutes les 6 ou 12 heures, chaque jour ou chaque semaine. Au départ, c'est chaque jour à 3 h 00, avec 14 jours de conservation.</li>
+</ol>
+<p>Après chaque sauvegarde, les copies partent vers toutes les destinations actives, même S3 et SFTP ensemble, et la conservation s'y applique aussi. Il y a en outre une sauvegarde avant chaque déploiement en production. Pour essayer une restauration, choisissez une branche de staging ou de développement et cliquez sur <b>Restaurer ici</b> : la copie est neutralisée d'office. Les détails sont dans le <a href="manuel-sauvegarde-restauration.html#s7-5">chapitre sur les sauvegardes</a>.</p>
+<h2 id="s5">Les erreurs à éviter</h2>
+<ul>
+<li>Ne sauvegarder que la base et découvrir à la restauration que les pièces jointes manquent.</li>
+<li>Copier le dossier de données de PostgreSQL en marche, au lieu d'utiliser <code>pg_dump</code>.</li>
+<li>Utiliser les clés principales du compte au lieu d'une clé limitée au bucket.</li>
+<li>Ne jamais lire le journal : vérifiez de temps en temps la date de la dernière copie.</li>
+</ul>
+        <nav class="man-pager" aria-label="Guides">
+          <a class="man-prev" rel="prev" href="odoo-nas-synology.html"><small>Précédent</small>Odoo sur un NAS Synology</a>
+<a class="man-next" rel="next" href="passer-odoo-sh-a-son-serveur.html"><small>Suivant</small>Passer d'Odoo.sh à son propre serveur</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hébergement Odoo</span></span>
+          </a>
+          <p class="mt-2">Une alternative auto-hébergée à Odoo.sh : votre serveur, vos données, vos sauvegardes.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Produit</h4>
+          <ul>
+            <li><a href="fonctionnalites.html">Fonctionnalités</a></li>
+            <li><a href="comparaison.html">Comparaison</a></li>
+            <li><a href="installation.html">Installation</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Ressources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manuel.html">Manuel en ligne</a></li>
+            <li><a href="../manuali/Forgia-Manuel-FR.pdf">Manuel PDF</a></li>
+            <li><a href="installation.html#api">Aperçu de l'API</a></li>
+            <li><a href="videos.html">Tutoriel vidéo</a></li>
+            <li><a href="licence.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Code source sur GitHub</a></li>
+            <li><a href="installation.html#sicurezza">Liste de sécurité</a></li>
+            <li><a href="inscription.html">S'inscrire aux mises à jour</a></li>
+            <li><a href="confidentialite.html">Confidentialité</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Remarque</h4>
+          <p class="note">Forgia est un projet indépendant. Odoo est une marque déposée d'Odoo S.A. Ce site n'est pas affilié à Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construit avec Docker et Odoo.</span></p>
+        <p><span>Langues</span> · <a href="../backup-odoo-s3.html" lang="it" hreflang="it">IT</a> · <a href="../en/odoo-backup-s3.html" lang="en" hreflang="en">EN</a> · <a href="sauvegarde-odoo-s3.html" lang="fr" hreflang="fr" aria-current="true">FR</a> · <a href="../es/copia-seguridad-odoo-s3.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

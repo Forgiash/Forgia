@@ -93,7 +93,8 @@ forgia-site/
 │   └── Forgia-Manuel-FR.pdf       Francese, 70 pagine
 ├── src/                           Sorgenti italiani modificabili (con data-en="...")
 └── tools/
-    ├── build.py                   Genera le 24 pagine + sitemap.xml + robots.txt
+    ├── build.py                   Genera tutte le pagine + sitemap.xml + robots.txt
+    ├── guide.py, guides/          Guide passo passo: testi nelle quattro lingue e comandi
     ├── seo.py                     Titoli, descrizioni, parole chiave, dati strutturati
     ├── i18n/fr.json, es.json      Traduzioni francese e spagnolo (chiave = testo italiano)
     ├── covers.json                Testi delle copertine nelle quattro lingue
@@ -132,6 +133,7 @@ Il segnale di errore è l'elenco `MISSING fr/es translations`: copia la frase it
 - `<!--LANGSWITCH-->`: selettore lingua IT · EN · FR · ES nell'intestazione, con link alla stessa pagina nelle altre lingue.
 - `<!--LANGLINKS-->`: link alle versioni linguistiche nel piè di pagina.
 - `<!--MANUAL-->` in `src/manuale.html`: il corpo delle pagine del manuale (`tools/manual.py`), una pagina per capitolo nelle quattro lingue. Il testo sta in `tools/manual/{it,en,fr,es}.json`, copiato dai `content_*.py` dei manuali PDF. Dopo aver cambiato i manuali: `python tools/manual.py C:\odoo\Forgia\docs`, poi `python tools/build.py`. I numeri di sezione nel testo diventano link da soli.
+- Guide (`guide.html` e una pagina per guida, nelle quattro lingue): le genera `tools/guide.py`, con la cornice di `src/manuale.html`. Il testo sta in `tools/guides/{it,en,fr,es}/*.md` e deve avere gli stessi blocchi in ogni lingua (altrimenti il build si ferma); comandi e file da copiare stanno una volta sola in `tools/guides/code/*.txt`. La sintassi è descritta all'inizio di `guide.py`. Quando ricontrolli i prezzi di Odoo.sh aggiorna `costi.md`, la data in `migra.md` e `UPDATED`/`UPDATED_TEXT` in `guide.py`.
 - `data-manual="it|en|es|fr"` su un `<a>`: il link viene puntato al PDF di quella lingua (`href="manuali/..."` viene normalizzato); senza `data-manual`, un link generico a `manuali/Forgia-Manuale-IT.pdf` punta al manuale della lingua corrente.
 - I valori di esempio nei comandi (`tua@email.it`, `IP-DELLA-VPS`, `odoo.tuodominio.it`, ...) si scrivono in italiano senza `data-en`: il build li sostituisce nelle altre lingue con la tabella `EXAMPLES` di `tools/build.py`.
 - I link interni si scrivono con i nomi italiani (`index.html`, `funzioni.html`, `confronto.html`, `installazione.html`): il build li converte nello slug della lingua (`features.html`, `fonctionnalites.html`, `funciones.html`, ...).

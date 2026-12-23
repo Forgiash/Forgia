@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd /opt/odoo
+DB=azienda
+NAME="$DB-$(date +%Y-%m-%d_%H%M)"
+mkdir -p backup
+
+docker compose exec -T db pg_dump -U odoo -Fc "$DB" > "backup/$NAME.dump"
+docker compose exec -T odoo tar czf - -C /var/lib/odoo/filestore "$DB" > "backup/$NAME.filestore.tgz"
+
+rclone copy backup s3odoo:NOME-BUCKET/odoo
+find backup -type f -mtime +7 -delete

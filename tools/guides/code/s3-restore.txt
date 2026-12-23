@@ -1,0 +1,9 @@
+cd /opt/odoo
+rclone copy s3odoo:NOME-BUCKET/odoo/NOME.dump .
+rclone copy s3odoo:NOME-BUCKET/odoo/NOME.filestore.tgz .
+
+docker compose exec -T db createdb -U odoo azienda_prova
+docker compose exec -T db pg_restore -U odoo --no-owner -d azienda_prova < NOME.dump
+docker compose exec -T odoo sh -c 'mkdir -p /var/lib/odoo/filestore/azienda_prova \
+  && tar xzf - --strip-components=1 -C /var/lib/odoo/filestore/azienda_prova' < NOME.filestore.tgz
+docker compose run --rm odoo odoo neutralize -d azienda_prova

@@ -1,0 +1,4 @@
+ssh root@IP-DELLA-VPS
+apt update && apt -y upgrade
+curl -fsSL https://get.docker.com | sh
+docker compose version

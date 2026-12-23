@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odoo on a Synology NAS: install with Container Manager</title>
+  <meta name="description" content="How to install Odoo on a Synology NAS with Container Manager: suitable models, RAM, SSH commands, ports, DNS rebinding, backups and the limits to know.">
+    <link rel="canonical" href="https://forgiash.com/en/odoo-synology-nas.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/odoo-nas-synology.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/odoo-synology-nas.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/odoo-nas-synology.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/odoo-nas-synology.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/odoo-synology-nas.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="Odoo Synology NAS, Odoo Container Manager, Odoo Docker Synology, Odoo at home, Odoo DSM">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Odoo on a Synology NAS: install with Container Manager">
+  <meta property="og:description" content="How to install Odoo on a Synology NAS with Container Manager: suitable models, RAM, SSH commands, ports, DNS rebinding, backups and the limits to know.">
+  <meta property="og:url" content="https://forgiash.com/en/odoo-synology-nas.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Self-hosted Odoo hosting · Odoo.sh alternative">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Odoo on a Synology NAS: install with Container Manager">
+  <meta name="twitter:description" content="How to install Odoo on a Synology NAS with Container Manager: suitable models, RAM, SSH commands, ports, DNS rebinding, backups and the limits to know.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "en",
+    "description": "Forgia is the free, open source alternative to Odoo.sh: source code on GitHub, Odoo instances in Docker, production, staging and development, backups, public demo links and a REST API. On your own server or NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/en/odoo-synology-nas.html#webpage",
+    "url": "https://forgiash.com/en/odoo-synology-nas.html",
+    "name": "Odoo on a Synology NAS: install with Container Manager",
+    "description": "How to install Odoo on a Synology NAS with Container Manager: suitable models, RAM, SSH commands, ports, DNS rebinding, backups and the limits to know.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/en/odoo-synology-nas.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Odoo on a Synology NAS",
+    "image": "https://forgiash.com/assets/og-image.png",
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "author": {
+      "@type": "Organization",
+      "name": "Forgia",
+      "url": "https://forgiash.com/"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/en/odoo-synology-nas.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://forgiash.com/en/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Guides",
+        "item": "https://forgiash.com/en/guides.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Odoo on a Synology NAS",
+        "item": "https://forgiash.com/en/odoo-synology-nas.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Odoo hosting</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="install.html">Get started</a>
+        <a href="manual.html">Manual</a>
+        <a href="videos.html">Videos</a>
+        <a href="license.html">Licence</a>
+        <a href="register.html">Register</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-btn" href="../odoo-nas-synology.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn is-active" href="odoo-synology-nas.html" lang="en" hreflang="en" aria-current="true">EN</a>
+          <a class="lang-btn" href="../fr/odoo-nas-synology.html" lang="fr" hreflang="fr">FR</a>
+          <a class="lang-btn" href="../es/odoo-nas-synology.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="guides.html">Guides</a><span>/</span><span>Odoo on a Synology NAS</span></div>
+        <span class="kicker">Guide · Updated on <time datetime="2026-12-23">23 December 2026</time></span>
+        <h1>Odoo on a Synology NAS.</h1>
+        <p>A NAS that is already running in the office can host Odoo for tests, development or a small company on the local network. Here is which models work, how to install it and where the limits are.</p>
+        <div class="page-hero-actions">
+          <a class="btn btn-primary" href="install.html#installa">Install Forgia</a>
+          <a class="btn btn-ghost" href="comparison.html">Compare with Odoo.sh</a>
+        </div>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Guides">
+        <a class="man-side-title" href="guides.html">All guides</a>
+        <ul>
+<li><a href="install-odoo-vps-docker.html">Install Odoo on a VPS with Docker</a></li>
+<li><a href="odoo-synology-nas.html" aria-current="page">Odoo on a Synology NAS</a></li>
+<li><a href="odoo-backup-s3.html">Odoo backup to S3</a></li>
+<li><a href="move-from-odoo-sh-to-own-server.html">Move from Odoo.sh to your own server</a></li>
+<li><a href="odoo-sh-pricing.html">What Odoo.sh costs</a></li>
+        </ul>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="On this page">
+          <strong>On this page</strong>
+          <ul>
+<li><a href="#s1">Is your NAS suitable?</a></li>
+<li><a href="#s2">Method 1: Forgia on the NAS</a></li>
+<li><a href="#s3">Method 2: a single instance with Container Manager</a></li>
+<li><a href="#s4">Typical NAS problems</a></li>
+<li><a href="#s5">RAID is not a backup</a></li>
+<li><a href="#s6">NAS or VPS?</a></li>
+          </ul>
+        </nav>
+<h2 id="s1">Is your NAS suitable?</h2>
+<ul>
+<li><b>A 64-bit processor</b>, x86_64 or ARM. The official Odoo 19 image exists for both.</li>
+<li><b>Container Manager</b> available in the DSM Package Center. If you cannot find it, your model does not support it.</li>
+<li><b>At least 4 GB of RAM</b>, better 8. A small instance uses 300 to 600 MB of RAM and 1 or 2 GB of disk; with 4 GB keep two or three instances running.</li>
+<li>A DSM <b>administrator</b> user.</li>
+</ul>
+<h2 id="s2">Method 1: Forgia on the NAS</h2>
+<p><a href="index.html">Forgia</a> installs Odoo and PostgreSQL and gives you a web console for projects, test environments and backups. It is free and open source.</p>
+<ol>
+<li>In DSM install <b>Container Manager</b> from the Package Center. Check that the shared folder <code>docker</code> exists.</li>
+<li>Turn on SSH in <b>Control Panel → Terminal &amp; SNMP</b>.</li>
+<li>Run the commands below from your computer's terminal. The last one asks for the DSM user's password.</li>
+<li>Open <code>http://NAS-IP:8000</code> and log in with the token printed at the end.</li>
+<li>Press <b>New project</b>, choose a name and the Odoo version, then <b>Create and start</b>.</li>
+</ol>
+<div class="code-wrap"><pre class="code" id="code1"><code>ssh youruser@NAS-IP
+cd /volume1/docker
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
+sudo sh install-nas.sh</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<p>DSM keeps ports 80 and 443 for itself, so the console is on 8000 and the instances on 8080, with an address such as <code>http://project.192-168-1-50.sslip.io:8080</code>. Once the installation is over you can turn SSH off again.</p>
+<h2 id="s3">Method 2: a single instance with Container Manager</h2>
+<p>If you only need one Odoo to try, open <b>Project → Create</b> in Container Manager, choose a folder inside <code>docker</code> and paste this file, with the same password in both places:</p>
+<div class="code-wrap"><pre class="code" id="code2"><code>services:
+  odoo:
+    image: odoo:19.0
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: A-LONG-PASSWORD
+    volumes:
+      - odoo-data:/var/lib/odoo
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: A-LONG-PASSWORD
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  odoo-data:
+  db-data:</code></pre><button class="copy-btn" type="button" data-copy="#code2" data-copied="Copied" data-copy-fail="Press Ctrl+C">Copy</button></div>
+<p>When the project is running open <code>http://NAS-IP:8069</code>, choose a long master password and create the database. Updates and backups remain manual here.</p>
+<h2 id="s4">Typical NAS problems</h2>
+<ul>
+<li><b>The console opens, the instances do not.</b> Many routers block public names that point to private addresses (DNS rebinding). Add <code>sslip.io</code> to the router's exceptions, or write one line per instance in your computer's hosts file.</li>
+<li><b>Nothing answers from the other PCs.</b> If the DSM firewall is on, open ports 8000 and 8080 for the local network.</li>
+<li><b>A push to GitHub does not start the build.</b> GitHub cannot reach a NAS behind your router. After the push press <b>Rebuild</b> in the console.</li>
+<li><b>It is slow.</b> On the NAS Odoo runs without workers to save memory. Delete the development branches you do not use, or add RAM.</li>
+</ul>
+<div class="man-box man-warn"><strong>Do not expose the NAS to the Internet</strong><p>This installation answers over plain HTTP and is meant for the local network. If you need it from outside, connect through a VPN or use <a href="install-odoo-vps-docker.html">a VPS with HTTPS</a>.</p></div>
+<h2 id="s5">RAID is not a backup</h2>
+<p>RAID protects you from a broken disk, not from theft, ransomware or an accidental deletion. Send copies away from the NAS too: Forgia does it to <a href="odoo-backup-s3.html">an S3 bucket</a> or to a second NAS over SFTP.</p>
+<h2 id="s6">NAS or VPS?</h2>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Situation</th><th scope="col">Choice</th></tr></thead>
+<tbody>
+<tr><td>Tests, training, development</td><td>NAS</td></tr>
+<tr><td>A few users, all in the office</td><td>NAS, with off-site copies</td></tr>
+<tr><td>Website, e-commerce, access from outside</td><td>VPS</td></tr>
+<tr><td>Automatic deploy on every push</td><td>VPS</td></tr>
+</tbody>
+</table></div>
+<p>The details are in the <a href="manual-installation.html#s2-4">NAS section of the manual</a>.</p>
+        <nav class="man-pager" aria-label="Guides">
+          <a class="man-prev" rel="prev" href="install-odoo-vps-docker.html"><small>Previous</small>Install Odoo on a VPS with Docker</a>
+<a class="man-next" rel="next" href="odoo-backup-s3.html"><small>Next</small>Odoo backup to S3</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Odoo hosting</span></span>
+          </a>
+          <p class="mt-2">A self-hosted alternative to Odoo.sh: your server, your data, your backups.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="comparison.html">Comparison</a></li>
+            <li><a href="install.html">Get started</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manual.html">Online manual</a></li>
+            <li><a href="../manuali/Forgia-Manual-EN.pdf">PDF manual</a></li>
+            <li><a href="install.html#api">API overview</a></li>
+            <li><a href="videos.html">Video tutorial</a></li>
+            <li><a href="license.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Source code on GitHub</a></li>
+            <li><a href="install.html#sicurezza">Security checklist</a></li>
+            <li><a href="register.html">Register for updates</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Note</h4>
+          <p class="note">Forgia is an independent project. Odoo is a registered trademark of Odoo S.A. This site is not affiliated with Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Built with Docker and Odoo.</span></p>
+        <p><span>Languages</span> · <a href="../odoo-nas-synology.html" lang="it" hreflang="it">IT</a> · <a href="odoo-synology-nas.html" lang="en" hreflang="en" aria-current="true">EN</a> · <a href="../fr/odoo-nas-synology.html" lang="fr" hreflang="fr">FR</a> · <a href="../es/odoo-nas-synology.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

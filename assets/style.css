@@ -1323,3 +1323,9 @@ code, pre, kbd { font-family: var(--font-mono); }
   .man-toc ul { columns: 1; }
   .man-table td { min-width: 130px; }
 }
+
+/* ---------------- guides ---------------- */
+
+.man-card > p { margin-bottom: 14px; color: var(--ink-soft); }
+.guide-more { color: var(--accent-dark); font-weight: 600; }
+.guide-more:hover { text-decoration: underline; }

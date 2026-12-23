@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installer Odoo sur un VPS avec Docker : guide complet</title>
+  <meta name="description" content="Installer Odoo 19 sur un VPS Ubuntu avec Docker Compose, PostgreSQL et HTTPS automatique : prérequis, fichiers prêts, commandes testées, erreurs courantes.">
+    <link rel="canonical" href="https://forgiash.com/fr/installer-odoo-vps-docker.html">
+  <link rel="alternate" hreflang="it" href="https://forgiash.com/installare-odoo-vps-docker.html">
+  <link rel="alternate" hreflang="en" href="https://forgiash.com/en/install-odoo-vps-docker.html">
+  <link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/installer-odoo-vps-docker.html">
+  <link rel="alternate" hreflang="es" href="https://forgiash.com/es/instalar-odoo-vps-docker.html">
+  <link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/install-odoo-vps-docker.html">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Forgia">
+  <meta name="keywords" content="installer Odoo VPS, Odoo Docker, Odoo docker compose, Odoo 19 Ubuntu, Odoo HTTPS">
+  <meta property="og:site_name" content="Forgia">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Installer Odoo sur un VPS avec Docker : guide complet">
+  <meta property="og:description" content="Installer Odoo 19 sur un VPS Ubuntu avec Docker Compose, PostgreSQL et HTTPS automatique : prérequis, fichiers prêts, commandes testées, erreurs courantes.">
+  <meta property="og:url" content="https://forgiash.com/fr/installer-odoo-vps-docker.html">
+  <meta property="og:image" content="https://forgiash.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hébergement Odoo auto-hébergé · alternative à Odoo.sh">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Installer Odoo sur un VPS avec Docker : guide complet">
+  <meta name="twitter:description" content="Installer Odoo 19 sur un VPS Ubuntu avec Docker Compose, PostgreSQL et HTTPS automatique : prérequis, fichiers prêts, commandes testées, erreurs courantes.">
+  <meta name="twitter:image" content="https://forgiash.com/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://forgiash.com/#website",
+    "name": "Forgia",
+    "url": "https://forgiash.com/",
+    "inLanguage": "fr",
+    "description": "Forgia est l'alternative open source et 100 % gratuite à Odoo.sh : code source sur GitHub, instances Odoo en Docker, production, staging et développement, sauvegardes, lien de démonstration public et API REST. Sur votre serveur ou NAS."
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://forgiash.com/fr/installer-odoo-vps-docker.html#webpage",
+    "url": "https://forgiash.com/fr/installer-odoo-vps-docker.html",
+    "name": "Installer Odoo sur un VPS avec Docker : guide complet",
+    "description": "Installer Odoo 19 sur un VPS Ubuntu avec Docker Compose, PostgreSQL et HTTPS automatique : prérequis, fichiers prêts, commandes testées, erreurs courantes.",
+    "inLanguage": "fr",
+    "isPartOf": {
+      "@id": "https://forgiash.com/#website"
+    },
+    "breadcrumb": {
+      "@id": "https://forgiash.com/fr/installer-odoo-vps-docker.html#breadcrumb"
+    },
+    "about": {
+      "@id": "https://forgiash.com/#software"
+    },
+    "headline": "Installer Odoo sur un VPS avec Docker",
+    "image": "https://forgiash.com/assets/og-image.png",
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "author": {
+      "@type": "Organization",
+      "name": "Forgia",
+      "url": "https://forgiash.com/"
+    }
+  }
+    </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://forgiash.com/fr/installer-odoo-vps-docker.html#breadcrumb",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Accueil",
+        "item": "https://forgiash.com/fr/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Guides",
+        "item": "https://forgiash.com/fr/guides.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Installer Odoo sur un VPS avec Docker",
+        "item": "https://forgiash.com/fr/installer-odoo-vps-docker.html"
+      }
+    ]
+  }
+    </script>
+  <meta name="theme-color" content="#ff4a1c">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Forgia - home">
+        <img src="../assets/logo.svg" alt="" width="34" height="34">
+        <span>
+          <span class="brand-name">Forgia</span>
+          <span class="brand-tag">Hébergement Odoo</span>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation">
+        <a href="index.html">Accueil</a>
+        <a href="fonctionnalites.html">Fonctionnalités</a>
+        <a href="comparaison.html">Comparaison</a>
+        <a href="installation.html">Installation</a>
+        <a href="manuel.html">Manuel</a>
+        <a href="videos.html">Vidéos</a>
+        <a href="licence.html">Licence</a>
+        <a href="inscription.html">S'inscrire</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Langue">
+          <a class="lang-btn" href="../installare-odoo-vps-docker.html" lang="it" hreflang="it">IT</a>
+          <a class="lang-btn" href="../en/install-odoo-vps-docker.html" lang="en" hreflang="en">EN</a>
+          <a class="lang-btn is-active" href="installer-odoo-vps-docker.html" lang="fr" hreflang="fr" aria-current="true">FR</a>
+          <a class="lang-btn" href="../es/instalar-odoo-vps-docker.html" lang="es" hreflang="es">ES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Ouvrir le menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-compact">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Accueil</a><span>/</span><a href="guides.html">Guides</a><span>/</span><span>Installer Odoo sur un VPS avec Docker</span></div>
+        <span class="kicker">Guide · Mis à jour le <time datetime="2026-12-23">23 décembre 2026</time></span>
+        <h1>Installer Odoo sur un VPS avec Docker.</h1>
+        <p>D'un VPS vide à Odoo 19 avec PostgreSQL et HTTPS. D'abord à la main avec Docker Compose, puis avec Forgia s'il vous faut aussi du staging, des déploiements depuis GitHub et des sauvegardes.</p>
+        <div class="page-hero-actions">
+          <a class="btn btn-primary" href="installation.html#installa">Installer Forgia</a>
+          <a class="btn btn-ghost" href="comparaison.html">Comparer avec Odoo.sh</a>
+        </div>
+      </div>
+    </section>
+    <div class="wrap man-layout">
+      <nav class="man-side" aria-label="Guides">
+        <a class="man-side-title" href="guides.html">Tous les guides</a>
+        <ul>
+<li><a href="installer-odoo-vps-docker.html" aria-current="page">Installer Odoo sur un VPS avec Docker</a></li>
+<li><a href="odoo-nas-synology.html">Odoo sur un NAS Synology</a></li>
+<li><a href="sauvegarde-odoo-s3.html">Sauvegarder Odoo sur S3</a></li>
+<li><a href="passer-odoo-sh-a-son-serveur.html">Passer d'Odoo.sh à son propre serveur</a></li>
+<li><a href="prix-odoo-sh.html">Combien coûte Odoo.sh</a></li>
+        </ul>
+      </nav>
+      <article class="man-text">
+        <nav class="man-toc" aria-label="Sur cette page">
+          <strong>Sur cette page</strong>
+          <ul>
+<li><a href="#s1">Ce qu'il faut</a></li>
+<li><a href="#s2">Méthode 1 : Docker Compose à la main</a></li>
+<li><a href="#s3">Méthode 2 : Forgia, en une commande</a></li>
+<li><a href="#s4">En cas de problème</a></li>
+<li><a href="#s5">Avant de vous en servir vraiment</a></li>
+          </ul>
+        </nav>
+<h2 id="s1">Ce qu'il faut</h2>
+<ul>
+<li>Un VPS sous Ubuntu 24.04, un accès root et une IP publique. Pour une seule instance, partez de 2 CPU, 4 Go de RAM et 40 Go de disque ; 4 CPU, 8 Go et 80 Go sont confortables.</li>
+<li>Un nom de domaine, par exemple <code>odoo.votredomaine.com</code>, avec un enregistrement DNS de type A vers l'IP du VPS. Créez-le d'abord : le certificat HTTPS en a besoin.</li>
+<li>Les ports 22, 80 et 443 ouverts, y compris dans le pare-feu du panneau de votre hébergeur s'il en a un.</li>
+</ul>
+<div class="man-box man-note"><strong>Community ou Enterprise ?</strong><p>L'image Docker officielle contient Odoo Community, qui est gratuit. Les modules Enterprise demandent un abonnement Odoo, même sur votre serveur.</p></div>
+<h2 id="s2">Méthode 1 : Docker Compose à la main</h2>
+<p>Elle convient à une seule instance que vous gérez vous-même. Elle utilise les images officielles d'Odoo et de PostgreSQL, plus Caddy, qui obtient et renouvelle seul le certificat HTTPS.</p>
+<h3>1. Installez Docker</h3>
+<div class="code-wrap"><pre class="code" id="code1"><code>ssh root@IP-DU-VPS
+apt update &amp;&amp; apt -y upgrade
+curl -fsSL https://get.docker.com | sh
+docker compose version</code></pre><button class="copy-btn" type="button" data-copy="#code1" data-copied="Copié" data-copy-fail="Appuyez sur Ctrl+C">Copier</button></div>
+<h3>2. Préparez le dossier et le mot de passe de la base</h3>
+<div class="code-wrap"><pre class="code" id="code2"><code>mkdir -p /opt/odoo/addons &amp;&amp; cd /opt/odoo
+echo "DB_PASSWORD=$(openssl rand -hex 24)" &gt; .env
+chmod 600 .env</code></pre><button class="copy-btn" type="button" data-copy="#code2" data-copied="Copié" data-copy-fail="Appuyez sur Ctrl+C">Copier</button></div>
+<p>Le fichier <code>.env</code> contient un mot de passe aléatoire : ne le mettez pas dans un dépôt public. Vos modules vont dans le dossier <code>addons</code>.</p>
+<h3>3. Créez compose.yaml</h3>
+<p>Enregistrez ce texte dans <code>/opt/odoo/compose.yaml</code>. <code>entreprise</code> est le nom de la base : si vous le changez, changez-le dans toutes les commandes.</p>
+<div class="code-wrap"><pre class="code" id="code3"><code>services:
+  odoo:
+    image: odoo:19.0
+    command: odoo --proxy-mode --no-database-list -d entreprise
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+
+volumes:
+  odoo-data:
+  db-data:
+  caddy-data:</code></pre><button class="copy-btn" type="button" data-copy="#code3" data-copied="Copié" data-copy-fail="Appuyez sur Ctrl+C">Copier</button></div>
+<p>Odoo et PostgreSQL ne publient aucun port : depuis Internet, on n'atteint que Caddy. L'option <code>--no-database-list</code> désactive la page qui permet de créer, télécharger et supprimer les bases.</p>
+<h3>4. Créez le Caddyfile</h3>
+<p>Dans le même dossier, un fichier nommé <code>Caddyfile</code> avec votre domaine :</p>
+<div class="code-wrap"><pre class="code" id="code4"><code>odoo.votredomaine.com {
+    encode gzip
+    reverse_proxy odoo:8069
+}</code></pre><button class="copy-btn" type="button" data-copy="#code4" data-copied="Copié" data-copy-fail="Appuyez sur Ctrl+C">Copier</button></div>
+<h3>5. Créez la base et démarrez</h3>
+<p>Écrivez un vrai mot de passe à la place de <code>UN-LONG-MOT-DE-PASSE</code>. Ainsi, l'utilisateur <code>admin</code> n'est jamais en ligne avec le mot de passe par défaut.</p>
+<div class="code-wrap"><pre class="code" id="code5"><code>docker compose up -d db
+sleep 10
+docker compose run --rm odoo odoo -d entreprise -i base --without-demo=all --stop-after-init
+echo "env.ref('base.user_admin').password = 'UN-LONG-MOT-DE-PASSE'; env.cr.commit()" \
+  | docker compose run --rm -T odoo odoo shell -d entreprise --no-http
+docker compose up -d
+docker compose logs -f odoo</code></pre><button class="copy-btn" type="button" data-copy="#code5" data-copied="Copié" data-copy-fail="Appuyez sur Ctrl+C">Copier</button></div>
+<p>Ouvrez <code>https://odoo.votredomaine.com</code> et connectez-vous en tant que <code>admin</code>. Les langues s'ajoutent dans les Paramètres d'Odoo, les applications depuis le menu Applications.</p>
+<div class="man-box man-warn"><strong>Le pare-feu d'Ubuntu ne suffit pas</strong><p>Docker ouvre les ports que vous publiez même si ufw les bloque. C'est pourquoi le fichier ne publie que 80 et 443 : n'ajoutez pas <code>ports</code> à <code>db</code>.</p></div>
+<h2 id="s3">Méthode 2 : Forgia, en une commande</h2>
+<p>La méthode manuelle vous laisse les environnements de test, les déploiements, les sauvegardes et les mises à jour. <a href="index.html">Forgia</a> est gratuit et open source et les gère depuis une console web, avec un flux proche de celui d'Odoo.sh. Sur un VPS neuf :</p>
+<div class="code-wrap"><pre class="code" id="code6"><code>ssh root@IP-DU-VPS
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
+sh install-vps.sh vous@email.com</code></pre><button class="copy-btn" type="button" data-copy="#code6" data-copied="Copié" data-copy-fail="Appuyez sur Ctrl+C">Copier</button></div>
+<p>Le script installe Docker s'il manque, prépare PostgreSQL, HTTPS et le pare-feu, puis affiche l'adresse de la console et le jeton de connexion. Sans domaine, il utilise un nom sslip.io avec l'IP du VPS, toujours en HTTPS. Dans la console, cliquez ensuite sur <b>Nouveau projet</b>, choisissez la version d'Odoo de 16.0 à 20.0 et, si vous voulez, un dépôt GitHub.</p>
+<div class="man-box man-warn"><strong>Utilisez un VPS dédié</strong><p>Pour libérer les ports 80 et 443, le script peut arrêter Apache, nginx ou des conteneurs déjà présents. Ne le lancez pas sur le VPS de la méthode 1 sans avoir lu le <a href="manuel-installation.html#s2-1">chapitre sur l'installation</a>.</p></div>
+<div class="man-table" tabindex="0"><table>
+<thead><tr><th scope="col">Quoi</th><th scope="col">Compose à la main</th><th scope="col">Forgia</th></tr></thead>
+<tbody>
+<tr><td>Odoo et PostgreSQL</td><td>Oui</td><td>Oui</td></tr>
+<tr><td>HTTPS</td><td>Avec Caddy</td><td>Automatique</td></tr>
+<tr><td>Plusieurs instances sur le même VPS</td><td>À configurer</td><td>Depuis la console</td></tr>
+<tr><td>Staging avec copie neutralisée des données</td><td>À la main</td><td>Depuis la console</td></tr>
+<tr><td>Déploiement à chaque push sur GitHub</td><td>Non</td><td>Oui</td></tr>
+<tr><td>Sauvegardes et copies externes</td><td>Avec un script</td><td>Depuis la console</td></tr>
+</tbody>
+</table></div>
+<h2 id="s4">En cas de problème</h2>
+<ul>
+<li><b>Le certificat n'arrive pas.</b> Le DNS ne pointe pas encore vers le VPS, ou le port 80 est fermé. Regardez <code>docker compose logs caddy</code>.</li>
+<li><b>Erreur de mot de passe vers la base.</b> PostgreSQL n'utilise le mot de passe que la première fois, quand il crée le volume. Si vous avez modifié <code>.env</code> ensuite, remettez l'ancien.</li>
+<li><b>Le VPS se bloque pendant l'installation des applications.</b> C'est presque toujours la RAM : 2 Go ne suffisent pas.</li>
+<li><b>Votre module n'apparaît pas.</b> Il doit être dans <code>addons</code> ; redémarrez ensuite Odoo et mettez à jour la liste des applications en mode développeur.</li>
+</ul>
+<h2 id="s5">Avant de vous en servir vraiment</h2>
+<p>Avec Odoo sur votre serveur, les mises à jour et les sauvegardes sont à votre charge. L'étape suivante est <a href="sauvegarde-odoo-s3.html">la sauvegarde sur S3</a> : faites-la avant de saisir de vraies données.</p>
+        <nav class="man-pager" aria-label="Guides">
+          <a class="man-next" rel="next" href="odoo-nas-synology.html"><small>Suivant</small>Odoo sur un NAS Synology</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" aria-label="Forgia - home">
+            <img src="../assets/logo.svg" alt="" width="34" height="34">
+            <span><span class="brand-name">Forgia</span><span class="brand-tag">Hébergement Odoo</span></span>
+          </a>
+          <p class="mt-2">Une alternative auto-hébergée à Odoo.sh : votre serveur, vos données, vos sauvegardes.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Produit</h4>
+          <ul>
+            <li><a href="fonctionnalites.html">Fonctionnalités</a></li>
+            <li><a href="comparaison.html">Comparaison</a></li>
+            <li><a href="installation.html">Installation</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Ressources</h4>
+          <ul>
+            <li><a href="guides.html">Guides</a></li>
+            <li><a href="manuel.html">Manuel en ligne</a></li>
+            <li><a href="../manuali/Forgia-Manuel-FR.pdf">Manuel PDF</a></li>
+            <li><a href="installation.html#api">Aperçu de l'API</a></li>
+            <li><a href="videos.html">Tutoriel vidéo</a></li>
+            <li><a href="licence.html">Licence</a></li>
+            <li><a href="https://github.com/Forgiash/Forgia" target="_blank" rel="noopener">Code source sur GitHub</a></li>
+            <li><a href="installation.html#sicurezza">Liste de sécurité</a></li>
+            <li><a href="inscription.html">S'inscrire aux mises à jour</a></li>
+            <li><a href="confidentialite.html">Confidentialité</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Remarque</h4>
+          <p class="note">Forgia est un projet indépendant. Odoo est une marque déposée d'Odoo S.A. Ce site n'est pas affilié à Odoo S.A.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Forgia. <span>Construit avec Docker et Odoo.</span></p>
+        <p><span>Langues</span> · <a href="../installare-odoo-vps-docker.html" lang="it" hreflang="it">IT</a> · <a href="../en/install-odoo-vps-docker.html" lang="en" hreflang="en">EN</a> · <a href="installer-odoo-vps-docker.html" lang="fr" hreflang="fr" aria-current="true">FR</a> · <a href="../es/instalar-odoo-vps-docker.html" lang="es" hreflang="es">ES</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

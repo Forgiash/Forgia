@@ -1,0 +1,7 @@
+docker compose up -d db
+sleep 10
+docker compose run --rm odoo odoo -d azienda -i base --without-demo=all --stop-after-init
+echo "env.ref('base.user_admin').password = 'UNA-PASSWORD-LUNGA'; env.cr.commit()" \
+  | docker compose run --rm -T odoo odoo shell -d azienda --no-http
+docker compose up -d
+docker compose logs -f odoo

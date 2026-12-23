@@ -1,0 +1,7 @@
+ssh tuoutente@IP-DEL-NAS
+cd /volume1/docker
+mkdir -p forgia-backend
+curl -L https://github.com/Forgiash/Forgia/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/video' -C forgia-backend
+cd forgia-backend
+sudo sh install-nas.sh

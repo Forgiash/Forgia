@@ -1,0 +1,4 @@
+odoo.tuodominio.it {
+    encode gzip
+    reverse_proxy odoo:8069
+}

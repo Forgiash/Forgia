@@ -31,6 +31,7 @@ ROOT = TOOLS.parent
 SRC = ROOT / "src"
 I18N = TOOLS / "i18n"
 sys.path.insert(0, str(TOOLS))
+import guide  # noqa: E402
 import manual  # noqa: E402
 import seo  # noqa: E402
 
@@ -64,7 +65,13 @@ for _key, _slugs in manual.SLUGS.items():
     for _lang in LANGS:
         SLUGS[_lang][_key] = _slugs[_lang] + ".html"
         seo.META[_lang]["pages"][_key] = manual.seo_entry(_key, _lang)
-ALL_PAGES = list(SRC_PAGES.values()) + manual.PAGES
+# the how-to guides (tools/guide.py), framed by src/manuale.html too
+for _key, _slugs in guide.SLUGS.items():
+    LINK_PAGES[_slugs["it"] + ".html"] = _key
+    for _lang in LANGS:
+        SLUGS[_lang][_key] = _slugs[_lang] + ".html"
+        seo.META[_lang]["pages"][_key] = guide.seo_entry(_key, _lang)
+ALL_PAGES = list(SRC_PAGES.values()) + guide.PAGES + manual.PAGES
 
 MANUALS = {
     "it": "Forgia-Manuale-IT.pdf",
@@ -352,6 +359,9 @@ def seo_block(page: str, lang: str) -> str:
         if pm.get("type") == "TechArticle":
             web_page["headline"] = pm["nav"]
             web_page["image"] = seo.OG_IMAGE
+        if "date" in pm:
+            web_page["datePublished"] = web_page["dateModified"] = pm["date"]
+            web_page["author"] = {"@type": "Organization", "name": "Forgia", "url": seo.SITE + "/"}
         lines.append("  " + json_ld_script(web_page).replace("\n", "\n  "))
         trail = [("index", meta["home_name"])]
         if "parent" in pm:
@@ -788,7 +798,10 @@ def translate_examples(s: str, lang: str) -> str:
 
 def build_page(page: str, lang: str) -> str:
     is_manual = page in manual.SLUGS
-    s = (SRC / ("manuale.html" if is_manual else page + ".html")).read_text(encoding="utf-8")
+    is_guide = page in guide.SLUGS
+    s = (SRC / ("manuale.html" if is_manual or is_guide else page + ".html")).read_text(encoding="utf-8")
+    if is_guide:
+        s = s.replace(' aria-current="page"', "", 1)  # the frame marks "Manual" in the menu
 
     # html language
     s = s.replace('<html lang="it" data-lang="it">', f'<html lang="{lang}">', 1)
@@ -822,6 +835,10 @@ def build_page(page: str, lang: str) -> str:
         install = rewrite_url("installazione.html#installa", lang)
         pdf = rewrite_url("manuali/Forgia-Manuale-IT.pdf", lang)
         s = s.replace("<!--MANUAL-->", manual.body(page, lang, home, install, pdf, COPY_LABELS[lang]))
+    if is_guide:
+        s = s.replace("<!--MANUAL-->", guide.body(
+            page, lang, lambda key: rel_href(lang, page, lang, key), lambda text: translate_examples(text, lang),
+            COPY_LABELS[lang], seo.META[lang]["home_name"]))
     pm = seo.META[lang]["pages"][page]
     s = re.sub(r"<title>.*?</title>", lambda _: f"<title>{esc_text(pm['title'])}</title>", s, count=1, flags=re.S)
     s = re.sub(

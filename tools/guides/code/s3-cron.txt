@@ -1,0 +1,3 @@
+chmod 700 /opt/odoo/backup-odoo.sh
+/opt/odoo/backup-odoo.sh && rclone ls s3odoo:NOME-BUCKET/odoo
+( crontab -l 2>/dev/null; echo "0 3 * * * /opt/odoo/backup-odoo.sh >> /var/log/backup-odoo.log 2>&1" ) | crontab -

@@ -1,0 +1,5 @@
+apt install -y rclone
+rclone config create s3odoo s3 provider=Other \
+  endpoint=https://ENDPOINT-S3 region=REGIONE \
+  access_key_id=ACCESS-KEY secret_access_key=SECRET-KEY
+rclone lsf s3odoo:NOME-BUCKET && echo OK
