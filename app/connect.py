@@ -49,14 +49,14 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, object_session
 
 from . import names, odoo
 from .auth import Actor, audit, current_actor, need
 from .config import settings
 from .db import SessionLocal, get_session
-from .models import Branch, utcnow
+from .models import Branch, Build, utcnow
 from .runtime import get_runtime
 
 log = logging.getLogger("forgia")
@@ -308,7 +308,7 @@ _warm_slots = None               # asyncio.Semaphore: at most two `odoo shell` a
 
 def _build_key(b: Branch) -> str:
     """Changes at every build: a new build can recreate the database (staging refresh, development)."""
-    return str(b.builds[0].id) if b.builds else "0"
+    return str(object_session(b).scalar(select(func.max(Build.id)).where(Build.branch_id == b.id)) or 0)
 
 
 def _env(want: str) -> dict:

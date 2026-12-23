@@ -4,6 +4,20 @@
 
 Numéros de version : le troisième chiffre change pour les corrections, le deuxième pour les nouvelles fonctions, le premier pour les changements qui demandent une intervention lors de la mise à jour.
 
+## 1.1.3 - 2026-12-23
+
+**Console plus légère et enregistrements fiables**
+
+### Corrections
+
+- **Mémoire du serveur** : avec la console ouverte, Forgia relisait en permanence les logs complets de tous les builds et, avec un long historique, pouvait épuiser la mémoire du serveur. Elle ne lit plus que le dernier build de chaque branche.
+- **Enregistrements** : si la base de données de Forgia est occupée, l'enregistrement attend jusqu'à 15 secondes au lieu de 5. Si cela ne suffit pas, la console en explique la raison au lieu d'afficher seulement 500.
+- **Base de données bloquée** : un enregistrement échoué ne bloque plus les requêtes suivantes.
+
+### Mise à jour
+
+Mise à jour recommandée à tous. Elle ne demande aucun changement de réglage.
+
 ## 1.1.2 - 2026-12-22
 
 **Première version numérotée de Forgia**

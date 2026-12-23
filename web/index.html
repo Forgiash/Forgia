@@ -417,7 +417,7 @@ const SRVX={"indirizzo email non valido":["invalid email address","dirección de
   "la riserva non e' stata installata dalla console: aggiornala da installa-riserva.cmd":["the standby was not installed from the console: update it with installa-riserva.cmd", "la reserva no se instaló desde la consola: actualízala con installa-riserva.cmd", "le secours n'a pas été installé depuis la console : mettez-le à jour avec installa-riserva.cmd"],"intervallo non valido":["invalid interval", "intervalo no válido", "intervalle non valide"],
   "Riavvio sul server di riserva promosso":["Restart on the promoted standby server", "Reinicio en el servidor de reserva promovido", "Redémarrage sur le serveur de secours promu"],
   "Postgres non e' pronto per la replica (wal_level=minimal)":["Postgres is not ready for replication (wal_level=minimal)", "Postgres no está listo para la réplica (wal_level=minimal)", "Postgres n'est pas prêt pour la réplication (wal_level=minimal)"],
-  "nome già in uso":["name already in use", "nombre ya en uso", "nom déjà utilisé"],"per eliminare il progetto scrivi esattamente il suo nome":["to delete the project, type its exact name", "para eliminar el proyecto escribe exactamente su nombre", "pour supprimer le projet, saisissez exactement son nom"],
+  "il database di Forgia è occupato: riprova tra qualche secondo":["Forgia's database is busy: try again in a few seconds", "la base de datos de Forgia está ocupada: vuelve a intentarlo en unos segundos", "la base de données de Forgia est occupée : réessayez dans quelques secondes"],"nome già in uso":["name already in use", "nombre ya en uso", "nom déjà utilisé"],"per eliminare il progetto scrivi esattamente il suo nome":["to delete the project, type its exact name", "para eliminar el proyecto escribe exactamente su nombre", "pour supprimer le projet, saisissez exactement son nom"],
   "branch già presente":["branch already exists", "el branch ya existe", "la branche existe déjà"],"la produzione non si sposta: unisci il branch con /merge":["production cannot be moved: merge the branch with /merge", "producción no se mueve: fusiona el branch con /merge", "la production ne se déplace pas : fusionnez la branche avec /merge"],
   "la produzione non si sposta: usa \"Porta in produzione\"":["production cannot be moved: use \"Deploy to production\"", "producción no se mueve: usa \"Pasar a producción\"", "la production ne se déplace pas : utilisez « Mettre en production »"],
   "il branch di produzione non si elimina":["the production branch cannot be deleted", "el branch de producción no se elimina", "la branche de production ne se supprime pas"],"il nome e' gia' questo":["the branch already has this name", "el branch ya tiene este nombre", "la branche porte déjà ce nom"],
@@ -502,7 +502,20 @@ const pRole=(p=proj())=>isAdm()?'admin':p?.my_role||'';
 const pAdm=p=>pRole(p)==='admin';
 const canSt=(st,p=proj())=>{const r=pRole(p);return r==='admin'||(r==='tester'&&st!=='prod')||(r==='developer'&&st==='dev')};
 /* release notes shown by the version number in the top bar, newest first: same text as the CHANGELOG files */
-const NEWS=[{v:'1.1.2',d:'2026-12-22',
+const NEWS=[{v:'1.1.3',d:'2026-12-23',
+  t:tr("Console più leggera e salvataggi affidabili",
+    "Lighter console and reliable saving",
+    "Consola más ligera y guardado fiable",
+    "Console plus légère et enregistrements fiables"),
+  news:tr(["**Memoria del server**: con la console aperta Forgia rileggeva di continuo i log completi di tutte le build e, con uno storico lungo, poteva esaurire la memoria del server. Ora legge solo l'ultima build di ogni branch.", "**Salvataggi**: se il database di Forgia è occupato, il salvataggio aspetta fino a 15 secondi invece di 5. Se non basta, la console spiega il motivo al posto di mostrare solo 500.", "**Database bloccato**: un salvataggio non riuscito non blocca più le richieste successive."],
+    ["**Server memory**: with the console open, Forgia kept re-reading the full logs of every build and, with a long history, could use up the server's memory. It now reads only the latest build of each branch.", "**Saving**: if Forgia's database is busy, saving waits up to 15 seconds instead of 5. If that is not enough, the console explains why instead of showing only 500.", "**Locked database**: a failed save no longer blocks the requests that follow."],
+    ["**Memoria del servidor**: con la consola abierta, Forgia releía continuamente los logs completos de todas las builds y, con un historial largo, podía agotar la memoria del servidor. Ahora solo lee la última build de cada branch.", "**Guardado**: si la base de datos de Forgia está ocupada, el guardado espera hasta 15 segundos en lugar de 5. Si no basta, la consola explica el motivo en vez de mostrar solo 500.", "**Base de datos bloqueada**: un guardado fallido ya no bloquea las solicitudes siguientes."],
+    ["**Mémoire du serveur** : avec la console ouverte, Forgia relisait en permanence les logs complets de tous les builds et, avec un long historique, pouvait épuiser la mémoire du serveur. Elle ne lit plus que le dernier build de chaque branche.", "**Enregistrements** : si la base de données de Forgia est occupée, l'enregistrement attend jusqu'à 15 secondes au lieu de 5. Si cela ne suffit pas, la console en explique la raison au lieu d'afficher seulement 500.", "**Base de données bloquée** : un enregistrement échoué ne bloque plus les requêtes suivantes."]),
+  up:tr("Aggiornamento consigliato a tutti. Chi aggiorna non deve cambiare nessuna impostazione.",
+    "Recommended for everyone. Upgrading requires no settings changes.",
+    "Actualización recomendada para todos. Al actualizar no hay que cambiar ningún ajuste.",
+    "Mise à jour recommandée à tous. Elle ne demande aucun changement de réglage.")},
+ {v:'1.1.2',d:'2026-12-22',
   t:tr("Prima versione numerata di Forgia",
     "First numbered release of Forgia",
     "Primera versión numerada de Forgia",
@@ -524,7 +537,7 @@ const NEWS=[{v:'1.1.2',d:'2026-12-22',
     "Hasta ahora Forgia no tenía número de versión: la API indicaba siempre 0.1.0. Al actualizar no hay que cambiar ningún ajuste.",
     "Jusqu'ici, Forgia n'avait pas de numéro de version : l'API indiquait toujours 0.1.0. La mise à jour ne demande aucun changement de réglage.")}];
 const verNews=()=>{const li=a=>`<ul>${a.map(x=>`<li>${esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</li>`).join('')}</ul>`;
-  $('#verBody').innerHTML=NEWS.map(n=>`<h3>${esc(n.v)} · ${esc(n.t)}</h3><p class="note">${new Date(n.d+'T12:00').toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})}</p>${li(n.news)}<h4>${esc(n.inc)}</h4>${li(n.has)}<p class="note">${esc(n.up)}</p>`).join('');
+  $('#verBody').innerHTML=NEWS.map(n=>`<h3>${esc(n.v)} · ${esc(n.t)}</h3><p class="note">${new Date(n.d+'T12:00').toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})}</p>${li(n.news)}${n.has?`<h4>${esc(n.inc)}</h4>${li(n.has)}`:''}<p class="note">${esc(n.up)}</p>`).join('');
   $('#verDlg').showModal()};
 $('#verBtn').onclick=verNews;
 function applyMe(){const vb=$('#verBtn');vb.hidden=!ME?.version;vb.textContent=ME?.version?'v'+ME.version:'';const w=$('#who');w.hidden=!ME||DEMO;if(ME)w.textContent=ME.emergency?tr('Token di emergenza','Emergency token','Token de emergencia','Jeton d\'urgence'):ME.username+(isAdm()?' · Admin':'');$('#sysBtn').hidden=!isAdm();asstCheck()}

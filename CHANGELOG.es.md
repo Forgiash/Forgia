@@ -4,6 +4,20 @@
 
 Números de versión: la tercera cifra cambia con las correcciones, la segunda con las funciones nuevas y la primera con los cambios que requieren una intervención al actualizar.
 
+## 1.1.3 - 2026-12-23
+
+**Consola más ligera y guardado fiable**
+
+### Correcciones
+
+- **Memoria del servidor**: con la consola abierta, Forgia releía continuamente los logs completos de todas las builds y, con un historial largo, podía agotar la memoria del servidor. Ahora solo lee la última build de cada branch.
+- **Guardado**: si la base de datos de Forgia está ocupada, el guardado espera hasta 15 segundos en lugar de 5. Si no basta, la consola explica el motivo en vez de mostrar solo 500.
+- **Base de datos bloqueada**: un guardado fallido ya no bloquea las solicitudes siguientes.
+
+### Actualización
+
+Actualización recomendada para todos. Al actualizar no hay que cambiar ningún ajuste.
+
 ## 1.1.2 - 2026-12-22
 
 **Primera versión numerada de Forgia**

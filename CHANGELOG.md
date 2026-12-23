@@ -4,6 +4,20 @@
 
 Version numbers: the third digit changes for fixes, the second for new features, the first for changes that require action when upgrading.
 
+## 1.1.3 - 2026-12-23
+
+**Lighter console and reliable saving**
+
+### Fixes
+
+- **Server memory**: with the console open, Forgia kept re-reading the full logs of every build and, with a long history, could use up the server's memory. It now reads only the latest build of each branch.
+- **Saving**: if Forgia's database is busy, saving waits up to 15 seconds instead of 5. If that is not enough, the console explains why instead of showing only 500.
+- **Locked database**: a failed save no longer blocks the requests that follow.
+
+### Upgrading
+
+Recommended for everyone. Upgrading requires no settings changes.
+
 ## 1.1.2 - 2026-12-22
 
 **First numbered release of Forgia**

@@ -4,6 +4,20 @@
 
 Numeri di versione: la terza cifra cambia per le correzioni, la seconda per le funzioni nuove, la prima per i cambiamenti che richiedono un intervento a chi aggiorna.
 
+## 1.1.3 - 2026-12-23
+
+**Console più leggera e salvataggi affidabili**
+
+### Correzioni
+
+- **Memoria del server**: con la console aperta Forgia rileggeva di continuo i log completi di tutte le build e, con uno storico lungo, poteva esaurire la memoria del server. Ora legge solo l'ultima build di ogni branch.
+- **Salvataggi**: se il database di Forgia è occupato, il salvataggio aspetta fino a 15 secondi invece di 5. Se non basta, la console spiega il motivo al posto di mostrare solo 500.
+- **Database bloccato**: un salvataggio non riuscito non blocca più le richieste successive.
+
+### Aggiornamento
+
+Aggiornamento consigliato a tutti. Chi aggiorna non deve cambiare nessuna impostazione.
+
 ## 1.1.2 - 2026-12-22
 
 **Prima versione numerata di Forgia**

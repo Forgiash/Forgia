@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from . import backups, builder, bus, names
 from .auth import (Actor, audit, current_actor, need, project_role, require_admin, require_token, stage_allowed,
@@ -43,18 +43,22 @@ def branch_out(b: Branch) -> BranchOut:
     out.container = names.container(b.project.name, b.name)   # also the SSH user (app/sshgate.py)
     out.container_status = get_runtime().status(out.container)
     out.public = bool(b.public_token) and b.stage != "prod"
-    out.last_build = BuildOut.model_validate(b.builds[0]) if b.builds else None
+    # not b.builds: the console asks every few seconds, and that would read the whole history with its logs
+    s = object_session(b)
+    last = s.scalar(select(Build).where(Build.branch_id == b.id).order_by(Build.id.desc()).limit(1))
+    upgrades = s.execute(select(Build.id, Build.trigger, Build.status).where(
+        Build.branch_id == b.id, Build.trigger.in_(("upgrade", "upgrade-prod"))).order_by(Build.id.desc())).all()
+    out.last_build = BuildOut.model_validate(last) if last else None
     from . import odoo
     out.effective_version = odoo.branch_version(b.project, b)
     if odoo.pin_active(b):
         out.pinned_until = odoo.pin_until(b)
         out.pin_label = b.pin_image + (f" · Enterprise {b.pin_enterprise}" if b.pin_enterprise else "")
     from . import upgrade
-    out.upgrade_report = next((x.id for x in b.builds if x.trigger in ("upgrade", "upgrade-prod")
-                               and upgrade.report_path(b.project.name, x.id)), None)
-    tried = next((x for x in b.builds if x.trigger == "upgrade"), None)
-    out.upgrade_ready = bool(b.stage == "dev" and b.upgraded_db and tried and b.builds
-                             and tried.status in ("success", "warning") and b.builds[0].status in ("success", "warning")
+    out.upgrade_report = next((x.id for x in upgrades if upgrade.report_path(b.project.name, x.id)), None)
+    tried = next((x for x in upgrades if x.trigger == "upgrade"), None)
+    out.upgrade_ready = bool(b.stage == "dev" and b.upgraded_db and tried and last
+                             and tried.status in ("success", "warning") and last.status in ("success", "warning")
                              and out.effective_version != b.project.odoo_version)
     return out
 

@@ -110,7 +110,8 @@ class Build(Base):
     author: Mapped[str] = mapped_column(String(120), default="")
     trigger: Mapped[str] = mapped_column(String(20), default="manual")  # manual|push|create|restore
     status: Mapped[str] = mapped_column(String(10), default="queued")
-    log: Mapped[str] = mapped_column(Text, default="")
+    # up to some MB each: read only when asked for, not with every list of builds
+    log: Mapped[str] = mapped_column(Text, default="", deferred=True)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
     started_at: Mapped[datetime | None]
     finished_at: Mapped[datetime | None]

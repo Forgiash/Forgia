@@ -5,12 +5,14 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import OperationalError
 
 from . import accounts, api, assistant, backups, builder, connect, dbadmin, ide, mailcatcher, metrics, names, notify, register, sshgate, standby, system, tls, updates, webhooks
 from .config import settings
-from .db import SessionLocal, add_missing_columns, engine
+from .db import SessionLocal, add_missing_columns, engine, is_locked
 from .models import Base
 from .runtime import get_runtime
 from .tasks import spawn
@@ -69,6 +71,17 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Forgia", version=VERSION, lifespan=lifespan,
               description="Hosting gestito per Odoo: progetti, branch, build, backup.")
+
+
+@app.exception_handler(OperationalError)
+async def database_busy(request: Request, e: OperationalError):
+    """Forgia's database still busy after the wait: say so, instead of a bare 500."""
+    if not is_locked(e):
+        raise e
+    log.error("database occupato: %s %s non riuscita", request.method, request.url.path)
+    return JSONResponse({"detail": "il database di Forgia è occupato: riprova tra qualche secondo"}, 503)
+
+
 @app.get("/api/tls/ca.crt", include_in_schema=False)
 def forgia_ca():
     """Forgia's private certificate authority, public on purpose: installing it removes the warning."""

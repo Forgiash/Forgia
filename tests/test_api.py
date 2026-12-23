@@ -3372,3 +3372,60 @@ def test_version_and_release_notes(c):
     for name in ("CHANGELOG.md", "CHANGELOG.it.md", "CHANGELOG.es.md", "CHANGELOG.fr.md"):
         log = (root / name).read_text(encoding="utf-8")
         assert re.search(r"^## (\S+) - ", log, re.M).group(1) == VERSION, name
+
+
+def test_save_while_the_database_is_busy(c, monkeypatch):
+    """Turning the backups off while something else reads the database: the save waits for it; if the wait
+    is not enough it says so, and the refused save leaves no lock behind (it used to block every request)."""
+    import sqlite3
+    import threading
+
+    from app import db
+    p = c.post("/api/projects", headers=H, json={"name": "busy-db", "odoo_version": "19.0"}).json()
+    wait_build(c, c.get(f"/api/branches/{p['branches'][0]['id']}/builds", headers=H).json()[0]["id"])
+    url, body = f"/api/projects/{p['id']}", {"backup_frequency": "off", "backup_keep_days": 3, "offsite": []}
+
+    def reader():
+        x = sqlite3.connect(f"{TMP}/forgia.db", isolation_level=None, check_same_thread=False)
+        x.execute("begin")
+        x.execute("select count(*) from projects").fetchall()
+        return x
+
+    x = reader()     # longer than SQLite's own 5 seconds
+    timer = threading.Timer(6, x.close)
+    timer.start()
+    r = c.patch(url, headers=H, json=body)
+    timer.join()
+    assert r.status_code == 200 and r.json()["backup_frequency"] == "off", r.text
+    assert c.get(url, headers=H).json()["backup_frequency"] == "off"
+
+    monkeypatch.setitem(db._args, "timeout", 0.2)
+    from sqlalchemy import create_engine, event
+    short = create_engine(db.settings.database_url, connect_args=db._args)
+    event.listen(short, "checkin", db._no_open_transaction)
+    old = db.engine
+    db.SessionLocal.configure(bind=short)
+    try:
+        x = reader()
+        r = c.patch(url, headers=H, json={"backup_frequency": "daily"})
+        assert r.status_code == 503 and "occupato" in r.json()["detail"], r.text
+        x.close()
+        for _ in range(3):
+            r = c.get(url, headers=H)
+            assert r.status_code == 200 and r.json()["backup_frequency"] == "off", r.text
+        assert c.patch(url, headers=H, json={"backup_frequency": "daily"}).json()["backup_frequency"] == "daily"
+    finally:
+        db.SessionLocal.configure(bind=old)
+        short.dispose()
+
+
+def test_project_list_does_not_read_the_logs(c):
+    """The console asks for the projects every few seconds: the logs of the old builds stay on disk."""
+    from sqlalchemy import event
+
+    from app.db import engine
+    seen = []
+    event.listen(engine, "before_cursor_execute", lambda *a: seen.append(a[2]))
+    assert c.get("/api/projects", headers=H).status_code == 200
+    q = [x for x in seen if "FROM builds" in x]
+    assert q and not any("builds.log" in x for x in q)

@@ -2,7 +2,7 @@
 
 [Italiano](README.it.md) · [English](README.md) · **Español** · [Français](README.fr.md)
 
-**Versión actual: 1.1.2** · [Novedades](CHANGELOG.es.md) · [Releases](https://github.com/Forgiash/Forgia/releases)
+**Versión actual: 1.1.3** · [Novedades](CHANGELOG.es.md) · [Releases](https://github.com/Forgiash/Forgia/releases)
 
 Backend de una plataforma al estilo de Odoo.sh / EasyInstance: crea instancias de Odoo en
 contenedores Docker, las conecta a un repositorio de GitHub, las reconstruye en cada push, gestiona
