@@ -55,7 +55,7 @@ forgia-site/
 │       ├── ep11-api-automation.mp4  Tutorial Ep. 11 (inglese, 1:41, 3,9 MB)
 │       ├── ep11-poster.jpg                Anteprima del player Ep. 11 (1600×900)
 │       ├── ep11-api-automation.{it,en,fr,es}.vtt  Sottotitoli selezionabili Ep. 11 (WebVTT)
-│       ├── ep12-forgia-vs-odoosh.mp4  Tutorial Ep. 12 (inglese, 1:58, 14,0 MB)
+│       ├── ep12-forgia-vs-odoosh.mp4  Tutorial Ep. 12 (inglese, 1:56, 14,1 MB)
 │       ├── ep12-poster.jpg                Anteprima del player Ep. 12 (1600×900)
 │       ├── ep12-forgia-vs-odoosh.{it,en,fr,es}.vtt  Sottotitoli selezionabili Ep. 12 (WebVTT)
 │       ├── ep13-custom-domains-https.mp4  Tutorial Ep. 13 (inglese, 1:58, 4,4 MB)
