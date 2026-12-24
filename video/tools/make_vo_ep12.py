@@ -17,7 +17,7 @@ RATE = "+3%"
 
 SCENES: dict[str, list[str]] = {
     "title": [
-        "In this final episode: Forgia compared with Odoo.sh, honestly.",
+        "In this episode: Forgia compared with Odoo.sh, honestly.",
         "Same workflow, different ownership: let's see where Forgia wins, where Odoo.sh wins, and what depends on you.",
     ],
     "intro": [
@@ -39,7 +39,7 @@ SCENES: dict[str, list[str]] = {
         "The full comparison is on forgiash.com, in four languages.",
     ],
     "end": [
-        "That's all for the Forgia video series: Forgia is open source and free, the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com.",
+        "Forgia is open source and free, the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com.",
         "Install it on your server, and tell us what you build.",
     ],
 }

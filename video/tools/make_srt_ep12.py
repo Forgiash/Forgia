@@ -13,7 +13,7 @@ BASE = "ep12-forgia-vs-odoosh"
 
 T = {
     "en": [
-        "In this final episode: Forgia compared with Odoo.sh, honestly.",
+        "In this episode: Forgia compared with Odoo.sh, honestly.",
         "Same workflow, different ownership: let's see where Forgia wins, where Odoo.sh wins, and what depends on you.",
         "Odoo.sh is the official managed platform: zero infrastructure and many built-in developer tools, on Odoo's cloud.",
         "Forgia reproduces its branch-and-build model on a server you control; here is the feature-by-feature comparison.",
@@ -25,11 +25,11 @@ T = {
         "And Forgia is honest about its limits: it is not a managed service, it does not include Enterprise sources, and high availability needs a second VPS you promote yourself.",
         "Choose Odoo.sh for zero infrastructure and managed monitoring; choose Forgia for your data, your server and predictable costs, if you are comfortable running Docker.",
         "The full comparison is on forgiash.com, in four languages.",
-        "That's all for the Forgia video series: Forgia is open source and free, the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com.",
+        "Forgia is open source and free, the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com.",
         "Install it on your server, and tell us what you build.",
     ],
     "it": [
-        "In quest'ultimo episodio: Forgia confrontata con Odoo.sh, onestamente.",
+        "In questo episodio: Forgia confrontata con Odoo.sh, onestamente.",
         "Stesso flusso di lavoro, diversa proprietà: vediamo dove vince Forgia, dove vince Odoo.sh e cosa dipende da te.",
         "Odoo.sh è la piattaforma gestita ufficiale: zero infrastruttura e molti strumenti di sviluppo integrati, sul cloud di Odoo.",
         "Forgia riproduce il suo modello a branch e build su un server che controlli tu; ecco il confronto funzione per funzione.",
@@ -41,11 +41,11 @@ T = {
         "E Forgia è onesta sui suoi limiti: non è un servizio gestito, non include i sorgenti Enterprise, e l'alta affidabilità richiede una seconda VPS che promuovi tu.",
         "Scegli Odoo.sh per zero infrastruttura e monitoraggio gestito; scegli Forgia per i tuoi dati, il tuo server e costi prevedibili, se ti trovi bene con Docker.",
         "Il confronto completo è su forgiash.com, in quattro lingue.",
-        "È tutto per la serie video di Forgia: Forgia è open source e gratuito, il codice è su GitHub su Forgiash/Forgia e la guida è su forgiash.com.",
+        "Forgia è open source e gratuito, il codice è su GitHub su Forgiash/Forgia e la guida è su forgiash.com.",
         "Installala sul tuo server e raccontaci cosa costruisci.",
     ],
     "fr": [
-        "Dans cet épisode final : Forgia comparée à Odoo.sh, honnêtement.",
+        "Dans cet épisode : Forgia comparée à Odoo.sh, honnêtement.",
         "Même flux de travail, autre propriété : voyons où Forgia gagne, où Odoo.sh gagne et ce qui dépend de vous.",
         "Odoo.sh est la plateforme gérée officielle : zéro infrastructure et de nombreux outils de développement intégrés, sur le cloud d'Odoo.",
         "Forgia reproduit son modèle de branches et de builds sur un serveur que vous contrôlez ; voici la comparaison fonction par fonction.",
@@ -57,11 +57,11 @@ T = {
         "Et Forgia est honnête sur ses limites : ce n'est pas un service géré, elle n'inclut pas les sources Enterprise, et la haute disponibilité demande un second VPS que vous promouvez vous-même.",
         "Choisissez Odoo.sh pour zéro infrastructure et une supervision gérée ; choisissez Forgia pour vos données, votre serveur et des coûts prévisibles, si vous êtes à l'aise avec Docker.",
         "La comparaison complète est sur forgiash.com, en quatre langues.",
-        "C'est tout pour la série vidéo Forgia : Forgia est open source et gratuit, le code est sur GitHub sur Forgiash/Forgia et le guide est sur forgiash.com.",
+        "Forgia est open source et gratuit, le code est sur GitHub sur Forgiash/Forgia et le guide est sur forgiash.com.",
         "Installez-la sur votre serveur et racontez-nous ce que vous construisez.",
     ],
     "es": [
-        "En este episodio final: Forgia comparada con Odoo.sh, con honestidad.",
+        "En este episodio: Forgia comparada con Odoo.sh, con honestidad.",
         "Mismo flujo de trabajo, otra propiedad: veamos dónde gana Forgia, dónde gana Odoo.sh y qué depende de ti.",
         "Odoo.sh es la plataforma gestionada oficial: cero infraestructura y muchas herramientas de desarrollo integradas, en la nube de Odoo.",
         "Forgia reproduce su modelo de ramas y builds en un servidor que controlas tú; esta es la comparación función por función.",
@@ -73,7 +73,7 @@ T = {
         "Y Forgia es honesta con sus límites: no es un servicio gestionado, no incluye las fuentes Enterprise, y la alta disponibilidad necesita una segunda VPS que promueves tú.",
         "Elige Odoo.sh para cero infraestructura y monitorización gestionada; elige Forgia para tus datos, tu servidor y costes previsibles, si te sientes cómodo con Docker.",
         "La comparación completa está en forgiash.com, en cuatro idiomas.",
-        "Eso es todo para la serie de vídeos de Forgia: Forgia es open source y gratuito, el código está en GitHub en Forgiash/Forgia y la guía en forgiash.com.",
+        "Forgia es open source y gratuito, el código está en GitHub en Forgiash/Forgia y la guía en forgiash.com.",
         "Instálala en tu servidor y cuéntanos qué construyes.",
     ],
 }

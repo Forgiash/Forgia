@@ -196,7 +196,7 @@ def make_end():
     img = canvas(W, H)
     chrome(img, "EP. 12 · FORGIA VS ODOO.SH", 3, 3)
     d = ImageDraw.Draw(img)
-    d.text((80, 170), "THE END · THANK YOU FOR WATCHING", font=font(SANS_B, 21), fill=ACCENT_D)
+    d.text((80, 170), "THANK YOU FOR WATCHING", font=font(SANS_B, 21), fill=ACCENT_D)
     d.text((80, 208), "Your server, your data.", font=font(SERIF, 82), fill=INK)
     d.text((80, 330), "Open source · 100% free · the code is on GitHub.", font=font(SANS_SB, 31), fill=ACCENT_D)
     cards = [

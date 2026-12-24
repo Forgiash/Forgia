@@ -1,8 +1,8 @@
 WEBVTT
 
 1
-00:00:00.350 --> 00:00:05.030
-In this final episode: Forgia compared with Odoo.sh, honestly.
+00:00:00.350 --> 00:00:04.646
+In this episode: Forgia compared with Odoo.sh, honestly.
 
 2
 00:00:05.310 --> 00:00:11.766
@@ -10,59 +10,59 @@ Same workflow, different ownership: let's see where Forgia wins,
 where Odoo.sh wins, and what depends on you.
 
 3
-00:00:12.916 --> 00:00:20.356
+00:00:12.917 --> 00:00:20.357
 Odoo.sh is the official managed platform:
 zero infrastructure and many built-in developer tools, on Odoo's cloud.
 
 4
-00:00:20.636 --> 00:00:27.044
+00:00:20.637 --> 00:00:27.045
 Forgia reproduces its branch-and-build model on a server you control;
 here is the feature-by-feature comparison.
 
 5
-00:00:28.194 --> 00:00:39.234
+00:00:28.217 --> 00:00:39.257
 Where Forgia wins: predictable cost, no hosting fee per worker or staging, and backups with your own frequency:
 manual backups never expire, and every deploy takes a pre-deploy backup.
 
 6
-00:00:39.514 --> 00:00:50.242
+00:00:39.537 --> 00:00:50.265
 Staging is free and unlimited, databases persist, local users get two-step verification without GitHub,
 and there is a full REST and WebSocket API with one year of audit log.
 
 7
-00:00:50.522 --> 00:00:56.210
+00:00:50.545 --> 00:00:56.233
 And the console speaks four languages, with contextual PDF help and an optional manual assistant.
 
 8
-00:00:57.360 --> 00:01:09.624
+00:00:57.384 --> 00:01:09.648
 Where Odoo.sh wins: zero infrastructure to maintain, the online editor on production too,
 a profiler, deeper monitoring with HTTP and email metrics, and managed high availability.
 
 9
-00:01:09.904 --> 00:01:18.856
+00:01:09.928 --> 00:01:18.880
 It depends on your needs: data sovereignty, update scheduling,
 public demo links and the version life cycle; GitHub integration and migrations are on par.
 
 10
-00:01:19.136 --> 00:01:28.280
+00:01:19.160 --> 00:01:28.304
 And Forgia is honest about its limits: it is not a managed service,
 it does not include Enterprise sources, and high availability needs a second VPS you promote yourself.
 
 11
-00:01:29.430 --> 00:01:39.102
+00:01:29.483 --> 00:01:39.155
 Choose Odoo.sh for zero infrastructure and managed monitoring; choose Forgia for your data,
 your server and predictable costs, if you are comfortable running Docker.
 
 12
-00:01:39.382 --> 00:01:43.822
+00:01:39.435 --> 00:01:43.875
 The full comparison is on forgiash.com, in four languages.
 
 13
-00:01:44.972 --> 00:01:54.428
-That's all for the Forgia video series: Forgia is open source and free,
-the code is on GitHub at Forgiash/Forgia, and the guide is at forgiash.com.
+00:01:45.025 --> 00:01:52.571
+Forgia is open source and free, the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
 
 14
-00:01:54.708 --> 00:01:57.420
+00:01:52.851 --> 00:01:55.563
 Install it on your server, and tell us what you build.
 
