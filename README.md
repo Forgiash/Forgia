@@ -87,10 +87,10 @@ forgia-site/
 │       ├── covers/epNN-{it,en,fr,es}.jpg  Copertine delle schede della pagina Video, una per lingua (960×540)
 │       └── ep21-safe-update.{it,en,fr,es}.vtt  Sottotitoli selezionabili Ep. 21 (WebVTT)
 ├── manuali/
-│   ├── Forgia-Manuale-IT.pdf      Italiano, 65 pagine
-│   ├── Forgia-Manual-EN.pdf       Inglese, 65 pagine
-│   ├── Forgia-Manual-ES.pdf       Spagnolo, 68 pagine
-│   └── Forgia-Manuel-FR.pdf       Francese, 70 pagine
+│   ├── Forgia-Manuale-IT.pdf      Italiano, 67 pagine
+│   ├── Forgia-Manual-EN.pdf       Inglese, 67 pagine
+│   ├── Forgia-Manual-ES.pdf       Spagnolo, 70 pagine
+│   └── Forgia-Manuel-FR.pdf       Francese, 72 pagine
 ├── src/                           Sorgenti italiani modificabili (con data-en="...")
 └── tools/
     ├── build.py                   Genera tutte le pagine + sitemap.xml + robots.txt
