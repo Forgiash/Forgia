@@ -5,6 +5,16 @@ Filmati brevi per spiegare le funzioni di Forgia, da pubblicare su **YouTube** e
 
 Cartella di lavoro: `c:\odoo\forgia\video\`.
 
+## Episodio 22 — Odoo is slow? Find the line: request charts and profiler (pronto)
+
+In `ep22-find-slow-code/`: `ep22-find-slow-code.mp4` (1600×900, 30 fps, **1:54** — 114,6 s, ~5,9 MB), sottotitoli `ep22-find-slow-code.{en,it,fr,es}.srt` (YouTube, 18 battute) e `.vtt` (sito), `thumbnail.png`, `script.md` (storyboard + metadati YouTube). Pubblicato sul sito in **https://forgiash.com/video.html#ep22** (e `/en/videos.html#ep22`, ecc.) con il player condiviso `#epPlayer`, copertina `covers/ep22-{lingua}.jpg` e menu sottotitoli IT/EN/FR/ES.
+
+Contenuto: console reale di Forgia 1.3.0 in inglese (tema chiaro), progetto `acme-erp`, branch `main` (produzione) → **Monitoring**: grafici di richieste, errori e tempo di risposta, che alle 10:30 passa da circa 200 a circa 650 ms → **Build**: il deploy di quell'ora («feat: delivery rates by product category») → **Profiler**: Start recording, Stop and show, grafico a fiamma, clic su `_delivery_rate` → `acme_delivery/models/stock_picking.py:61` → scheda con la correzione (una ricerca prima del ciclo) → **Monitoring** del giorno dopo, con il tempo di risposta tornato a circa 200 ms.
+
+Setup demo: `tools/demo_ep22_server.py` avvia il backend reale in modalità simulata (`FORGIA_REPO` = cartella del codice di Forgia 1.3) con metriche e profilo dimostrativi letti e disegnati dal codice di Forgia; `tools/reset_ep22.py` ricrea progetto, deploy e grafici.
+
+Rigenerazione: avviare `tools\demo_ep22_server.py` con il `.venv` del video, poi `make_vo_ep22.py` → `reset_ep22.py` → `node tools/recorder/record_ep22.mjs` (scene una alla volta, non in parallelo) → `assemble_ep22.py` → `make_srt_ep22.py`.
+
 ## Episodio 21 — Updating Forgia safely: backup, update, checks (pronto)
 
 In `ep21-safe-update/`: `ep21-safe-update.mp4` (1600×900, 30 fps, **1:51** — 111,2 s, ~4,4 MB), sottotitoli `ep21-safe-update.{en,it,fr,es}.srt` (YouTube, 15 battute) e `.vtt` (sito), `thumbnail.png`, `script.md` (storyboard + metadati YouTube). Pubblicato sul sito in **https://forgiash.com/video.html#ep21** (e `/en/videos.html#ep21`, ecc.) con il player condiviso `#epPlayer`, copertina `covers/ep21-{lingua}.jpg` e menu sottotitoli IT/EN/FR/ES.
@@ -380,6 +390,7 @@ Per aggiornare il video sul sito: rigenerare l'MP4, copiarlo in `forgia-site/ass
 | 19 | Development builds on your terms: keep data, choose modules and tests, another Odoo version per branch | Scheda Branch → Build di sviluppo: database mantenuto tra le build, elenco moduli, test e test tag, versione Odoo 20.0 sul branch | **pronto** |
 | 20 | Working as a team: SSH keys, roles and email alerts | Chiavi SSH (Import from GitHub, aggiunta, impronte) e comando SSH nella scheda Shell; Collaboratori e ruoli (Admin, Tester, Developer) con accesso come Developer; Sistema → Notifiche con SMTP ed email di prova | **pronto** |
 | 21 | Updating Forgia safely: backup, update, checks | Backup della produzione ora con barra di avanzamento e Ripristina qui; Novità di Forgia dal numero di versione; scheda animata con i comandi di aggiornamento sul VPS; Sistema → Stato, progetto e backup dopo l'aggiornamento | **pronto** |
+| 22 | Odoo is slow? Find the line: request charts and profiler | Monitoring con richieste, errori e tempo di risposta, il deploy delle 10:30, registrazione con il Profiler, file e riga nel grafico a fiamma, correzione e controllo del giorno dopo | **pronto** |
 
 Per i prossimi episodi si riusa la stessa struttura: nuova cartella `epNN-.../`, nuovo `make_vo`/`record`/`assemble` (o parametri condivisi) e gli stessi dati demo.
 

@@ -1,0 +1,82 @@
+1
+00:00:00,350 --> 00:00:05,894
+In this episode: Odoo got slow.
+Let's find out when it happened, and which line of code is to blame.
+
+2
+00:00:06,174 --> 00:00:12,294
+Forgia 1.3 brings two new tools for this: request charts in Monitoring, and a code profiler.
+
+3
+00:00:13,444 --> 00:00:19,204
+Users say that validating a delivery takes forever.
+Open the production branch, and the Monitoring tab.
+
+4
+00:00:19,484 --> 00:00:24,572
+Below CPU and memory there are three new charts: requests, errors and response time.
+
+5
+00:00:24,852 --> 00:00:29,340
+Requests look like a normal working day, and errors are few: so it's not the traffic.
+
+6
+00:00:29,620 --> 00:00:36,748
+But look at the response time:
+at half past ten it jumps from about two hundred milliseconds to more than six hundred, and it stays there.
+
+7
+00:00:37,028 --> 00:00:42,212
+What changed at that time?
+The Build tab has the answer: a deploy, with the new delivery rates.
+
+8
+00:00:43,362 --> 00:00:50,298
+Now we know when.
+To find out why, open the new Profiler tab: it records what Odoo is doing, without restarting it.
+
+9
+00:00:50,578 --> 00:00:55,690
+Press Start recording, go to Odoo and repeat the slow operation, then press Stop and show.
+
+10
+00:00:55,970 --> 00:00:59,738
+Recording slows Odoo down a little, so in production keep it short.
+
+11
+00:01:00,888 --> 00:01:07,752
+Here is where the time went: almost three quarters of the work is waiting for the database,
+and most of it goes through our own modules.
+
+12
+00:01:08,032 --> 00:01:14,992
+In the graph, the wider the box, the more time it took, and orange is your code.
+Click the widest orange box at the bottom.
+
+13
+00:01:15,272 --> 00:01:21,392
+It's the delivery rate function, and Forgia shows the file and the line: stock picking, line 61.
+
+14
+00:01:22,542 --> 00:01:28,038
+On line 61 there is a search inside a loop: one query for every product in the delivery.
+
+15
+00:01:28,318 --> 00:01:33,766
+The fix is to search once, before the loop.
+Push it, try it in staging, then deploy to production.
+
+16
+00:01:34,916 --> 00:01:41,132
+The next day, the same chart tells you if it worked:
+after the deploy, the response time is back to where it was.
+
+17
+00:01:42,282 --> 00:01:45,786
+From "Odoo is slow" to the line to fix, without guessing.
+
+18
+00:01:46,066 --> 00:01:53,698
+Forgia is open source and free: the code is on GitHub at Forgiash/Forgia,
+and the guide is at forgiash.com.
+
