@@ -96,6 +96,10 @@ META = {
             "name": "Aggiornare Forgia senza rischi: backup della produzione, note di rilascio, aggiornamento sul VPS e controlli — tutorial Forgia, episodio 21",
             "description": "Tutorial in inglese: Backup della produzione ora con barra di avanzamento e backup completato con Ripristina qui; numero di versione e finestra Novità di Forgia; i comandi per aggiornare Forgia sul VPS (database della console, forgia.tar.gz, docker compose up -d --build, installa-forgia.cmd su Windows); controlli dopo l'aggiornamento in Sistema > Stato e nel progetto. Registrazione reale della console Forgia con scheda animata, sottotitoli in quattro lingue.",
         },
+        "video22": {
+            "name": "Odoo è lento? Trova la riga di codice con i grafici del Monitoraggio e il profiler — tutorial Forgia, episodio 22",
+            "description": "Tutorial in inglese: i grafici di richieste, errori e tempo di risposta nella scheda Monitoraggio di Forgia 1.3, il salto da circa 200 a più di 600 ms dopo un deploy, il Profiler con Avvia la registrazione e Ferma e mostra senza riavviare Odoo, il grafico a fiamma con il file e la riga da correggere (una ricerca dentro un ciclo), la correzione e il controllo del giorno dopo. Registrazione reale della console Forgia con dati demo, sottotitoli in quattro lingue.",
+        },
         "operating_system": "Linux, Docker, Synology DSM",
         "features": [
             "Open source su GitHub",
@@ -255,6 +259,10 @@ META = {
         "video21": {
             "name": "Updating Forgia safely: back up production, read the release notes, run the update and check everything works — Forgia tutorial, Episode 21",
             "description": "English tutorial: Back up production now with the progress bar and the completed backup with Restore here; the version number and the What's new in Forgia window; the commands to update Forgia on the VPS (console database, forgia.tar.gz, docker compose up -d --build, installa-forgia.cmd on Windows); the checks after the update in System > Status and in the project. A real recording of the Forgia console with an animated card, subtitles in four languages.",
+        },
+        "video22": {
+            "name": "Odoo is slow? Find the line of code with the Monitoring charts and the profiler — Forgia tutorial, Episode 22",
+            "description": "English tutorial: the charts of requests, errors and response time in the Monitoring tab of Forgia 1.3, the jump from about 200 to more than 600 ms after a deploy, the Profiler with Start recording and Stop and show without restarting Odoo, the flame graph with the file and the line to fix (a search inside a loop), the fix and the check the day after. A real recording of the Forgia console with demo data, subtitles in four languages.",
         },
         "operating_system": "Linux, Docker, Synology DSM",
         "features": [
@@ -416,6 +424,10 @@ META = {
             "name": "Mettre à jour Forgia sans risques : sauvegarder la production, lire les notes de version, lancer la mise à jour et vérifier que tout fonctionne — tutoriel Forgia, épisode 21",
             "description": "Tutoriel en anglais : Sauvegarder la production maintenant avec la barre de progression et la sauvegarde terminée avec Restaurer ici ; le numéro de version et la fenêtre Nouveautés de Forgia ; les commandes pour mettre à jour Forgia sur le VPS (base de la console, forgia.tar.gz, docker compose up -d --build, installa-forgia.cmd sous Windows) ; les contrôles après la mise à jour dans Système > État et dans le projet. De vraies captures de la console Forgia avec une carte animée, sous-titres en quatre langues.",
         },
+        "video22": {
+            "name": "Odoo est lent ? Trouvez la ligne de code avec les graphiques de Supervision et le profiler — tutoriel Forgia, épisode 22",
+            "description": "Tutoriel en anglais : les graphiques des requêtes, des erreurs et du temps de réponse dans l'onglet Supervision de Forgia 1.3, le saut d'environ 200 à plus de 600 ms après un déploiement, le Profiler avec Lancer l'enregistrement et Arrêter et afficher sans redémarrer Odoo, le graphique en flammes avec le fichier et la ligne à corriger (une recherche dans une boucle), la correction et le contrôle du lendemain. De vraies captures de la console Forgia avec des données de démonstration, sous-titres en quatre langues.",
+        },
         "operating_system": "Linux, Docker, Synology DSM",
         "features": [
             "Open source sur GitHub",
@@ -575,6 +587,10 @@ META = {
         "video21": {
             "name": "Actualizar Forgia sin riesgos: copia de producción, notas de la versión, actualización en el VPS y comprobaciones — tutorial de Forgia, episodio 21",
             "description": "Tutorial en inglés: Hacer copia de producción ahora con barra de progreso y la copia completada con Restaurar aquí; el número de versión y la ventana Novedades de Forgia; los comandos para actualizar Forgia en el VPS (base de la consola, forgia.tar.gz, docker compose up -d --build, installa-forgia.cmd en Windows); las comprobaciones tras actualizar en Sistema > Estado y en el proyecto. Grabación real de la consola Forgia con una tarjeta animada, subtítulos en cuatro idiomas.",
+        },
+        "video22": {
+            "name": "¿Odoo va lento? Encuentra la línea de código con los gráficos de Monitorización y el profiler — tutorial de Forgia, episodio 22",
+            "description": "Tutorial en inglés: los gráficos de peticiones, errores y tiempo de respuesta en la pestaña Monitorización de Forgia 1.3, el salto de unos 200 a más de 600 ms después de un despliegue, el Profiler con Iniciar la grabación y Detener y mostrar sin reiniciar Odoo, el gráfico de llamas con el archivo y la línea que hay que corregir (una búsqueda dentro de un bucle), la corrección y la comprobación del día siguiente. Grabación real de la consola Forgia con datos de demostración, subtítulos en cuatro idiomas.",
         },
         "operating_system": "Linux, Docker, Synology DSM",
         "features": [

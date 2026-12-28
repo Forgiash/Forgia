@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.894
+Dans cet épisode : Odoo est devenu lent.
+Voyons quand c'est arrivé, et quelle ligne de code est en cause.
+
+2
+00:00:06.174 --> 00:00:12.294
+Forgia 1.3 apporte deux nouveaux outils pour cela :
+les graphiques des requêtes dans Supervision et un profiler de code.
+
+3
+00:00:13.444 --> 00:00:19.204
+Les utilisateurs disent que valider une livraison prend une éternité.
+Ouvrez la branche de production et l'onglet Supervision.
+
+4
+00:00:19.484 --> 00:00:24.572
+Sous le CPU et la mémoire se trouvent trois nouveaux graphiques :
+requêtes, erreurs et temps de réponse.
+
+5
+00:00:24.852 --> 00:00:29.340
+Les requêtes sont celles d'une journée de travail normale et les erreurs sont rares :
+ce n'est donc pas le trafic.
+
+6
+00:00:29.620 --> 00:00:36.748
+Mais regardez le temps de réponse : à dix heures et demie,
+il passe d'environ deux cents millisecondes à plus de six cents, et il y reste.
+
+7
+00:00:37.028 --> 00:00:42.212
+Qu'est-ce qui a changé à ce moment-là ?
+L'onglet Build a la réponse : un déploiement, avec les nouveaux tarifs de livraison.
+
+8
+00:00:43.362 --> 00:00:50.298
+Nous savons maintenant quand.
+Pour comprendre pourquoi, ouvrez le nouvel onglet Profiler : il enregistre ce que fait Odoo, sans le redémarrer.
+
+9
+00:00:50.578 --> 00:00:55.690
+Cliquez sur Lancer l'enregistrement, allez dans Odoo et refaites l'opération lente,
+puis cliquez sur Arrêter et afficher.
+
+10
+00:00:55.970 --> 00:00:59.738
+L'enregistrement ralentit un peu Odoo : en production, gardez-le court.
+
+11
+00:01:00.888 --> 00:01:07.752
+Voici où est passé le temps : près des trois quarts du travail sont de l'attente de la base,
+et l'essentiel passe par nos propres modules.
+
+12
+00:01:08.032 --> 00:01:14.992
+Dans le graphique, plus un bloc est large, plus il a pris de temps, et l'orange est votre code.
+Cliquez sur le bloc orange le plus large en bas.
+
+13
+00:01:15.272 --> 00:01:21.392
+C'est la fonction des tarifs de livraison,
+et Forgia affiche le fichier et la ligne : stock picking, ligne 61.
+
+14
+00:01:22.542 --> 00:01:28.038
+À la ligne 61, il y a une recherche dans une boucle :
+une requête pour chaque produit de la livraison.
+
+15
+00:01:28.318 --> 00:01:33.766
+La correction : chercher une seule fois, avant la boucle.
+Faites le push, essayez en staging, puis mettez en production.
+
+16
+00:01:34.916 --> 00:01:41.132
+Le lendemain, le même graphique vous dit si cela a marché :
+après le déploiement, le temps de réponse est revenu à son niveau d'avant.
+
+17
+00:01:42.282 --> 00:01:45.786
+De « Odoo est lent » à la ligne à corriger, sans deviner.
+
+18
+00:01:46.066 --> 00:01:53.698
+Forgia est open source et gratuit : le code est sur GitHub,
+sur Forgiash/Forgia, et le guide est sur forgiash.com.
+

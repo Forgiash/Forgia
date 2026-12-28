@@ -542,5 +542,29 @@
    "slug": "video-actualizar-forgia",
    "title": "Actualizar Forgia sin riesgos"
   }
+ },
+ "ep22": {
+  "manual": [
+   "6.9",
+   "6.16",
+   "6.12"
+  ],
+  "guide": null,
+  "it": {
+   "slug": "video-odoo-lento-profiler",
+   "title": "Odoo lento? Trova la riga con il profiler"
+  },
+  "en": {
+   "slug": "video-odoo-slow-profiler",
+   "title": "Odoo is slow? Find the line with a profiler"
+  },
+  "fr": {
+   "slug": "video-odoo-lent-profiler",
+   "title": "Odoo lent ? Trouvez la ligne avec le profiler"
+  },
+  "es": {
+   "slug": "video-odoo-lento-profiler",
+   "title": "¿Odoo lento? Encuentra la línea con el profiler"
+  }
  }
 }

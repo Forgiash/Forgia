@@ -2069,6 +2069,82 @@
     </video:video>
   </url>
   <url>
+    <loc>https://forgiash.com/video-odoo-lento-profiler.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-odoo-lento-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-slow-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-odoo-lent-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-odoo-lento-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-slow-profiler.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep22-poster.jpg</video:thumbnail_loc>
+      <video:title>Odoo è lento? Trova la riga di codice</video:title>
+      <video:description>I grafici di richieste, errori e tempo di risposta dicono quando un branch è diventato lento; il profiler mostra il file e la riga che prendono il tempo.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep22-find-slow-code.mp4</video:content_loc>
+      <video:duration>114</video:duration>
+      <video:publication_date>2026-12-28T12:15:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/en/video-odoo-slow-profiler.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-odoo-lento-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-slow-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-odoo-lent-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-odoo-lento-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-slow-profiler.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep22-poster.jpg</video:thumbnail_loc>
+      <video:title>Odoo is slow? Find the line of code</video:title>
+      <video:description>The charts of requests, errors and response time show when a branch got slow; the profiler gives the file and the line that take the time.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep22-find-slow-code.mp4</video:content_loc>
+      <video:duration>114</video:duration>
+      <video:publication_date>2026-12-28T12:15:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/fr/video-odoo-lent-profiler.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-odoo-lento-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-slow-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-odoo-lent-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-odoo-lento-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-slow-profiler.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep22-poster.jpg</video:thumbnail_loc>
+      <video:title>Odoo est lent ? Trouvez la ligne de code</video:title>
+      <video:description>Les graphiques des requêtes, des erreurs et du temps de réponse montrent quand une branche est devenue lente ; le profiler donne le fichier et la ligne en cause.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep22-find-slow-code.mp4</video:content_loc>
+      <video:duration>114</video:duration>
+      <video:publication_date>2026-12-28T12:15:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://forgiash.com/es/video-odoo-lento-profiler.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="it" href="https://forgiash.com/video-odoo-lento-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://forgiash.com/en/video-odoo-slow-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://forgiash.com/fr/video-odoo-lent-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://forgiash.com/es/video-odoo-lento-profiler.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://forgiash.com/en/video-odoo-slow-profiler.html"/>
+    <video:video>
+      <video:thumbnail_loc>https://forgiash.com/assets/video/ep22-poster.jpg</video:thumbnail_loc>
+      <video:title>¿Odoo va lento? Encuentra la línea de código</video:title>
+      <video:description>Los gráficos de peticiones, errores y tiempo de respuesta dicen cuándo una rama se volvió lenta; el profiler da el archivo y la línea que consumen el tiempo.</video:description>
+      <video:content_loc>https://forgiash.com/assets/video/ep22-find-slow-code.mp4</video:content_loc>
+      <video:duration>114</video:duration>
+      <video:publication_date>2026-12-28T12:15:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
     <loc>https://forgiash.com/guide.html</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
