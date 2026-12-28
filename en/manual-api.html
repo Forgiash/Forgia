@@ -136,7 +136,7 @@
     <section class="page-hero page-hero-compact">
       <div class="wrap">
         <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>API</span></div>
-        <span class="kicker">Chapter 10 · Version 1.1.2 · December 2026</span>
+        <span class="kicker">Chapter 10 · Version 1.3.0 · December 2026</span>
         <h1>API</h1>
         <div class="page-hero-actions">
           <a class="btn btn-primary" href="../manuali/Forgia-Manual-EN.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download the PDF</span></a>
@@ -211,6 +211,11 @@ curl -s $API/projects -H "Authorization: Bearer $TOKEN"</code></pre><button clas
 <tr><td>GET</td><td>/builds/{id}</td><td>Detail and log of one build</td></tr>
 <tr><td>GET</td><td>/branches/{id}/logs</td><td>Odoo server log</td></tr>
 <tr><td>GET</td><td>/branches/{id}/slow-queries</td><td>Slow queries of the branch and summary (hours, 1 to 168); the threshold is changed with PATCH /branches/{id} and slow_ms (<a href="manual-builds-logs-shell.html#s6-12">6.12</a>)</td></tr>
+<tr><td>GET</td><td>/branches/{id}/profiles</td><td>Profiler recordings, newest first; the one in progress has status running (<a href="manual-builds-logs-shell.html#s6-16">6.16</a>)</td></tr>
+<tr><td>POST</td><td>/branches/{id}/profiles</td><td>Start a recording (seconds, 5 to 300; default 60)</td></tr>
+<tr><td>POST</td><td>/branches/{id}/profiles/stop</td><td>Stop the recording in progress and keep it</td></tr>
+<tr><td>GET</td><td>/branches/{id}/profiles/{n}, /branches/{id}/profiles/{n}/raw</td><td>A recording with its graph and functions; the file for speedscope</td></tr>
+<tr><td>DELETE</td><td>/branches/{id}/profiles/{n}</td><td>Delete a recording</td></tr>
 <tr><td>POST</td><td>/branches/{id}/connect</td><td>Open Odoo already signed in as administrator, or as the user with the given login (<a href="manual-builds-logs-shell.html#s6-11">6.11</a>)</td></tr>
 <tr><td>POST</td><td>/branches/{id}/connect/warm</td><td>Prepares the session for Open in the background, so Open is immediate (<a href="manual-builds-logs-shell.html#s6-11">6.11</a>)</td></tr>
 <tr><td>GET</td><td>/branches/{id}/odoo-users</td><td>Active users of the database, for Open as… (<a href="manual-builds-logs-shell.html#s6-11">6.11</a>)</td></tr>
@@ -220,7 +225,7 @@ curl -s $API/projects -H "Authorization: Bearer $TOKEN"</code></pre><button clas
 <tr><td>DELETE</td><td>/branches/{id}/ide</td><td>Closes the branch's online editor (<a href="manual-builds-logs-shell.html#s6-13">6.13</a>)</td></tr>
 <tr><td>POST</td><td>/branches/{id}/restart</td><td>Restarts the branch's Odoo as it is, to read the Python code again (<a href="manual-builds-logs-shell.html#s6-13">6.13</a>)</td></tr>
 <tr><td>GET</td><td>/branches/{id}/metrics</td><td>Instance CPU and memory right now</td></tr>
-<tr><td>GET</td><td>/branches/{id}/metrics/history</td><td>CPU and memory history (frm, to)</td></tr>
+<tr><td>GET</td><td>/branches/{id}/metrics/history</td><td>History of CPU, memory, requests, errors and times (frm, to)</td></tr>
 <tr><td>GET</td><td>/projects/{id}/backups</td><td>List backups</td></tr>
 <tr><td>POST</td><td>/projects/{id}/backups</td><td>Manual backup</td></tr>
 <tr><td>POST</td><td>/backups/{id}/restore</td><td>Restore, also into another branch</td></tr>

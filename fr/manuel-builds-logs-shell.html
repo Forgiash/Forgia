@@ -136,7 +136,7 @@
     <section class="page-hero page-hero-compact">
       <div class="wrap">
         <div class="breadcrumb"><a href="index.html">Accueil</a><span>/</span><a href="manuel.html">Manuel</a><span>/</span><span>Builds, logs et shell</span></div>
-        <span class="kicker">Chapitre 6 · Version 1.1.2 · Décembre 2026</span>
+        <span class="kicker">Chapitre 6 · Version 1.3.0 · Décembre 2026</span>
         <h1>Builds, logs et shell</h1>
         <div class="page-hero-actions">
           <a class="btn btn-primary" href="../manuali/Forgia-Manuel-FR.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Télécharger le PDF</span></a>
@@ -180,6 +180,7 @@
 <li><a href="#s6-13">6.13 Éditeur en ligne</a></li>
 <li><a href="#s6-14">6.14 Accès SSH</a></li>
 <li><a href="#s6-15">6.15 Lien public pour les clients</a></li>
+<li><a href="#s6-16">6.16 Profiler</a></li>
           </ul>
         </nav>
 <p class="man-lead">Le build est le cœur de Forgia : il prend le code, le met dans la bonne instance et laisse un log lisible de ce qui s'est passé. Ce chapitre explique ce qu'il fait, comment le suivre et que faire quand il échoue.</p>
@@ -261,6 +262,13 @@ openpyxl==3.1.5</code></pre><button class="copy-btn" type="button" data-copy="#c
 <h2 id="s6-9">6.9 Supervision de l'instance</h2>
 <p>L'onglet <b>Supervision</b> montre le CPU et la mémoire du conteneur de la branche, lus toutes les trois secondes, avec un petit graphique des deux dernières minutes. Le CPU s'exprime comme dans <code>docker stats</code> (100 % = un processeur entier), la mémoire en Mo avec la limite disponible. Si le conteneur est arrêté, l'onglet l'indique.</p>
 <p>En dessous se trouve l'<b>Historique</b> : choisissez les dernières 24 heures, la dernière semaine, le dernier mois ou une période. Le graphique trace la moyenne en ligne et les pics en bande claire ; le survol affiche la valeur de chaque point. Forgia enregistre les données chaque minute et seulement tant que l'instance est en marche. Pour tout le serveur, voir <b>Système → Tendances</b> (<a href="manuel-supervision-systeme.html#s8-2">8.2</a>).</p>
+<p>Plus bas, trois graphiques montrent le travail de l'instance sur la même période :</p>
+<ul>
+<li><b>Requêtes</b> : combien arrivent par minute, avec le total et la minute la plus chargée.</li>
+<li><b>Erreurs</b> : les réponses 5xx et les erreurs que l'utilisateur voit dans une fenêtre d'Odoo, qu'Odoo écrit dans son log même s'il répond avec le statut 200. Les réponses 4xx (page introuvable, accès refusé) sont comptées à part. Les messages prévus, comme un champ obligatoire vide, ne sont pas des erreurs.</li>
+<li><b>Temps de réponse</b> : la moyenne, la minute la plus lente et la requête la plus lente.</li>
+</ul>
+<p>Forgia lit ces chiffres chaque minute dans le log de l'instance : rien à reconstruire, et les sites ne ralentissent pas. Les websockets et le contrôle que Forgia fait elle-même chaque minute (<a href="manuel-supervision-systeme.html#s8-11">8.11</a>) sont exclus ; les fichiers statiques comptent comme requêtes mais pas dans les temps. Les requêtes qui n'arrivent pas à Odoo, par exemple quand il est arrêté, n'apparaissent pas ici : ce sont les notifications qui vous préviennent. Pour comprendre une erreur, ouvrez l'onglet <b>Log du serveur</b> à la même heure ; pour une page lente, regardez <b>Requêtes lentes</b> (<a href="#s6-12">6.12</a>).</p>
 <h2 id="s6-10">6.10 E-mails capturés (mail catcher)</h2>
 <p>Comme sur Odoo.sh, les e-mails envoyés par les branches de <b>staging</b> et de <b>développement</b> n'atteignent jamais leurs destinataires : le mail catcher de Forgia les recueille (Mailpit, un petit conteneur avec 96 Mo de mémoire au plus). Vous pouvez essayer devis, factures, invitations au portail et notifications et voir exactement ce que recevrait le client, sans que personne ne reçoive rien. La <b>production</b> utilise ses propres serveurs de messagerie et envoie vraiment : elle n'a pas cet onglet.</p>
 <p>Fonctionnement : hors production, Forgia démarre Odoo avec le mail catcher comme serveur de messagerie par défaut. La neutralisation désactive les serveurs copiés de la production, donc tout retombe sur lui. Chaque branche s'identifie auprès du catcher avec son propre nom, et la console n'affiche que les e-mails de la branche choisie.</p>
@@ -363,6 +371,22 @@ ssh -p 2222 forgia-acme-feat-1a2b@console.votredomaine.fr odoo-log 500 &gt; log.
 <h3>Nouveau lien et désactivation</h3>
 <p><b>Nouveau lien</b> crée un nouveau code : le lien précédent cesse aussitôt de fonctionner. En décochant la case et en appuyant sur <b>Enregistrer</b>, le lien est désactivé. Chaque enregistrement fait repartir l'expiration d'aujourd'hui. Désactiver le lien ne ferme pas les sessions déjà ouvertes dans les navigateurs, qui durent un jour au plus : pour les fermer tout de suite, changez le mot de passe de l'utilisateur Odoo ou désactivez-le.</p>
 <div class="man-box man-warn"><strong>Qui entre et avec quelles données</strong><p>Le visiteur peut faire dans Odoo tout ce que peut faire l'utilisateur choisi : créez pour la démo un utilisateur avec peu de droits et n'utilisez pas l'administrateur si le lien sort de l'entreprise. Le staging, et une branche de développement qui part de la production (<a href="manuel-branches-environnements.html#s5-10">5.10</a>), contiennent une copie neutralisée des vraies données : clients, prix, factures. Pour une démo publique, utilisez une branche de développement avec les données de démonstration. Le lien suffit pour entrer : traitez-le comme un mot de passe.</p></div>
+<h2 id="s6-16">6.16 Profiler</h2>
+<p>Comme l'outil de l'onglet Tools d'Odoo.sh, l'onglet <b>Profiler</b> enregistre pendant quelques minutes ce que font les workers de l'Odoo de la branche et montre où passe le temps : dans le code de vos modules, dans celui d'Odoo ou en attente de la base de données. Il sert quand une opération est lente et que vous ne savez pas pourquoi ; si une requête est en cause, l'onglet <b>Requêtes lentes</b> (<a href="#s6-12">6.12</a>) dit laquelle. Il est ouvert aux mêmes rôles que le Shell.</p>
+<ol>
+<li>Choisissez la <b>Durée maximale</b> (de 30 secondes à 5 minutes) et cliquez sur <b>Lancer l'enregistrement</b>.</li>
+<li>Faites l'opération lente dans Odoo, de préférence deux ou trois fois.</li>
+<li>Cliquez sur <b>Arrêter et afficher</b> : plus l'enregistrement est court, plus le résultat est net. Si vous ne l'arrêtez pas, il se termine seul à la durée choisie.</li>
+</ol>
+<p>L'instance n'est ni redémarrée ni modifiée, et il n'est pas nécessaire de reconstruire la branche. En haut se trouve le résumé : la durée de l'enregistrement, le temps de travail d'Odoo (tous les workers réunis), le temps passé à attendre la base et celui passé dans vos modules, y compris les fonctions qu'ils appellent.</p>
+<ul>
+<li><b>Graphique (flame graph)</b> : chaque bloc est une fonction, et plus il est large, plus elle a pris de temps ; dessous se trouvent les fonctions qu'elle appelle. La couleur indique à qui est le code : vos modules, Odoo, Enterprise (rayé), base de données, bibliothèques Python. Cliquez sur un bloc pour l'agrandir, sur <b>Tout afficher</b> pour revenir.</li>
+<li><b>Recherche</b> : saisissez une fonction, un fichier ou le nom d'un module pour les mettre en évidence et savoir combien de temps ils ont pris au total.</li>
+<li><b>Fonctions les plus lourdes</b> : <b>Propre</b> est le temps passé dans la fonction elle-même, <b>Total</b> comprend celles qu'elle appelle. À côté du fichier figure la ligne qui a le plus pesé.</li>
+<li><b>Enregistrements</b> : les 20 derniers de chaque branche sont conservés, visibles par ceux qui peuvent utiliser le profiler de cette branche. <b>Télécharger</b> enregistre le tout dans un fichier texte qui s'ouvre aussi avec speedscope.</li>
+</ul>
+<p>Forgia utilise py-spy, qui observe les processus d'Odoo cent fois par seconde depuis un conteneur à part, fermé à la fin. Les temps sont donc des estimations : fiables pour ce qui dure, pas pour les fonctions de quelques millisecondes. Les workers qui attendent du travail ne sont pas comptés ; les attentes à l'intérieur d'une requête ou d'une action planifiée le sont, y compris celles vers d'autres services.</p>
+<div class="man-box man-warn"><strong>En production</strong><p>Pendant l'enregistrement, le profiler ralentit un peu Odoo et utilise une partie du CPU du serveur : en production, faites des enregistrements courts. Un build ou un redémarrage de la branche interrompt l'enregistrement, qu'il faut refaire. Le fichier contient les noms des fonctions et des fichiers, pas les données des clients ; chaque lancement figure dans le journal d'activité.</p></div>
         <nav class="man-pager" aria-label="Chapitres du manuel">
           <a class="man-prev" rel="prev" href="manuel-branches-environnements.html"><small>Précédent</small>5. Branches et environnements</a>
 <a class="man-next" rel="next" href="manuel-sauvegarde-restauration.html"><small>Suivant</small>7. Sauvegarde et restauration</a>

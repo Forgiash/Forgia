@@ -136,7 +136,7 @@
     <section class="page-hero page-hero-compact">
       <div class="wrap">
         <div class="breadcrumb"><a href="index.html">Accueil</a><span>/</span><a href="manuel.html">Manuel</a><span>/</span><span>Supervision et système</span></div>
-        <span class="kicker">Chapitre 8 · Version 1.1.2 · Décembre 2026</span>
+        <span class="kicker">Chapitre 8 · Version 1.3.0 · Décembre 2026</span>
         <h1>Supervision et système</h1>
         <div class="page-hero-actions">
           <a class="btn btn-primary" href="../manuali/Forgia-Manuel-FR.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Télécharger le PDF</span></a>
@@ -319,6 +319,9 @@
 <tr><td><b>Sauvegardes échouées</b></td><td>Sauvegardes automatiques, manuelles et avant renommage. Celle d'avant un déploiement fait échouer son build, qui le signale déjà.</td></tr>
 <tr><td><b>Copies externes échouées</b></td><td>La sauvegarde existe, mais au moins une destination (<a href="manuel-sauvegarde-restauration.html#s7-5">7.5</a>) ne l'a pas reçue : l'e-mail dit laquelle et pourquoi.</td></tr>
 <tr><td><b>Mises à jour d'Odoo échouées</b></td><td>Le téléchargement des modules Enterprise ou de l'image Community a échoué (<a href="#s8-7">8.7</a>).</td></tr>
+<tr><td><b>Sites qui ne répondent pas</b></td><td>Chaque minute, Forgia ouvre les sites depuis le serveur lui-même, en passant par Traefik. Si un site ne répond pas à trois contrôles de suite (environ 3 minutes), l'e-mail arrive avec la cause : conteneur arrêté, base de données introuvable, erreur HTTP, aucune réponse. Au choix : <b>Jamais</b>, <b>Production seulement</b> (par défaut) ou <b>Production et staging</b>. Pendant un build de la branche, le contrôle est suspendu, car le site peut être arrêté volontairement.</td></tr>
+<tr><td><b>Disque presque plein</b></td><td>L'espace utilisé dépasse le seuil pendant 5 minutes : 80, 85, 90 (par défaut) ou 95 %. Cela vaut pour le disque des données de Forgia et, s'il est différent, pour celui de Docker.</td></tr>
+<tr><td><b>Certificats HTTPS</b></td><td>Un certificat de la console, de la production, du staging ou d'un domaine personnalisé expire sous 14 jours : le renouvellement automatique ne fonctionne donc pas. L'e-mail arrive aussi si Let's Encrypt n'émet pas de certificat pendant environ 6 heures.</td></tr>
 </tbody>
 </table></div>
 <ol>
@@ -327,7 +330,16 @@
 <li>Dans <b>Serveur SMTP</b>, saisissez serveur, port et sécurité (STARTTLS sur le 587, SSL/TLS sur le 465), utilisateur et mot de passe si le serveur les demande et, si vous voulez, l'<b>Expéditeur</b> (par exemple <code>Forgia &lt;forgia@votredomaine.fr&gt;</code> ; vide : l'utilisateur SMTP).</li>
 <li>Cliquez sur <b>Enregistrer et envoyer un e-mail de test</b> : s'il n'arrive pas, le message en bas indique ce que le serveur a répondu.</li>
 </ol>
-<p>Le mot de passe n'est jamais affiché : laisser le champ vide garde celui enregistré. La même alerte pour la même branche arrive au plus une fois toutes les 6 heures, pour qu'une sauvegarde planifiée qui échoue sans cesse ne remplisse pas la boîte ; les builds échoués arrivent toujours. Le lien des e-mails mène à la console, au projet concerné. Si l'envoi échoue, Forgia l'écrit dans son propre log (<a href="#s8-8">8.8</a>) et l'opération signalée n'en souffre pas.</p>
+<p>Le mot de passe n'est jamais affiché : laisser le champ vide garde celui enregistré. Pour les builds, sauvegardes, copies et mises à jour, la même alerte pour la même branche arrive au plus une fois toutes les 6 heures, pour qu'une sauvegarde planifiée qui échoue sans cesse ne remplisse pas la boîte ; les builds échoués arrivent toujours. Le lien des e-mails mène à la console, au projet concerné. Si l'envoi échoue, Forgia l'écrit dans son propre log (<a href="#s8-8">8.8</a>) et l'opération signalée n'en souffre pas.</p>
+<p>Les alertes sur les sites, le disque et les certificats se répètent une fois par jour tant que le problème dure, et un dernier e-mail indique quand il est résolu. Si le problème touche plusieurs sites à la fois, il n'y a qu'un seul e-mail. Les problèmes ouverts apparaissent en haut de l'onglet, sous <b>Problèmes en cours</b>. Ces alertes sont actives dès que vous activez les notifications.</p>
+<h3>Si tout le VPS s'arrête</h3>
+<p>Un serveur éteint ne peut écrire à personne, et Forgia contrôle les sites de l'intérieur : il ne voit pas un problème de DNS, de réseau ou de pare-feu. Pour ces cas, il faut un contrôle depuis l'extérieur. Un service comme UptimeRobot, qui a une offre gratuite, ouvre vos adresses toutes les 5 minutes et vous écrit si elles ne répondent pas :</p>
+<ol>
+<li>Créez un compte avec l'e-mail où vous voulez recevoir les alertes.</li>
+<li>Ajoutez un moniteur HTTP avec l'adresse du site de production suivie de <code>/web/login</code>.</li>
+<li>Ajoutez-en un second avec <code>https://console.&lt;domaine&gt;/api/health</code>. Si les deux tombent, le problème vient du VPS ou du réseau ; si seul le premier tombe, c'est le site.</li>
+</ol>
+<p>Avec l'autorité privée de Forgia (<a href="#s8-5">8.5</a>), le service peut refuser le certificat : dans ce cas, utilisez un contrôle du port HTTPS au lieu de l'adresse.</p>
 <h2 id="s8-12">8.12 Assistant du manuel</h2>
 <p>L'assistant répond aux questions sur Forgia en utilisant <b>uniquement ce manuel</b>. Il s'ouvre avec le bouton en forme de bulle en haut, à côté de <b>?</b>, et tous les utilisateurs de la console peuvent s'en servir. Il répond dans la langue choisie pour la console et, après chaque phrase, cite la section d'où vient l'information, par exemple <b>[<a href="manuel-sauvegarde-restauration.html#s7-6">7.6</a>]</b> : un clic sur la citation, ou sur les boutons <b>Dans le manuel</b> sous la réponse, ouvre le PDF à la bonne page.</p>
 <p>Forgia cherche les sections du manuel les plus proches de la question, dans la langue de la console, et n'envoie au modèle que la question, les derniers échanges de la conversation et ces sections, avec la consigne de ne rien utiliser d'autre. Si le manuel ne traite pas le sujet, l'assistant le dit au lieu d'inventer. Il ne voit ni projets, ni branches, ni logs, ni bases de données. <b>Nouvelle conversation</b> repart de zéro ; Entrée envoie la question, Maj+Entrée passe à la ligne.</p>
@@ -360,7 +372,7 @@
 <p>Dans <b>Système</b> → <b>Inscription</b> (Admins seulement), vous voyez l'état : inscrite, avec la date et l'e-mail, ou non inscrite. De là, vous pouvez vous inscrire plus tard ou appuyer sur <b>Retirer le consentement et supprimer les données</b> : Forgia envoie à l'auteur la demande de suppression et retire les données de ce serveur. Chaque choix est noté dans le journal d'activité.</p>
 <div class="man-box man-note"><strong>Pour qui installe Forgia</strong><p>L'adresse qui reçoit les inscriptions est <code>FORGIA_REGISTER_URL</code> dans le fichier .env. Vide : Forgia ne propose pas l'inscription et n'envoie rien.</p></div>
 <h2 id="s8-14">8.14 Version de Forgia et nouveautés</h2>
-<p>Le numéro de version, par exemple <b>v1.1.2</b>, se trouve à côté du logo dans la barre du haut, pour toute personne connectée à la console. Sur la page <b>Système</b>, il apparaît aussi sous le titre : sur téléphone, c'est là qu'il se lit. Un clic sur le numéro ouvre <b>Nouveautés de Forgia</b>, avec les changements de chaque version dans la langue de la console.</p>
+<p>Le numéro de version, par exemple <b>v1.3.0</b>, se trouve à côté du logo dans la barre du haut, pour toute personne connectée à la console. Sur la page <b>Système</b>, il apparaît aussi sous le titre : sur téléphone, c'est là qu'il se lit. Un clic sur le numéro ouvre <b>Nouveautés de Forgia</b>, avec les changements de chaque version dans la langue de la console.</p>
 <p>Les mêmes nouveautés figurent dans les fichiers <code>CHANGELOG</code> du dépôt et dans les releases GitHub (github.com/Forgiash/Forgia/releases). Depuis l'API, le numéro se lit avec <code>GET /api/auth/me</code>, champ <code>version</code>.</p>
 <div class="man-table" tabindex="0"><table>
 <thead><tr><th scope="col">Ce qui change</th><th scope="col">Quand</th><th scope="col">Exemple</th></tr></thead>

@@ -136,7 +136,7 @@
     <section class="page-hero page-hero-compact">
       <div class="wrap">
         <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Monitoring and system</span></div>
-        <span class="kicker">Chapter 8 · Version 1.1.2 · December 2026</span>
+        <span class="kicker">Chapter 8 · Version 1.3.0 · December 2026</span>
         <h1>Monitoring and system</h1>
         <div class="page-hero-actions">
           <a class="btn btn-primary" href="../manuali/Forgia-Manual-EN.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download the PDF</span></a>
@@ -319,6 +319,9 @@
 <tr><td><b>Failed backups</b></td><td>Automatic, manual and pre-rename backups. A pre-deploy backup fails its build, which already reports it.</td></tr>
 <tr><td><b>Failed off-site copies</b></td><td>The backup is there, but at least one destination (<a href="manual-backup-restore.html#s7-5">7.5</a>) did not get it: the email says which one and why.</td></tr>
 <tr><td><b>Failed Odoo updates</b></td><td>Download of the Enterprise modules or of the Community image failed (<a href="#s8-7">8.7</a>).</td></tr>
+<tr><td><b>Sites that do not answer</b></td><td>Every minute Forgia opens the sites from the server itself, through Traefik. If a site does not answer for three checks in a row (about 3 minutes), the email arrives with the reason: container stopped, database not found, HTTP error, no answer. Choose <b>Never</b>, <b>Production only</b> (default) or <b>Production and staging</b>. The check pauses during a build of the branch, because the site may be stopped on purpose.</td></tr>
+<tr><td><b>Disk almost full</b></td><td>Used space stays above the threshold for 5 minutes: 80, 85, 90 (default) or 95%. It covers Forgia's data disk and, when it is a different one, Docker's disk.</td></tr>
+<tr><td><b>HTTPS certificates</b></td><td>A certificate of the console, production, staging or a custom domain expires within 14 days: automatic renewal is not working. The email also arrives if Let's Encrypt does not issue a certificate for about 6 hours.</td></tr>
 </tbody>
 </table></div>
 <ol>
@@ -327,7 +330,16 @@
 <li>Under <b>SMTP server</b> type server, port and security (STARTTLS on 587, SSL/TLS on 465), user and password if the server asks for them and, if you like, the <b>Sender</b> (for example <code>Forgia &lt;forgia@yourdomain.com&gt;</code>; empty: the SMTP user).</li>
 <li>Press <b>Save and send a test email</b>: if it does not arrive, the message at the bottom says what the server answered.</li>
 </ol>
-<p>The password is never shown: leaving the field empty keeps the saved one. The same alert for the same branch arrives at most once every 6 hours, so a scheduled backup that keeps failing does not flood the mailbox; failed builds always arrive. The link in the emails leads to the console, to the project concerned. If sending fails, Forgia writes it in its own log (<a href="#s8-8">8.8</a>) and the reported operation is not affected.</p>
+<p>The password is never shown: leaving the field empty keeps the saved one. For builds, backups, copies and updates, the same alert for the same branch arrives at most once every 6 hours, so a scheduled backup that keeps failing does not flood the mailbox; failed builds always arrive. The link in the emails leads to the console, to the project concerned. If sending fails, Forgia writes it in its own log (<a href="#s8-8">8.8</a>) and the reported operation is not affected.</p>
+<p>Alerts about sites, disk and certificates repeat once a day while the problem lasts, and a last email says when it is solved. If the problem hits several sites at once, you get a single email. Open ones are listed at the top of the tab, under <b>Current problems</b>. They are on as soon as you turn notifications on.</p>
+<h3>If the whole VPS stops</h3>
+<p>A server that is off cannot write to anyone, and Forgia checks the sites from the inside: it does not see a DNS, network or firewall problem. These cases need a check from outside. A service such as UptimeRobot, which has a free plan, opens your addresses every 5 minutes and writes to you if they do not answer:</p>
+<ol>
+<li>Create an account with the email address where you want the alerts.</li>
+<li>Add an HTTP monitor with the address of the production site followed by <code>/web/login</code>.</li>
+<li>Add a second one with <code>https://console.&lt;domain&gt;/api/health</code>. If both go down, the problem is the VPS or the network; if only the first does, it is the site.</li>
+</ol>
+<p>With Forgia's private authority (<a href="#s8-5">8.5</a>) the service may reject the certificate: in that case use a check on the HTTPS port instead of the address.</p>
 <h2 id="s8-12">8.12 Manual assistant</h2>
 <p>The assistant answers questions about Forgia using <b>only this manual</b>. It opens with the speech bubble button at the top, next to <b>?</b>, and every console user can use it. It answers in the language chosen for the console and, after each sentence, cites the section the information comes from, for example <b>[<a href="manual-backup-restore.html#s7-6">7.6</a>]</b>: one click on the citation, or on the <b>In the manual</b> buttons under the answer, opens the PDF at the right page.</p>
 <p>Forgia looks for the manual sections closest to the question, in the console's language, and sends the model only the question, the last turns of the conversation and those sections, with the instruction to use nothing else. If the manual does not cover the topic, the assistant says so instead of making something up. It cannot see projects, branches, logs or databases. <b>New conversation</b> starts over; Enter sends the question, Shift+Enter starts a new line.</p>
@@ -360,7 +372,7 @@
 <p>In <b>System</b> → <b>Registration</b> (Admins only) you see the status: registered, with date and email, or not registered. From there you can register later, or press <b>Withdraw consent and delete the data</b>: Forgia sends the author the deletion request and removes the data from this server. Every choice is recorded in the activity log.</p>
 <div class="man-box man-note"><strong>For whoever installs Forgia</strong><p>The address that receives the registrations is <code>FORGIA_REGISTER_URL</code> in the .env file. Empty: Forgia does not offer registration and sends nothing.</p></div>
 <h2 id="s8-14">8.14 Forgia version and what's new</h2>
-<p>The version number, for example <b>v1.1.2</b>, is next to the logo in the top bar, for everyone signed in to the console. On the <b>System</b> page it also appears under the title: on a phone, read it there. Click the number to open <b>What's new in Forgia</b>, with the changes of each version in the console language.</p>
+<p>The version number, for example <b>v1.3.0</b>, is next to the logo in the top bar, for everyone signed in to the console. On the <b>System</b> page it also appears under the title: on a phone, read it there. Click the number to open <b>What's new in Forgia</b>, with the changes of each version in the console language.</p>
 <p>The same notes are in the <code>CHANGELOG</code> files of the repository and in the GitHub releases (github.com/Forgiash/Forgia/releases). From the API, read the number with <code>GET /api/auth/me</code>, field <code>version</code>.</p>
 <div class="man-table" tabindex="0"><table>
 <thead><tr><th scope="col">What changes</th><th scope="col">When</th><th scope="col">Example</th></tr></thead>

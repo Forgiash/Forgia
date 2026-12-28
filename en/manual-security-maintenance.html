@@ -136,7 +136,7 @@
     <section class="page-hero page-hero-compact">
       <div class="wrap">
         <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Security and maintenance</span></div>
-        <span class="kicker">Chapter 9 · Version 1.1.2 · December 2026</span>
+        <span class="kicker">Chapter 9 · Version 1.3.0 · December 2026</span>
         <h1>Security and maintenance</h1>
         <div class="page-hero-actions">
           <a class="btn btn-primary" href="../manuali/Forgia-Manual-EN.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download the PDF</span></a>
@@ -221,6 +221,7 @@ docker compose up -d --build</code></pre><button class="copy-btn" type="button" 
 <h2 id="s9-6">9.6 Checklist before production</h2>
 <ul>
 <li>Email notifications on (<a href="manual-monitoring-system.html#s8-11">8.11</a>), with a test email received.</li>
+<li>External check on for the production site and the console (<a href="manual-monitoring-system.html#s8-11">8.11</a>), so that you notice if the whole VPS goes down.</li>
 <li>Emergency token changed from the default and stored in a safe place; a personal Admin user, with two-step verification, for each administrator.</li>
 <li>HTTPS working, certificate valid and renewable.</li>
 <li>Domain with a wildcard record, GitHub webhook configured and verified with a test push.</li>

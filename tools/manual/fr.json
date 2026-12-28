@@ -1,7 +1,7 @@
 {
  "L": {
   "appendix": "Annexe",
-  "header_right": "Version 1.1.2 · Décembre 2026"
+  "header_right": "Version 1.3.0 · Décembre 2026"
  },
  "blocks": [
   [
@@ -15,7 +15,7 @@
   ],
   [
    "p",
-   "Ce manuel décrit la version 1.1.2 : comment la plateforme est construite, comment l'installer, comment la piloter depuis la console et que faire quand quelque chose ne va pas. Les libellés de l'interface cités ici sont ceux de la console Forgia en français."
+   "Ce manuel décrit la version 1.3.0 : comment la plateforme est construite, comment l'installer, comment la piloter depuis la console et que faire quand quelque chose ne va pas. Les libellés de l'interface cités ici sont ceux de la console Forgia en français."
   ],
   [
    "h2",
@@ -247,20 +247,20 @@
     [
      "Outils",
      "Shell web interactif, SSH par collaborateur, éditeur en ligne (en production le code est en lecture seule), profiler, logs en direct et des requêtes lentes.",
-     "SSH root sur le serveur (docker exec, psql) ; SSH par collaborateur avec sa propre clé, les permissions du rôle et les commandes Odoo prêtes (6.14) ; shell de la console une commande à la fois, journalisé ; Adminer ou pgAdmin pour les Admin Forgia ; requêtes lentes par branche avec seuil et résumé (6.12) ; éditeur en ligne JupyterLab en développement et staging (6.13).",
-     "<b>Atout Odoo.sh :</b> profiler, éditeur aussi en production, shell web interactif. <b>Atout Forgia :</b> accès root, navigateur de bases de données."
+     "SSH root sur le serveur (docker exec, psql) ; SSH par collaborateur avec sa propre clé, les permissions du rôle et les commandes Odoo prêtes (6.14) ; shell de la console une commande à la fois, journalisé ; Adminer ou pgAdmin pour les Admin Forgia ; requêtes lentes par branche avec seuil et résumé (6.12) ; profiler avec flame graph et fonctions les plus lourdes (6.16) ; éditeur en ligne JupyterLab en développement et staging (6.13).",
+     "<b>Atout Odoo.sh :</b> éditeur aussi en production, shell web interactif. <b>Atout Forgia :</b> accès root, navigateur de bases de données."
     ],
     [
      "Audit, métriques, API",
      "Journal d'audit pour les Admin ; Monitor avec CPU, mémoire, stockage, HTTP, e-mail. Pas d'API de la plateforme.",
-     "Journal des connexions, commandes et actions pendant 1 an ; CPU et mémoire par minute sur 35 jours, par heure sur 400 ; API REST et WebSocket.",
-     "<b>Atout Forgia :</b> API de la plateforme, historique long. <b>Limite :</b> les métriques se limitent au CPU et à la mémoire."
+     "Journal des connexions, commandes et actions pendant 1 an ; CPU, mémoire, requêtes, erreurs et temps de réponse par minute sur 35 jours, par heure sur 400 ; API REST et WebSocket.",
+     "<b>Atout Forgia :</b> API de la plateforme, historique long. <b>Limite :</b> pas de graphique des e-mails."
     ],
     [
      "Alertes",
      "E-mails aux Admin du projet, par exemple pour une révision qui expire ou un changement d'IP.",
-     "E-mails via votre propre serveur SMTP pour les builds, sauvegardes, copies externes et mises à jour échoués ; événements, destinataires et langue au choix (8.11).",
-     "<b>Atout Forgia :</b> alertes sur sauvegardes et builds. <b>Pareil :</b> e-mail à qui administre."
+     "E-mails via votre propre serveur SMTP pour les builds, sauvegardes, copies externes et mises à jour échoués, les sites qui ne répondent pas, un disque presque plein et les certificats bientôt expirés ; événements, destinataires et langue au choix (8.11).",
+     "<b>Atout Forgia :</b> alertes sur sauvegardes, builds, sites et disque. <b>Pareil :</b> e-mail à qui administre."
     ],
     [
      "Rôles",
@@ -343,7 +343,7 @@
     ],
     [
      "<b>Projet</b>",
-     "À gauche la barre des branches, répartie en Production, Staging et Développement, avec l'état du dernier build et le bouton qui ouvre l'instance ; <b>+ Branch</b> en ajoute une. À droite la branche choisie, avec <b>Ouvrir</b>, <b>Reconstruire</b>, <b>Mettre en production</b> et les onglets Build, Log du build, Log du serveur, Requêtes lentes, Shell, Email (hors production uniquement), Supervision, Backup, Branch, Projet et Collaborateurs."
+     "À gauche la barre des branches, répartie en Production, Staging et Développement, avec l'état du dernier build et le bouton qui ouvre l'instance ; <b>+ Branch</b> en ajoute une. À droite la branche choisie, avec <b>Ouvrir</b>, <b>Reconstruire</b>, <b>Mettre en production</b> et les onglets Build, Log du build, Log du serveur, Requêtes lentes, Profiler, Shell, Email (hors production uniquement), Supervision, Backup, Branch, Projet et Collaborateurs."
     ],
     [
      "<b>Système</b>",
@@ -2120,6 +2120,22 @@
    "En dessous se trouve l'<b>Historique</b> : choisissez les dernières 24 heures, la dernière semaine, le dernier mois ou une période. Le graphique trace la moyenne en ligne et les pics en bande claire ; le survol affiche la valeur de chaque point. Forgia enregistre les données chaque minute et seulement tant que l'instance est en marche. Pour tout le serveur, voir <b>Système → Tendances</b> (8.2)."
   ],
   [
+   "p",
+   "Plus bas, trois graphiques montrent le travail de l'instance sur la même période :"
+  ],
+  [
+   "ul",
+   [
+    "<b>Requêtes</b> : combien arrivent par minute, avec le total et la minute la plus chargée.",
+    "<b>Erreurs</b> : les réponses 5xx et les erreurs que l'utilisateur voit dans une fenêtre d'Odoo, qu'Odoo écrit dans son log même s'il répond avec le statut 200. Les réponses 4xx (page introuvable, accès refusé) sont comptées à part. Les messages prévus, comme un champ obligatoire vide, ne sont pas des erreurs.",
+    "<b>Temps de réponse</b> : la moyenne, la minute la plus lente et la requête la plus lente."
+   ]
+  ],
+  [
+   "p",
+   "Forgia lit ces chiffres chaque minute dans le log de l'instance : rien à reconstruire, et les sites ne ralentissent pas. Les websockets et le contrôle que Forgia fait elle-même chaque minute (8.11) sont exclus ; les fichiers statiques comptent comme requêtes mais pas dans les temps. Les requêtes qui n'arrivent pas à Odoo, par exemple quand il est arrêté, n'apparaissent pas ici : ce sont les notifications qui vous préviennent. Pour comprendre une erreur, ouvrez l'onglet <b>Log du serveur</b> à la même heure ; pour une page lente, regardez <b>Requêtes lentes</b> (6.12)."
+  ],
+  [
    "h2",
    "6.10 E-mails capturés (mail catcher)"
   ],
@@ -2418,6 +2434,44 @@
    "warn",
    "Qui entre et avec quelles données",
    "Le visiteur peut faire dans Odoo tout ce que peut faire l'utilisateur choisi : créez pour la démo un utilisateur avec peu de droits et n'utilisez pas l'administrateur si le lien sort de l'entreprise. Le staging, et une branche de développement qui part de la production (5.10), contiennent une copie neutralisée des vraies données : clients, prix, factures. Pour une démo publique, utilisez une branche de développement avec les données de démonstration. Le lien suffit pour entrer : traitez-le comme un mot de passe."
+  ],
+  [
+   "h2",
+   "6.16 Profiler"
+  ],
+  [
+   "p",
+   "Comme l'outil de l'onglet Tools d'Odoo.sh, l'onglet <b>Profiler</b> enregistre pendant quelques minutes ce que font les workers de l'Odoo de la branche et montre où passe le temps : dans le code de vos modules, dans celui d'Odoo ou en attente de la base de données. Il sert quand une opération est lente et que vous ne savez pas pourquoi ; si une requête est en cause, l'onglet <b>Requêtes lentes</b> (6.12) dit laquelle. Il est ouvert aux mêmes rôles que le Shell."
+  ],
+  [
+   "ol",
+   [
+    "Choisissez la <b>Durée maximale</b> (de 30 secondes à 5 minutes) et cliquez sur <b>Lancer l'enregistrement</b>.",
+    "Faites l'opération lente dans Odoo, de préférence deux ou trois fois.",
+    "Cliquez sur <b>Arrêter et afficher</b> : plus l'enregistrement est court, plus le résultat est net. Si vous ne l'arrêtez pas, il se termine seul à la durée choisie."
+   ]
+  ],
+  [
+   "p",
+   "L'instance n'est ni redémarrée ni modifiée, et il n'est pas nécessaire de reconstruire la branche. En haut se trouve le résumé : la durée de l'enregistrement, le temps de travail d'Odoo (tous les workers réunis), le temps passé à attendre la base et celui passé dans vos modules, y compris les fonctions qu'ils appellent."
+  ],
+  [
+   "ul",
+   [
+    "<b>Graphique (flame graph)</b> : chaque bloc est une fonction, et plus il est large, plus elle a pris de temps ; dessous se trouvent les fonctions qu'elle appelle. La couleur indique à qui est le code : vos modules, Odoo, Enterprise (rayé), base de données, bibliothèques Python. Cliquez sur un bloc pour l'agrandir, sur <b>Tout afficher</b> pour revenir.",
+    "<b>Recherche</b> : saisissez une fonction, un fichier ou le nom d'un module pour les mettre en évidence et savoir combien de temps ils ont pris au total.",
+    "<b>Fonctions les plus lourdes</b> : <b>Propre</b> est le temps passé dans la fonction elle-même, <b>Total</b> comprend celles qu'elle appelle. À côté du fichier figure la ligne qui a le plus pesé.",
+    "<b>Enregistrements</b> : les 20 derniers de chaque branche sont conservés, visibles par ceux qui peuvent utiliser le profiler de cette branche. <b>Télécharger</b> enregistre le tout dans un fichier texte qui s'ouvre aussi avec speedscope."
+   ]
+  ],
+  [
+   "p",
+   "Forgia utilise py-spy, qui observe les processus d'Odoo cent fois par seconde depuis un conteneur à part, fermé à la fin. Les temps sont donc des estimations : fiables pour ce qui dure, pas pour les fonctions de quelques millisecondes. Les workers qui attendent du travail ne sont pas comptés ; les attentes à l'intérieur d'une requête ou d'une action planifiée le sont, y compris celles vers d'autres services."
+  ],
+  [
+   "warn",
+   "En production",
+   "Pendant l'enregistrement, le profiler ralentit un peu Odoo et utilise une partie du CPU du serveur : en production, faites des enregistrements courts. Un build ou un redémarrage de la branche interrompt l'enregistrement, qu'il faut refaire. Le fichier contient les noms des fonctions et des fichiers, pas les données des clients ; chaque lancement figure dans le journal d'activité."
   ],
   [
    "ch",
@@ -3149,6 +3203,18 @@
     [
      "<b>Mises à jour d'Odoo échouées</b>",
      "Le téléchargement des modules Enterprise ou de l'image Community a échoué (8.7)."
+    ],
+    [
+     "<b>Sites qui ne répondent pas</b>",
+     "Chaque minute, Forgia ouvre les sites depuis le serveur lui-même, en passant par Traefik. Si un site ne répond pas à trois contrôles de suite (environ 3 minutes), l'e-mail arrive avec la cause : conteneur arrêté, base de données introuvable, erreur HTTP, aucune réponse. Au choix : <b>Jamais</b>, <b>Production seulement</b> (par défaut) ou <b>Production et staging</b>. Pendant un build de la branche, le contrôle est suspendu, car le site peut être arrêté volontairement."
+    ],
+    [
+     "<b>Disque presque plein</b>",
+     "L'espace utilisé dépasse le seuil pendant 5 minutes : 80, 85, 90 (par défaut) ou 95 %. Cela vaut pour le disque des données de Forgia et, s'il est différent, pour celui de Docker."
+    ],
+    [
+     "<b>Certificats HTTPS</b>",
+     "Un certificat de la console, de la production, du staging ou d'un domaine personnalisé expire sous 14 jours : le renouvellement automatique ne fonctionne donc pas. L'e-mail arrive aussi si Let's Encrypt n'émet pas de certificat pendant environ 6 heures."
     ]
    ],
    [
@@ -3167,7 +3233,31 @@
   ],
   [
    "p",
-   "Le mot de passe n'est jamais affiché : laisser le champ vide garde celui enregistré. La même alerte pour la même branche arrive au plus une fois toutes les 6 heures, pour qu'une sauvegarde planifiée qui échoue sans cesse ne remplisse pas la boîte ; les builds échoués arrivent toujours. Le lien des e-mails mène à la console, au projet concerné. Si l'envoi échoue, Forgia l'écrit dans son propre log (8.8) et l'opération signalée n'en souffre pas."
+   "Le mot de passe n'est jamais affiché : laisser le champ vide garde celui enregistré. Pour les builds, sauvegardes, copies et mises à jour, la même alerte pour la même branche arrive au plus une fois toutes les 6 heures, pour qu'une sauvegarde planifiée qui échoue sans cesse ne remplisse pas la boîte ; les builds échoués arrivent toujours. Le lien des e-mails mène à la console, au projet concerné. Si l'envoi échoue, Forgia l'écrit dans son propre log (8.8) et l'opération signalée n'en souffre pas."
+  ],
+  [
+   "p",
+   "Les alertes sur les sites, le disque et les certificats se répètent une fois par jour tant que le problème dure, et un dernier e-mail indique quand il est résolu. Si le problème touche plusieurs sites à la fois, il n'y a qu'un seul e-mail. Les problèmes ouverts apparaissent en haut de l'onglet, sous <b>Problèmes en cours</b>. Ces alertes sont actives dès que vous activez les notifications."
+  ],
+  [
+   "h3",
+   "Si tout le VPS s'arrête"
+  ],
+  [
+   "p",
+   "Un serveur éteint ne peut écrire à personne, et Forgia contrôle les sites de l'intérieur : il ne voit pas un problème de DNS, de réseau ou de pare-feu. Pour ces cas, il faut un contrôle depuis l'extérieur. Un service comme UptimeRobot, qui a une offre gratuite, ouvre vos adresses toutes les 5 minutes et vous écrit si elles ne répondent pas :"
+  ],
+  [
+   "ol",
+   [
+    "Créez un compte avec l'e-mail où vous voulez recevoir les alertes.",
+    "Ajoutez un moniteur HTTP avec l'adresse du site de production suivie de <font name=\"Consolas\">/web/login</font>.",
+    "Ajoutez-en un second avec <font name=\"Consolas\">https://console.&lt;domaine&gt;/api/health</font>. Si les deux tombent, le problème vient du VPS ou du réseau ; si seul le premier tombe, c'est le site."
+   ]
+  ],
+  [
+   "p",
+   "Avec l'autorité privée de Forgia (8.5), le service peut refuser le certificat : dans ce cas, utilisez un contrôle du port HTTPS au lieu de l'adresse."
   ],
   [
    "h2",
@@ -3264,7 +3354,7 @@
   ],
   [
    "p",
-   "Le numéro de version, par exemple <b>v1.1.2</b>, se trouve à côté du logo dans la barre du haut, pour toute personne connectée à la console. Sur la page <b>Système</b>, il apparaît aussi sous le titre : sur téléphone, c'est là qu'il se lit. Un clic sur le numéro ouvre <b>Nouveautés de Forgia</b>, avec les changements de chaque version dans la langue de la console."
+   "Le numéro de version, par exemple <b>v1.3.0</b>, se trouve à côté du logo dans la barre du haut, pour toute personne connectée à la console. Sur la page <b>Système</b>, il apparaît aussi sous le titre : sur téléphone, c'est là qu'il se lit. Un clic sur le numéro ouvre <b>Nouveautés de Forgia</b>, avec les changements de chaque version dans la langue de la console."
   ],
   [
    "p",
@@ -3437,6 +3527,7 @@
    "ul",
    [
     "Notifications par e-mail actives (8.11), avec un e-mail de test reçu.",
+    "Contrôle externe actif sur le site de production et la console (8.11), pour savoir si tout le VPS tombe.",
     "Jeton d'urgence changé par rapport à celui par défaut et conservé en lieu sûr ; un utilisateur Admin personnel, avec vérification en deux étapes, pour chaque administrateur.",
     "HTTPS fonctionnel, certificat valide et renouvelable.",
     "Domaine avec enregistrement générique, webhook GitHub configuré et vérifié par un push de test.",
@@ -3621,6 +3712,31 @@
      "Requêtes lentes de la branche et résumé (hours, de 1 à 168) ; le seuil se change avec PATCH /branches/{id} et slow_ms (6.12)"
     ],
     [
+     "GET",
+     "/branches/{id}/profiles",
+     "Enregistrements du profiler, du plus récent ; celui en cours a le status running (6.16)"
+    ],
+    [
+     "POST",
+     "/branches/{id}/profiles",
+     "Lance un enregistrement (seconds, de 5 à 300 ; 60 par défaut)"
+    ],
+    [
+     "POST",
+     "/branches/{id}/profiles/stop",
+     "Arrête l'enregistrement en cours et le conserve"
+    ],
+    [
+     "GET",
+     "/branches/{id}/profiles/{n}, /branches/{id}/profiles/{n}/raw",
+     "Un enregistrement avec graphique et fonctions ; le fichier pour speedscope"
+    ],
+    [
+     "DELETE",
+     "/branches/{id}/profiles/{n}",
+     "Supprime un enregistrement"
+    ],
+    [
      "POST",
      "/branches/{id}/connect",
      "Ouvrir Odoo déjà connecté en administrateur, ou en tant que l'utilisateur à l'identifiant indiqué (6.11)"
@@ -3668,7 +3784,7 @@
     [
      "GET",
      "/branches/{id}/metrics/history",
-     "Historique CPU et mémoire (frm, to)"
+     "Historique CPU, mémoire, requêtes, erreurs et temps (frm, to)"
     ],
     [
      "GET",
@@ -4322,7 +4438,7 @@
   ],
   [
    "code",
-   "\nforgia-backend/\n  app/\n    main.py       demarrage, tables, planificateur de sauvegardes\n    api.py        API REST et WebSocket\n    webhooks.py   webhook GitHub (signature HMAC, push -> build)\n    builder.py    pipeline de build pour production, staging, developpement\n    odoo.py       commandes Odoo, volumes, labels Traefik\n    backups.py    dump, filestore, restauration, copie externe\n    system.py     etat, espace, nettoyage, logs, disque\n    metrics.py    echantillons CPU et memoire, historique\n    enterprise.py telechargement des modules Enterprise\n    updates.py    mises a jour planifiees d'Odoo\n    changelog.py  ce qu'une mise a jour a change (commits Odoo)\n    tls.py        autorite privee et certificat\n    dbadmin.py    acces a Adminer ou pgAdmin depuis la console\n    mailcatcher.py  e-mails captures du staging et du developpement (Mailpit)\n    runtime.py    Docker reel ou simule\n    gitops.py     clone, fetch, checkout\n    standby.py    serveur de secours : installation, code, etat, promotion\n    assistant.py  assistant du manuel : recherche dans les sections, fournisseurs de modèles\n    sshgate.py    SSH pour les collaborateurs : cles, roles, commandes Odoo pretes\n  web/\n    index.html    la console (fonctionne aussi en mode demo)\n    manual/       les manuels PDF ouverts par le bouton ? de la console\n  docker-compose.yml             Traefik, Postgres, API\n  docker-compose.local.yml       essai local sans HTTPS\n  docker-compose.nas.yml         NAS Synology\n  docker-compose.vps-porta.yml   VPS avec 80/443 pris\n  install-vps.sh                 installation sur un VPS\n  install-nas.sh                 installation sur un NAS\n  docker-compose.riserva.yml     ajouts pour le VPS de secours (tunnel)\n  install-riserva.sh             installation du secours\n  riserva.sh                     copie des fichiers, etat, promotion\n  .env.example                   variables a copier et modifier\n"
+   "\nforgia-backend/\n  app/\n    main.py       demarrage, tables, planificateur de sauvegardes\n    api.py        API REST et WebSocket\n    webhooks.py   webhook GitHub (signature HMAC, push -> build)\n    builder.py    pipeline de build pour production, staging, developpement\n    odoo.py       commandes Odoo, volumes, labels Traefik\n    backups.py    dump, filestore, restauration, copie externe\n    system.py     etat, espace, nettoyage, logs, disque\n    metrics.py    echantillons CPU et memoire, historique\n    httplog.py    requetes, erreurs et temps de reponse du log d'Odoo\n    enterprise.py telechargement des modules Enterprise\n    updates.py    mises a jour planifiees d'Odoo\n    changelog.py  ce qu'une mise a jour a change (commits Odoo)\n    tls.py        autorite privee et certificat\n    dbadmin.py    acces a Adminer ou pgAdmin depuis la console\n    mailcatcher.py  e-mails captures du staging et du developpement (Mailpit)\n    runtime.py    Docker reel ou simule\n    gitops.py     clone, fetch, checkout\n    standby.py    serveur de secours : installation, code, etat, promotion\n    assistant.py  assistant du manuel : recherche dans les sections, fournisseurs de modèles\n    sshgate.py    SSH pour les collaborateurs : cles, roles, commandes Odoo pretes\n  web/\n    index.html    la console (fonctionne aussi en mode demo)\n    manual/       les manuels PDF ouverts par le bouton ? de la console\n  docker-compose.yml             Traefik, Postgres, API\n  docker-compose.local.yml       essai local sans HTTPS\n  docker-compose.nas.yml         NAS Synology\n  docker-compose.vps-porta.yml   VPS avec 80/443 pris\n  install-vps.sh                 installation sur un VPS\n  install-nas.sh                 installation sur un NAS\n  docker-compose.riserva.yml     ajouts pour le VPS de secours (tunnel)\n  install-riserva.sh             installation du secours\n  riserva.sh                     copie des fichiers, etat, promotion\n  .env.example                   variables a copier et modifier\n"
   ],
   [
    "p",

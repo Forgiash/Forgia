@@ -136,7 +136,7 @@
     <section class="page-hero page-hero-compact">
       <div class="wrap">
         <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Builds, logs and shell</span></div>
-        <span class="kicker">Chapter 6 · Version 1.1.2 · December 2026</span>
+        <span class="kicker">Chapter 6 · Version 1.3.0 · December 2026</span>
         <h1>Builds, logs and shell</h1>
         <div class="page-hero-actions">
           <a class="btn btn-primary" href="../manuali/Forgia-Manual-EN.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download the PDF</span></a>
@@ -180,6 +180,7 @@
 <li><a href="#s6-13">6.13 Online editor</a></li>
 <li><a href="#s6-14">6.14 SSH access</a></li>
 <li><a href="#s6-15">6.15 Public link for clients</a></li>
+<li><a href="#s6-16">6.16 Profiler</a></li>
           </ul>
         </nav>
 <p class="man-lead">The build is the heart of Forgia: it takes the code, puts it into the right instance and leaves a readable log of what happened. This chapter explains what it does, how to follow it and what to do when it fails.</p>
@@ -261,6 +262,13 @@ openpyxl==3.1.5</code></pre><button class="copy-btn" type="button" data-copy="#c
 <h2 id="s6-9">6.9 Instance monitoring</h2>
 <p>The <b>Monitoring</b> tab shows CPU and memory of the branch container, read every three seconds, with a small chart of the last two minutes. CPU is expressed as in <code>docker stats</code> (100% = one full processor), memory in MB with the available limit. If the container is stopped, the tab says so.</p>
 <p>Below is the <b>History</b>: choose the last 24 hours, last week, last month or a date range. The chart draws the average as a line and the peaks as a light band; hovering shows the value of each point. Forgia records the data every minute and only while the instance is running. For the whole server see <b>System → Trends</b> (<a href="manual-monitoring-system.html#s8-2">8.2</a>).</p>
+<p>Further down, three charts show the work of the instance over the same period:</p>
+<ul>
+<li><b>Requests</b>: how many arrive per minute, with the total and the busiest minute.</li>
+<li><b>Errors</b>: 5xx answers and the errors the user sees in an Odoo dialog, which Odoo writes in its log even though it answers with status 200. 4xx answers (page not found, access denied) are counted separately. Intended messages, such as a missing required field, are not errors.</li>
+<li><b>Response time</b>: the average, the slowest minute and the single slowest request.</li>
+</ul>
+<p>Forgia reads these numbers every minute from the log of the instance: nothing has to be rebuilt and the sites do not slow down. Websockets and Forgia's own check every minute (<a href="manual-monitoring-system.html#s8-11">8.11</a>) are left out; static files count as requests but not in the times. Requests that never reach Odoo, for example while it is stopped, do not appear here: the notifications tell you about those. To understand an error open the <b>Server log</b> tab at the same time of day; for a slow page look at <b>Slow queries</b> (<a href="#s6-12">6.12</a>).</p>
 <h2 id="s6-10">6.10 Caught emails (mail catcher)</h2>
 <p>As on Odoo.sh, emails sent by <b>staging</b> and <b>development</b> branches never reach their recipients: Forgia's mail catcher collects them (Mailpit, a small container with at most 96 MB of memory). You can try quotations, invoices, portal invitations and notifications and see exactly what the customer would get, while nobody gets anything. <b>Production</b> uses its own mail servers and really sends: it has no such tab.</p>
 <p>How it works: outside production Forgia starts Odoo with the mail catcher as its default mail server. Neutralization turns off the mail servers copied from production, so everything falls back to it. Each branch signs in to the catcher with its own name, and the console shows only the emails of the chosen branch.</p>
@@ -363,6 +371,22 @@ ssh -p 2222 forgia-acme-feat-1a2b@console.yourdomain.com odoo-log 500 &gt; log.t
 <h3>New link and turning it off</h3>
 <p><b>New link</b> creates a new code: the previous link stops working at once. Clearing the tick and pressing <b>Save</b> turns the link off. Every save restarts the expiry from today. Turning the link off does not close sessions already open in browsers, which last one day at most: to close them at once, change the Odoo user's password or deactivate it.</p>
 <div class="man-box man-warn"><strong>Who gets in and with which data</strong><p>The visitor can do in Odoo everything the chosen user can do: make a user with few permissions for the demo, and do not use the administrator if the link leaves the company. Staging, and a development branch that starts from production (<a href="manual-branches-environments.html#s5-10">5.10</a>), hold a neutralized copy of real data: customers, prices, invoices. For a public demo use a development branch with demo data. The link alone is enough to get in: treat it like a password.</p></div>
+<h2 id="s6-16">6.16 Profiler</h2>
+<p>Like the tool in the Tools tab of Odoo.sh, the <b>Profiler</b> tab records for a few minutes what the workers of the branch's Odoo are doing and shows where the time goes: in your modules' code, in Odoo's or waiting for the database. Use it when an operation is slow and you do not know why; if a query is to blame, the <b>Slow queries</b> tab (<a href="#s6-12">6.12</a>) says which one. It is open to the same roles as the Shell.</p>
+<ol>
+<li>Choose the <b>Maximum duration</b> (from 30 seconds to 5 minutes) and press <b>Start recording</b>.</li>
+<li>Do the slow operation in Odoo, ideally two or three times.</li>
+<li>Press <b>Stop and show</b>: the shorter the recording, the cleaner the result. If you do not stop it, it ends by itself at the chosen duration.</li>
+</ol>
+<p>The instance is neither restarted nor changed, and the branch does not need a rebuild. At the top you find the summary: how long the recording lasted, how much Odoo worked (all workers together), how long it waited for the database and how much time went into your modules, including the functions they call.</p>
+<ul>
+<li><b>Graph (flame graph)</b>: each box is a function, and the wider it is the more time it took; below it are the functions it calls. The colour says whose code it is: your modules, Odoo, Enterprise (striped), database, Python libraries. Click a box to zoom in, <b>Show all</b> to go back.</li>
+<li><b>Search</b>: type a function, a file or a module name to highlight them and see how much time they took overall.</li>
+<li><b>Heaviest functions</b>: <b>Own</b> is the time spent in the function itself, <b>Total</b> includes the ones it calls. Next to the file is the line that weighed most.</li>
+<li><b>Recordings</b>: the last 20 of each branch are kept, visible to whoever can use that branch's profiler. <b>Download</b> saves the recording as a text file that also opens with speedscope.</li>
+</ul>
+<p>Forgia uses py-spy, which looks at Odoo's processes a hundred times a second from a separate container, closed at the end. Times are therefore estimates: reliable for what lasts, not for functions of a few milliseconds. Workers waiting for something to do are not counted; waits inside a request or a scheduled action are, including those for other services.</p>
+<div class="man-box man-warn"><strong>In production</strong><p>While it records, the profiler slows Odoo down a little and uses part of the server's CPU: in production keep recordings short. A build or a restart of the branch interrupts the recording, which must be done again. The file holds the names of functions and files, not customer data; every start goes to the activity log.</p></div>
         <nav class="man-pager" aria-label="Manual chapters">
           <a class="man-prev" rel="prev" href="manual-branches-environments.html"><small>Previous</small>5. Branches and environments</a>
 <a class="man-next" rel="next" href="manual-backup-restore.html"><small>Next</small>7. Backup and restore</a>

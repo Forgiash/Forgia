@@ -136,7 +136,7 @@
     <section class="page-hero page-hero-compact">
       <div class="wrap">
         <div class="breadcrumb"><a href="index.html">Inicio</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Builds, logs y shell</span></div>
-        <span class="kicker">Capítulo 6 · Versión 1.1.2 · Diciembre 2026</span>
+        <span class="kicker">Capítulo 6 · Versión 1.3.0 · Diciembre 2026</span>
         <h1>Builds, logs y shell</h1>
         <div class="page-hero-actions">
           <a class="btn btn-primary" href="../manuali/Forgia-Manual-ES.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Descargar el PDF</span></a>
@@ -180,6 +180,7 @@
 <li><a href="#s6-13">6.13 Editor online</a></li>
 <li><a href="#s6-14">6.14 Acceso SSH</a></li>
 <li><a href="#s6-15">6.15 Enlace público para los clientes</a></li>
+<li><a href="#s6-16">6.16 Profiler</a></li>
           </ul>
         </nav>
 <p class="man-lead">La build es el corazón de Forgia: toma el código, lo pone en la instancia adecuada y deja un log legible de lo que ha pasado. Este capítulo explica qué hace, cómo seguirla y qué hacer cuando falla.</p>
@@ -261,6 +262,13 @@ openpyxl==3.1.5</code></pre><button class="copy-btn" type="button" data-copy="#c
 <h2 id="s6-9">6.9 Monitorización de la instancia</h2>
 <p>La pestaña <b>Monitorización</b> muestra CPU y memoria del contenedor del branch, leídas cada tres segundos, con un pequeño gráfico de los últimos dos minutos. La CPU se expresa como en <code>docker stats</code> (100 % = un procesador completo), la memoria en MB con el límite disponible. Si el contenedor está detenido, la pestaña lo dice.</p>
 <p>Debajo está el <b>Historial</b>: elige las últimas 24 horas, la última semana, el último mes o un intervalo de fechas. El gráfico dibuja la media como línea y los picos como franja clara; al pasar el ratón se ve el valor de cada punto. Forgia registra los datos cada minuto y solo mientras la instancia está en marcha. Para todo el servidor mira <b>Sistema → Tendencia</b> (<a href="manual-monitorizacion-sistema.html#s8-2">8.2</a>).</p>
+<p>Más abajo hay tres gráficos sobre el trabajo de la instancia, para el mismo periodo:</p>
+<ul>
+<li><b>Peticiones</b>: cuántas llegan por minuto, con el total y el minuto más intenso.</li>
+<li><b>Errores</b>: las respuestas 5xx y los errores que el usuario ve en una ventana de Odoo, que Odoo escribe en su log aunque responda con estado 200. Las respuestas 4xx (página no encontrada, acceso denegado) se cuentan aparte. Los mensajes previstos, como un campo obligatorio vacío, no son errores.</li>
+<li><b>Tiempo de respuesta</b>: la media, el minuto más lento y la petición más lenta.</li>
+</ul>
+<p>Forgia lee estos números cada minuto en el log de la instancia: no hay que reconstruir nada y los sitios no se vuelven más lentos. Quedan fuera los websockets y el control que hace la propia Forgia cada minuto (<a href="manual-monitorizacion-sistema.html#s8-11">8.11</a>); los archivos estáticos cuentan como peticiones pero no en los tiempos. Las peticiones que no llegan a Odoo, por ejemplo mientras está detenido, no aparecen aquí: de esas avisan las notificaciones. Para entender un error abre la pestaña <b>Log del servidor</b> a la misma hora; para una página lenta mira <b>Consultas lentas</b> (<a href="#s6-12">6.12</a>).</p>
 <h2 id="s6-10">6.10 Correos capturados (mail catcher)</h2>
 <p>Como en Odoo.sh, los correos enviados por los branches de <b>staging</b> y <b>desarrollo</b> nunca llegan a sus destinatarios: el mail catcher de Forgia los recoge (Mailpit, un pequeño contenedor con como mucho 96 MB de memoria). Puedes probar presupuestos, facturas, invitaciones al portal y notificaciones y ver exactamente lo que recibiría el cliente, sin que nadie reciba nada. <b>Producción</b> usa sus propios servidores de correo y envía de verdad: no tiene esta pestaña.</p>
 <p>Cómo funciona: fuera de producción Forgia arranca Odoo con el mail catcher como servidor de correo por defecto. La neutralización desactiva los servidores de correo copiados de producción, así que todo acaba en él. Cada branch se identifica ante el catcher con su propio nombre, y la consola muestra solo los correos del branch elegido.</p>
@@ -363,6 +371,22 @@ ssh -p 2222 forgia-acme-feat-1a2b@console.tudominio.es odoo-log 500 &gt; log.txt
 <h3>Enlace nuevo y desactivación</h3>
 <p><b>Enlace nuevo</b> crea un código nuevo: el enlace anterior deja de funcionar enseguida. Quitando la marca y pulsando <b>Guardar</b> el enlace se desactiva. Cada guardado hace que la caducidad vuelva a contar desde hoy. Desactivar el enlace no cierra las sesiones ya abiertas en los navegadores, que duran un día como máximo: para cerrarlas enseguida cambia la contraseña del usuario de Odoo o desactívalo.</p>
 <div class="man-box man-warn"><strong>Quién entra y con qué datos</strong><p>El visitante puede hacer en Odoo todo lo que puede hacer el usuario elegido: crea para la demo un usuario con pocos permisos y no uses el administrador si el enlace sale de la empresa. El staging, y un branch de desarrollo que parte de la producción (<a href="manual-branches-entornos.html#s5-10">5.10</a>), contienen una copia neutralizada de los datos reales: clientes, precios, facturas. Para una demo pública usa un branch de desarrollo con datos de demostración. El enlace basta para entrar: trátalo como una contraseña.</p></div>
+<h2 id="s6-16">6.16 Profiler</h2>
+<p>Como la herramienta de la pestaña Tools de Odoo.sh, la pestaña <b>Profiler</b> registra durante unos minutos qué hacen los workers del Odoo del branch y muestra en qué se va el tiempo: en el código de tus módulos, en el de Odoo o esperando a la base de datos. Sirve cuando una operación es lenta y no sabes por qué; si la culpa es de una consulta, la pestaña <b>Consultas lentas</b> (<a href="#s6-12">6.12</a>) dice cuál. Pueden usarla los mismos roles que la Shell.</p>
+<ol>
+<li>Elige la <b>Duración máxima</b> (de 30 segundos a 5 minutos) y pulsa <b>Iniciar la grabación</b>.</li>
+<li>Haz en Odoo la operación lenta, mejor dos o tres veces.</li>
+<li>Pulsa <b>Detener y mostrar</b>: cuanto más corta es la grabación, más limpio es el resultado. Si no la detienes, termina sola al llegar a la duración elegida.</li>
+</ol>
+<p>La instancia no se reinicia ni se modifica, y no hace falta reconstruir el branch. Arriba está el resumen: cuánto ha durado la grabación, cuánto ha trabajado Odoo (la suma de todos los workers), cuánto ha esperado a la base de datos y cuánto tiempo se ha ido en tus módulos, incluidas las funciones que llaman.</p>
+<ul>
+<li><b>Gráfico (flame graph)</b>: cada recuadro es una función, y cuanto más ancho es, más tiempo ha llevado; debajo están las funciones que llama. El color dice de quién es el código: tus módulos, Odoo, Enterprise (a rayas), base de datos, librerías Python. Pulsa un recuadro para ampliarlo y <b>Mostrar todo</b> para volver.</li>
+<li><b>Búsqueda</b>: escribe una función, un archivo o el nombre de un módulo para resaltarlos y saber cuánto tiempo han llevado en total.</li>
+<li><b>Funciones más pesadas</b>: <b>Propio</b> es el tiempo pasado en la propia función, <b>Total</b> incluye las que llama. Junto al archivo está la línea que más ha pesado.</li>
+<li><b>Grabaciones</b>: se conservan las últimas 20 de cada branch, visibles para quien puede usar el profiler de ese branch. <b>Descargar</b> guarda la grabación en un archivo de texto que también se abre con speedscope.</li>
+</ul>
+<p>Forgia usa py-spy, que mira los procesos de Odoo cien veces por segundo desde un contenedor aparte, que se cierra al final. Los tiempos son, por tanto, estimaciones: fiables para lo que dura, no para funciones de pocos milisegundos. Los workers que esperan trabajo no se cuentan; las esperas dentro de una petición o de una acción planificada sí, incluidas las de otros servicios.</p>
+<div class="man-box man-warn"><strong>En producción</strong><p>Mientras graba, el profiler ralentiza un poco Odoo y usa parte de la CPU del servidor: en producción haz grabaciones breves. Una build o un reinicio del branch interrumpen la grabación, que hay que repetir. En el archivo están los nombres de las funciones y de los archivos, no los datos de los clientes; cada inicio queda en el registro de actividad.</p></div>
         <nav class="man-pager" aria-label="Capítulos del manual">
           <a class="man-prev" rel="prev" href="manual-branches-entornos.html"><small>Anterior</small>5. Branches y entornos</a>
 <a class="man-next" rel="next" href="manual-copias-restauracion.html"><small>Siguiente</small>7. Copias de seguridad y restauración</a>

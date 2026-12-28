@@ -302,19 +302,35 @@
   "guide": "guida-costi",
   "it": {
    "slug": "video-forgia-odoo-sh-confronto",
-   "title": "Odoo.sh o Forgia? Il confronto onesto"
+   "title": "Odoo.sh o Forgia? Il confronto onesto",
+   "note": [
+    "Novità dopo il video",
+    "Dalla versione 1.3.0 Forgia ha anche il profiler e i grafici di richieste, errori e tempi di risposta. Odoo.sh resta avanti su editor in produzione e metriche delle email."
+   ]
   },
   "en": {
    "slug": "video-forgia-vs-odoo-sh",
-   "title": "Odoo.sh or Forgia? The honest comparison"
+   "title": "Odoo.sh or Forgia? The honest comparison",
+   "note": [
+    "New since the video",
+    "Since version 1.3.0 Forgia also has the profiler and the charts of requests, errors and response times. Odoo.sh is still ahead on the editor in production and email metrics."
+   ]
   },
   "fr": {
    "slug": "video-forgia-odoo-sh-comparaison",
-   "title": "Odoo.sh ou Forgia ? La comparaison honnête"
+   "title": "Odoo.sh ou Forgia ? La comparaison honnête",
+   "note": [
+    "Nouveautés depuis la vidéo",
+    "Depuis la version 1.3.0, Forgia a aussi le profiler et les graphiques des requêtes, des erreurs et des temps de réponse. Odoo.sh garde l'avantage sur l'éditeur en production et les métriques e-mail."
+   ]
   },
   "es": {
    "slug": "video-forgia-odoo-sh-comparacion",
-   "title": "¿Odoo.sh o Forgia? La comparación honesta"
+   "title": "¿Odoo.sh o Forgia? La comparación honesta",
+   "note": [
+    "Novedades después del vídeo",
+    "Desde la versión 1.3.0 Forgia tiene también el profiler y los gráficos de peticiones, errores y tiempos de respuesta. Odoo.sh sigue por delante en el editor en producción y las métricas de correo."
+   ]
   }
  },
  "ep13": {

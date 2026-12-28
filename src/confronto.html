@@ -95,13 +95,13 @@
               <tr>
                 <td data-en="Developer tools">Strumenti di sviluppo</td>
                 <td data-en="Online editor with terminals, Python and Odoo consoles, Jupyter, on production too, where the code is read-only; profiler; multi-tab interactive web shell; SSH per collaborator; slow-query log and live logs.">Editor online con terminali, console Python e Odoo, Jupyter, anche in produzione, dove il codice è in sola lettura; profiler; shell web interattiva multi-scheda; SSH per collaboratore; log delle query lente e log in diretta.</td>
-                <td data-en="SSH per collaborator, with their own key and their role's permissions; root SSH to the server; one-command shell in the console; JupyterLab online editor on development and staging, with an interactive terminal and notebooks with the Odoo shell; slow-query log and live logs. No editor on production, no profiler.">SSH per collaboratore, con la sua chiave e i permessi del suo ruolo; SSH root al server; shell nella console un comando alla volta; editor online JupyterLab su sviluppo e staging, con terminale interattivo e notebook con la shell di Odoo; log delle query lente e log in diretta. Nessun editor in produzione, nessun profiler.</td>
+                <td data-en="SSH per collaborator, with their own key and their role's permissions; root SSH to the server; one-command shell in the console; JupyterLab online editor on development and staging, with an interactive terminal and notebooks with the Odoo shell; slow-query log and live logs; per-branch profiler, on production too, with a flame graph and the heaviest functions. No editor on production.">SSH per collaboratore, con la sua chiave e i permessi del suo ruolo; SSH root al server; shell nella console un comando alla volta; editor online JupyterLab su sviluppo e staging, con terminale interattivo e notebook con la shell di Odoo; log delle query lente e log in diretta; profiler per branch, anche in produzione, con flame graph e funzioni più pesanti. Nessun editor in produzione.</td>
                 <td><span class="verdict verdict-odoosh" data-en="Odoo.sh +">Odoo.sh +</span></td>
               </tr>
               <tr>
                 <td data-en="Monitoring">Monitoraggio</td>
                 <td data-en="Detailed memory, CPU and storage, HTTP requests, concurrency, response times, incoming and outgoing email.">Memoria, CPU e storage dettagliati, richieste HTTP, concorrenza, tempi di risposta, email in entrata e in uscita.</td>
-                <td data-en="CPU and memory per branch and for the server: per minute for 35 days, hourly for 400. Top consumers and slow queries. No HTTP or email metrics.">CPU e memoria per branch e per il server: al minuto per 35 giorni, orarie per 400. Top consumatori e query lente. Niente metriche HTTP o email.</td>
+                <td data-en="CPU and memory per branch and for the server; requests, errors and response times per branch: per minute for 35 days, hourly for 400. Top consumers and slow queries. No email metrics or storage history.">CPU e memoria per branch e per il server; richieste, errori e tempi di risposta per branch: al minuto per 35 giorni, orari per 400. Top consumatori e query lente. Niente metriche email né storico dello storage.</td>
                 <td><span class="verdict verdict-odoosh" data-en="Odoo.sh +">Odoo.sh +</span></td>
               </tr>
               <tr>
@@ -203,8 +203,8 @@
             <h3 data-en="Where Odoo.sh wins">Dove Odoo.sh vince</h3>
             <ul class="checklist">
               <li data-en="Zero infrastructure: no server, OS, Docker or DNS to maintain.">Zero infrastruttura: niente server, sistema operativo, Docker o DNS da mantenere.</li>
-              <li data-en="Online editor on production too (with read-only code), profiler and interactive multi-tab web shell.">Editor online anche in produzione (con il codice in sola lettura), profiler e shell web interattiva multi-scheda.</li>
-              <li data-en="Deeper monitoring: storage, HTTP traffic, response times and email metrics.">Monitoraggio più profondo: storage, traffico HTTP, tempi di risposta e metriche email.</li>
+              <li data-en="Online editor on production too (with read-only code) and interactive multi-tab web shell.">Editor online anche in produzione (con il codice in sola lettura) e shell web interattiva multi-scheda.</li>
+              <li data-en="Broader monitoring: storage, concurrency and email metrics too.">Monitoraggio più ampio: anche storage, concorrenza e metriche email.</li>
               <li data-en="Managed high availability, 24/7 monitoring and backups on three servers already included, with nothing to set up.">Alta affidabilità gestita, monitoraggio 24/7 e backup su tre server già inclusi, senza configurare nulla.</li>
               <li data-en="Automatic weekly core updates, production included.">Aggiornamenti core automatici ogni settimana, produzione compresa.</li>
               <li data-en="Enterprise sources and subscription management included in the platform.">Sorgenti Enterprise e gestione dell'abbonamento incluse nella piattaforma.</li>

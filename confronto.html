@@ -177,13 +177,13 @@
               <tr>
                 <td>Strumenti di sviluppo</td>
                 <td>Editor online con terminali, console Python e Odoo, Jupyter, anche in produzione, dove il codice è in sola lettura; profiler; shell web interattiva multi-scheda; SSH per collaboratore; log delle query lente e log in diretta.</td>
-                <td>SSH per collaboratore, con la sua chiave e i permessi del suo ruolo; SSH root al server; shell nella console un comando alla volta; editor online JupyterLab su sviluppo e staging, con terminale interattivo e notebook con la shell di Odoo; log delle query lente e log in diretta. Nessun editor in produzione, nessun profiler.</td>
+                <td>SSH per collaboratore, con la sua chiave e i permessi del suo ruolo; SSH root al server; shell nella console un comando alla volta; editor online JupyterLab su sviluppo e staging, con terminale interattivo e notebook con la shell di Odoo; log delle query lente e log in diretta; profiler per branch, anche in produzione, con flame graph e funzioni più pesanti. Nessun editor in produzione.</td>
                 <td><span class="verdict verdict-odoosh">Odoo.sh +</span></td>
               </tr>
               <tr>
                 <td>Monitoraggio</td>
                 <td>Memoria, CPU e storage dettagliati, richieste HTTP, concorrenza, tempi di risposta, email in entrata e in uscita.</td>
-                <td>CPU e memoria per branch e per il server: al minuto per 35 giorni, orarie per 400. Top consumatori e query lente. Niente metriche HTTP o email.</td>
+                <td>CPU e memoria per branch e per il server; richieste, errori e tempi di risposta per branch: al minuto per 35 giorni, orari per 400. Top consumatori e query lente. Niente metriche email né storico dello storage.</td>
                 <td><span class="verdict verdict-odoosh">Odoo.sh +</span></td>
               </tr>
               <tr>
@@ -285,8 +285,8 @@
             <h3>Dove Odoo.sh vince</h3>
             <ul class="checklist">
               <li>Zero infrastruttura: niente server, sistema operativo, Docker o DNS da mantenere.</li>
-              <li>Editor online anche in produzione (con il codice in sola lettura), profiler e shell web interattiva multi-scheda.</li>
-              <li>Monitoraggio più profondo: storage, traffico HTTP, tempi di risposta e metriche email.</li>
+              <li>Editor online anche in produzione (con il codice in sola lettura) e shell web interattiva multi-scheda.</li>
+              <li>Monitoraggio più ampio: anche storage, concorrenza e metriche email.</li>
               <li>Alta affidabilità gestita, monitoraggio 24/7 e backup su tre server già inclusi, senza configurare nulla.</li>
               <li>Aggiornamenti core automatici ogni settimana, produzione compresa.</li>
               <li>Sorgenti Enterprise e gestione dell'abbonamento incluse nella piattaforma.</li>

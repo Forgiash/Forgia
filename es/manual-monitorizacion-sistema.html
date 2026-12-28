@@ -136,7 +136,7 @@
     <section class="page-hero page-hero-compact">
       <div class="wrap">
         <div class="breadcrumb"><a href="index.html">Inicio</a><span>/</span><a href="manual.html">Manual</a><span>/</span><span>Monitorización y sistema</span></div>
-        <span class="kicker">Capítulo 8 · Versión 1.1.2 · Diciembre 2026</span>
+        <span class="kicker">Capítulo 8 · Versión 1.3.0 · Diciembre 2026</span>
         <h1>Monitorización y sistema</h1>
         <div class="page-hero-actions">
           <a class="btn btn-primary" href="../manuali/Forgia-Manual-ES.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Descargar el PDF</span></a>
@@ -319,6 +319,9 @@
 <tr><td><b>Copias de seguridad fallidas</b></td><td>Automáticas, manuales y previas al cambio de nombre. La previa a un despliegue hace fallar su build, que ya lo avisa.</td></tr>
 <tr><td><b>Copias externas fallidas</b></td><td>La copia de seguridad existe, pero al menos un destino (<a href="manual-copias-restauracion.html#s7-5">7.5</a>) no la ha recibido: el correo dice cuál y por qué.</td></tr>
 <tr><td><b>Actualizaciones de Odoo fallidas</b></td><td>Ha fallado la descarga de los módulos Enterprise o de la imagen Community (<a href="#s8-7">8.7</a>).</td></tr>
+<tr><td><b>Sitios que no responden</b></td><td>Cada minuto Forgia abre los sitios desde el propio servidor, a través de Traefik. Si un sitio no responde en tres controles seguidos (unos 3 minutos) llega el correo con el motivo: contenedor parado, base de datos no encontrada, error HTTP, sin respuesta. A elegir: <b>Nunca</b>, <b>Solo producción</b> (predeterminado) o <b>Producción y staging</b>. Durante una build del branch el control se suspende, porque el sitio puede estar parado a propósito.</td></tr>
+<tr><td><b>Disco casi lleno</b></td><td>El espacio usado supera el umbral durante 5 minutos: 80, 85, 90 (predeterminado) o 95 %. Vale para el disco de datos de Forgia y, si es otro, para el de Docker.</td></tr>
+<tr><td><b>Certificados HTTPS</b></td><td>Un certificado de la consola, de producción, de staging o de un dominio personalizado caduca en 14 días: significa que la renovación automática no funciona. El correo llega también si Let's Encrypt no emite un certificado durante unas 6 horas.</td></tr>
 </tbody>
 </table></div>
 <ol>
@@ -327,7 +330,16 @@
 <li>En <b>Servidor SMTP</b> escribe servidor, puerto y seguridad (STARTTLS en el 587, SSL/TLS en el 465), usuario y contraseña si el servidor los pide y, si quieres, el <b>Remitente</b> (por ejemplo <code>Forgia &lt;forgia@tudominio.es&gt;</code>; vacío: el usuario SMTP).</li>
 <li>Pulsa <b>Guardar y enviar un correo de prueba</b>: si no llega, el mensaje de abajo dice qué ha contestado el servidor.</li>
 </ol>
-<p>La contraseña nunca se muestra: si dejas el campo vacío se conserva la guardada. El mismo aviso del mismo branch llega como máximo una vez cada 6 horas, así una copia programada que sigue fallando no llena el buzón; las builds fallidas llegan siempre. El enlace de los correos lleva a la consola, al proyecto afectado. Si el envío falla, Forgia lo escribe en su propio log (<a href="#s8-8">8.8</a>) y la operación avisada no se ve afectada.</p>
+<p>La contraseña nunca se muestra: si dejas el campo vacío se conserva la guardada. En builds, copias y actualizaciones, el mismo aviso del mismo branch llega como máximo una vez cada 6 horas, así una copia programada que sigue fallando no llena el buzón; las builds fallidas llegan siempre. El enlace de los correos lleva a la consola, al proyecto afectado. Si el envío falla, Forgia lo escribe en su propio log (<a href="#s8-8">8.8</a>) y la operación avisada no se ve afectada.</p>
+<p>Los avisos sobre sitios, disco y certificados se repiten una vez al día mientras dura el problema, y un último correo dice cuándo se ha resuelto. Si el problema afecta a varios sitios a la vez, llega un solo correo. Los abiertos aparecen al principio de la pestaña, en <b>Problemas en curso</b>. Están activos en cuanto enciendes las notificaciones.</p>
+<h3>Si se para toda la VPS</h3>
+<p>Un servidor apagado no puede escribir a nadie, y Forgia controla los sitios desde dentro: no ve un problema de DNS, de red o de firewall. Para estos casos hace falta un control desde fuera. Un servicio como UptimeRobot, que tiene un plan gratuito, abre tus direcciones cada 5 minutos y te escribe si no responden:</p>
+<ol>
+<li>Crea una cuenta con el correo en el que quieres los avisos.</li>
+<li>Añade un monitor HTTP con la dirección del sitio de producción seguida de <code>/web/login</code>.</li>
+<li>Añade otro con <code>https://console.&lt;dominio&gt;/api/health</code>. Si caen los dos, el problema es la VPS o la red; si solo cae el primero, es el sitio.</li>
+</ol>
+<p>Con la autoridad privada de Forgia (<a href="#s8-5">8.5</a>) el servicio puede rechazar el certificado: en ese caso usa un control del puerto HTTPS en lugar de la dirección.</p>
 <h2 id="s8-12">8.12 Asistente del manual</h2>
 <p>El asistente responde a las preguntas sobre Forgia usando <b>solo este manual</b>. Se abre con el botón con el bocadillo arriba, junto a <b>?</b>, y lo pueden usar todos los usuarios de la consola. Responde en el idioma elegido para la consola y, después de cada frase, cita la sección de la que saca la información, por ejemplo <b>[<a href="manual-copias-restauracion.html#s7-6">7.6</a>]</b>: un clic en la cita, o en los botones <b>En el manual</b> bajo la respuesta, abre el PDF en la página correcta.</p>
 <p>Forgia busca las secciones del manual más cercanas a la pregunta, en el idioma de la consola, y envía al modelo solo la pregunta, los últimos intercambios de la conversación y esas secciones, con la instrucción de no usar nada más. Si el manual no trata el tema, el asistente lo dice en lugar de inventar. No ve proyectos, branches, logs ni bases de datos. <b>Nueva conversación</b> empieza de cero; Intro envía la pregunta, Mayús+Intro pasa a la línea siguiente.</p>
@@ -360,7 +372,7 @@
 <p>En <b>Sistema</b> → <b>Registro</b> (solo Admin) ves el estado: registrada, con fecha y correo, o no registrada. Desde ahí puedes registrarte más adelante o pulsar <b>Retirar el consentimiento y borrar los datos</b>: Forgia envía al autor la solicitud de eliminación y quita los datos de este servidor. Cada elección queda en el registro de actividad.</p>
 <div class="man-box man-note"><strong>Para quien instala Forgia</strong><p>La dirección a la que llegan los registros es <code>FORGIA_REGISTER_URL</code> en el archivo .env. Vacía: Forgia no propone el registro y no envía nada.</p></div>
 <h2 id="s8-14">8.14 Versión de Forgia y novedades</h2>
-<p>El número de versión, por ejemplo <b>v1.1.2</b>, está junto al logotipo en la barra superior y lo ve cualquiera que haya entrado en la consola. En la página <b>Sistema</b> aparece también bajo el título: en el móvil se lee ahí. Un clic en el número abre <b>Novedades de Forgia</b>, con los cambios de cada versión en el idioma de la consola.</p>
+<p>El número de versión, por ejemplo <b>v1.3.0</b>, está junto al logotipo en la barra superior y lo ve cualquiera que haya entrado en la consola. En la página <b>Sistema</b> aparece también bajo el título: en el móvil se lee ahí. Un clic en el número abre <b>Novedades de Forgia</b>, con los cambios de cada versión en el idioma de la consola.</p>
 <p>Las mismas novedades están en los archivos <code>CHANGELOG</code> del repositorio y en las releases de GitHub (github.com/Forgiash/Forgia/releases). Desde la API el número se lee con <code>GET /api/auth/me</code>, campo <code>version</code>.</p>
 <div class="man-table" tabindex="0"><table>
 <thead><tr><th scope="col">Qué cambia</th><th scope="col">Cuándo</th><th scope="col">Ejemplo</th></tr></thead>

@@ -177,13 +177,13 @@
               <tr>
                 <td>Outils de développement</td>
                 <td>Éditeur en ligne avec terminaux, consoles Python et Odoo, Jupyter, même en production, où le code est en lecture seule ; profiler ; shell web interactif multi-onglets ; SSH par collaborateur ; journal des requêtes lentes et journaux en direct.</td>
-                <td>SSH par collaborateur, avec sa propre clé et les permissions de son rôle ; SSH root au serveur ; shell dans la console une commande à la fois ; éditeur en ligne JupyterLab sur développement et staging, avec terminal interactif et notebooks avec le shell Odoo ; journal des requêtes lentes et journaux en direct. Aucun éditeur en production, aucun profiler.</td>
+                <td>SSH par collaborateur, avec sa propre clé et les permissions de son rôle ; SSH root au serveur ; shell dans la console une commande à la fois ; éditeur en ligne JupyterLab sur développement et staging, avec terminal interactif et notebooks avec le shell Odoo ; journal des requêtes lentes et journaux en direct ; profiler par branche, même en production, avec flame graph et fonctions les plus lourdes. Aucun éditeur en production.</td>
                 <td><span class="verdict verdict-odoosh">Odoo.sh +</span></td>
               </tr>
               <tr>
                 <td>Surveillance</td>
                 <td>Mémoire, CPU et stockage détaillés, requêtes HTTP, concurrence, temps de réponse, e-mails entrants et sortants.</td>
-                <td>CPU et mémoire par branche et pour le serveur : à la minute sur 35 jours, horaires sur 400. Plus gros consommateurs et requêtes lentes. Aucune métrique HTTP ou e-mail.</td>
+                <td>CPU et mémoire par branche et pour le serveur ; requêtes, erreurs et temps de réponse par branche : à la minute sur 35 jours, horaires sur 400. Plus gros consommateurs et requêtes lentes. Aucune métrique e-mail ni historique du stockage.</td>
                 <td><span class="verdict verdict-odoosh">Odoo.sh +</span></td>
               </tr>
               <tr>
@@ -285,8 +285,8 @@
             <h3>Où Odoo.sh gagne</h3>
             <ul class="checklist">
               <li>Zéro infrastructure : ni serveur, ni système d'exploitation, ni Docker, ni DNS à maintenir.</li>
-              <li>Éditeur en ligne même en production (avec le code en lecture seule), profiler et shell web interactif multi-onglets.</li>
-              <li>Surveillance plus poussée : stockage, trafic HTTP, temps de réponse et métriques e-mail.</li>
+              <li>Éditeur en ligne même en production (avec le code en lecture seule) et shell web interactif multi-onglets.</li>
+              <li>Surveillance plus large : aussi stockage, requêtes simultanées et métriques e-mail.</li>
               <li>Haute disponibilité gérée, surveillance 24/7 et sauvegardes sur trois serveurs déjà incluses, sans rien configurer.</li>
               <li>Mises à jour du cœur automatiques chaque semaine, production comprise.</li>
               <li>Sources Enterprise et gestion de l'abonnement incluses dans la plateforme.</li>

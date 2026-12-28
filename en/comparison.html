@@ -177,13 +177,13 @@
               <tr>
                 <td>Developer tools</td>
                 <td>Online editor with terminals, Python and Odoo consoles, Jupyter, on production too, where the code is read-only; profiler; multi-tab interactive web shell; SSH per collaborator; slow-query log and live logs.</td>
-                <td>SSH per collaborator, with their own key and their role's permissions; root SSH to the server; one-command shell in the console; JupyterLab online editor on development and staging, with an interactive terminal and notebooks with the Odoo shell; slow-query log and live logs. No editor on production, no profiler.</td>
+                <td>SSH per collaborator, with their own key and their role's permissions; root SSH to the server; one-command shell in the console; JupyterLab online editor on development and staging, with an interactive terminal and notebooks with the Odoo shell; slow-query log and live logs; per-branch profiler, on production too, with a flame graph and the heaviest functions. No editor on production.</td>
                 <td><span class="verdict verdict-odoosh">Odoo.sh +</span></td>
               </tr>
               <tr>
                 <td>Monitoring</td>
                 <td>Detailed memory, CPU and storage, HTTP requests, concurrency, response times, incoming and outgoing email.</td>
-                <td>CPU and memory per branch and for the server: per minute for 35 days, hourly for 400. Top consumers and slow queries. No HTTP or email metrics.</td>
+                <td>CPU and memory per branch and for the server; requests, errors and response times per branch: per minute for 35 days, hourly for 400. Top consumers and slow queries. No email metrics or storage history.</td>
                 <td><span class="verdict verdict-odoosh">Odoo.sh +</span></td>
               </tr>
               <tr>
@@ -285,8 +285,8 @@
             <h3>Where Odoo.sh wins</h3>
             <ul class="checklist">
               <li>Zero infrastructure: no server, OS, Docker or DNS to maintain.</li>
-              <li>Online editor on production too (with read-only code), profiler and interactive multi-tab web shell.</li>
-              <li>Deeper monitoring: storage, HTTP traffic, response times and email metrics.</li>
+              <li>Online editor on production too (with read-only code) and interactive multi-tab web shell.</li>
+              <li>Broader monitoring: storage, concurrency and email metrics too.</li>
               <li>Managed high availability, 24/7 monitoring and backups on three servers already included, with nothing to set up.</li>
               <li>Automatic weekly core updates, production included.</li>
               <li>Enterprise sources and subscription management included in the platform.</li>
