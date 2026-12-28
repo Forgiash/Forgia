@@ -4,6 +4,20 @@
 
 Numeri di versione: la terza cifra cambia per le correzioni, la seconda per le funzioni nuove, la prima per i cambiamenti che richiedono un intervento a chi aggiorna.
 
+## 1.3.0 - 2026-12-28
+
+**Richieste, errori e profiler**
+
+### Novità
+
+- **Richieste, errori e tempi di risposta**: la scheda Monitoraggio di ogni branch ha tre grafici nuovi accanto a CPU e memoria, dalle ultime 24 ore a un intervallo di date.
+- **Errori veri**: Forgia conta anche quelli che l'utente vede in una finestra di Odoo, non solo le pagine con errore 500.
+- **Profiler**: la nuova scheda Profiler di ogni branch registra per qualche minuto che cosa fa Odoo e mostra dove va il tempo, con un flame graph e le funzioni più pesanti: nel tuo codice, in quello di Odoo o in attesa del database. Funziona anche in produzione e senza riavviare l'istanza.
+
+### Aggiornamento
+
+I nuovi grafici si riempiono da soli dal momento dell'aggiornamento: non serve ricostruire le istanze né cambiare impostazioni.
+
 ## 1.2.0 - 2026-12-28
 
 **Avvisi su siti, disco e certificati**

@@ -4,6 +4,20 @@
 
 Version numbers: the third digit changes for fixes, the second for new features, the first for changes that require action when upgrading.
 
+## 1.3.0 - 2026-12-28
+
+**Requests, errors and profiler**
+
+### What's new
+
+- **Requests, errors and response times**: the Monitoring tab of each branch has three new charts next to CPU and memory, from the last 24 hours to a date range.
+- **Real errors**: Forgia also counts those the user sees in an Odoo dialog, not only the pages with error 500.
+- **Profiler**: the new Profiler tab of each branch records for a few minutes what Odoo is doing and shows where the time goes, with a flame graph and the heaviest functions: in your code, in Odoo's or waiting for the database. It works on production too, without restarting the instance.
+
+### Upgrading
+
+The new charts fill up by themselves from the moment you upgrade: no need to rebuild the instances or change settings.
+
 ## 1.2.0 - 2026-12-28
 
 **Alerts on sites, disk and certificates**

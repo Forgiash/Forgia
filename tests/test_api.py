@@ -2424,6 +2424,102 @@ def test_slow_queries(c):
     rt.pg_log_text = ""
 
 
+def _wait_profile(c, bid):
+    end = time.time() + 5
+    while time.time() < end:
+        m = c.get(f"/api/branches/{bid}/profiles", headers=H).json()["profiles"][0]
+        if m["status"] != "running":
+            return m
+        time.sleep(0.05)
+    raise AssertionError("registrazione bloccata")
+
+
+def test_profiler(c):
+    """Like the Tools tab on Odoo.sh: record the workers, then a flame graph of where the time goes."""
+    from app import profiler
+    rt = get_runtime()
+    p = c.post("/api/projects", headers=H, json={"name": "profilo", "repo": "acme/profilo"}).json()
+    b = p["branches"][0]
+    url = f"/api/branches/{b['id']}/profiles"
+    wait_build(c, c.get(f"/api/branches/{b['id']}/builds", headers=H).json()[0]["id"])
+    cname = names.container("profilo", b["name"])
+    assert c.get(url, headers=H).json()["profiles"] == []
+    assert c.post(url, headers=H, json={"seconds": 301}).status_code == 422
+    assert c.post(url + "/stop", headers=H).status_code == 409
+    assert c.get(url).status_code == 401
+
+    cmd = 'process 1:"/usr/bin/python3 /usr/bin/odoo --db_password se;gre to"'
+    kid = 'process 14:"/usr/bin/python3 /usr/bin/odoo --db_password se;gre to"'
+    lib, odoo, own = "/usr/lib/python3.12", "/usr/lib/python3/dist-packages/odoo", "/mnt/extra-addons/acme/models/x.py"
+    http = f"{cmd};{kid};Thread.run ({lib}/threading.py:1010);App.__call__ ({odoo}/http.py:10)"
+    rt.profile_text = "\n".join([
+        f"{cmd};<module> (/usr/bin/odoo:6);PreforkServer.sleep ({odoo}/service/server.py:1064) 200",
+        f"{cmd};{kid};<module> (/usr/bin/odoo:6);Thread.join ({lib}/threading.py:1147) 200",
+        f"{cmd};{kid};Hub.run (/usr/lib/python3/dist-packages/gevent/hub.py:647) 200",
+        f"{http};Websocket.get_messages ({odoo}/addons/bus/websocket.py:5);EpollSelector.select ({lib}/selectors.py:4) 90",
+        f"{http};X.total ({own}:7);X.total ({own}:7);Cursor.execute ({odoo}/sql_db.py:440) 30",
+        f"{http};X.total ({own}:9);SSLSocket.read ({lib}/socket.py:9) 20",
+        f"{http};json ({lib}/json/encoder.py:3) 10",
+        f"{cmd};{kid};run ({odoo}/service/server.py:1);IrCron._callback ({odoo}/addons/base/models/ir_cron.py:3) 5",
+        "py-spy riga non valida",
+    ])
+    m = c.post(url, headers=H, json={"seconds": 30})
+    assert m.status_code == 202 and m.json()["status"] == "running"
+    assert ("profile", cname + "-profiler", cname, 30, 100) in rt.calls
+    assert c.post(url, headers=H).status_code == 409      # one at a time
+    assert c.delete(f"{url}/{m.json()['id']}", headers=H).status_code == 409
+    assert c.post(url + "/stop", headers=H).status_code == 202
+    done = _wait_profile(c, b["id"])
+    assert done["status"] == "done" and done["took"] == 2.0
+    # idle workers and open websockets are left out, waits inside a request are not
+    assert (done["busy"], done["http"], done["cron"], done["db"], done["own"]) == (0.65, 0.6, 0.05, 0.3, 0.5)
+
+    r = c.get(f"{url}/{done['id']}", headers=H).json()
+    assert r["samples"] == 65 and r["tick"] == 0.01
+    fn = {f[0]: f for f in r["funcs"]}
+    assert fn["X.total"][1:] == ["acme/models/x.py", "own", 7, 0, 50]   # recursive: counted once
+    assert fn["Cursor.execute"][2] == "db" and fn["Cursor.execute"][4] == 30
+    assert fn["App.__call__"][1:3] == ["odoo/http.py", "odoo"] and fn["json"][1:3] == ["json/encoder.py", "lib"]
+    assert r["nodes"][0] == [0, "http", 0, 60] and [n[1] for n in r["nodes"] if n[0] == 0] == ["http", "cron"]
+    raw = c.get(f"{url}/{done['id']}/raw", headers=H)
+    assert "attachment" in raw.headers["content-disposition"] and raw.text.startswith("cron;")
+    # the command line, with the database password, is nowhere
+    for f in profiler.folder(b["id"]).iterdir():
+        text = profiler.gzip.decompress(f.read_bytes()).decode() if f.suffix == ".gz" else f.read_text()
+        assert "password" not in text and "gre to" not in text and "process " not in text
+    assert "password" not in json.dumps(r) + raw.text
+
+    # nothing written: the instance was restarted meanwhile
+    rt.profile_text = None
+    c.post(url, headers=H)
+    c.post(url + "/stop", headers=H)
+    bad = _wait_profile(c, b["id"])
+    assert bad["status"] == "failed" and "riavviata" in bad["error"]
+    assert c.get(f"{url}/{bad['id']}", headers=H).status_code == 404
+    assert c.delete(f"{url}/{bad['id']}", headers=H).status_code == 204
+    assert [x["id"] for x in c.get(url, headers=H).json()["profiles"]] == [done["id"]]
+
+    rt.stop(cname)
+    assert c.post(url, headers=H).status_code == 409      # Odoo is not running
+    assert [e for e in c.get("/api/audit", headers=H).json() if e["action"] == "branch.profile"]
+    assert profiler.folder(b["id"]).is_dir()              # gone with the branch
+    assert c.delete(f"/api/projects/{p['id']}?confirm=profilo", headers=H).status_code == 204
+    assert not profiler.folder(b["id"]).exists()
+    rt.profile_text = ""
+
+
+def test_profiler_big_graph():
+    """A long recording is cut to the boxes that can be seen; endless recursion does not break it."""
+    from app import profiler
+    odoo = "/usr/lib/python3/dist-packages/odoo/http.py"
+    many = [("http", [("f", odoo, 1), (f"g{i}", odoo, i)], 1 + (i % 3)) for i in range(profiler.MAX_NODES + 500)]
+    g = profiler.graph(many)
+    assert 0 < len(g["nodes"]) <= profiler.MAX_NODES and g["samples"] == sum(n for _, _, n in many)
+    deep = "process 1:\"odoo\";" + ";".join([f"f ({odoo}:1)"] * 3000) + " 5"
+    stacks, _ = profiler.parse(deep)
+    assert max(n[0] for n in profiler.graph(profiler.expand(profiler.collapse(stacks)))["nodes"]) == profiler.MAX_DEPTH
+
+
 def test_github_commit_status_and_webhook_check(c):
     """Like Odoo.sh: the build result on its commit, and a check (and fix) of the GitHub webhook."""
     from app import github
@@ -3630,7 +3726,7 @@ def test_watch_probe(c, monkeypatch):
         answer["r"] = r
         return asyncio.run(watch.probe({"host": "a.example.com", "container": "x"}))
     assert ask(httpx.Response(200, headers={"set-cookie": "session_id=abc; Path=/"})) is None
-    assert seen[0].headers["host"] == "a.example.com" and str(seen[0].url) == "https://traefik/web/login"
+    assert seen[0].headers["host"] == "a.example.com" and str(seen[0].url) == "https://traefik/web/login?forgia-check=1"
     assert ask(httpx.Response(303, headers={"location": "/web/database/selector"})) == ("database", "")
     assert ask(httpx.Response(404, text="Odoo page")) is None
     assert ask(httpx.Response(404, text="404 page not found\n")) == ("stopped", "")
@@ -3651,3 +3747,111 @@ def test_watch_texts_in_four_languages():
                 got = {notify.compose_watch({"lang": x}, kind, [{**info, "target": "t", "minutes": 200}] * n, over)
                        for x in notify.LANGS}
                 assert len(got) == 4 and not any("{" in s + b for s, b in got)
+
+
+# lines of real Odoo 16 and 19 instances
+ODOO_LOG = """\
+2026-12-28 10:19:18,427 1 INFO ? odoo.service.server: HTTP service (werkzeug) running on 7176ad0503ea:8069
+2026-12-28 10:19:27,830 1 INFO t16 werkzeug: 172.18.0.1 - - [28/Dec/2026 10:19:27] "GET /web/login HTTP/1.1" 200 - 68 0.037 1.133
+2026-12-28 10:19:27,847 1 INFO t16 werkzeug: 172.18.0.1 - - [28/Dec/2026 10:19:27] "GET /nope HTTP/1.1" 404 - 3 0.002 0.008
+2026-12-28 10:19:27,864 1 ERROR t16 odoo.http: Exception during request handling.
+Traceback (most recent call last):
+  File "/usr/lib/python3/dist-packages/odoo/http.py", line 2261, in __call__
+ValueError: x
+2026-12-28 10:19:27,866 1 INFO t16 werkzeug: 172.18.0.1 - - [28/Dec/2026 10:19:27] "GET /boom/http HTTP/1.1" 500 - 3 0.002 0.008
+2026-12-28 10:19:29,514 1 INFO ? werkzeug: 172.18.0.1 - - [28/Dec/2026 10:19:29] "GET /web/static/img/favicon.ico HTTP/1.1" 200 - 1 0.002 9.116
+2026-12-28 10:19:29,538 1 INFO t16 werkzeug: 172.18.0.1 - - [28/Dec/2026 10:19:29] "GET /web/login?a="b"%20x HTTP/1.1" 200 - 4 0.003 0.017
+2026-12-28 10:19:32,429 15 ERROR t19 odoo.http: Exception during request handling.
+2026-12-28 10:19:32,430 14 INFO t19 werkzeug: 172.18.0.1 - - [28/Dec/2026 10:19:32] "POST /web/dataset/call_kw HTTP/1.1" 200 - 3 0.002 0.018
+2026-12-28 10:19:32,430 15 INFO t19 werkzeug: 172.18.0.1 - - [28/Dec/2026 10:19:32] "POST /boom/json HTTP/1.1" 200 - 3 0.002 0.018
+2026-12-28 10:19:32,449 15 WARNING t19 odoo.http: x
+2026-12-28 10:19:32,449 15 INFO t19 werkzeug: 172.18.0.1 - - [28/Dec/2026 10:19:32] "\x1b[32mPOST /boom/user HTTP/1.1\x1b[0m" 200 - 3 0.002 0.018 rw
+2026-12-28 10:19:40,000 16 INFO t19 werkzeug: 172.18.0.1 - - [28/Dec/2026 10:19:40] "GET /websocket?version=19.0-2 HTTP/1.1" 101 - 9 0.010 58.000
+2026-12-28 10:19:41,000 14 INFO t19 werkzeug: 172.18.0.9 - - [28/Dec/2026 10:19:41] "GET /web/login?forgia-check=1 HTTP/1.1" 200 - 4 0.003 0.010
+2026-12-28 10:19:42,000 14 INFO t19 werkzeug: 172.18.0.1 - - [28/Dec/2026 10:19:42] "GET /x HTTP/1.1" 200 - - - -
+"""
+
+
+def test_http_log_parsing():
+    from app import httplog
+    r = httplog.parse(ODOO_LOG)
+    # not counted: the websocket and Forgia's own check. A UserError (WARNING) is not an error,
+    # an exception in a JSON call is, although Odoo answers 200
+    assert (r["req"], r["err"], r["bad"]) == (9, 2, 1)
+    # neither the static file nor the line without numbers has a response time
+    assert r["timed"] == 7 and r["ms_sum"] == 1270.0 and r["ms_max"] == 1170.0
+    # an error whose request line comes with the next reading
+    pending = {}
+    head, tail = ODOO_LOG.splitlines()[10], ODOO_LOG.splitlines()[12]
+    assert httplog.parse(head, pending)["err"] == 0 and httplog.parse(tail, pending)["err"] == 1 and not pending
+
+
+def test_http_collect_reads_each_line_once(monkeypatch):
+    from app import httplog
+    rt, now = get_runtime(), 1_800_000_000.0
+    line = '2027-01-15 08:00:00,000 1 INFO d werkzeug: 1.1.1.1 - - [x] "GET /web HTTP/1.1" 200 - 1 0.001 0.009'
+    stamped = lambda t: f"{httplog._stamp(t)} {line}"  # noqa: E731
+    monkeypatch.setattr(rt, "log_lines", {"x": [stamped(now - 3000), stamped(now - 30), stamped(now - 1)]}, raising=False)
+    monkeypatch.setattr(httplog, "TAILS", (1, 2, 50))                 # it must read further back by itself
+    assert httplog.collect("x", now)["req"] == 2                       # not the one of 50 minutes ago
+    assert httplog.collect("x", now + 1)["req"] == 0
+    rt.log_lines["x"] += [stamped(now - 1 + 1e-3), stamped(now + 20)]  # the same second as the last one read
+    assert httplog.collect("x", now + 60)["req"] == 2
+    monkeypatch.setattr(rt, "logs_since", lambda *a: 1 / 0)
+    assert httplog.collect("x", now + 120) is None
+    httplog.forget(set())
+    assert not httplog._seen and not httplog._pending
+
+
+def test_http_metrics_history(c):
+    from datetime import timedelta
+    from app import httplog, metrics
+    from app.models import utcnow
+    p = c.post("/api/projects", headers=H, json={"name": "richieste"}).json()
+    b = p["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{b['id']}/builds", headers=H).json()[0]["id"])
+    t, name = f"b:{b['id']}", names.container("richieste", b["name"])
+    rt = get_runtime()
+    rt.log_lines = {name: [f"{httplog._stamp(time.time() - 5)} {x}" for x in ODOO_LOG.splitlines()]}
+    row = next(r for r in metrics.snapshot() if r[0] == t)
+    assert row[5]["req"] == 9 and row[5]["err"] == 2
+    del rt.log_lines
+    web = lambda req, err, ms: {"req": req, "err": err, "bad": 1, "timed": req, "ms_sum": req * ms, "ms_max": ms * 2}  # noqa: E731
+    url = f"/api/branches/{b['id']}/metrics/history"
+
+    def ask(a, z):
+        return c.get(f"{url}?frm={a.isoformat()}&to={z.isoformat()}", headers=H).json()
+    day = utcnow().replace(minute=0, second=0, microsecond=0) - timedelta(days=3)
+    metrics.record([(t, 1.0, 500, 2048)], day - timedelta(hours=1))        # before 1.3.0: CPU and memory only
+    old = ask(day - timedelta(hours=2), day - timedelta(minutes=30))
+    assert old["summary"]["http"] is None and old["points"][0]["req"] is None and old["points"][0]["cpu"] == 1.0
+    for when in (day, day - timedelta(days=60)):                            # per minute, then hourly summaries
+        for i, v in enumerate((web(10, 0, 100), web(30, 3, 300), web(0, 0, 0))):
+            metrics.record([(t, 1.0, 500, 2048, "forgia", v)], when + timedelta(minutes=i))
+    metrics.summarise_hour(day - timedelta(days=60))
+    r = ask(day - timedelta(minutes=1), day + timedelta(minutes=30))
+    assert [x["req"] for x in r["points"]] == [10, 30, 0] and [x["ms"] for x in r["points"]] == [100, 300, None]
+    h = ask(day - timedelta(days=61), day - timedelta(days=59))
+    assert h["resolution"] == "ora" and h["points"][0]["ms_max"] == 300 and h["points"][0]["req_max"] == 30
+    assert h["points"][0]["req"] == 13.3 and h["points"][0]["ms"] == 250 and h["points"][0]["err"] == 3
+    for s in (r["summary"]["http"], h["summary"]["http"]):
+        assert (s["req"], s["err"], s["bad"], s["req_max"], s["ms_avg"], s["ms_max"]) == (40, 3, 3, 30, 250, 600)
+    assert c.get("/api/system/metrics", headers=H).json()["summary"].get("http") is None
+
+
+def test_http_columns_added_to_an_old_database():
+    from sqlalchemy import create_engine, text
+    from app import db
+    from app.models import Base
+    e = create_engine("sqlite://", poolclass=__import__("sqlalchemy.pool", fromlist=["StaticPool"]).StaticPool)
+    with e.begin() as conn:
+        conn.execute(text("CREATE TABLE metric_samples (id INTEGER PRIMARY KEY, ts DATETIME, target VARCHAR(120), "
+                          "grp VARCHAR(80), cpu FLOAT, mem FLOAT, mem_limit FLOAT)"))
+        conn.execute(text("INSERT INTO metric_samples VALUES (1, '2026-12-01', 'b:1', 'forgia', 1, 1, 1)"))
+    was, db.engine = db.engine, e
+    try:
+        assert "metric_samples.req" in db.add_missing_columns(Base)
+    finally:
+        db.engine = was
+    with e.begin() as conn:
+        assert conn.execute(text("SELECT req, ms_sum FROM metric_samples")).one() == (None, None)

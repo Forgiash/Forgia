@@ -19,7 +19,7 @@ from pathlib import Path
 
 from sqlalchemy import delete, select
 
-from . import connect, names, notify
+from . import connect, httplog, names, notify
 from .config import settings
 from .db import SessionLocal
 from .models import Branch, Build, WatchState, utcnow
@@ -74,7 +74,7 @@ async def probe(site: dict) -> tuple[str, str] | None:
     try:
         async with httpx.AsyncClient(timeout=TIMEOUT, verify=False, trust_env=False,
                                      cookies=_cookies.get(host)) as c:
-            r = await c.get(f"{'https' if tls else 'http'}://{connect.TRAEFIK}/web/login", headers={"Host": host},
+            r = await c.get(f"{'https' if tls else 'http'}://{connect.TRAEFIK}/web/login?{httplog.PROBE}=1", headers={"Host": host},
                             extensions={"sni_hostname": host})
             if c.cookies:
                 _cookies[host] = c.cookies

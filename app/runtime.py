@@ -18,6 +18,9 @@ from .config import settings
 LineCB = Callable[[str], None]
 
 
+def _utc(t: int) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S.000000000Z", time.gmtime(t))
+
 
 class ExecStream:
     """An open `docker exec`: sock carries input and output, resize(h, w) follows the client's window,
@@ -233,6 +236,12 @@ class DockerRuntime:
         c = self._get(name)
         return c.logs(tail=tail).decode(errors="replace") if c else ""
 
+    def logs_since(self, name: str, since: int, tail: int) -> list[str]:
+        """The last `tail` lines written after `since` (epoch seconds), each with Docker's own timestamp in
+        front (30 characters and a space). Read from the end, so a log of many GB costs nothing."""
+        c = self._get(name)
+        return c.logs(since=since, tail=tail, timestamps=True).decode(errors="replace").split("\n")[:-1] if c else []
+
     def exec(self, name: str, cmd: str, env: dict | None = None) -> tuple[int, str]:
         c = self._get(name)
         if not c or c.status != "running":
@@ -445,6 +454,55 @@ class DockerRuntime:
         c = self._get("forgia-api")
         return (c.labels or {}).get("com.docker.compose.project.working_dir", "") if c else ""
 
+    # ---- code profiler (app/profiler.py) ----
+    def profile_start(self, name: str, target: str, seconds: int, rate: int) -> None:
+        """Record the Odoo in container `target` with py-spy, from a container that shares only its process
+        namespace. The image is forgia-api's own, which carries py-spy (requirements.txt)."""
+        api, odoo = self._get("forgia-api"), self._get(target)
+        if not api or not odoo:
+            raise RuntimeError("container forgia-api non trovato" if odoo else "container non in esecuzione")
+        self.remove(name)
+        # --idle: the waits too (PostgreSQL, other servers); full names tell whose code it is
+        self.client.containers.run(
+            api.attrs["Image"], ["py-spy", "record", "--pid", "1", "--subprocesses", "--idle", "--full-filenames",
+                                 "--rate", str(rate), "--duration", str(seconds), "--format", "raw",
+                                 "--output", "/tmp/profile.txt"],
+            name=name, detach=True, user="root", pid_mode=f"container:{odoo.id}", network_mode="none",
+            cap_drop=["ALL"], cap_add=["SYS_PTRACE"], mem_limit="512m", nano_cpus=10**9)
+
+    def profile_stop(self, name: str) -> None:
+        """Ctrl-C: py-spy stops looking and writes what it has."""
+        c = self._get(name)
+        if c and c.status == "running":
+            c.kill(signal="SIGINT")
+
+    def profile_result(self, name: str) -> tuple[str | None, float, str]:
+        """(py-spy's output or None, seconds it ran, why it failed), then the container goes away."""
+        import io
+        import tarfile
+        from datetime import datetime
+
+        c = self._get(name)
+        if not c:
+            return None, 0.0, ""
+        try:
+            if c.status == "running":   # out of time
+                c.kill()
+                c.reload()
+            st = c.attrs.get("State", {})
+            # Docker's times have nanoseconds, more than Python reads
+            t0, t1 = (datetime.fromisoformat(st[k][:19]).timestamp() + float("0" + (st[k][19:].rstrip("Z") or ".0"))
+                      for k in ("StartedAt", "FinishedAt"))
+            try:
+                data, _ = c.get_archive("/tmp/profile.txt")
+            except self.errors.NotFound:
+                said = [x for x in c.logs(tail=5).decode(errors="replace").splitlines() if x.strip()]
+                return None, 0.0, said[-1][:300] if said and st.get("ExitCode") == 1 else ""
+            with tarfile.open(fileobj=io.BytesIO(b"".join(data))) as tar:
+                return tar.extractfile(tar.getmembers()[0]).read().decode(errors="replace"), t1 - t0, ""
+        finally:
+            c.remove(force=True)
+
     def host_script(self, script: str, args: list[str], on_line: LineCB) -> int:
         """Run a bash script on the host itself (needed to grow the disk). The container is
         privileged and enters the host's namespaces: use only for vetted scripts."""
@@ -572,6 +630,9 @@ class FakeRuntime:
 
     def logs(self, name: str, tail: int = 200) -> str:
         return "INFO odoo.service.server: HTTP service (werkzeug) running on 0.0.0.0:8069\n"
+
+    def logs_since(self, name: str, since: int, tail: int) -> list[str]:
+        return [x for x in getattr(self, "log_lines", {}).get(name, []) if x[:30] >= _utc(since)][-tail:]
 
     def exec(self, name: str, cmd: str, env: dict | None = None) -> tuple[int, str]:
         self.calls.append(("exec", name, cmd, dict(env or {})))
@@ -711,6 +772,20 @@ class FakeRuntime:
 
     def compose_dir(self) -> str:
         return "/root/forgia-backend"
+
+    # ---- code profiler ----
+    profile_text: str | None = ""   # tests: what py-spy writes (None: nothing)
+
+    def profile_start(self, name: str, target: str, seconds: int, rate: int) -> None:
+        self.calls.append(("profile", name, target, seconds, rate))
+        self.containers[name] = "running"
+
+    def profile_stop(self, name: str) -> None:
+        self.stop(name)
+
+    def profile_result(self, name: str) -> tuple[str | None, float, str]:
+        self.remove(name)
+        return self.profile_text, 2.0, ""
 
     def host_script(self, script: str, args: list[str], on_line) -> int:
         self.calls.append(("host", args))

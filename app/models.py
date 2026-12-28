@@ -147,6 +147,13 @@ class MetricSample(Base):
     cpu: Mapped[float] = mapped_column(default=0.0)        # percent of the whole server
     mem: Mapped[float] = mapped_column(default=0.0)        # MB
     mem_limit: Mapped[float] = mapped_column(default=0.0)  # MB
+    # requests of a branch in that minute (app/httplog.py); NULL = not measured
+    req: Mapped[int | None] = mapped_column(default=None)
+    err: Mapped[int | None] = mapped_column(default=None)       # server errors
+    bad: Mapped[int | None] = mapped_column(default=None)       # 4xx answers
+    timed: Mapped[int | None] = mapped_column(default=None)     # requests with a response time
+    ms_sum: Mapped[float | None] = mapped_column(default=None)
+    ms_max: Mapped[float | None] = mapped_column(default=None)  # the slowest request
 
 
 class MetricHourly(Base):
@@ -163,6 +170,15 @@ class MetricHourly(Base):
     mem_max: Mapped[float] = mapped_column(default=0.0)
     mem_limit: Mapped[float] = mapped_column(default=0.0)
     n: Mapped[int] = mapped_column(default=0)
+    req: Mapped[int | None] = mapped_column(default=None)       # totals of the hour, as in MetricSample
+    err: Mapped[int | None] = mapped_column(default=None)
+    bad: Mapped[int | None] = mapped_column(default=None)
+    timed: Mapped[int | None] = mapped_column(default=None)
+    ms_sum: Mapped[float | None] = mapped_column(default=None)
+    ms_max: Mapped[float | None] = mapped_column(default=None)
+    req_n: Mapped[int | None] = mapped_column(default=None)     # minutes with requests measured
+    req_max: Mapped[int | None] = mapped_column(default=None)   # busiest minute
+    ms_peak: Mapped[float | None] = mapped_column(default=None)  # slowest minute, on average
 
 
 ROLES = ("admin", "tester", "developer")   # role in a project, as on Odoo.sh

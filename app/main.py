@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
 
-from . import accounts, api, assistant, backups, builder, connect, dbadmin, ide, mailcatcher, metrics, names, notify, register, sshgate, standby, system, tls, updates, watch, webhooks
+from . import accounts, api, assistant, backups, builder, connect, dbadmin, ide, mailcatcher, metrics, names, notify, profiler, register, sshgate, standby, system, tls, updates, watch, webhooks
 from .config import settings
 from .db import SessionLocal, add_missing_columns, engine, is_locked
 from .models import Base
@@ -52,6 +52,7 @@ async def lifespan(_app: FastAPI):
     sampler = spawn(metrics.sampler())
     upd = spawn(updates.scheduler())
     guard = spawn(watch.watcher())
+    profiler.resume()
     renew = spawn(tls.renewer()) if tls.enabled() else None
     if settings.ssh_listen > 0:
         try:
@@ -101,6 +102,7 @@ app.include_router(api.router)
 app.include_router(system.router)
 app.include_router(notify.router)
 app.include_router(register.router)
+app.include_router(profiler.router)
 app.include_router(assistant.router)
 app.include_router(assistant.admin)
 app.include_router(api.ws_router)

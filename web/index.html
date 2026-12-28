@@ -175,6 +175,16 @@ main{overflow:auto;display:flex;flex-direction:column}
 .hist li>div{flex:1}
 .hist small{color:var(--mut)}
 .hist .lnk{border:0;background:none;padding:0;min-height:0;text-align:left;justify-content:flex-start;font-weight:600}
+/* profiler: tinted boxes with the text in the ink colour; the hue says whose code it is, stripes mark Enterprise */
+.pf-own{--c:light-dark(#eb6834,#d95926)}.pf-odoo,.pf-ent{--c:light-dark(#2a78d6,#3987e5)}.pf-db{--c:light-dark(#1baf7a,#199e70)}.pf-lib,.pf-kind{--c:var(--mut)}
+.pfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px}.pfs span{display:block;color:var(--mut);font-size:13px}.pfs strong{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:30px;line-height:1.15}.pfs small{font-size:12.5px}
+.pfl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut)}.pfl i,.pft td i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background-color:var(--c)}
+.pfi{min-height:42px;margin:6px 0;overflow-wrap:anywhere}.pfi b{color:var(--ink)}
+.pfg{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:56vh;background:var(--bg)}.pfg>div{position:relative}
+.pfg i{position:absolute;height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:11.5px/20px "JetBrains Mono",ui-monospace,monospace;padding-left:3px;border-radius:2px;cursor:pointer;color:var(--ink);background-color:color-mix(in srgb,var(--c) 42%,var(--bg))}
+.pfg i.pf-ent,.pfl .pf-ent,.pft .pf-ent{background-image:repeating-linear-gradient(45deg,transparent 0 4px,color-mix(in srgb,var(--bg) 60%,transparent) 4px 6px)}
+.pfg i:hover{background-color:color-mix(in srgb,var(--c) 68%,var(--bg))}.pfg i.up{opacity:.6}.pfg i.dim{opacity:.3}.pfg i.hit{outline:2px solid var(--ink);outline-offset:-2px}
+.pft small{font-size:12px}.pft td.q{min-width:240px}.pft th button{border:0;background:none;min-height:0;padding:0;font:inherit;font-weight:600}.hist .lnk[data-pf][aria-current=true]{color:var(--acc)}
 .mails{list-style:none;margin:0;padding:0;max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
 .mails li{border-bottom:1px solid var(--line)}.mails li:last-child{border-bottom:0}
 .mails button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;border:0;border-radius:0;background:none;text-align:left;padding:9px 12px;min-height:0;justify-content:stretch;font-weight:400}
@@ -187,7 +197,7 @@ main{overflow:auto;display:flex;flex-direction:column}
 @media(max-width:600px){.mon{grid-template-columns:1fr}}
 .hist-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 10px}.hist-h h4{margin:0;flex:1}
 .hist-h input[type=date]{width:auto}
-.hchart{position:relative;margin-bottom:18px}.hchart .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hchart{position:relative;margin-bottom:18px}.note+.hchart{margin-top:22px}.hchart .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .hchart .lbl b{font-weight:600}.hchart .lbl small{color:var(--mut)}
 .hchart svg{width:100%;height:170px;display:block;overflow:visible}
 .hchart .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
@@ -502,7 +512,17 @@ const pRole=(p=proj())=>isAdm()?'admin':p?.my_role||'';
 const pAdm=p=>pRole(p)==='admin';
 const canSt=(st,p=proj())=>{const r=pRole(p);return r==='admin'||(r==='tester'&&st!=='prod')||(r==='developer'&&st==='dev')};
 /* release notes shown by the version number in the top bar, newest first: same text as the CHANGELOG files */
-const NEWS=[{v:'1.2.0',d:'2026-12-28',
+const NEWS=[{v:'1.3.0',d:'2026-12-28',
+  t:tr("Richieste, errori e profiler", "Requests, errors and profiler", "Peticiones, errores y profiler", "Requêtes, erreurs et profiler"),
+  news:tr(["**Richieste, errori e tempi di risposta**: la scheda Monitoraggio di ogni branch ha tre grafici nuovi accanto a CPU e memoria, dalle ultime 24 ore a un intervallo di date.", "**Errori veri**: Forgia conta anche quelli che l'utente vede in una finestra di Odoo, non solo le pagine con errore 500.", "**Profiler**: la nuova scheda Profiler di ogni branch registra per qualche minuto che cosa fa Odoo e mostra dove va il tempo, con un flame graph e le funzioni più pesanti: nel tuo codice, in quello di Odoo o in attesa del database. Funziona anche in produzione e senza riavviare l'istanza."],
+    ["**Requests, errors and response times**: the Monitoring tab of each branch has three new charts next to CPU and memory, from the last 24 hours to a date range.", "**Real errors**: Forgia also counts those the user sees in an Odoo dialog, not only the pages with error 500.", "**Profiler**: the new Profiler tab of each branch records for a few minutes what Odoo is doing and shows where the time goes, with a flame graph and the heaviest functions: in your code, in Odoo's or waiting for the database. It works on production too, without restarting the instance."],
+    ["**Peticiones, errores y tiempos de respuesta**: la pestaña Monitorización de cada branch tiene tres gráficos nuevos junto a CPU y memoria, desde las últimas 24 horas hasta un intervalo de fechas.", "**Errores reales**: Forgia cuenta también los que el usuario ve en una ventana de Odoo, no solo las páginas con error 500.", "**Profiler**: la nueva pestaña Profiler de cada branch registra durante unos minutos lo que hace Odoo y muestra en qué se va el tiempo, con un flame graph y las funciones más pesadas: en tu código, en el de Odoo o esperando a la base de datos. Funciona también en producción y sin reiniciar la instancia."],
+    ["**Requêtes, erreurs et temps de réponse** : l'onglet Supervision de chaque branche a trois nouveaux graphiques à côté du CPU et de la mémoire, des dernières 24 heures à une période au choix.", "**Vraies erreurs** : Forgia compte aussi celles que l'utilisateur voit dans une fenêtre d'Odoo, pas seulement les pages en erreur 500.", "**Profiler** : le nouvel onglet Profiler de chaque branche enregistre pendant quelques minutes ce que fait Odoo et montre où passe le temps, avec un flame graph et les fonctions les plus lourdes : dans votre code, dans celui d'Odoo ou en attente de la base de données. Il fonctionne aussi en production et sans redémarrer l'instance."]),
+  up:tr("I nuovi grafici si riempiono da soli dal momento dell'aggiornamento: non serve ricostruire le istanze né cambiare impostazioni.",
+    "The new charts fill up by themselves from the moment you upgrade: no need to rebuild the instances or change settings.",
+    "Los nuevos gráficos se llenan solos desde el momento de la actualización: no hace falta reconstruir las instancias ni cambiar ajustes.",
+    "Les nouveaux graphiques se remplissent d'eux-mêmes dès la mise à jour : inutile de reconstruire les instances ou de changer des réglages.")},
+ {v:'1.2.0',d:'2026-12-28',
   t:tr("Avvisi su siti, disco e certificati",
     "Alerts on sites, disk and certificates",
     "Avisos sobre sitios, disco y certificados",
@@ -597,6 +617,17 @@ function mMails(b){M.mails=M.mails||{};if(M.mails[b.id])return M.mails[b.id];
   const mk=(i,subj,to,html,ago,files)=>({id:String(900+b.id*10+i),from:'Acme Srl <info@acme.example>',to:[to],cc:[],reply_to:[],subject:subj,created:iso(Date.now()-ago),date:iso(Date.now()-ago),read:i>1,size:4200,attachments:files.length,snippet:'',text:html.replace(/<[^>]+>/g,''),html:`<div style="font-family:sans-serif">${html}</div>`,files});
   return M.mails[b.id]=[mk(1,tr('Preventivo S00042','Quotation S00042','Presupuesto S00042','Devis S00042'),'Mario Rossi <mario@cliente.example>',tr('<p>Gentile Mario,</p><p>in allegato il preventivo <b>S00042</b> di 1.250,00 €.</p>','<p>Dear Mario,</p><p>please find attached quotation <b>S00042</b> for €1,250.00.</p>','<p>Estimado Mario:</p><p>le adjuntamos el presupuesto <b>S00042</b> por 1.250,00 €.</p>','<p>Cher Mario,</p><p>veuillez trouver ci-joint le devis <b>S00042</b> de 1 250,00 €.</p>'),9e5,[{part:'2',name:'S00042.pdf',type:'application/pdf',size:48000}]),
     mk(2,tr('Benvenuto nel portale','Welcome to the portal','Bienvenido al portal','Bienvenue sur le portail'),'giulia@cliente.example',tr('<p>Il tuo account è pronto: imposta la password dal link.</p>','<p>Your account is ready: set your password from the link.</p>','<p>Tu cuenta está lista: define tu contraseña desde el enlace.</p>','<p>Votre compte est prêt : définissez votre mot de passe via le lien.</p>'),3.6e6,[])]}
+/* demo recording: a delivery confirmation slowed down by a query repeated for every line in the project's own module */
+function mProf(b,secs,id){
+  const F={a:['Application.__call__','odoo/http.py','odoo',2610],b:['Request._serve_db','odoo/http.py','odoo',2409],c:['retrying','odoo/service/model.py','odoo',156],d:['DataSet.call_button','odoo/addons/web/controllers/dataset.py','odoo',44],e:['call_kw','odoo/api.py','odoo',517],
+    f:['StockPicking.button_validate','odoo/addons/stock/models/stock_picking.py','odoo',1254],g:['StockPicking.button_validate','acme_corriere/models/stock_picking.py','own',38],h:['StockPicking._tariffa_corriere','acme_corriere/models/stock_picking.py','own',61],i:['BaseModel.search','odoo/models.py','odoo',1610],j:['BaseModel._search','odoo/models.py','odoo',5480],k:['Cursor.execute','odoo/sql_db.py','db',354],
+    l:['StockMove._action_done','odoo/addons/stock/models/stock_move.py','odoo',2018],m:['StockQuant._update_available_quantity','odoo/addons/stock/models/stock_quant.py','odoo',1022],n:['BaseModel.write','odoo/models.py','odoo',4610],o:['BaseModel.web_search_read','odoo/addons/web/models/models.py','odoo',52],p:['BaseModel.web_read','odoo/addons/web/models/models.py','odoo',96],q:['BaseModel._fetch_query','odoo/models.py','odoo',4021],
+    r:['Session.request','requests/sessions.py','lib',589],s:['SSLSocket.read','ssl.py','lib',1104],t:['IrCron._callback','odoo/addons/base/models/ir_cron.py','odoo',402],u:['MailMail.process_email_queue','odoo/addons/mail/models/mail_mail.py','odoo',245],v:['json.dumps','json/__init__.py','lib',231]};
+  const st=[['http','abcdefghijk',34],['http','abcdefghi',4],['http','abcdefghrs',15],['http','abcdefgh',3],['http','abcdefglmk',11],['http','abcdefglmn',5],['http','abcdefgln',3],['http','abceopqk',8],['http','abceopq',5],['http','abceo',2],['http','abv',2],['cron','tuk',5],['cron','tu',3]],tick=.01,k=Math.max(1,Math.round(secs*.45/tick/100));
+  const ks=Object.keys(F),fn=ks.map(x=>[...F[x],0,0]),root={},sum=f=>+(st.filter(f).reduce((a,x)=>a+x[2],0)*k*tick).toFixed(2);
+  for(const[kd,p,w]of st){let o=root[kd]??={n:0,k:{}};o.n+=w*k;for(const c of p){o=o.k[c]??={n:0,k:{}};o.n+=w*k}for(const c of new Set(p))fn[ks.indexOf(c)][5]+=w*k;fn[ks.indexOf(p.at(-1))][4]+=w*k}
+  const nodes=[],walk=(o,d)=>Object.entries(o).sort((x,y)=>y[1].n-x[1].n).forEach(([c,x])=>{nodes.push([d,d?ks.indexOf(c):c,d?F[c][3]:0,x.n]);walk(x.k,d+1)});walk(root,0);
+  return{id,at:iso(id),seconds:secs,user:'demo',status:'done',took:secs,tick,busy:sum(()=>1),http:sum(x=>x[0]==='http'),cron:sum(x=>x[0]==='cron'),other:0,db:sum(x=>x[1].endsWith('k')),own:sum(x=>/[gh]/.test(x[1])),funcs:fn,nodes,samples:nodes.filter(x=>!x[0]).reduce((a,x)=>a+x[3],0)}}
 async function mock(method,path,body){
   await new Promise(r=>setTimeout(r,120));
   const qs=new URLSearchParams(path.split('?')[1]||'');path=path.split('?')[0];
@@ -667,8 +698,10 @@ async function mock(method,path,body){
       return{enterprise:{source:'enterprise',repo:'odoo/enterprise',since:iso(Date.now()-9*864e5),until:iso(Date.now()-2*864e5),at:iso(Date.now()-2*864e5),total:5,truncated:false,counts:{security:1,fix:2,improvement:1,other:1,important:1},items}}}
     case 'POST /system/updates/:.:/run':{const v=path.split('/')[3],u=M.upd[v];Object.assign(u,{last_run_at:iso(),last_trigger:'manual',last_status:'unchanged',last_enterprise:u.enterprise?'unchanged':'',last_community:u.community?'unchanged':'',last_rebuilt:0,last_log:"(demo) Gia' aggiornato"});return{version:v,running:false,lines:["(demo) Gia' aggiornato"],rc:0}}
     case 'GET /system/enterprise':return{enabled:true,releases:[{version:'19.0',present:true,modules:620,projects:['demo'],date:iso(),subject:'[FIX] web_gantt: demo'}],job:{}};
-    case 'GET /system/metrics':case 'GET /branches/:/metrics/history':{const to=Date.now(),fr=to-864e5,pts=[];for(let i=0;i<288;i++){const c=8+6*Math.sin(i/20)+Math.random()*4,m=900+120*Math.sin(i/45);pts.push({t:new Date(fr+i*3e5).toISOString(),cpu:+c.toFixed(1),cpu_max:+(c*1.8).toFixed(1),mem:Math.round(m),mem_max:Math.round(m+80)})}
-      return{target:'demo',from:new Date(fr).toISOString(),to:new Date(to).toISOString(),step_s:300,resolution:'minuto',points:pts,cpus:4,summary:{cpu_avg:9.8,cpu_max:31.2,cpu_max_at:pts[140].t,mem_avg:905,mem_max:1100,mem_max_at:pts[70].t,mem_limit:7900}}}
+    case 'GET /system/metrics':case 'GET /branches/:/metrics/history':{const to=Date.now(),fr=to-864e5,pts=[];for(let i=0;i<288;i++){const c=8+6*Math.sin(i/20)+Math.random()*4,m=900+120*Math.sin(i/45);pts.push({t:new Date(fr+i*3e5).toISOString(),cpu:+c.toFixed(1),cpu_max:+(c*1.8).toFixed(1),mem:Math.round(m),mem_max:Math.round(m+80)});
+        const day=Math.max(0,Math.sin((i-60)/58)),rq=+(1+38*day+Math.random()*6).toFixed(1),ms=Math.round(180+90*day+Math.random()*60);Object.assign(pts[i],{req:rq,req_max:Math.round(rq*1.6+2),err:i%67===40?1+i%3:i>150&&i<156?4+i%4:0,ms,ms_max:Math.round(ms*(1.4+Math.random()))})}
+      const web={since:pts[0].t,req:pts.reduce((a,p)=>a+Math.round(p.req*5),0),err:pts.reduce((a,p)=>a+p.err,0),bad:23,req_avg:+(pts.reduce((a,p)=>a+p.req,0)/288).toFixed(1),req_max:Math.max(...pts.map(p=>p.req_max)),req_max_at:pts[151].t,ms_avg:238,ms_max:6420,ms_max_at:pts[153].t};
+      return{target:'demo',from:new Date(fr).toISOString(),to:new Date(to).toISOString(),step_s:300,resolution:'minuto',points:pts,cpus:4,summary:{cpu_avg:9.8,cpu_max:31.2,cpu_max_at:pts[140].t,mem_avg:905,mem_max:1100,mem_max_at:pts[70].t,mem_limit:7900,http:path.startsWith('/branches/')?web:null}}}
     case 'GET /system/metrics/top':return{resolution:'minuto',host:{cpu_avg:12.4,mem_avg:5200},rest:{cpu_avg:1.9,mem_avg:1400},items:[{name:'demo-main',group:'forgia',running_share:1,cpu_avg:6.1,cpu_max:48,mem_avg:1100,mem_max:1600},{name:'forgia-postgres',group:'forgia-backend',running_share:1,cpu_avg:2.2,cpu_max:31,mem_avg:900,mem_max:1300},{name:'distrgelato-backend-1',group:'distrgelato',running_share:1,cpu_avg:1.1,cpu_max:9,mem_avg:350,mem_max:420}]};
     case 'GET /system/tls':return{enabled:true,domain:'demo.forgia',cert_until:new Date(Date.now()+8e8*60).toISOString(),ca_until:new Date(Date.now()+3e11).toISOString(),ca_fingerprint:'AB:CD:EF:01:23'};
     case 'GET /branches/:/domains/check':{const[p,b]=B(n[0]);return{target:`${b.stage==='prod'?p.name:p.name+'-'+b.name}.demo.forgia`,target_ips:['203.0.113.10'],cert:'le',port:'',http_port:'80',domains:(b.domains||[]).map((d,i)=>({domain:d,ips:i?[]:['203.0.113.10'],state:i?'missing':'ok'}))}}
@@ -727,6 +760,11 @@ async function mock(method,path,body){
         sh=x=>x.replace(/'[^']*'/g,'?').replace(/\b\d+\b/g,'?'),g={};
       for(const e of en){const k=e.shape=sh(e.query),x=g[k]||(g[k]={query:k,count:0,total_ms:0,max_ms:0,last:''});x.count++;x.total_ms+=e.ms;x.max_ms=Math.max(x.max_ms,e.ms);x.last=e.at}
       return{threshold_ms:th,hours:24,entries:en,summary:Object.values(g).sort((a,b)=>b.total_ms-a.total_ms).map(x=>({...x,avg_ms:x.total_ms/x.count}))}}
+    case 'GET /branches/:/profiles':{const[,b]=B(n[0]);b.prof??=[mProf(b,60,Date.now()-54e5)];for(const x of b.prof)if(x.status==='running'&&Date.now()>x.id+x.seconds*1000)Object.assign(x,mProf(b,x.seconds,x.id));return{max_seconds:300,now:Date.now(),profiles:b.prof.map(({funcs,nodes,...m})=>m)}}
+    case 'POST /branches/:/profiles':{const[,b]=B(n[0]);if(b.container_status!=='running')fail("l'istanza Odoo non è in esecuzione");b.prof??=[];if(b.prof.some(x=>x.status==='running'))fail("c'è già una registrazione in corso su questo branch");const x={id:Date.now(),at:iso(),seconds:body.seconds,user:'demo',status:'running'};b.prof.unshift(x);return x}
+    case 'POST /branches/:/profiles/stop':{const[,b]=B(n[0]),x=b.prof?.find(x=>x.status==='running')||fail('nessuna registrazione in corso su questo branch');Object.assign(x,mProf(b,Math.max(1,Math.round((Date.now()-x.id)/1000)),x.id));return{ok:true}}
+    case 'GET /branches/:/profiles/:':{const[,b]=B(n[0]);return{...(b.prof?.find(x=>x.id===n[1]&&x.status==='done')||fail('registrazione non trovata'))}}
+    case 'DELETE /branches/:/profiles/:':{const[,b]=B(n[0]);b.prof=b.prof.filter(x=>x.id!==n[1]);return null}
     case 'GET /branches/:/logs':{const[p,b]=B(n[0]);return{logs:`INFO ${p.name}__${b.name} werkzeug: 192.168.1.20 - "GET /web HTTP/1.1" 200\nINFO odoo.service.server: HTTP service (werkzeug) running on 0.0.0.0:8069\nINFO ${p.name}__${b.name} odoo.addons.base.models.ir_cron: Job 'Mail: Email Queue Manager' done.`}}
     case 'GET /branches/:/metrics':{const[,b]=B(n[0]);return b.container_status!=='running'?{status:b.container_status}:{status:'running',cpu_percent:+(5+Math.random()*30).toFixed(1),memory_mb:+(500+Math.random()*300).toFixed(1),memory_limit_mb:4096}}
     case 'GET /projects/:/webhook':{const p=M.projects.find(x=>x.id===n[0]),u='https://console.tuodominio.it/api/webhooks/github';
@@ -849,7 +887,7 @@ async function loadLastBackups(){
   finally{bkLoading=false}
   if(S.view==='home')renderHome();
 }
-const TABS=[['build','Build'],['log',tr('Log build','Build log','Log de la build','Log du build')],['server',tr('Log server','Server log','Log del servidor','Log du serveur')],['slow',tr('Query lente','Slow queries','Consultas lentas','Requêtes lentes')],['shell','Shell'],['mail','Email'],['mon',tr('Monitoraggio','Monitoring','Monitorización','Supervision')],['backup','Backup'],['branch','Branch'],['settings',tr('Progetto','Project','Proyecto','Projet')],['team',tr('Collaboratori','Collaborators','Colaboradores','Collaborateurs')]];
+const TABS=[['build','Build'],['log',tr('Log build','Build log','Log de la build','Log du build')],['server',tr('Log server','Server log','Log del servidor','Log du serveur')],['slow',tr('Query lente','Slow queries','Consultas lentas','Requêtes lentes')],['prof','Profiler'],['shell','Shell'],['mail','Email'],['mon',tr('Monitoraggio','Monitoring','Monitorización','Supervision')],['backup','Backup'],['branch','Branch'],['settings',tr('Progetto','Project','Proyecto','Projet')],['team',tr('Collaboratori','Collaborators','Colaboradores','Collaborateurs')]];
 /* history for everyone; server tools where the role reaches the branch; caught emails outside production;
    backups and project settings for Admins */
 const tabOk=(k,b)=>k==='build'||k==='log'||(k==='mail'?b.stage!=='prod'&&canSt(b.stage):k==='backup'||k==='settings'||k==='team'?pAdm():canSt(b.stage));
@@ -956,6 +994,7 @@ async function renderPane(){
     const r=await GET(`/branches/${b.id}/slow-queries?hours=${hrs}`).catch(e=>({error:e.message}));if(!still())return;
     S.sqData=r;sqShow();
   }
+  if(tab==='prof')pfPane(b,el,still);
   if(tab==='shell'){
     el.innerHTML=`<div class="term" id="shT"></div><form class="sh" id="shF"><input id="shIn" autocomplete="off" aria-label="${tr('Comando','Command','Comando','Commande')}" placeholder="odoo@${esc(b.name)}:~$"><button class="pri">${tr('Invia','Send','Enviar','Envoyer')}</button></form><p class="note" style="margin-top:8px">${tr('Un comando alla volta, con bash dentro il container (utente odoo); niente programmi interattivi. Per il database:','One command at a time, with bash inside the container (user odoo); no interactive programs. For the database:','Un comando cada vez, con bash dentro del contenedor (usuario odoo); sin programas interactivos. Para la base de datos:','Une commande à la fois, avec bash dans le conteneur (utilisateur odoo) ; pas de programmes interactifs. Pour la base de données :')} <code>psql -c "select count(*) from res_partner"</code> ${tr('(già collegato al database di questo branch).','(already connected to this branch\'s database).','(ya conectado a la base de datos de este branch).','(déjà connecté à la base de données de cette branche).')}</p>`;
     const T=$('#shT'),out=h=>{T.insertAdjacentHTML('beforeend',h);T.scrollTop=T.scrollHeight};
@@ -1158,7 +1197,7 @@ async function busy(btn,fn){if(btn)btn.disabled=true;try{return await fn()}catch
 
 /* ---------- help: the "?" buttons open the manual (web/manual, language of the console) at the pages of a section ---------- */
 const HB=k=>`<button type="button" class="hlp" data-help="${k}" title="${tr('Apri il manuale su questa funzione','Open the manual on this feature','Abrir el manual sobre esta función','Ouvrir le manuel sur cette fonction')}" aria-label="${tr('Guida','Help','Ayuda','Aide')}">?</button>`;
-const TABHELP={mail:'6.10',team:'3.2',build:'6.3',log:'6.3',server:'6.6',slow:'6.12',shell:'6.5',mon:'6.9',backup:'7',branch:'5',settings:'4.5'};
+const TABHELP={mail:'6.10',team:'3.2',build:'6.3',log:'6.3',server:'6.6',slow:'6.12',prof:'6.16',shell:'6.5',mon:'6.9',backup:'7',branch:'5',settings:'4.5'};
 const SYSHELP={utenti:'3.2',registro:'3.2',stato:'8.1',andamento:'8.2',spazio:'8.3',enterprise:'8.7',cert:'8.5',pulizia:'8.4',disco:'8.6',riserva:'8.10',notifiche:'8.11',assistente:'8.12',registrazione:'8.13',odoosh:'7.8',log:'8.8'};
 const ctxHelp=()=>S.view==='sys'?SYSHELP[S.systab]||'8':S.view==='proj'?TABHELP[S.tab]||'5':'1.8';
 let manual=null;
@@ -1229,6 +1268,99 @@ function sqShow(){
     <div class="term" id="sqT">${en.map(x=>`<span class="w">${esc(x.at)} · ${n(x.ms)} ms</span>\n${esc(x.query)}`).join('\n\n')}</div>
     <p class="note" style="margin-top:8px">${tr('Le query contengono i valori cercati dagli utenti (nomi, email…): trattale come dati dei clienti.','Queries contain the values users searched for (names, emails…): treat them as customer data.','Las consultas contienen los valores buscados por los usuarios (nombres, correos…): trátalas como datos de clientes.','Les requêtes contiennent les valeurs recherchées par les utilisateurs (noms, e-mails…) : traitez-les comme des données clients.')}</p>`;
 }
+/* code profiler: recordings of what the branch's Odoo workers do (app/profiler.py), shown as a flame graph.
+   A recording comes as nodes in depth-first order, [depth, function, line, samples], and functions,
+   [name, file, origin, line, own samples, samples with what it calls]; one sample is worth r.tick seconds */
+Object.assign(SRVX,{"registrazione non trovata":["recording not found","grabación no encontrada","enregistrement introuvable"],
+  "c'è già una registrazione in corso su questo branch":["a recording is already in progress on this branch","ya hay una grabación en curso en este branch","un enregistrement est déjà en cours sur cette branche"],
+  "nessuna registrazione in corso su questo branch":["no recording in progress on this branch","ninguna grabación en curso en este branch","aucun enregistrement en cours sur cette branche"],
+  "registrazione interrotta: l'istanza si è fermata o riavviata, oppure è durata troppo poco":["recording interrupted: the instance stopped or restarted, or it was too short","grabación interrumpida: la instancia se ha parado o reiniciado, o ha durado demasiado poco","enregistrement interrompu : l'instance s'est arrêtée ou a redémarré, ou il a été trop court"]});
+SRVR.push([/^registrazione non riuscita: (.+)$/,'recording failed: $1','la grabación ha fallado: $1','échec de l\'enregistrement : $1'],[/^avvio del profiler non riuscito: (.+)$/,'could not start the profiler: $1','no se pudo iniciar el profiler: $1','impossible de lancer le profiler : $1']);
+const PFO=[['own',tr('I tuoi moduli','Your modules','Tus módulos','Vos modules')],['odoo','Odoo'],['ent','Enterprise'],['db',tr('Database','Database','Base de datos','Base de données')],['lib',tr('Librerie Python','Python libraries','Librerías Python','Bibliothèques Python')]],PFOL=Object.fromEntries(PFO);
+const PFK={http:tr('Richieste web','Web requests','Peticiones web','Requêtes web'),cron:tr('Azioni pianificate','Scheduled actions','Acciones planificadas','Actions planifiées'),other:tr('Altro lavoro di Odoo','Other Odoo work','Otro trabajo de Odoo','Autre travail d\'Odoo')};
+const pfS=v=>(v<10?v.toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(v).toLocaleString(LOC))+' s',pfP=(n,t)=>t?(100*n/t).toLocaleString(LOC,{maximumFractionDigits:1})+'%':'0%';
+const pfD=v=>v<60?v+' s':Math.round(v/60)+' min';
+async function pfPane(b,el,still){
+  el.innerHTML=`<p class="note">${tr('Registra che cosa fa l\'Odoo di questo branch e mostra dove va il tempo: nel tuo codice, in quello di Odoo o nelle query. Avvia la registrazione, fai in Odoo l\'operazione lenta, poi ferma. L\'istanza non si riavvia.','Records what this branch\'s Odoo is doing and shows where the time goes: in your code, in Odoo\'s or in the queries. Start recording, do the slow operation in Odoo, then stop. The instance is not restarted.','Registra lo que hace el Odoo de este branch y muestra en qué se va el tiempo: en tu código, en el de Odoo o en las consultas. Inicia la grabación, haz en Odoo la operación lenta y luego detenla. La instancia no se reinicia.','Enregistre ce que fait l\'Odoo de cette branche et montre où passe le temps : dans votre code, dans celui d\'Odoo ou dans les requêtes. Lancez l\'enregistrement, faites l\'opération lente dans Odoo, puis arrêtez. L\'instance n\'est pas redémarrée.')}${b.stage==='prod'?' '+tr('Mentre registra rallenta un po\' Odoo: in produzione tienila breve.','Recording slows Odoo down a little: in production keep it short.','Mientras graba ralentiza un poco Odoo: en producción, que sea breve.','L\'enregistrement ralentit un peu Odoo : en production, faites court.'):''}</p>
+    <div id="pfRun" style="margin:12px 0"></div><div id="pfOut"></div><div id="pfList"></div>`;
+  let seen=null;
+  const load=async()=>{let r;try{r=await GET(`/branches/${b.id}/profiles`)}catch(e){if(!still())return;if(seen){logTimer=setTimeout(load,3000);return}$('#pfRun').innerHTML=`<p class="note" style="color:var(--bad)">${esc(e.message)}</p>`;return}
+    if(!still())return;
+    const run=r.profiles.find(x=>x.status==='running'),done=r.profiles.filter(x=>x.status!=='running');
+    if(run){const s=Math.min(run.seconds,Math.max(0,Math.round((r.now-run.id)/1000)));
+      if(seen!==run.id)$('#pfRun').innerHTML=`<div class="acts" style="align-items:center"><span id="pfTxt" style="flex:1" role="status"></span><button class="pri" data-a="pfstop">${tr('Ferma e mostra','Stop and show','Detener y mostrar','Arrêter et afficher')}</button></div><div class="pbar run"><i id="pfBar"></i></div>`;
+      $('#pfTxt').textContent=s<run.seconds?tr(`Registrazione in corso: ${s} s di ${run.seconds}`,`Recording: ${s} s of ${run.seconds}`,`Grabando: ${s} s de ${run.seconds}`,`Enregistrement en cours : ${s} s sur ${run.seconds}`):tr('Preparo il grafico…','Preparing the graph…','Preparando el gráfico…','Préparation du graphique…');
+      $('#pfBar').style.width=100*s/run.seconds+'%';seen=run.id;logTimer=setTimeout(load,1000)}
+    else{const T=[30,60,120,r.max_seconds],d=S.pfd||60;
+      $('#pfRun').innerHTML=`<div class="acts" style="align-items:center"><label style="display:flex;gap:6px;align-items:center;margin:0">${tr('Durata massima','Maximum duration','Duración máxima','Durée maximale')}<select id="pfD">${T.map(v=>`<option value="${v}" ${v===d?'selected':''}>${pfD(v)}</option>`).join('')}</select></label><button class="pri" data-a="pfgo">${tr('Avvia la registrazione','Start recording','Iniciar la grabación','Lancer l\'enregistrement')}</button></div>`;
+      if(seen){S.pfid=null;const m=done.find(x=>x.id===seen);if(m?.status==='failed')toast(srvT(m.error),true)}}
+    const ok=done.filter(x=>x.status==='done');
+    if(!ok.some(x=>x.id===S.pfid))S.pfid=ok[0]?.id||null;
+    $('#pfList').innerHTML=done.length?`<h4 style="margin:18px 0 2px">${tr('Registrazioni','Recordings','Grabaciones','Enregistrements')} <small class="note">${tr('restano le ultime 20','the last 20 are kept','se conservan las últimas 20','les 20 dernières sont conservées')}</small></h4><ul class="hist">${done.map(x=>`<li><span class="dot ${x.status==='done'?'success':'failed'}"></span><div>${x.status==='done'?`<button class="lnk" data-pf="${x.id}" aria-current="${x.id===S.pfid}">${when(x.at).toLocaleString(LOC)}</button>`:`<b>${when(x.at).toLocaleString(LOC)}</b>`}<br><small>${x.status==='done'?`${esc(x.user)} · ${tr('durata','duration','duración','durée')} ${pfS(x.took)} · ${tr('lavoro','work','trabajo','travail')} ${pfS(x.busy)} · ${PFOL.db.toLowerCase()} ${pfS(x.db)}`:esc(srvT(x.error||''))}</small></div><button data-pfdel="${x.id}">${tr('Elimina','Delete','Eliminar','Supprimer')}</button></li>`).join('')}</ul>`:'';
+    if(run)return;
+    seen=null;pfOpen(b,still)};
+  load();
+}
+async function pfOpen(b,still=()=>S.tab==='prof'&&br()?.id===b.id){
+  const o=$('#pfOut');if(!o)return;const id=S.pfid;document.querySelectorAll('[data-pf]').forEach(x=>x.setAttribute('aria-current',String(+x.dataset.pf===id)));
+  if(!id){o.innerHTML='';S.pf=null;return}
+  if(S.pf?.id!==id){o.innerHTML=`<p class="note">${tr('Caricamento…','Loading…','Cargando…','Chargement…')}</p>`;
+    let r;try{r=await GET(`/branches/${b.id}/profiles/${id}`)}catch(e){if(still()&&S.pfid===id)o.innerHTML=`<p class="note" style="color:var(--bad)">${esc(e.message)}</p>`;return}
+    if(!still()||S.pfid!==id)return;
+    /* where each box starts, from the depth-first order */
+    const cur=[0],par=[];r.x=[];r.par=[];r.nodes.forEach(([d,,,n],i)=>{r.x[i]=cur[d];cur[d]+=n;cur[d+1]=r.x[i];r.par[i]=d?par[d-1]:-1;par[d]=i});
+    r.deep=Math.max(0,...r.nodes.map(x=>x[0]))+1;S.pf=r;S.pfz=-1;S.pfq=''}
+  const r=S.pf,box=(l,v,t)=>`<div><span>${l}</span><strong>${pfS(v)}</strong>${t===undefined?'':`<small class="note">${t}</small>`}</div>`,of=v=>pfP(v,r.busy)+' '+tr('del lavoro','of the work','del trabajo','du travail');
+  if(!r.samples){o.innerHTML=`<div class="dres warn"><b>${tr('Odoo non ha lavorato durante la registrazione','Odoo did no work during the recording','Odoo no ha trabajado durante la grabación','Odoo n\'a pas travaillé pendant l\'enregistrement')}</b><span>${tr('Avviala di nuovo e, mentre registra, fai in Odoo l\'operazione da esaminare.','Start it again and, while it records, do in Odoo the operation to examine.','Iníciala de nuevo y, mientras graba, haz en Odoo la operación que quieres examinar.','Relancez-le et, pendant l\'enregistrement, faites dans Odoo l\'opération à examiner.')}</span></div>`;return}
+  o.innerHTML=`<div class="pfs">${box(tr('Registrazione','Recording','Grabación','Enregistrement'),r.took,when(r.at).toLocaleString(LOC))}${box(tr('Lavoro di Odoo','Odoo\'s work','Trabajo de Odoo','Travail d\'Odoo'),r.busy,tr('somma di tutti i worker','all workers together','suma de todos los workers','tous les workers réunis'))}${box(tr('In attesa del database','Waiting for the database','Esperando a la base de datos','En attente de la base'),r.db,of(r.db))}${box(tr('Nei tuoi moduli','In your modules','En tus módulos','Dans vos modules'),r.own,of(r.own)+tr(', con ciò che chiamano',', with what they call',', con lo que llaman',', avec ce qu\'ils appellent'))}</div>
+    <div class="acts" style="align-items:center;margin:12px 0 8px"><input id="pfQ" type="search" style="flex:1;min-width:180px" value="${esc(S.pfq)}" placeholder="${tr('Cerca una funzione, un file o un modulo','Search a function, a file or a module','Buscar una función, un archivo o un módulo','Rechercher une fonction, un fichier ou un module')}" autocomplete="off" spellcheck="false"><button data-a="pfall" id="pfAll">${tr('Mostra tutto','Show all','Mostrar todo','Tout afficher')}</button><button data-a="pfraw" title="${tr('Il file si apre anche con speedscope e altri strumenti per i flame graph','The file also opens with speedscope and other flame graph tools','El archivo también se abre con speedscope y otras herramientas para flame graphs','Le fichier s\'ouvre aussi avec speedscope et d\'autres outils de flame graph')}">${tr('Scarica','Download','Descargar','Télécharger')}</button></div>
+    <div class="pfl">${PFO.filter(([k])=>r.funcs.some(f=>f[2]===k)).map(([k,l])=>`<span><i class="pf-${k}"></i>${l}</span>`).join('')}</div>
+    <p class="pfi note" id="pfI"></p><div class="pfg" id="pfG"><div></div></div><div id="pfT"></div>`;
+  pfDraw();pfTable();
+}
+const pfHit=f=>{const q=(S.pfq||'').trim().toLowerCase();return!!q&&(f[0]+' '+f[1]).toLowerCase().includes(q)};
+function pfInfo(i){
+  const r=S.pf,p=$('#pfI');if(!r||!p)return;
+  if(i>=0){const[d,k,ln,n]=r.nodes[i],f=r.funcs[k];p.innerHTML=`<b>${esc(d?f[0]:PFK[k])}</b> · ${pfS(n*r.tick)} (${pfP(n,r.samples)})${d?` · <span class="mono">${esc(f[1])}:${ln}</span> · ${PFOL[f[2]]}`:''}`;return}
+  if((S.pfq||'').trim()){let t=0;const hit=[];r.nodes.forEach(([d,k,,n],j)=>{const up=r.par[j]>=0&&hit[r.par[j]],me=d>0&&pfHit(r.funcs[k]);hit[j]=up||me;if(me&&!up)t+=n});
+    p.textContent=tr(`Trovato in ${pfS(t*r.tick)} (${pfP(t,r.samples)} del lavoro)`,`Found in ${pfS(t*r.tick)} (${pfP(t,r.samples)} of the work)`,`Encontrado en ${pfS(t*r.tick)} (${pfP(t,r.samples)} del trabajo)`,`Trouvé dans ${pfS(t*r.tick)} (${pfP(t,r.samples)} du travail)`);return}
+  p.textContent=tr('Più un riquadro è largo, più tempo ha preso; sotto ogni funzione ci sono quelle che chiama. Tocca un riquadro per ingrandirlo.','The wider a box, the more time it took; below each function are the ones it calls. Click a box to zoom in.','Cuanto más ancho es un recuadro, más tiempo ha llevado; debajo de cada función están las que llama. Pulsa un recuadro para ampliarlo.','Plus un bloc est large, plus il a pris de temps ; sous chaque fonction se trouvent celles qu\'elle appelle. Cliquez sur un bloc pour l\'agrandir.');
+}
+function pfDraw(){
+  const r=S.pf,g=$('#pfG');if(!r||!g)return;const H=21,W=Math.max(200,g.clientWidth-2),z=S.pfz,x0=z<0?0:r.x[z],w0=z<0?r.samples:r.nodes[z][3],zd=z<0?-1:r.nodes[z][0],q=(S.pfq||'').trim();
+  let h='',deep=0;
+  r.nodes.forEach(([d,k,,n],i)=>{const a=Math.max(r.x[i],x0),e=Math.min(r.x[i]+n,x0+w0),w=(e-a)/w0*W;if(w<1.5||(d<=zd&&e-a<w0))return;
+    const f=d?r.funcs[k]:null;deep=Math.max(deep,d);
+    h+=`<i data-pn="${i}" class="pf-${f?f[2]:'kind'}${d<zd?' up':''}${q?(f&&pfHit(f)?' hit':' dim'):''}" style="left:${((a-x0)/w0*W).toFixed(1)}px;width:${Math.max(1,w-1).toFixed(1)}px;top:${d*H}px">${w>32?esc(f?f[0]:PFK[k]):''}</i>`});
+  g.firstElementChild.style.height=(deep+1)*H+'px';g.firstElementChild.innerHTML=h;$('#pfAll').disabled=z<0;
+  g.scrollTop=zd>1?(zd-1)*H:0;pfInfo(-1);
+}
+function pfTable(){
+  const r=S.pf,o=$('#pfT');if(!r||!o)return;const q=(S.pfq||'').trim(),by=S.pfby||4,N=100,all=r.funcs.filter(f=>!q||pfHit(f)).sort((a,b)=>b[by]-a[by]||b[9-by]-a[9-by]),fs=all.slice(0,N);
+  const th=(k,l,t)=>`<th class="n" aria-sort="${by===k?'descending':'none'}"><button data-pfby="${k}" title="${t}">${l}${by===k?' ↓':''}</button></th>`;
+  o.innerHTML=`<h4 style="margin:16px 0 6px">${tr('Funzioni più pesanti','Heaviest functions','Funciones más pesadas','Fonctions les plus lourdes')} <small class="note">${all.length>N?tr(`le prime ${N}`,`the first ${N}`,`las primeras ${N}`,`les ${N} premières`):''}</small></h4>
+    ${fs.length?`<div class="sqw" style="max-height:48vh"><table class="sq pft"><thead><tr>${th(4,tr('Proprio','Own','Propio','Propre'),tr('Tempo passato nella funzione stessa','Time spent in the function itself','Tiempo pasado en la propia función','Temps passé dans la fonction elle-même'))}${th(5,tr('Totale','Total','Total','Total'),tr('Comprese le funzioni che chiama','Including the functions it calls','Incluidas las funciones que llama','Y compris les fonctions qu\'elle appelle'))}<th>${tr('Funzione','Function','Función','Fonction')}</th><th>File</th></tr></thead><tbody>${fs.map(f=>`<tr><td class="n">${pfS(f[4]*r.tick)}</td><td class="n">${pfS(f[5]*r.tick)} <small class="note">${pfP(f[5],r.samples)}</small></td><td><i class="pf-${f[2]}" title="${PFOL[f[2]]}"></i>${esc(f[0])}</td><td class="q">${esc(f[1])}:${f[3]}</td></tr>`).join('')}</tbody></table></div>`:`<p class="note">${tr('Nessuna funzione corrisponde alla ricerca.','No function matches the search.','Ninguna función coincide con la búsqueda.','Aucune fonction ne correspond à la recherche.')}</p>`}`;
+}
+async function pfRaw(b){
+  if(DEMO){toast(tr('In demo la registrazione non si scarica','The recording cannot be downloaded in demo mode','La grabación no se puede descargar en modo demo','L\'enregistrement ne peut pas être téléchargé en mode démo'));return}
+  const r=await fetch(`/api/branches/${b.id}/profiles/${S.pfid}/raw`,{headers:{'Authorization':'Bearer '+TOKEN}});
+  if(!r.ok){let m=r.status+' '+r.statusText;try{const j=await r.json();if(typeof j.detail==='string')m=srvT(j.detail)}catch(e){}throw new Error(m)}
+  const u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download=`${b.container}-${S.pfid}.collapsed.txt`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
+document.addEventListener('click',async e=>{
+  const n=e.target.closest('[data-pn]');if(n){const i=+n.dataset.pn;S.pfz=S.pfz===i||S.pf.nodes[i][0]===0&&S.pfz<0&&S.pf.nodes[i][3]===S.pf.samples?-1:i;pfDraw();if(S.pfz>=0)pfInfo(i);return}
+  const t=e.target.closest('[data-pf],[data-pfby],[data-pfdel],[data-a^="pf"]');if(!t)return;const b=br();
+  if(t.dataset.pf){S.pfid=+t.dataset.pf;await pfOpen(b);$('#pfOut')?.scrollIntoView({block:'start'});return}
+  if(t.dataset.pfby){S.pfby=+t.dataset.pfby;pfTable();return}
+  if(t.dataset.pfdel){if(!await ask(tr('Eliminare la registrazione?','Delete the recording?','¿Eliminar la grabación?','Supprimer l\'enregistrement ?'),tr('Il suo grafico non si potrà più aprire.','Its graph can no longer be opened.','Su gráfico ya no se podrá abrir.','Son graphique ne pourra plus être ouvert.'),TABHELP.prof))return;
+    await busy(t,async()=>{await DEL(`/branches/${b.id}/profiles/${t.dataset.pfdel}`);renderPane()});return}
+  if(t.dataset.a==='pfgo')await busy(t,async()=>{S.pfd=+$('#pfD').value;await POST(`/branches/${b.id}/profiles`,{seconds:S.pfd});renderPane()});
+  if(t.dataset.a==='pfstop')await busy(t,async()=>{await POST(`/branches/${b.id}/profiles/stop`)});
+  if(t.dataset.a==='pfall'){S.pfz=-1;S.pfq='';$('#pfQ').value='';pfDraw();pfTable()}
+  if(t.dataset.a==='pfraw')await busy(t,()=>pfRaw(b))});
+document.addEventListener('pointerover',e=>{if(!$('#pfG'))return;const n=e.target.closest?.('[data-pn]');if(n)pfInfo(+n.dataset.pn);else if(e.target.closest?.('#pfOut'))pfInfo(S.pfz)});
+document.addEventListener('input',e=>{if(e.target.id==='pfQ'){S.pfq=e.target.value;pfDraw();pfTable()}});
+addEventListener('resize',()=>{if($('#pfG'))pfDraw()});
 /* GitHub webhook check (project settings) */
 const WHP={url:['l\'indirizzo non è quello di questa Forgia','the address is not this Forgia\'s','la dirección no es la de esta Forgia','l\'adresse n\'est pas celle de cette Forgia'],
   secret:['manca il secret','the secret is missing','falta el secret','le secret manque'],
@@ -2097,7 +2229,7 @@ const ACTL={'member.set':['Collaboratore aggiunto o cambiato','Collaborator adde
   'user.create':['Utente creato','User created','Usuario creado','Utilisateur créé'],'user.update':['Utente modificato','User changed','Usuario modificado','Utilisateur modifié'],'user.delete':['Utente eliminato','User deleted','Usuario eliminado','Utilisateur supprimé'],'user.password':['Password cambiata','Password changed','Contraseña cambiada','Mot de passe modifié'],
   'project.create':['Progetto creato','Project created','Proyecto creado','Projet créé'],'project.repo_create':['Repository GitHub creato','GitHub repository created','Repositorio de GitHub creado','Dépôt GitHub créé'],'branch.public':['Link pubblico','Public link','Enlace público','Lien public'],'branch.public_open':['Demo aperta dal link pubblico','Demo opened from the public link','Demo abierta desde el enlace público','Démo ouverte depuis le lien public'],'project.update':['Impostazioni progetto','Project settings','Ajustes del proyecto','Paramètres du projet'],'project.delete':['Progetto eliminato','Project deleted','Proyecto eliminado','Projet supprimé'],
   'branch.create':['Branch creato','Branch created','Branch creado','Branche créée'],'branch.update':['Impostazioni branch','Branch settings','Ajustes del branch','Paramètres de la branche'],'branch.delete':['Branch eliminato','Branch deleted','Branch eliminado','Branche supprimée'],'branch.rename':['Branch rinominato','Branch renamed','Branch renombrado','Branche renommée'],
-  'branch.merge':['Portato in produzione','Deployed to production','Pasado a producción','Mis en production'],'branch.rebuild':['Ricostruzione','Rebuild','Reconstrucción','Reconstruction'],'branch.reset':['Database ricreato','Database recreated','Base de datos recreada','Base de données recréée'],'branch.import':['Importazione da Odoo.sh','Import from Odoo.sh','Importación desde Odoo.sh','Import depuis Odoo.sh'],'branch.shell':['Comando nella shell','Shell command','Comando en la shell','Commande dans le shell'],'branch.ssh':['Accesso SSH','SSH access','Acceso SSH','Accès SSH'],'ssh.key_add':['Chiave SSH aggiunta','SSH key added','Clave SSH añadida','Clé SSH ajoutée'],'ssh.key_delete':['Chiave SSH tolta','SSH key removed','Clave SSH quitada','Clé SSH retirée'],'branch.connect':['Accesso a Odoo come admin','Signed in to Odoo as admin','Acceso a Odoo como admin','Connexion à Odoo en admin'],'branch.mail':['Email catturata aperta','Caught email opened','Correo capturado abierto','E-mail capturé ouvert'],'branch.mail_clear':['Email catturate cancellate','Caught emails deleted','Correos capturados borrados','E-mails capturés supprimés'],
+  'branch.merge':['Portato in produzione','Deployed to production','Pasado a producción','Mis en production'],'branch.rebuild':['Ricostruzione','Rebuild','Reconstrucción','Reconstruction'],'branch.reset':['Database ricreato','Database recreated','Base de datos recreada','Base de données recréée'],'branch.import':['Importazione da Odoo.sh','Import from Odoo.sh','Importación desde Odoo.sh','Import depuis Odoo.sh'],'branch.profile':['Registrazione del profiler','Profiler recording','Grabación del profiler','Enregistrement du profiler'],'branch.shell':['Comando nella shell','Shell command','Comando en la shell','Commande dans le shell'],'branch.ssh':['Accesso SSH','SSH access','Acceso SSH','Accès SSH'],'ssh.key_add':['Chiave SSH aggiunta','SSH key added','Clave SSH añadida','Clé SSH ajoutée'],'ssh.key_delete':['Chiave SSH tolta','SSH key removed','Clave SSH quitada','Clé SSH retirée'],'branch.connect':['Accesso a Odoo come admin','Signed in to Odoo as admin','Acceso a Odoo como admin','Connexion à Odoo en admin'],'branch.mail':['Email catturata aperta','Caught email opened','Correo capturado abierto','E-mail capturé ouvert'],'branch.mail_clear':['Email catturate cancellate','Caught emails deleted','Correos capturados borrados','E-mails capturés supprimés'],
   'backup.create':['Backup creato','Backup created','Copia de seguridad creada','Sauvegarde créée'],'backup.restore':['Backup ripristinato','Backup restored','Copia de seguridad restaurada','Sauvegarde restaurée'],'backup.download':['Backup scaricato','Backup downloaded','Copia de seguridad descargada','Sauvegarde téléchargée'],'backup.delete':['Backup eliminato','Backup deleted','Copia de seguridad eliminada','Sauvegarde supprimée'],
   'import.upload':['File di Odoo.sh caricato','Odoo.sh file uploaded','Archivo de Odoo.sh subido','Fichier Odoo.sh envoyé'],'import.delete':['File di Odoo.sh eliminato','Odoo.sh file deleted','Archivo de Odoo.sh eliminado','Fichier Odoo.sh supprimé'],
   'system.cleanup':['Pulizia del server','Server cleanup','Limpieza del servidor','Nettoyage du serveur'],'system.disk':['Disco allargato','Disk grown','Disco ampliado','Disque agrandi'],'system.enterprise':['Aggiornamento Enterprise','Enterprise update','Actualización de Enterprise','Mise à jour Enterprise'],'system.update':['Aggiornamento di Odoo','Odoo update','Actualización de Odoo','Mise à jour d\'Odoo'],'system.update_plan':['Programmazione aggiornamenti di Odoo','Odoo update schedule','Programación de las actualizaciones de Odoo','Planification des mises à jour d\'Odoo'],'system.dbadmin':['Database aperto','Database opened','Base de datos abierta','Base de données ouverte'],'system.mailcatcher':['Email aperte (Mailpit)','Emails opened (Mailpit)','Correos abiertos (Mailpit)','E-mails ouverts (Mailpit)']};
@@ -2210,7 +2342,7 @@ document.addEventListener('click',async e=>{
   }
 });
 
-/* ---------- CPU / RAM history: range picker + two charts (average line, peak band) ---------- */
+/* ---------- CPU / RAM history: range picker + charts (average line, peak band) ---------- */
 const HRANGES=tr([['1d','Ultime 24 ore',1],['7d','Ultima settimana',7],['30d','Ultimo mese',30],['custom','Da data a data',0]],[['1d','Last 24 hours',1],['7d','Last week',7],['30d','Last month',30],['custom','Date range',0]],[['1d','Últimas 24 horas',1],['7d','Última semana',7],['30d','Último mes',30],['custom','De fecha a fecha',0]],[['1d','Dernières 24 heures',1],['7d','Dernière semaine',7],['30d','Dernier mois',30],['custom','D\'une date à l\'autre',0]]);
 function renderHistory(box,url,still,withTop){
   if(!box)return;const r=S.hrange||'1d',today=new Date().toISOString().slice(0,10),weekAgo=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
@@ -2228,26 +2360,46 @@ function renderHistory(box,url,still,withTop){
     if(!h.points.length){body.innerHTML=`<p class="note">${tr('Nessun dato in questo periodo. Forgia registra CPU e memoria ogni minuto da quando è aggiornata a questa versione, e solo mentre l\'istanza è accesa.','No data for this period. Forgia records CPU and memory every minute since it was updated to this version, and only while the instance is running.','No hay datos para este periodo. Forgia registra CPU y memoria cada minuto desde que se actualizó a esta versión, y solo mientras la instancia está en marcha.','Aucune donnée pour cette période. Forgia enregistre CPU et mémoire chaque minute depuis sa mise à jour vers cette version, et seulement tant que l\'instance est en marche.')}</p>`;return}
     const sm=h.summary,fmt=x=>new Date(x).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     body.innerHTML=`<div class="hchart" data-k="cpu"><div class="lbl"><b>CPU</b><small>${tr(`media ${sm.cpu_avg}% · picco ${sm.cpu_max}% il ${fmt(sm.cpu_max_at)} · 100% = tutte le ${h.cpus} CPU della VPS`,`average ${sm.cpu_avg}% · peak ${sm.cpu_max}% on ${fmt(sm.cpu_max_at)} · 100% = all ${h.cpus} CPUs of the VPS`,`media ${sm.cpu_avg}% · pico ${sm.cpu_max}% el ${fmt(sm.cpu_max_at)} · 100% = todas las ${h.cpus} CPU de la VPS`,`moyenne ${sm.cpu_avg}% · pic ${sm.cpu_max}% le ${fmt(sm.cpu_max_at)} · 100% = les ${h.cpus} CPU du VPS`)}</small></div><svg></svg><div class="tip"></div></div>
-      <div class="hchart" data-k="mem"><div class="lbl"><b>${tr('Memoria','Memory','Memoria','Mémoire')}</b><small>${tr('media','average','media','moyenne')} ${size(sm.mem_avg*2**20)} · ${tr('picco','peak','pico','pic')} ${size(sm.mem_max*2**20)} ${tr('il','on','activada','activée')} ${fmt(sm.mem_max_at)}${sm.mem_limit?tr(' · disponibile ',' · available ',' · disponible ',' · disponible ')+size(sm.mem_limit*2**20):''}</small></div><svg></svg><div class="tip"></div></div>
+      <div class="hchart" data-k="mem"><div class="lbl"><b>${tr('Memoria','Memory','Memoria','Mémoire')}</b><small>${tr('media','average','media','moyenne')} ${size(sm.mem_avg*2**20)} · ${tr('picco','peak','pico','pic')} ${size(sm.mem_max*2**20)} ${tr('il','on','el','le')} ${fmt(sm.mem_max_at)}${sm.mem_limit?tr(' · disponibile ',' · available ',' · disponible ',' · disponible ')+size(sm.mem_limit*2**20):''}</small></div><svg></svg><div class="tip"></div></div>
       <p class="note">${tr('Linea: media; fascia chiara: picchi. Un punto ogni','Line: average; light band: peaks. One point every','Línea: media; franja clara: picos. Un punto cada','Ligne : moyenne ; bande claire : pics. Un point toutes les')} ${h.step_s<3600?Math.round(h.step_s/60)+' min':Math.round(h.step_s/3600)+tr(' ore',' hours',' horas',' heures')} (${tr('dati al '+h.resolution,({minuto:'per-minute',ora:'hourly'}[h.resolution]||h.resolution)+' data','datos por '+h.resolution,'données par '+({minuto:'minute',ora:'heure'}[h.resolution]||h.resolution))}).</p>`;
+    if(url.startsWith('/branches/'))body.insertAdjacentHTML('beforeend',httpCharts(sm.http,fmt));
     body.querySelectorAll('.hchart').forEach(c=>drawHist(c,h,c.dataset.k));
     if(withTop){const tb=document.createElement('div');body.appendChild(tb);renderTop(tb,frm,to,h.cpus,still)}
   };
   box.querySelector('.hSel').onchange=()=>{box.querySelector('.hCustom').hidden=box.querySelector('.hSel').value!=='custom';if(box.querySelector('.hSel').value!=='custom')load()};
   box.querySelector('.hGo').onclick=load;load();
 }
+/* requests, errors and response times of a branch (app/httplog.py), below CPU and memory */
+const NUM=(v,d=1)=>v.toLocaleString(LOC,{maximumFractionDigits:d});
+const MS=v=>v<1000?Math.round(v)+' ms':NUM(v/1000,v<1e4?2:1)+' s';
+function httpCharts(w,fmt){
+  if(!w)return`<p class="note">${tr('Nessuna richiesta misurata in questo periodo. Forgia conta richieste, errori e tempi di risposta dalla versione 1.3.0, e solo mentre l\'istanza è accesa.','No requests measured in this period. Forgia counts requests, errors and response times since version 1.3.0, and only while the instance is running.','No hay peticiones medidas en este periodo. Forgia cuenta peticiones, errores y tiempos de respuesta desde la versión 1.3.0, y solo mientras la instancia está en marcha.','Aucune requête mesurée sur cette période. Forgia compte les requêtes, les erreurs et les temps de réponse depuis la version 1.3.0, et seulement tant que l\'instance est en marche.')}</p>`;
+  const chart=(k,t,s)=>`<div class="hchart" data-k="${k}"><div class="lbl"><b>${t}</b><small>${s}</small></div><svg></svg><div class="tip"></div></div>`;
+  const n=NUM(w.req),av=NUM(w.req_avg),mx=NUM(w.req_max),at=fmt(w.req_max_at),pc=w.req?NUM(100*w.err/w.req,2):0,bad=NUM(w.bad);
+  return chart('req',tr('Richieste','Requests','Peticiones','Requêtes'),tr(`${n} in totale · media ${av} al minuto`,`${n} in total · average ${av} per minute`,`${n} en total · media ${av} por minuto`,`${n} au total · moyenne ${av} par minute`)+(w.req?tr(` · picco ${mx} il ${at}`,` · peak ${mx} on ${at}`,` · pico ${mx} el ${at}`,` · pic ${mx} le ${at}`):''))
+    +chart('err',tr('Errori','Errors','Errores','Erreurs'),(w.err?tr(`${NUM(w.err)} · ${pc}% delle richieste`,`${NUM(w.err)} · ${pc}% of requests`,`${NUM(w.err)} · ${pc}% de las peticiones`,`${NUM(w.err)} · ${pc} % des requêtes`):tr('nessuno','none','ninguno','aucune'))+(w.bad?tr(` · a parte, ${bad} risposte 4xx (pagina non trovata, accesso negato)`,` · not counted: ${bad} 4xx answers (page not found, access denied)`,` · aparte, ${bad} respuestas 4xx (página no encontrada, acceso denegado)`,` · à part, ${bad} réponses 4xx (page introuvable, accès refusé)`):''))
+    +(w.ms_avg==null?'':chart('ms',tr('Tempo di risposta','Response time','Tiempo de respuesta','Temps de réponse'),tr(`media ${MS(w.ms_avg)} · richiesta più lenta ${MS(w.ms_max)} il ${fmt(w.ms_max_at)}`,`average ${MS(w.ms_avg)} · slowest request ${MS(w.ms_max)} on ${fmt(w.ms_max_at)}`,`media ${MS(w.ms_avg)} · petición más lenta ${MS(w.ms_max)} el ${fmt(w.ms_max_at)}`,`moyenne ${MS(w.ms_avg)} · requête la plus lente ${MS(w.ms_max)} le ${fmt(w.ms_max_at)}`)))
+    +`<p class="note">${tr('Sono le richieste arrivate a Odoo, lette ogni minuto dal suo log. Fra gli errori ci sono anche quelli che l\'utente vede in una finestra di Odoo. La fascia chiara è il minuto più alto. I file statici (immagini, stili) contano come richieste ma non nei tempi. I dettagli di un errore sono nella scheda Log server.','These are the requests that reached Odoo, read from its log every minute. Errors include those the user sees in an Odoo dialog. The light band is the highest minute. Static files (images, styles) count as requests but not in the times. The details of an error are in the Server log tab.','Son las peticiones que llegaron a Odoo, leídas cada minuto de su log. Entre los errores están también los que el usuario ve en una ventana de Odoo. La franja clara es el minuto más alto. Los archivos estáticos (imágenes, estilos) cuentan como peticiones pero no en los tiempos. Los detalles de un error están en la pestaña Log del servidor.','Ce sont les requêtes arrivées à Odoo, lues chaque minute dans son log. Les erreurs comprennent aussi celles que l\'utilisateur voit dans une fenêtre d\'Odoo. La bande claire est la minute la plus haute. Les fichiers statiques (images, styles) comptent comme requêtes mais pas dans les temps. Les détails d\'une erreur sont dans l\'onglet Log du serveur.')}</p>`;
+}
+const HTTPK={req:{lo:1,ax:v=>NUM(v),tip:p=>tr(`media ${NUM(p.v)} al minuto · picco ${NUM(p.m)}`,`average ${NUM(p.v)} per minute · peak ${NUM(p.m)}`,`media ${NUM(p.v)} por minuto · pico ${NUM(p.m)}`,`moyenne ${NUM(p.v)} par minute · pic ${NUM(p.m)}`)},
+  err:{lo:1,bars:1,ax:v=>NUM(v),tip:p=>p.v===1?tr('1 errore','1 error','1 error','1 erreur'):tr(`${NUM(p.v)} errori`,`${NUM(p.v)} errors`,`${NUM(p.v)} errores`,`${NUM(p.v)} erreurs`)},
+  ms:{lo:5,ax:MS,tip:p=>tr(`media ${MS(p.v)} · minuto più lento ${MS(p.m)}`,`average ${MS(p.v)} · slowest minute ${MS(p.m)}`,`media ${MS(p.v)} · minuto más lento ${MS(p.m)}`,`moyenne ${MS(p.v)} · minute la plus lente ${MS(p.m)}`)}};
+/* four equal steps of 1, 2 or 5 (times a power of ten), at least lo each, above the highest value */
+function niceTop(v,lo){const s=Math.max(v/4,lo),e=10**Math.floor(Math.log10(s));return 4*e*[1,2,5,10].find(x=>x*e>=s*.9999)}
 function drawHist(c,h,k){
-  const svg=c.querySelector('svg'),tip=c.querySelector('.tip'),W=800,H=170,P={l:44,r:8,t:8,b:22};
-  const t0=new Date(h.from).getTime(),t1=new Date(h.to).getTime(),pts=h.points.map(p=>({t:new Date(p.t).getTime(),v:p[k],m:p[k+'_max']}));
-  const lim=k==='mem'?(h.summary.mem_limit||0):100,top=Math.max(k==='cpu'?10:1,...pts.map(p=>p.m))*1.1,ymax=k==='cpu'?Math.min(100,Math.max(top,10)):top;
+  const svg=c.querySelector('svg'),tip=c.querySelector('.tip'),W=800,H=170,P={l:58,r:8,t:8,b:22};
+  const t0=new Date(h.from).getTime(),t1=new Date(h.to).getTime(),K=HTTPK[k],pts=h.points.filter(p=>p[k]!=null).map(p=>({t:new Date(p.t).getTime(),v:p[k],m:p[k+'_max']??p[k]}));
+  const lim=k==='mem'?(h.summary.mem_limit||0):100,top=Math.max(k==='cpu'?10:1,...pts.map(p=>p.m))*1.1,ymax=K?niceTop(Math.max(0,...pts.map(p=>p.m)),K.lo):k==='cpu'?Math.min(100,Math.max(top,10)):top;
   const X=t=>P.l+(t-t0)/(t1-t0)*(W-P.l-P.r),Y=v=>H-P.b-(Math.min(v,ymax)/ymax)*(H-P.t-P.b);
   const segs=[];let cur=[];pts.forEach((p,i)=>{if(i&&p.t-pts[i-1].t>h.step_s*2500){segs.push(cur);cur=[]}cur.push(p)});segs.push(cur);
   const unit=v=>k==='cpu'?v.toFixed(1)+'%':size(v*2**20);
   let g='';
-  for(let i=0;i<=4;i++){const v=ymax*i/4,y=Y(v);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${P.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mut)">${k==='cpu'?Math.round(v)+'%':size(v*2**20).replace(' ','')}</text>`}
+  for(let i=0;i<=4;i++){const v=ymax*i/4,y=Y(v);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${P.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mut)">${K?K.ax(v):k==='cpu'?Math.round(v)+'%':size(v*2**20).replace(' ','')}</text>`}
   const ticks=5;for(let i=0;i<=ticks;i++){const t=t0+(t1-t0)*i/ticks,d=new Date(t),lab=(t1-t0)>2*864e5?d.toLocaleDateString(LOC,{day:'numeric',month:'short'}):d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
     g+=`<text x="${X(t)}" y="${H-4}" text-anchor="${i===0?'start':i===ticks?'end':'middle'}" font-size="11" fill="var(--mut)">${lab}</text>`}
-  for(const s of segs){if(!s.length)continue;
+  if(K?.bars){const bw=Math.max(3,(W-P.l-P.r)*h.step_s*1000/(t1-t0)-1);for(const p of pts)if(p.v)g+=`<rect x="${Math.min(X(p.t),W-P.r-bw)}" y="${Y(p.v)}" width="${bw}" height="${H-P.b-Y(p.v)}" fill="var(--bad)"/>`}
+  else for(const s of segs){if(!s.length)continue;
+    if(s.length===1){g+=`<line x1="${X(s[0].t)}" x2="${X(s[0].t)}" y1="${Y(s[0].v)}" y2="${Y(s[0].v)}" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;continue}
     const band=s.map(p=>`${X(p.t)},${Y(p.m)}`).join(' ')+' '+s.slice().reverse().map(p=>`${X(p.t)},${Y(p.v)}`).join(' ');
     g+=`<polygon points="${band}" fill="var(--acc)" opacity=".18"/><polyline points="${s.map(p=>`${X(p.t)},${Y(p.v)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linejoin="round"/>`}
   if(k==='mem'&&lim&&lim<=ymax)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(lim)}" y2="${Y(lim)}" stroke="var(--bad)" stroke-dasharray="4 4"/>`;
@@ -2257,7 +2409,7 @@ function drawHist(c,h,k){
     let best=null;for(const p of pts)if(!best||Math.abs(p.t-t)<Math.abs(best.t-t))best=p;if(!best)return;
     const ln=svg.querySelector('.cur');ln.setAttribute('x1',X(best.t));ln.setAttribute('x2',X(best.t));ln.setAttribute('visibility','visible');
     tip.style.display='block';tip.style.left=(X(best.t)/W*r.width)+'px';tip.style.top=(Y(best.m)/H*r.height)+'px';
-    tip.textContent=`${new Date(best.t).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${tr('media','average','media','moyenne')} ${unit(best.v)} · ${tr('picco','peak','pico','pic')} ${unit(best.m)}`};
+    tip.textContent=`${new Date(best.t).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${K?K.tip(best):`${tr('media','average','media','moyenne')} ${unit(best.v)} · ${tr('picco','peak','pico','pic')} ${unit(best.m)}`}`};
   svg.onmouseleave=()=>{tip.style.display='none';svg.querySelector('.cur').setAttribute('visibility','hidden')};
 }
 
