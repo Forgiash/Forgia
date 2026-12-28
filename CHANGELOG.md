@@ -4,6 +4,21 @@
 
 Version numbers: the third digit changes for fixes, the second for new features, the first for changes that require action when upgrading.
 
+## 1.2.0 - 2026-12-28
+
+**Alerts on sites, disk and certificates**
+
+### What's new
+
+- **Sites that do not answer**: Forgia checks the production sites every minute and, if you like, the staging ones. After about 3 minutes without an answer it emails you the reason, and writes again when the site is back.
+- **Disk almost full**: an email when used space goes above the threshold you choose, 90% unless you change it.
+- **HTTPS certificates**: an email if a certificate expires within 14 days or is not issued.
+- **Current problems**: System › Notifications lists the ones open now. The manual also explains how to be alerted from outside if the whole VPS stops.
+
+### Upgrading
+
+If email notifications are already on, the new alerts start by themselves for production, disk and certificates. Change them in System › Notifications.
+
 ## 1.1.3 - 2026-12-23
 
 **Lighter console and reliable saving**

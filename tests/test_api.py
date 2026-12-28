@@ -3429,3 +3429,225 @@ def test_project_list_does_not_read_the_logs(c):
     assert c.get("/api/projects", headers=H).status_code == 200
     q = [x for x in seen if "FROM builds" in x]
     assert q and not any("builds.log" in x for x in q)
+
+
+def _cert(days_left: float, life: int = 90) -> bytes:
+    from datetime import datetime, timedelta, timezone
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    key, end = ec.generate_private_key(ec.SECP256R1()), datetime.now(timezone.utc) + timedelta(days=days_left)
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "x")])
+    crt = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key()).serial_number(1)
+           .not_valid_before(end - timedelta(days=life)).not_valid_after(end).sign(key, hashes.SHA256()))
+    return crt.public_bytes(serialization.Encoding.DER)
+
+
+@pytest.fixture
+def watching(c):
+    """Notifications on, nothing open, and a cfg to pass to watch.tick()."""
+    from app import notify, watch
+
+    def reset():
+        notify.SENT.clear()
+        watch._open.clear()
+        watch._streak.clear()
+    r = c.put("/api/system/notify", headers=H, json={"enabled": True, "host": "smtp.example.com",
+                                                     "recipients": "ops@example.com", "lang": "en"})
+    assert r.status_code == 200, r.text
+    reset()
+    yield notify.snapshot()
+    reset()
+    watch._save()
+    c.put("/api/system/notify", headers=H, json={"enabled": False})
+
+
+def _rounds(cfg, n, now, certs=False, step=60):
+    import asyncio
+    from datetime import timedelta
+
+    from app import watch
+    for _ in range(n):
+        asyncio.run(watch.tick(cfg, certs, now))
+        now += timedelta(seconds=step)
+    return now
+
+
+def test_watch_sites(c, watching, monkeypatch):
+    from app import notify, watch
+    from app.db import SessionLocal
+    from app.models import Build, WatchState, utcnow
+    cfg = {**watching, "on_disk": False, "on_cert": False}
+    p = c.post("/api/projects", headers=H, json={"name": "guardia"}).json()
+    prod = p["branches"][0]
+    bid = c.get(f"/api/branches/{prod['id']}/builds", headers=H).json()[0]["id"]
+    wait_build(c, bid)
+    host, down = "guardia.forgia.localhost", {}
+
+    async def probe(site):
+        return down.get(site["host"])
+    monkeypatch.setattr(watch, "probe", probe)
+    down[host] = ("http", "502")
+    now = _rounds(cfg, 2, utcnow())
+    assert not notify.SENT                        # a hiccup is not an outage
+    now = _rounds(cfg, 5, now)
+    assert len(notify.SENT) == 1                  # once, not every minute
+    mail = notify.SENT[0]
+    assert mail["subject"] == f"[Forgia] Site down: {host}"
+    assert "guardia / main, production): HTTP error 502, for 2 minutes" in mail["body"]
+    shown = c.get("/api/system/notify", headers=H).json()["problems"]
+    assert [(x["kind"], x["target"]) for x in shown] == [("site", host)]
+
+    # a restart of Forgia does not report it again, and a running build says nothing either way
+    watch._open.clear(), watch._streak.clear()
+    watch.load()
+    now = _rounds(cfg, 4, now)
+    assert len(notify.SENT) == 1
+    with SessionLocal() as s:
+        s.get(Build, bid).status = "running"
+        s.add(Build(branch_id=prod["id"], status="success"))
+        s.commit()
+    down.clear()
+    now = _rounds(cfg, 2, now)
+    assert len(notify.SENT) == 1 and watch._open
+    with SessionLocal() as s:
+        s.get(Build, bid).status = "success"
+        s.commit()
+    now = _rounds(cfg, 1, now)
+    assert notify.SENT[-1]["subject"] == f"[Forgia] Site back up: {host}" and len(notify.SENT) == 2
+    with SessionLocal() as s:
+        assert s.query(WatchState).count() == 0
+
+    # several sites: one email; still down a day later: one reminder
+    two = c.post("/api/projects", headers=H, json={"name": "guardia-due"}).json()["branches"][0]
+    wait_build(c, c.get(f"/api/branches/{two['id']}/builds", headers=H).json()[0]["id"])
+    down.update({host: ("timeout", "15"), "guardia-due.forgia.localhost": ("stopped", "")})
+    notify.SENT.clear()
+    now = _rounds(cfg, 3, now)
+    assert [m["subject"] for m in notify.SENT] == ["[Forgia] 2 sites down"]
+    _rounds(cfg, 26, now, step=3600)
+    assert len(notify.SENT) == 2
+    assert notify.wanted({**cfg, "on_site": "off"}, "site", "prod") is False
+    assert notify.wanted(cfg, "site", "staging") is False
+    assert notify.wanted({**cfg, "on_site": "prod_staging"}, "site", "staging") is True
+
+
+def test_watch_email_that_does_not_leave_is_retried(c, watching, monkeypatch):
+    from app import notify, watch
+    from app.models import utcnow
+    cfg = {**watching, "on_site": "off", "on_cert": False}
+    disk = {"name": "data", "pct": 95, "free": 4_000_000_000, "total": 80_000_000_000}
+    monkeypatch.setattr(watch, "disks", lambda: [disk])
+    tried, real = [], notify._smtp_send
+
+    def fail(*a):
+        tried.append(a)
+        raise OSError("smtp down")
+    monkeypatch.setattr(notify, "_smtp_send", fail)
+    # the database cannot be written either, as with a full disk: the email must leave anyway
+    monkeypatch.setattr(watch, "_save", lambda: (_ for _ in ()).throw(OSError("full")))
+    now = _rounds(cfg, 6, utcnow())
+    assert len(tried) == 1
+    monkeypatch.setattr(notify, "_smtp_send", real)
+    _rounds(cfg, 12, now)
+    assert [m["subject"] for m in notify.SENT] == ["[Forgia] Disk almost full: 95%"]
+
+
+def test_watch_disk(c, watching, monkeypatch):
+    from app import notify, watch
+    from app.models import utcnow
+    cfg = {**watching, "on_site": "off", "on_cert": False, "lang": "it"}
+    disk = {"name": "data", "pct": 91, "free": int(7.1 * 2**30), "total": 79 * 2**30}
+    monkeypatch.setattr(watch, "disks", lambda: [dict(disk)])
+    now = _rounds(cfg, 4, utcnow())
+    assert not notify.SENT
+    now = _rounds(cfg, 3, now)
+    assert notify.SENT[0]["subject"] == "[Forgia] Disco quasi pieno: 91%"
+    assert "pieno al 91%, restano 7,1 GB su 79,0, da 4 minuti" in notify.SENT[0]["body"]
+    disk["pct"] = 89          # around the threshold: neither over nor again
+    now = _rounds(cfg, 3, now)
+    assert len(notify.SENT) == 1
+    disk["pct"] = 60
+    now = _rounds(cfg, 3, now)
+    assert len(notify.SENT) == 2 and "di nuovo sufficiente" in notify.SENT[1]["subject"]
+    # switched off: forgotten without an email
+    disk["pct"] = 99
+    now = _rounds(cfg, 5, now)
+    _rounds({**cfg, "on_disk": False}, 1, now)
+    assert len(notify.SENT) == 3 and not watch._open
+    assert c.put("/api/system/notify", headers=H, json={"disk_pct": 100}).status_code == 422
+
+
+def test_watch_certificates(c, watching, monkeypatch):
+    from app import connect, notify, watch
+    from app.config import settings
+    from app.models import utcnow
+    monkeypatch.setattr(settings, "cert_resolver", "le")
+    assert watch.cert_problem(_cert(30)) is None and watch.cert_problem(None) is None
+    assert watch.cert_problem(_cert(13.5))[1]["days"] == 13
+    assert watch.cert_problem(_cert(13.5, life=45)) is None        # short-lived: last quarter
+    assert watch.cert_problem(_cert(10, life=45))[0] == "cert"
+    served = {"console.forgia.localhost": _cert(5)}
+    monkeypatch.setattr(connect, "_served_cert", lambda h: served.get(h, _cert(60)))
+    cfg = {**watching, "on_site": "off", "on_disk": False}
+    now = _rounds(cfg, 1, utcnow(), certs=True)
+    assert notify.SENT[0]["subject"] == "[Forgia] Certificate expiring: console.forgia.localhost"
+    now = _rounds(cfg, 5, now)                                     # not looked at in these rounds: still open
+    assert len(notify.SENT) == 1 and watch._open
+    served["console.forgia.localhost"] = b"..TRAEFIK DEFAULT CERT.."
+    now = _rounds(cfg, 6, now, certs=True, step=3600)
+    assert "missing" in notify.SENT[-1]["subject"]
+    served.clear()
+    _rounds(cfg, 1, now, certs=True)
+    assert "issued" in notify.SENT[-1]["subject"] and not watch._open
+
+
+def test_watch_probe(c, monkeypatch):
+    """Through Traefik with the site's name: Odoo's answers are fine, Traefik's own 404 and 5xx are not."""
+    import asyncio
+
+    import httpx
+
+    from app import watch
+    from app.config import settings
+    monkeypatch.setattr(settings, "runtime", "docker")
+    monkeypatch.setattr(settings, "cert_resolver", "le")
+    seen, answer, real = [], {}, httpx.AsyncClient
+
+    def handler(req):
+        seen.append(req)
+        if isinstance(answer["r"], Exception):
+            raise answer["r"]
+        return answer["r"]
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **k: real(transport=httpx.MockTransport(handler), cookies=k["cookies"]))
+
+    class Rt:
+        status = staticmethod(lambda n: "exited")
+    monkeypatch.setattr(watch, "get_runtime", lambda: Rt)
+
+    def ask(r):
+        answer["r"] = r
+        return asyncio.run(watch.probe({"host": "a.example.com", "container": "x"}))
+    assert ask(httpx.Response(200, headers={"set-cookie": "session_id=abc; Path=/"})) is None
+    assert seen[0].headers["host"] == "a.example.com" and str(seen[0].url) == "https://traefik/web/login"
+    assert ask(httpx.Response(303, headers={"location": "/web/database/selector"})) == ("database", "")
+    assert ask(httpx.Response(404, text="Odoo page")) is None
+    assert ask(httpx.Response(404, text="404 page not found\n")) == ("stopped", "")
+    Rt.status = staticmethod(lambda n: "running")
+    assert ask(httpx.Response(502)) == ("http", "502")
+    assert ask(httpx.ConnectError("x")) == ("proxy", "")
+    assert ask(httpx.ReadTimeout("x")) == ("timeout", "15")
+
+
+def test_watch_texts_in_four_languages():
+    from app import notify, watch
+    rows = {"site": {"url": "https://a", "project": "p", "branch": "b", "stage": "prod", "why": "http", "detail": "502"},
+            "disk": {"name": "docker", "pct": 91, "free": 1, "total": 2}, "cert": {"until": "2026-01-01", "days": -1}, "nocert": {}}
+    assert set(rows) == set(watch.STREAK) == set(notify.WATCH)
+    for kind, info in rows.items():
+        for over in (False, True):
+            for n in (1, 2):
+                got = {notify.compose_watch({"lang": x}, kind, [{**info, "target": "t", "minutes": 200}] * n, over)
+                       for x in notify.LANGS}
+                assert len(got) == 4 and not any("{" in s + b for s, b in got)

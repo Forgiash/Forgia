@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Maurizio Girometti
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Email alerts for whoever runs Forgia: failed builds, backups, off-site copies and Odoo updates.
+"""Email alerts for whoever runs Forgia: failed builds, backups, off-site copies and Odoo updates,
+sites that do not answer, a disk almost full, certificates about to expire (app/watch.py).
 
 Odoo.sh tells project admins by email when something needs them; Forgia had nothing like it. Here a
 Forgia Admin sets an SMTP server and the recipients in System > Notifications, chooses which events
@@ -99,6 +100,74 @@ KINDS = {"manual": ("manuale", "manual", "manual", "manuelle"),
          "pre-rename": ("prima della rinomina", "pre-rename", "previa al cambio de nombre", "avant renommage")}
 
 
+# sites, disk and certificates (app/watch.py). For each kind: subject for one, subject for {n}, first line;
+# then the same when the problem is over
+WATCH = {
+    "site": ((("[Forgia] Sito non raggiungibile: {t}", "[Forgia] {n} siti non raggiungibili", "Non risponde:"),
+              ("[Forgia] Site down: {t}", "[Forgia] {n} sites down", "Not answering:"),
+              ("[Forgia] Sitio caído: {t}", "[Forgia] {n} sitios caídos", "No responde:"),
+              ("[Forgia] Site injoignable : {t}", "[Forgia] {n} sites injoignables", "Ne répond pas :")),
+             (("[Forgia] Sito di nuovo raggiungibile: {t}", "[Forgia] {n} siti di nuovo raggiungibili", "Risponde di nuovo:"),
+              ("[Forgia] Site back up: {t}", "[Forgia] {n} sites back up", "Answering again:"),
+              ("[Forgia] Sitio de nuevo accesible: {t}", "[Forgia] {n} sitios de nuevo accesibles", "Vuelve a responder:"),
+              ("[Forgia] Site de nouveau joignable : {t}", "[Forgia] {n} sites de nouveau joignables", "Répond de nouveau :"))),
+    "disk": ((("[Forgia] Disco quasi pieno: {pct}%", "[Forgia] Dischi quasi pieni", "Sul server sta finendo lo spazio:"),
+              ("[Forgia] Disk almost full: {pct}%", "[Forgia] Disks almost full", "The server is running out of space:"),
+              ("[Forgia] Disco casi lleno: {pct} %", "[Forgia] Discos casi llenos", "El servidor se está quedando sin espacio:"),
+              ("[Forgia] Disque presque plein : {pct} %", "[Forgia] Disques presque pleins", "Le serveur manque d'espace :")),
+             (("[Forgia] Spazio su disco di nuovo sufficiente", "[Forgia] Spazio su disco di nuovo sufficiente", "Il disco è tornato sotto la soglia."),
+              ("[Forgia] Disk space back to normal", "[Forgia] Disk space back to normal", "The disk is below the threshold again."),
+              ("[Forgia] Espacio en disco de nuevo suficiente", "[Forgia] Espacio en disco de nuevo suficiente", "El disco vuelve a estar por debajo del umbral."),
+              ("[Forgia] Espace disque de nouveau suffisant", "[Forgia] Espace disque de nouveau suffisant", "Le disque est repassé sous le seuil."))),
+    "cert": ((("[Forgia] Certificato in scadenza: {t}", "[Forgia] {n} certificati in scadenza", "Il rinnovo automatico del certificato HTTPS non sta funzionando:"),
+              ("[Forgia] Certificate expiring: {t}", "[Forgia] {n} certificates expiring", "Automatic renewal of the HTTPS certificate is not working:"),
+              ("[Forgia] Certificado a punto de caducar: {t}", "[Forgia] {n} certificados a punto de caducar", "La renovación automática del certificado HTTPS no está funcionando:"),
+              ("[Forgia] Certificat bientôt expiré : {t}", "[Forgia] {n} certificats bientôt expirés", "Le renouvellement automatique du certificat HTTPS ne fonctionne pas :")),
+             (("[Forgia] Certificato rinnovato: {t}", "[Forgia] {n} certificati rinnovati", "Certificato HTTPS rinnovato:"),
+              ("[Forgia] Certificate renewed: {t}", "[Forgia] {n} certificates renewed", "HTTPS certificate renewed:"),
+              ("[Forgia] Certificado renovado: {t}", "[Forgia] {n} certificados renovados", "Certificado HTTPS renovado:"),
+              ("[Forgia] Certificat renouvelé : {t}", "[Forgia] {n} certificats renouvelés", "Certificat HTTPS renouvelé :"))),
+    "nocert": ((("[Forgia] Certificato mancante: {t}", "[Forgia] {n} certificati mancanti", "Let's Encrypt non ha ancora rilasciato il certificato HTTPS, quindi il browser mostra un avviso di sicurezza. Controlla che il DNS punti a questo server e che la porta 80 sia aperta:"),
+                ("[Forgia] Certificate missing: {t}", "[Forgia] {n} certificates missing", "Let's Encrypt has not issued the HTTPS certificate yet, so browsers show a security warning. Check that the DNS points to this server and that port 80 is open:"),
+                ("[Forgia] Falta el certificado: {t}", "[Forgia] Faltan {n} certificados", "Let's Encrypt todavía no ha emitido el certificado HTTPS, así que el navegador muestra un aviso de seguridad. Comprueba que el DNS apunte a este servidor y que el puerto 80 esté abierto:"),
+                ("[Forgia] Certificat manquant : {t}", "[Forgia] {n} certificats manquants", "Let's Encrypt n'a pas encore émis le certificat HTTPS, le navigateur affiche donc un avertissement de sécurité. Vérifiez que le DNS pointe vers ce serveur et que le port 80 est ouvert :")),
+               (("[Forgia] Certificato rilasciato: {t}", "[Forgia] {n} certificati rilasciati", "Certificato HTTPS rilasciato:"),
+                ("[Forgia] Certificate issued: {t}", "[Forgia] {n} certificates issued", "HTTPS certificate issued:"),
+                ("[Forgia] Certificado emitido: {t}", "[Forgia] {n} certificados emitidos", "Certificado HTTPS emitido:"),
+                ("[Forgia] Certificat émis : {t}", "[Forgia] {n} certificats émis", "Certificat HTTPS émis :"))),
+}
+WHY = {  # why a site is down; {d} detail
+    "timeout": ("nessuna risposta entro {d} secondi", "no answer within {d} seconds", "sin respuesta en {d} segundos", "aucune réponse en {d} secondes"),
+    "proxy": ("Traefik non risponde: controlla il suo container", "Traefik is not answering: check its container",
+              "Traefik no responde: comprueba su contenedor", "Traefik ne répond pas : vérifiez son conteneur"),
+    "stopped": ("il container di Odoo è fermo", "the Odoo container is stopped", "el contenedor de Odoo está parado", "le conteneur Odoo est arrêté"),
+    "database": ("Odoo non trova il suo database: controlla PostgreSQL", "Odoo cannot find its database: check PostgreSQL",
+                 "Odoo no encuentra su base de datos: comprueba PostgreSQL", "Odoo ne trouve pas sa base de données : vérifiez PostgreSQL"),
+    "http": ("errore HTTP {d}", "HTTP error {d}", "error HTTP {d}", "erreur HTTP {d}"),
+}
+DETAIL = {
+    "down": ("da {dur}", "for {dur}", "desde hace {dur}", "depuis {dur}"),
+    "was": ("problema durato {dur}", "the problem lasted {dur}", "el problema duró {dur}", "le problème a duré {dur}"),
+    "disk": ("{name}: pieno al {pct}%, restano {free} GB su {total}", "{name}: {pct}% full, {free} GB left of {total}",
+             "{name}: lleno al {pct} %, quedan {free} GB de {total}", "{name} : plein à {pct} %, il reste {free} Go sur {total}"),
+    "data": ("Disco dei dati di Forgia", "Forgia data disk", "Disco de datos de Forgia", "Disque des données de Forgia"),
+    "docker": ("Disco di Docker", "Docker disk", "Disco de Docker", "Disque de Docker"),
+    "clean": ("Per liberare spazio: Sistema › Pulizia.", "To free up space: System › Cleanup.",
+              "Para liberar espacio: Sistema › Limpieza.", "Pour libérer de l'espace : Système › Nettoyage."),
+    "until": ("scade il {until}", "expires on {until}", "caduca el {until}", "expire le {until}"),
+    "expired": ("scaduto il {until}", "expired on {until}", "caducó el {until}", "expiré le {until}"),
+}
+
+
+def _duration(minutes: int, li: int) -> str:
+    if minutes < 120:
+        return f"{minutes} " + (("minuto", "minute", "minuto", "minute") if minutes == 1 else
+                                ("minuti", "minutes", "minutos", "minutes"))[li]
+    if minutes < 2880:
+        return f"{minutes // 60} " + ("ore", "hours", "horas", "heures")[li]
+    return f"{minutes // 1440} " + ("giorni", "days", "días", "jours")[li]
+
+
 def console_url() -> str:
     scheme = "https" if settings.cert_resolver else "http"
     port = f":{settings.public_port}" if settings.public_port else ""
@@ -114,7 +183,7 @@ def _get(s) -> NotifySettings:
     return row
 
 
-def _snapshot() -> dict | None:
+def snapshot() -> dict | None:
     with SessionLocal() as s:
         row = s.get(NotifySettings, 1)
         if row is None:
@@ -132,7 +201,9 @@ def wanted(cfg: dict | None, event: str, stage: str = "") -> bool:
     if event == "build":
         scope = cfg.get("on_build") or "off"
         return {"prod": stage == "prod", "prod_staging": stage in ("prod", "staging"), "all": True}.get(scope, False)
-    return bool(cfg.get({"backup": "on_backup", "offsite": "on_offsite", "update": "on_update"}.get(event, ""), False))
+    if event == "site":
+        return stage in {"prod": ("prod",), "prod_staging": ("prod", "staging")}.get(cfg.get("on_site") or "off", ())
+    return bool(cfg.get({"disk": "on_disk", "cert": "on_cert", "backup": "on_backup", "offsite": "on_offsite", "update": "on_update"}.get(event, ""), False))
 
 
 def compose(cfg: dict, event: str, project: str = "", branch: str = "", stage: str = "", kind: str = "",
@@ -149,6 +220,52 @@ def compose(cfg: dict, event: str, project: str = "", branch: str = "", stage: s
     lines += ["", f"{LABELS['open'][li]}: {link or console_url()}", "", "-- ",
               LABELS["footer"][li].format(d=settings.base_domain)]
     return subject.format(**vals), "\n".join(lines)
+
+
+def compose_watch(cfg: dict, kind: str, rows: list[dict], over: bool = False) -> tuple[str, str]:
+    """One email for every problem of the same kind (app/watch.py)."""
+    li = LANGS.index(cfg.get("lang") if cfg.get("lang") in LANGS else "it")
+    one, many, first = WATCH[kind][1 if over else 0][li]
+    subject = (one if len(rows) == 1 else many).format(t=rows[0]["target"], n=len(rows), pct=rows[0].get("pct", ""))
+
+    def say(key: str, **v) -> str:
+        return DETAIL[key][li].format(**v)
+
+    lines = [first, ""]
+    for r in rows:
+        dur = _duration(r["minutes"], li)
+        if kind == "disk":
+            gb = [f"{r[k] / 2**30:.1f}" for k in ("free", "total")]
+            gb = [x if li == 1 else x.replace(".", ",") for x in gb]
+            text = say(r["name"]) if over else say("disk", name=say(r["name"]), pct=r["pct"], free=gb[0], total=gb[1])
+        elif kind == "site":
+            text = f"{r['url']} ({r['project']} / {r['branch']}, {STAGES[r['stage']][li]})"
+            if not over:
+                text += ": " + WHY[r["why"]][li].format(d=r["detail"])
+        else:
+            text = f"https://{r['target']}"
+            if kind == "cert" and not over:
+                text += ": " + say("expired" if r["days"] < 0 else "until", until=r["until"])
+        if over:
+            text += ", " + say("was", dur=dur)
+        elif kind != "cert":
+            text += ", " + say("down", dur=dur)
+        lines.append("- " + text)
+    if kind == "disk" and not over:
+        lines += ["", say("clean")]
+    lines += ["", f"{LABELS['open'][li]}: {console_url()}/#/sys", "", "-- ", LABELS["footer"][li].format(d=settings.base_domain)]
+    return subject, "\n".join(lines)
+
+
+async def send_watch(cfg: dict, kind: str, rows: list[dict], over: bool = False) -> bool:
+    """Never raises. Returns whether the email left."""
+    try:
+        subject, body = compose_watch(cfg, kind, rows, over)
+        await asyncio.to_thread(_smtp_send, cfg, recipients(cfg["recipients"]), subject, body)
+        return True
+    except Exception as e:  # noqa: BLE001
+        log.warning("notifica %s non inviata: %s", kind, e)
+        return False
 
 
 def _smtp_send(cfg: dict, to: list[str], subject: str, body: str) -> None:
@@ -179,7 +296,7 @@ def _smtp_send(cfg: dict, to: list[str], subject: str, body: str) -> None:
 async def send(event: str, key: str = "", **ctx) -> bool:
     """Send one alert if it is enabled. Never raises. Returns whether an email left."""
     try:
-        cfg = await asyncio.to_thread(_snapshot)
+        cfg = await asyncio.to_thread(snapshot)
         if not wanted(cfg, event, ctx.get("stage", "")):
             return False
         if event != "build":
@@ -221,6 +338,10 @@ class NotifyIn(BaseModel):
     on_backup: bool = True
     on_offsite: bool = True
     on_update: bool = True
+    on_site: Literal["off", "prod", "prod_staging"] = "prod"
+    on_disk: bool = True
+    disk_pct: int = Field(90, ge=50, le=99)
+    on_cert: bool = True
 
     @field_validator("host", "username", "sender")
     @classmethod
@@ -253,6 +374,8 @@ def _out(row: NotifySettings | None) -> dict:
     d.pop("id", None)
     d["updated_at"] = d["updated_at"].isoformat() + "Z" if d.get("updated_at") else None
     d["console_url"] = console_url()
+    from . import watch
+    d["problems"] = watch.problems() if d["enabled"] else []
     return d
 
 
@@ -285,7 +408,7 @@ def put_settings(data: NotifyIn, actor: Actor = Depends(require_admin)):
 
 @router.post("/test")
 async def test_email(actor: Actor = Depends(require_admin)):
-    cfg = await asyncio.to_thread(_snapshot)
+    cfg = await asyncio.to_thread(snapshot)
     if not cfg or not cfg.get("host"):
         raise HTTPException(400, "serve il server SMTP")
     to = recipients(cfg.get("recipients", ""))

@@ -261,7 +261,7 @@ class UpdatePlan(Base):
 
 class NotifySettings(Base):
     """Email alerts to the people who run Forgia (one row): failed builds, backups, off-site copies
-    and Odoo updates. Forgia sends them through an SMTP server of your choice."""
+    and Odoo updates; sites, disk and certificates (app/watch.py). Forgia sends them through an SMTP server of your choice."""
     __tablename__ = "notify_settings"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -278,7 +278,23 @@ class NotifySettings(Base):
     on_backup: Mapped[bool] = mapped_column(default=True)
     on_offsite: Mapped[bool] = mapped_column(default=True)
     on_update: Mapped[bool] = mapped_column(default=True)
+    on_site: Mapped[str] = mapped_column(String(12), default="prod")       # off | prod | prod_staging
+    on_disk: Mapped[bool] = mapped_column(default=True)
+    disk_pct: Mapped[int] = mapped_column(default=90)                      # used space that raises the alert
+    on_cert: Mapped[bool] = mapped_column(default=True)
     updated_at: Mapped[datetime | None]
+
+
+class WatchState(Base):
+    """Problems open now on sites, disk and certificates (app/watch.py), so that a restart of Forgia
+    does not report them again."""
+    __tablename__ = "watch_state"
+
+    kind: Mapped[str] = mapped_column(String(10), primary_key=True)      # site | disk | cert | nocert
+    target: Mapped[str] = mapped_column(String(255), primary_key=True)   # address, or data | docker
+    since: Mapped[datetime]
+    notified_at: Mapped[datetime | None]
+    info: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class AssistantSettings(Base):

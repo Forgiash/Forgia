@@ -4,6 +4,21 @@
 
 Numeri di versione: la terza cifra cambia per le correzioni, la seconda per le funzioni nuove, la prima per i cambiamenti che richiedono un intervento a chi aggiorna.
 
+## 1.2.0 - 2026-12-28
+
+**Avvisi su siti, disco e certificati**
+
+### Novità
+
+- **Siti che non rispondono**: Forgia controlla ogni minuto i siti di produzione e, se vuoi, di staging. Dopo circa 3 minuti senza risposta ti scrive un'email con il motivo, e un'altra quando il sito torna.
+- **Disco quasi pieno**: un'email quando lo spazio usato supera la soglia che scegli, 90% se non la cambi.
+- **Certificati HTTPS**: un'email se un certificato scade entro 14 giorni o non viene rilasciato.
+- **Problemi in corso**: in Sistema › Notifiche vedi quelli aperti adesso. Il manuale spiega anche come farti avvisare da fuori se si ferma l'intera VPS.
+
+### Aggiornamento
+
+Se le notifiche email sono già attive, i nuovi avvisi partono da soli per la produzione, il disco e i certificati. Si cambiano in Sistema › Notifiche.
+
 ## 1.1.3 - 2026-12-23
 
 **Console più leggera e salvataggi affidabili**
